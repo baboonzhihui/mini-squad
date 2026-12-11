@@ -1028,6 +1028,14 @@ import {
   SpeechSetupRead
 } from './speech/speech-params'
 import {
+  SquadHandoffResetCircuitBreakerParams,
+  SquadHandoffValidateParams,
+  SquadTempWorktreeCreateParams,
+  SquadTempWorktreeHandleParams,
+  SquadTempWorktreeListParams,
+  SquadWriteLockStatusParams
+} from './squad-params'
+import {
   RepoAddRemote,
   SshBrowseDir,
   SshConnect,
@@ -2439,6 +2447,13 @@ export const RPC_PARAMS_BY_METHOD = {
   'speech.openAiKey.clear': null,
   'speech.openAiKey.set': OpenAiSpeechKeySet,
   'speech.openAiKey.status': null,
+  'squad.handoff.resetCircuitBreaker': SquadHandoffResetCircuitBreakerParams,
+  'squad.handoff.validate': SquadHandoffValidateParams,
+  'squad.tempWorktree.cleanup': SquadTempWorktreeHandleParams,
+  'squad.tempWorktree.create': SquadTempWorktreeCreateParams,
+  'squad.tempWorktree.list': SquadTempWorktreeListParams,
+  'squad.tempWorktree.mergeAndCleanup': SquadTempWorktreeHandleParams,
+  'squad.writeLock.status': SquadWriteLockStatusParams,
   'ssh.addTarget': SshTargetAdd,
   'ssh.browseDir': SshBrowseDir,
   'ssh.connect': SshConnect,
