@@ -16,6 +16,10 @@ import type { BotGroupRuntime } from './bot-group-runtime'
 
 const groupHandoffCircuitBreaker = new HandoffCircuitBreaker()
 
+export function resetGroupHandoffCircuitBreaker(groupId: string, rootRequestId: string): void {
+  groupHandoffCircuitBreaker.reset(groupId, rootRequestId)
+}
+
 type MarkdownParser = { parse(value: string): Nodes }
 let markdownLoader: Promise<MarkdownParser> | null = null
 
@@ -115,14 +119,43 @@ export async function handOffGroupMentions(
             active(id) && !mailed.has(id) && bots.some((bot) => bot.id === id && !bot.paused)
         )
       : []
-    const allowedNamed = named.filter(
-      ({ id }) =>
-        groupHandoffCircuitBreaker.recordAndCheck(groupId, rootRequestId, turn.botId, id).allowed
-    )
+    let trippedDecision: { hopCount: number; summary: string } | null = null
+    const allowedNamed = named.filter(({ id }) => {
+      const decision = groupHandoffCircuitBreaker.recordAndCheck(
+        groupId,
+        rootRequestId,
+        turn.botId,
+        id
+      )
+      if (!decision.allowed && trippedDecision === null) {
+        trippedDecision = { hopCount: decision.hopCount, summary: decision.summary }
+      }
+      return decision.allowed
+    })
     const targets = allowedNamed.map(({ id }) => id)
     if (targets.length === 0) {
       // Saved empty too: a replay after a named member resumes or joins still wakes no one.
-      markHandedOff(groups, message.id, turn.operationId, [])
+      // When the circuit breaker tripped, append a native `pausedAfter` notice so the user sees why auto-handoff stopped.
+      groups.store.transaction(() => {
+        markHandedOff(groups, message.id, turn.operationId, [])
+        if (trippedDecision) {
+          groups.store.append({
+            groupId,
+            ...(threadId ? { threadId } : {}),
+            rootRequestId,
+            rootSequence,
+            id: `handoff-paused:${turn.operationId}`,
+            author: { kind: 'bot' as const, id: turn.botId, name: turn.botName },
+            text: trippedDecision.summary,
+            createdAt: Date.now(),
+            pausedAfter: Math.max(1, trippedDecision.hopCount),
+            turns: []
+          })
+        }
+      })
+      if (trippedDecision) {
+        groups.changed(groupId)
+      }
       return []
     }
     const { turns, contexts } = await reserveGroupTurns(groups, room, threadId, bots, targets)
