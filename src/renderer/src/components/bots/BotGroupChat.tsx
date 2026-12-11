@@ -45,6 +45,8 @@ import {
   readNativeChatDraftCache,
   writeNativeChatDraftCache
 } from '../native-chat/drafts/native-chat-draft-views'
+import { GitBranch } from 'lucide-react'
+import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import type { NativeChatComposerHandle } from '../native-chat/composer/native-chat-composer-types'
 
 const EMPTY_MESSAGES: BotGroupMessage[] = []
@@ -104,6 +106,39 @@ export function BotGroupChat({
     setError
   )
   const group = data?.group ?? found
+  const worktreesByRepo = useAppStore(selectWorktreesByRepo)
+  const boundBranch = useMemo(() => {
+    if (!group) {
+      return null
+    }
+    const projectIds = new Set<string>()
+    for (const member of group.members) {
+      const bot = bots.find(
+        (candidate) => candidate.id === member.botId && candidate.hostId === group.hostId
+      )
+      if (bot?.projectId) {
+        projectIds.add(bot.projectId)
+      }
+    }
+    if (projectIds.size === 0) {
+      return null
+    }
+    for (const worktrees of Object.values(worktreesByRepo)) {
+      const matched = worktrees.find(
+        (wt) => wt.projectId && projectIds.has(wt.projectId) && wt.isMainWorktree
+      )
+      if (matched?.branch) {
+        return matched.branch.replace(/^refs\/heads\//, '')
+      }
+      const fallback = worktrees.find(
+        (wt) => wt.projectId && projectIds.has(wt.projectId) && wt.branch
+      )
+      if (fallback?.branch) {
+        return fallback.branch.replace(/^refs\/heads\//, '')
+      }
+    }
+    return null
+  }, [group, bots, worktreesByRepo])
   const fileContexts = useBotGroupFileContexts(bots, group, tabId)
   const roomContext = (group && fileContexts.get(group.id)) ?? null
   useBotGroupRoomRead(group?.folderWorkspaceId, isVisible)
@@ -287,6 +322,19 @@ export function BotGroupChat({
               />
             ))
           : null}
+        {group ? (
+          <div className="flex shrink-0 items-center gap-2 border-b border-border/60 px-4 py-2">
+            <span className="truncate text-sm font-semibold text-foreground">
+              # {roomName ?? group.name}
+            </span>
+            {boundBranch ? (
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-border/70 bg-muted/40 px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
+                <GitBranch className="size-3 shrink-0" />
+                <span className="max-w-[180px] truncate">{boundBranch}</span>
+              </span>
+            ) : null}
+          </div>
+        ) : null}
         <NativeChatDockTranscript>
           <NativeChatMentionNamesContext.Provider value={mentionNames}>
             <NativeChatTranscriptViewport

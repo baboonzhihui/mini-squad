@@ -54,7 +54,7 @@ export function BotProjectBindingGroup({
         title={t('bots.settingsView.boundProject', 'Bound project')}
         detail={t(
           'bots.settingsView.boundProjectDetail',
-          'Optional. Leave unset to keep this bot as a standalone folder bot.'
+          '默认直连所选项目的当前分支，允许 Bot 按需自主创建并清理临时 worktree；留空则为独立目录 Bot。'
         )}
         wrapDetail
         wrapEnd="select"

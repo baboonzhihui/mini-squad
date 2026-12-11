@@ -36,6 +36,7 @@ import { useBotHomeWorkers, useBotSidebarArrangement } from './use-bot-sidebar-a
 import { botErrorMessage } from './bot-presentation'
 
 import {
+  LazyBatchCreateSquadDialog,
   LazyBotGroupMembersDialog,
   LazyImportBotDialog,
   LazyNewBotDialog
@@ -81,10 +82,15 @@ export function SidebarBotsSection({
   const activeGroupId = activeRoomId ? findBotGroupRoom(groups, activeRoomId)?.group.id : null
   const deleteGroup = useBotGroupDelete()
   const [newBotOpen, setNewBotOpen] = useState(false)
+  const [batchSquadOpen, setBatchSquadOpen] = useState(false)
   const [newMenuOpen, setNewMenuOpen] = useState(false)
   const openNewBot = (): void => {
     setNewMenuOpen(false)
     setNewBotOpen(true)
+  }
+  const openBatchSquad = (): void => {
+    setNewMenuOpen(false)
+    setBatchSquadOpen(true)
   }
   const [importOpen, setImportOpen] = useState(false)
   const [editingGroup, setEditingGroup] = useState<BotGroup | 'new' | null>(null)
@@ -298,6 +304,7 @@ export function SidebarBotsSection({
                 onNewBot={openNewBot}
                 onImport={() => setImportOpen(true)}
                 onNewGroup={() => setEditingGroup('new')}
+                onBatchCreateSquad={openBatchSquad}
               />
             </>
           )
@@ -390,6 +397,13 @@ export function SidebarBotsSection({
           </div>
         </BotsRevealProvider>
       </BotSidebarSearchHost>
+      {batchSquadOpen ? (
+        <LazyBatchCreateSquadDialog
+          open={batchSquadOpen}
+          onOpenChange={setBatchSquadOpen}
+          onCreated={onOpenBot}
+        />
+      ) : null}
       {newBotOpen ? (
         <LazyNewBotDialog
           open={newBotOpen}
