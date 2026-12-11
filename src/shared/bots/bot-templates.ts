@@ -10,7 +10,10 @@ import { BOT_TEMPLATES_CODING } from './bot-template-catalog/coding'
 import { BOT_TEMPLATES_OPS, BOT_TEMPLATES_PERSONAL } from './bot-template-catalog/ops-personal'
 import { BOT_TEMPLATES_PLANNING } from './bot-template-catalog/planning'
 import { BOT_TEMPLATES_RELEASES } from './bot-template-catalog/releases'
+import { BOT_TEMPLATES_SQUAD } from './bot-template-catalog/squad'
 import { BOT_TEMPLATES_SUPPORT } from './bot-template-catalog/support'
+
+export { SQUAD_ROLE_PRESETS, type SquadRolePreset } from './bot-template-catalog/squad'
 
 /** Ids from before templates carried packages; an older host knows only these. */
 const LEGACY_BOT_TEMPLATE_IDS = ['support', 'release', 'followup', 'feedback', 'briefing'] as const
@@ -97,6 +100,7 @@ export const BOT_CONNECTOR_NAMES: Record<BotPackageConnector, string> = {
 }
 
 export const BOT_TEMPLATES: readonly BotTemplate[] = [
+  ...BOT_TEMPLATES_SQUAD,
   ...BOT_TEMPLATES_CODING,
   ...BOT_TEMPLATES_RELEASES,
   ...BOT_TEMPLATES_SUPPORT,

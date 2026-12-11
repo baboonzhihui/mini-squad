@@ -9,9 +9,12 @@ import {
 import { botGroupReplyMentions } from '../../shared/bots/bot-group-mentions'
 import { startsBotGroupRequest } from '../../shared/bots/bot-group-schema'
 import { runKeyedSerializedOperation } from '../../shared/concurrency/keyed-serialized-operations'
+import { HandoffCircuitBreaker } from '../../shared/squad/handoff-protocol'
 import { deliverTurn } from './bot-group-delivery'
 import { reserveGroupTurns } from './bot-group-turn-reservation'
 import type { BotGroupRuntime } from './bot-group-runtime'
+
+const groupHandoffCircuitBreaker = new HandoffCircuitBreaker()
 
 type MarkdownParser = { parse(value: string): Nodes }
 let markdownLoader: Promise<MarkdownParser> | null = null
@@ -112,7 +115,11 @@ export async function handOffGroupMentions(
             active(id) && !mailed.has(id) && bots.some((bot) => bot.id === id && !bot.paused)
         )
       : []
-    const targets = named.map(({ id }) => id)
+    const allowedNamed = named.filter(
+      ({ id }) =>
+        groupHandoffCircuitBreaker.recordAndCheck(groupId, rootRequestId, turn.botId, id).allowed
+    )
+    const targets = allowedNamed.map(({ id }) => id)
     if (targets.length === 0) {
       // Saved empty too: a replay after a named member resumes or joins still wakes no one.
       markHandedOff(groups, message.id, turn.operationId, [])
@@ -122,7 +129,7 @@ export async function handOffGroupMentions(
     // Each woken member sees the part of the reply that named it, however long the reply or late
     // its history was taken.
     for (const woken of turns) {
-      const start = named.find(({ id }) => id === woken.botId)?.start ?? 0
+      const start = allowedNamed.find(({ id }) => id === woken.botId)?.start ?? 0
       const context = contexts.get(woken.operationId)
       if (context !== undefined) {
         contexts.set(woken.operationId, withNamingReply(context, turn, reply, start))
