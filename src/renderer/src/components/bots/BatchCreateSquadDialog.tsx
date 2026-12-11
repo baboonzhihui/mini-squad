@@ -17,9 +17,11 @@ import { openBotGroup } from '@/lib/bot-group-catalog'
 import { refreshBotGroups } from '@/lib/bot-group-list'
 import { callBotGroupRpc } from '@/lib/bot-group-rpc'
 import { useAppStore } from '@/store'
+import { isBotMascotId, mascotAvatar } from '../../../../shared/bot-avatar'
 import { BOT_AGENTS, type BotAgent } from '../../../../shared/bot-types'
 import type { BotGroup } from '../../../../shared/bots/bot-group'
 import { BOT_GROUP_NAME_MAX_LENGTH } from '../../../../shared/bots/bot-group-pick'
+import { proposalSeed } from '../../../../shared/bots/bot-proposal'
 import { botTemplate, SQUAD_ROLE_PRESETS } from '../../../../shared/bots/bot-templates'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import { botAgentLabel, botErrorText } from './bot-presentation'
@@ -111,8 +113,18 @@ export function BatchCreateSquadDialog({
           name: uniqueName,
           agent: role.agent,
           ...(projectId ? { projectId } : {}),
+          ...(template && isBotMascotId(template.mascot)
+            ? { avatar: mascotAvatar(template.mascot) }
+            : {}),
           ...(template
             ? {
+                seed: proposalSeed({
+                  purpose: template.line,
+                  watches: template.watches,
+                  does: template.does,
+                  reports: template.reports,
+                  templateId: template.id
+                }),
                 fromTemplate: { id: template.id, skills: [...template.skills] },
                 templateNameShown: template.name
               }

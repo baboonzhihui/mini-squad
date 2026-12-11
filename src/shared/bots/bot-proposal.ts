@@ -185,9 +185,17 @@ export function proposalIdentity({
 const READ_ONLY_START =
   '- Change anything (comments, labels, pull requests, posts anywhere but here) until my owner says I can. I start by reading and reporting only.'
 
+const SQUAD_COLLAB_RULES = [
+  '- 默认直连所绑定项目的当前分支；写操作受仓库写锁队列保护。如需并行隔离或高风险重构，可自主创建临时 worktree，完成后在写锁保护下合并回目标分支并清理。',
+  '- 在项目群组中仅通过 `@角色名` 做点对点定向交接，禁止无意义全群广播。',
+  '- 每次交接给下游成员时，必须附带完整 6 字段结构化交接摘要：目标、已完成、变更文件、待接力事项、约束与边界、验收标准。',
+  '- 若触发自动交接熔断或存在关键需求歧义，立即停止互踢并向用户汇报待决策项。'
+].join('\n')
+
 /** SOUL.md for a bot made from a proposal: the purpose first, then how it works; it starts read-only. */
 export function proposalSoul(name: string, seed: BotProposalSeed): string {
   const template = botTemplate(seed.templateId)
+  const isSquadTemplate = Boolean(seed.templateId?.startsWith('squad-'))
   const how = [
     seed.watches ? `- Watches: ${oneLine(seed.watches)}` : null,
     seed.does ? `- Does: ${oneLine(seed.does)}` : null,
@@ -201,6 +209,7 @@ export function proposalSoul(name: string, seed: BotProposalSeed): string {
     `# ${name}`,
     oneLine(seed.purpose),
     ...(how.length ? [`## How I work\n\n${how.join('\n')}`] : []),
+    ...(isSquadTemplate ? [`## 迷你特战队协作规范\n\n${SQUAD_COLLAB_RULES}`] : []),
     `## Never\n\n${READ_ONLY_START}`
   ].join('\n\n')}\n`
 }

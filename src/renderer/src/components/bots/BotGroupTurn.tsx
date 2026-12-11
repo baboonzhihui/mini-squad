@@ -46,7 +46,9 @@ import type { BotGroupRoomLinks } from './use-bot-group-room-links'
 import { type BotGroupTranscriptRows, useBotGroupTranscriptRows } from './bot-group-transcript-rows'
 import { botCodedText } from '../../../../shared/bots/bot-failure-copy'
 import { isQuietBotGroupWake } from '../../../../shared/bots/bot-group-quiet-wake'
+import { parseSquadHandoffFromText } from '../../../../shared/squad/handoff-protocol'
 import { BotGroupPeerRequestLine } from './BotGroupPeerRequestLine'
+import { SquadHandoffCard } from './SquadHandoffCard'
 const noItems: never[] = []
 export const BotGroupTurn = memo(function BotGroupTurn({
   hostId,
@@ -175,6 +177,25 @@ export const BotGroupTurn = memo(function BotGroupTurn({
     [projected.conversation, turn.operationId, turn.answer, turn.reply]
   )
   useBotGroupTranscriptRows(roomRows, turn.operationId, quiet ? noItems : messages)
+  const handoffPayload = useMemo(() => {
+    const candidateText =
+      turn.reply ??
+      messages
+        .filter((msg) => msg.role === 'assistant')
+        .flatMap((msg) =>
+          msg.blocks
+            .filter(
+              (block): block is Extract<typeof block, { type: 'text' }> => block.type === 'text'
+            )
+            .map((block) => block.text)
+        )
+        .join('\n')
+    if (!candidateText.trim()) {
+      return null
+    }
+    const parsed = parseSquadHandoffFromText(candidateText)
+    return parsed.ok ? parsed.payload : null
+  }, [turn.reply, messages])
   // Each room turn opens its subagents in place, as a chat pane does, keyed to this turn.
   const subagentKey = `bot-group-turn:${turn.operationId}`
   const openId = useNativeChatOpenSubagent(subagentKey)?.agentId ?? null
@@ -363,6 +384,7 @@ export const BotGroupTurn = memo(function BotGroupTurn({
           <NativeChatBotAnswerContext value>
             <NativeChatTranscriptRowStack slots={rows} context={context} />
           </NativeChatBotAnswerContext>
+          {handoffPayload ? <SquadHandoffCard payload={handoffPayload} /> : null}
         </section>
       </NativeChatLinkProviders>
     </BotGroupTranscriptOwner>
