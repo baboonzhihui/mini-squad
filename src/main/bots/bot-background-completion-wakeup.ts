@@ -6,10 +6,7 @@ import type { BotAgent } from '../../shared/bot-types'
 
 const BACKGROUND_COMPLETION_STARTS_TURN: ReadonlySet<BotAgent> = new Set([
   'claude',
-  'antigravity',
-  'qwen-code',
-  'codebuddy',
-  'grok'
+  'antigravity'
 ])
 
 export function botBackgroundCompletionStartsTurn(agent: BotAgent): boolean {

@@ -687,8 +687,8 @@ describe('a Home Chat for each person', () => {
     rig = undefined
 
     const switched = await setup()
-    await switched.switchInChat(HOST_TEST_SESSION, 'gemini')
-    await switched.switchInChat(ALICE_HOME, 'gemini')
+    await switched.switchInChat(HOST_TEST_SESSION, 'opencode')
+    await switched.switchInChat(ALICE_HOME, 'opencode')
     await switched.bots.update('bot-1', () => ({ agent: 'claude' }))
     expect([botHomeAgent(switched.bot(), 'owner'), botHomeAgent(switched.bot(), ALICE)]).toEqual([
       'codex',
@@ -721,7 +721,7 @@ describe('a Home Chat for each person', () => {
   it('replaces an unswitched legacy Home after two Settings changes return to the pre-upgrade agent while keeping an in-chat-switched Home', async () => {
     const unswitched = await setup()
     unswitched.patchLegacyBot({ agent: 'claude' })
-    await unswitched.bots.update('bot-1', () => ({ agent: 'gemini' }))
+    await unswitched.bots.update('bot-1', () => ({ agent: 'opencode' }))
     await unswitched.bots.update('bot-1', () => ({ agent: 'claude' }))
     expect(botHomeAgent(unswitched.bot(), 'owner')).toBe('claude')
     const nextOwner = await unswitched.chats.ensure('bot-1', 'owner')
@@ -746,7 +746,7 @@ describe('a Home Chat for each person', () => {
   it('stamps unrecorded teammate Homes via saveBotHomeChange when adopting an owner continuation on another agent', async () => {
     const { chats, attach, host, switchInChat, created, bot } = await setup()
     expect(botHomeAgent(bot(), ALICE)).toBeUndefined()
-    await switchInChat(ALICE_HOME, 'gemini')
+    await switchInChat(ALICE_HOME, 'opencode')
     const continued = '00000000-0000-4000-8000-00000000c002'
     await attach(continued, 'claude')
     await host.setSessionTabVisibility(continued, true)

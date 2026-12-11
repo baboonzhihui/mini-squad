@@ -17,7 +17,7 @@ const stored = (body: AgentJournalItemBody): AgentJournalItemBody =>
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the storage schema parses exactly the journal body shape.
   storedItemBody.parse(JSON.parse(JSON.stringify(body))) as AgentJournalItemBody
 
-const offer = (agent?: 'claude' | 'grok') => ({
+const offer = (agent?: 'claude' | 'cursor') => ({
   botId: 'proposer',
   offerId: 'offer-1',
   proposal: { name: 'Design critic', purpose: 'Reviews designs.', ...(agent ? { agent } : {}) },
@@ -82,16 +82,16 @@ describe('a card that names its agent', () => {
 
   it('is never swapped for another agent when the computer can’t run it', () => {
     const runs = botCreateOfferAgent(
-      offer('grok').proposal,
+      offer('cursor').proposal,
       proposer,
       { kind: 'unavailable', reason: 'Not installed' },
       label,
       say
     )
-    expect(runs).toMatchObject({ agent: 'grok', create: 'unavailable', label: 'Asks for GROK' })
-    expect(runs?.warning).toBe('Asks for GROK · Not installed. Edit to pick an agent.')
+    expect(runs).toMatchObject({ agent: 'cursor', create: 'unavailable', label: 'Asks for CURSOR' })
+    expect(runs?.warning).toBe('Asks for CURSOR · Not installed. Edit to pick an agent.')
     expect(
-      botCreateOfferAgent(offer('grok').proposal, proposer, { kind: 'checking' }, label, say)
+      botCreateOfferAgent(offer('cursor').proposal, proposer, { kind: 'checking' }, label, say)
         ?.create
     ).toBe('checking')
   })

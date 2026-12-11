@@ -181,7 +181,7 @@ describe('a Home Chat for each person, as the bot file keeps them', () => {
     expect(botHomeAgent(stamped, ALICE)).toBe('codex')
     expect(botHomeAgent(stamped, { accountId: 'acct-bo' })).toBe('claude')
     expect(stamped.shares?.[2]).toEqual(bot.shares?.[2])
-    expect(withUnrecordedBotHomeAgents(stamped, 'gemini')).toBe(stamped)
+    expect(withUnrecordedBotHomeAgents(stamped, 'opencode')).toBe(stamped)
     const noOwnerHome = BotSchema.parse({ ...OLD_BOT_FILE, chatSessionId: null })
     expect(withUnrecordedBotHomeAgents(noOwnerHome, 'codex')).toBe(noOwnerHome)
   })

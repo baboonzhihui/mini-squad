@@ -28,16 +28,16 @@ describe('botNewChatAgents', () => {
     const model = settled(
       [
         { kind: 'chat', agent: 'claude' },
-        { kind: 'cli', agent: 'gemini', chat: true },
+        { kind: 'cli', agent: 'opencode', chat: true },
         { kind: 'chat-unavailable', agent: 'cursor', reason: 'not-on-host' },
         // Offers to install the agent first: not one the user has.
         { kind: 'chat', agent: 'grok', setup: true },
         { kind: 'chat', agent: 'kimi', setup: true }
       ],
-      ['claude', 'gemini', 'cursor']
+      ['claude', 'opencode', 'cursor']
     )
-    expect(botNewChatAgents({ agent: 'gemini' }, model)).toEqual([
-      { agent: 'gemini' },
+    expect(botNewChatAgents({ agent: 'opencode' }, model)).toEqual([
+      { agent: 'opencode' },
       { agent: 'claude' },
       { agent: 'cursor', unavailable: 'not-on-host' }
     ])
@@ -124,8 +124,8 @@ describe('readyBotDefaultAgent', () => {
       { kind: 'cli', agent: 'codex', chat: true }
     ])
     expect(newBotAgent(botAgentChoices(ready), readyBotDefaultAgent(ready, 'codex'))).toBe('codex')
-    // Antigravity is listed before Grok, but a new bot without a ready default still gets Grok.
-    expect(newBotAgent(['antigravity', 'grok'], undefined)).toBe('grok')
+    // Antigravity is listed before Cursor, but a new bot without a ready default still gets Cursor.
+    expect(newBotAgent(['antigravity', 'cursor'], undefined)).toBe('cursor')
   })
 
   it('picks an installed agent over higher-priority ones New bot only offers to install', () => {
@@ -164,14 +164,14 @@ describe('botAgentsNotRunnable', () => {
       chatProgram: () => 'available'
     })
     const model = settled(
-      [...rows, { kind: 'chat', agent: 'grok', setup: true }],
+      [...rows, { kind: 'chat', agent: 'cursor', setup: true }],
       ['claude', 'codex']
     )
-    // New bot still offers Grok (to install), but a card asking for it can't create it as it is.
-    expect(botAgentChoices(model)).toContain('grok')
+    // New bot still offers Cursor (to install), but a card asking for it can't create it as it is.
+    expect(botAgentChoices(model)).toContain('cursor')
     const missing = botAgentsNotRunnable(model)
     expect(missing.claude).toBeUndefined()
-    expect(missing.grok).toBe('not-installed')
+    expect(missing.cursor).toBe('not-installed')
     expect(missing.codex).toBe('off')
   })
 })
