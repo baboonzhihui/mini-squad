@@ -187,7 +187,7 @@ export function BotConnectorsSection({
   const webhooks = useWebhooksConnector(bot)
   const inventory = useBotConnectorInventory(bot, 'apps')
   const entries = inventory.entries.filter(
-    (entry) => entry.kind !== 'webhooks' || webhooks === 'added'
+    (entry) => entry.kind !== 'lark' && (entry.kind !== 'webhooks' || webhooks === 'added')
   )
   const page = useBotConnectorPage(
     bot,

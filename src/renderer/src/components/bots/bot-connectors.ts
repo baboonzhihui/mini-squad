@@ -9,7 +9,6 @@ import { Webhook } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
 import { useBotDiscord } from '@/lib/bot-discord-state'
 import { useBotGitHub } from '@/lib/bot-github-state'
-import { useBotLark } from '@/lib/bot-lark-state'
 import { useBotLinear } from '@/lib/bot-linear-state'
 import { useBotTelegram } from '@/lib/bot-telegram-state'
 import {
@@ -23,7 +22,6 @@ import {
 import { DiscordIcon } from '../icons/DiscordIcon'
 import { GitHubIcon } from '../icons/GitHubIcon'
 import { GoogleIcon } from '../icons/GoogleIcon'
-import { LarkIcon } from '../icons/LarkIcon'
 import { LinearIcon } from '../icons/LinearIcon'
 import { SlackIcon } from '../icons/SlackIcon'
 import { TelegramIcon } from '../icons/TelegramIcon'
@@ -52,15 +50,6 @@ export const BOT_CONNECTORS: readonly BotConnector[] = [
     available: true,
     add: 'link'
   },
-  {
-    id: 'lark',
-    get label() {
-      return translate('bots.lark.service.combined', 'Feishu / Lark')
-    },
-    Icon: LarkIcon,
-    available: true,
-    add: 'link'
-  },
   { id: 'google', label: 'Google', Icon: GoogleIcon, available: true, add: 'link' },
   { id: 'linear', label: 'Linear', Icon: LinearIcon, available: true, add: 'link' },
   { id: 'github', label: 'GitHub', Icon: GitHubIcon, available: true, add: 'link' },
@@ -86,13 +75,12 @@ export function useBotConnectorAvailable(
   const github = useBotGitHub(hostId)
   const discord = useBotDiscord(hostId)
   const telegram = useBotTelegram(hostId)
-  const lark = useBotLark(hostId)
   const cloudOn = {
     linear: cloudHasIt(linear.status),
     github: cloudHasIt(github.status),
     discord: discord.status === 'ready' && discord.discord.allowed,
     telegram: telegram.status === 'ready',
-    lark: lark.status === 'ready'
+    lark: false
   }
   return (connector) =>
     connector.available &&
