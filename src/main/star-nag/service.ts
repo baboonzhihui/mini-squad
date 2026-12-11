@@ -55,10 +55,7 @@ export class StarNagService {
   }
 
   start(): void {
-    ensureStarNagBaseline(this.store, this.stats)
-    this.disposeStatsListener = this.stats.onAgentStarted((total) => {
-      this.handleAgentSpawned(total)
-    })
+    // Disabled in mini-squad (DR-10): never nag users to star upstream Orca.
   }
 
   stop(): void {
@@ -67,16 +64,16 @@ export class StarNagService {
   }
 
   registerIpcHandlers(ipc: IpcHandleRegistrar = ipcMain): void {
-    ipc.handle('star-nag:dismiss', () => this.dismiss())
-    ipc.handle('star-nag:later', () => this.defer('later'))
-    ipc.handle('star-nag:complete', () => this.markCompleted())
-    ipc.handle('star-nag:disable', () => this.disable())
-    ipc.handle('star-nag:openWeb', () => this.openWeb())
-    ipc.handle('star-nag:starOrca', () => this.starOrcaFromNag())
-    ipc.handle('star-nag:forceShow', () => this.forceShow())
-    ipc.handle('star-nag:agentValueMoment', () => this.prepareAgentValueMoment())
-    ipc.handle('star-nag:showAgentValueMoment', () => this.showPreparedAgentValueMoment())
-    ipc.handle('star-nag:onboardingCompleted', () => this.onboardingCompleted())
+    ipc.handle('star-nag:dismiss', () => {})
+    ipc.handle('star-nag:later', () => {})
+    ipc.handle('star-nag:complete', () => {})
+    ipc.handle('star-nag:disable', () => {})
+    ipc.handle('star-nag:openWeb', () => {})
+    ipc.handle('star-nag:starOrca', () => false)
+    ipc.handle('star-nag:forceShow', () => {})
+    ipc.handle('star-nag:agentValueMoment', () => ({ ready: false }))
+    ipc.handle('star-nag:showAgentValueMoment', () => {})
+    ipc.handle('star-nag:onboardingCompleted', () => {})
   }
 
   private handleAgentSpawned(total: number): void {

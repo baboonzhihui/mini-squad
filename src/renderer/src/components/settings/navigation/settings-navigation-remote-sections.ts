@@ -2,13 +2,10 @@ import { projectGroupHookOwner } from '../../../../../shared/workspace-setup/hoo
 import { getRepositoryGitHooksSearchEntries } from '@/components/settings/repository/hooks/repository-git-hooks-search-entries'
 import { getAdvancedPaneSearchEntries } from '@/components/settings/advanced/advanced-search'
 import { getDeveloperPermissionsPaneSearchEntries } from '@/components/settings/developer-permissions/developer-permissions-search'
-import { getExperimentalPaneSearchEntries } from '@/components/settings/advanced/experimental-search'
-import { getWslHostsSearchEntries } from '@/components/settings/wsl/hosts/wsl-hosts-search'
 import {
   getPluginsPaneSearchEntries,
   getPluginsSectionPresentation
 } from '@/components/settings/plugins/plugins-search'
-import { getPrivacyPaneSearchEntries } from '@/components/settings/privacy/privacy-search'
 import { getRepositoryPaneSearchEntries } from '@/components/settings/repository/repository-search'
 import { buildSettingsProjectList } from '@/components/settings/navigation/settings-project-list'
 import { getSettingsGroupSectionId } from '@/components/settings/navigation/settings-project-tree'
@@ -26,10 +23,7 @@ import {
   Blocks,
   Bug,
   Cable,
-  FlaskConical,
   FolderGit2,
-  Lock,
-  Server,
   ShieldCheck,
   SlidersHorizontal,
   Wrench
@@ -41,10 +35,9 @@ export function buildRemoteSettingsSections(
     isMac,
     isWebClient,
     isDev,
-    optInOnlyExperiments,
     accountSelfDeleteAvailable = false
   }: SettingsNavigationBuildOptions,
-  runtimeEnvironmentsSearchEntry: SettingsNavSection['searchEntries'][number],
+  _runtimeEnvironmentsSearchEntry: SettingsNavSection['searchEntries'][number],
   t: Translate = translate
 ): SettingsNavSection[] {
   const showDesktopOnlySettings = !isWebClient
@@ -64,19 +57,6 @@ export function buildRemoteSettingsSections(
           }
         ]
       : []),
-    {
-      id: 'servers',
-      title: t('auto.hooks.useSettingsNavigationMetadata.de0c2907a1', 'Remote Orca Servers'),
-      description: isWebClient
-        ? t('auto.components.settings.Settings.7686cb5c36', 'Connect to a saved Orca server.')
-        : t(
-            'auto.components.settings.Settings.remoteServersDescription',
-            'Work on another machine from here.'
-          ),
-      icon: Server,
-      searchEntries: [runtimeEnvironmentsSearchEntry, ...getWslHostsSearchEntries()],
-      group: 'remote'
-    },
     ...(showDesktopOnlySettings && isMac
       ? [
           {
@@ -92,17 +72,6 @@ export function buildRemoteSettingsSections(
           }
         ]
       : []),
-    {
-      id: 'privacy',
-      title: t('auto.hooks.useSettingsNavigationMetadata.3618579df6', 'Privacy & Telemetry'),
-      description: t(
-        'auto.hooks.useSettingsNavigationMetadata.8400cfe1c1',
-        'Anonymous usage data and telemetry controls.'
-      ),
-      icon: Lock,
-      searchEntries: getPrivacyPaneSearchEntries(),
-      group: 'security'
-    },
     ...(showDesktopOnlySettings
       ? [
           {
@@ -120,7 +89,6 @@ export function buildRemoteSettingsSections(
           }
         ]
       : []),
-    // Packaged/web builds must reject dev navigation even when callers pass isDev=true.
     ...(showDesktopOnlySettings && import.meta.env.DEV && isDev
       ? [
           {
@@ -130,7 +98,6 @@ export function buildRemoteSettingsSections(
               'auto.hooks.useSettingsNavigationMetadata.devDescription',
               'Dev-only tools for exercising UI states.'
             ),
-            // Use a distinct icon from sibling Advanced settings so adjacent rows remain distinguishable.
             icon: Bug,
             searchEntries: getDevToolsPaneSearchEntries(t),
             group: 'advanced',
@@ -138,17 +105,6 @@ export function buildRemoteSettingsSections(
           }
         ]
       : []),
-    {
-      id: 'experimental',
-      title: t('auto.hooks.useSettingsNavigationMetadata.225071c560', 'Experimental'),
-      description: t(
-        'auto.hooks.useSettingsNavigationMetadata.4a728cd56b',
-        'New features that are still taking shape. Give them a try.'
-      ),
-      icon: FlaskConical,
-      searchEntries: getExperimentalPaneSearchEntries(optInOnlyExperiments),
-      group: 'experimental'
-    },
     ...(showDesktopOnlySettings
       ? [
           {
@@ -156,11 +112,11 @@ export function buildRemoteSettingsSections(
             title: t('auto.hooks.useSettingsNavigationMetadata.pluginsTitle', 'Plugins'),
             description: t(
               'auto.hooks.useSettingsNavigationMetadata.pluginsDescription',
-              'Install and manage Orca plugins (Alpha).'
+              'Install and manage local mini-squad plugins.'
             ),
             icon: Blocks,
             searchEntries: getPluginsPaneSearchEntries(),
-            group: 'experimental',
+            group: 'workflows',
             badge: getPluginsSectionPresentation(t).badge
           }
         ]
