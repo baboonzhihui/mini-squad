@@ -20,7 +20,7 @@ const emptyBot: Bot = {
   hostId: 'local',
   folder: 'field-notes',
   folderWorkspaceId: 'fw-field-notes',
-  agent: 'pi',
+  agent: 'claude',
   avatar: null,
   paused: false,
   permissionMode: 'ask',

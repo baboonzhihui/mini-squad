@@ -35,7 +35,7 @@ describe('background runs by agent', () => {
     expect(tidyUpOwed(bot, night, at(20, 4) + 60_000)).toBe(false)
     expect(tidyUpOwed(bot, night, at(20, 7))).toBe(false)
     expect(tidyUpOwed(bot, night, at(21, 4) + 60_000)).toBe(true)
-    expect(tidyUpOfferedNow({ agent: 'grok', tidyUp: { on: true } }, { runs: [] }, noon)).toBeNull()
+    expect(tidyUpOfferedNow({ agent: 'cursor', tidyUp: { on: true } }, { runs: [] }, noon)).toBeNull()
   })
 
   it('starts each bot at its own fixed point in the night, before which it is not due', () => {

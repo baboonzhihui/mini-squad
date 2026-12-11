@@ -60,7 +60,7 @@ const home = (folder: string): BotToolsHome => ({
   folder,
   signInFolder: join(folder, 'sign-in'),
   otherBotFolders: [],
-  agent: 'pi'
+  agent: 'opencode'
 })
 
 const INITIALIZE = '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}'

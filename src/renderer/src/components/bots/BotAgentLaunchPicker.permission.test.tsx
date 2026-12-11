@@ -273,8 +273,8 @@ describe('BotAgentLaunchPicker default permission wording', () => {
         <BotAgentLaunchPicker
           hostId={LOCAL_EXECUTION_HOST_ID}
           model={makeSettledModel(LOCAL_EXECUTION_HOST_ID)}
-          choices={['claude', 'codex', 'pi']}
-          value={{ agent: 'pi' }}
+          choices={['claude', 'codex', 'pi' as never]}
+          value={{ agent: 'pi' as never }}
           onChange={() => {}}
         />
       </TooltipProvider>

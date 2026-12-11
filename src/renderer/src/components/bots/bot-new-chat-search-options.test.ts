@@ -26,7 +26,7 @@ const options = buildBotNewChatSearchOptions(bot, [
   { agent: 'claude' },
   { agent: 'codex' },
   { agent: 'cursor', unavailable: 'not-on-host' },
-  { agent: 'grok' }
+  { agent: 'opencode' }
 ])
 
 const search = (query: string): string[] =>
@@ -38,7 +38,7 @@ describe('buildBotNewChatSearchOptions', () => {
     expect(search('Codex')).toEqual(['New Codex Chat'])
     // A shared prefix lists every chat it starts a word of, in the list's order.
     expect(search('cod')).toEqual(['New Claude Code Chat', 'New Codex Chat'])
-    expect(search('grok')).toEqual(['New Grok Chat'])
+    expect(search('opencode')).toEqual(['New OpenCode Chat'])
   })
 
   it('finds the side chat by any of the agent’s names', () => {
@@ -60,7 +60,7 @@ describe('buildBotNewChatSearchOptions', () => {
       'New Home Chat',
       'New Claude Code Chat',
       'New Codex Chat',
-      'New Grok Chat',
+      'New OpenCode Chat',
       'New Cursor Chat'
     ])
   })

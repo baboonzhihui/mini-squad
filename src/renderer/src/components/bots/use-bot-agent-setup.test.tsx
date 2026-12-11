@@ -74,11 +74,11 @@ it('starts a card’s Edit on its agent, or on the computer’s own with a hint 
   expect(handed.result.current.chatDefault.chosen).toBe(true)
   // Grok is offered only to install first: never picked for the owner, and the swap is said.
   const installFirst: Pick<BotAgentMenu, 'choices' | 'defaultAgent'> = {
-    choices: ['claude', 'codex', 'grok'],
+    choices: ['claude', 'codex', 'cursor'],
     defaultAgent: 'codex'
   }
   const swapped = renderHook(() =>
-    useBotAgentSetup(installFirst, LOCAL_EXECUTION_HOST_ID, { agent: 'grok' }, undefined, [
+    useBotAgentSetup(installFirst, LOCAL_EXECUTION_HOST_ID, { agent: 'cursor' }, undefined, [
       'claude',
       'codex'
     ])

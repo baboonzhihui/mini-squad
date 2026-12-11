@@ -215,7 +215,7 @@ export const listedForGrok = defineFixture({
   width: 720,
   store: { repos: REPOS },
   setup: () => stubRuntime(),
-  render: () => <Page bot={atlas({ agent: 'grok', skillProjects: ['orca'] })} skills />
+  render: () => <Page bot={atlas({ agent: 'cursor', skillProjects: ['orca'] })} skills />
 })
 
 export const noneLinked = defineFixture({

@@ -26,7 +26,7 @@ export { BOT_AGENTS, BOT_HELD_BACK_AGENTS } from './bot-agents'
 
 /** A new bot's automatic agent, by priority: Antigravity is listed right after Codex for display only. */
 export const BOT_NEW_AGENT_PRIORITY: readonly BotAgent[] = BOT_AGENTS.flatMap((agent) =>
-  agent === 'antigravity' ? [] : agent === 'pi' ? [agent, 'antigravity' as const] : [agent]
+  agent === 'antigravity' ? [] : agent === 'codex' ? [agent, 'antigravity' as const] : [agent]
 )
 
 export const BOT_NAME_MAX_LENGTH = 64
