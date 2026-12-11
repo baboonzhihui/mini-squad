@@ -1,4 +1,4 @@
-import type { BotAgent } from '../bot-types'
+import type { BotAgent } from '../../bot-types'
 import type { BotTemplate } from '../bot-templates'
 
 export type SquadRolePreset = {

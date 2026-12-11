@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react'
+import React, { useState } from 'react'
 import { Check, Loader2, ShieldCheck } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -59,13 +59,9 @@ export function BatchCreateSquadDialog({
   onCreated?: () => void
 }): React.JSX.Element {
   const existingBots = useBots()
-  const repos = useAppStore((state) => state.repos)
-  const localRepos = useMemo(
-    () => repos.filter((repo) => !repo.connectionId && repo.kind !== 'folder'),
-    [repos]
-  )
+  const projects = useAppStore((state) => state.projects)
   const [groupName, setGroupName] = useState('')
-  const [projectId, setProjectId] = useState<string>(localRepos[0]?.id ?? '')
+  const [projectId, setProjectId] = useState<string>(projects[0]?.id ?? '')
   const [roles, setRoles] = useState<RoleDraft[]>(() =>
     SQUAD_ROLE_PRESETS.map((preset) => ({
       templateId: preset.templateId,
@@ -190,9 +186,9 @@ export function BatchCreateSquadDialog({
               className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm text-foreground shadow-xs outline-none focus-visible:ring-1 focus-visible:ring-ring"
             >
               <option value="">暂不绑定项目（独立文件夹模式）</option>
-              {localRepos.map((repo) => (
-                <option key={repo.id} value={repo.id}>
-                  {repo.displayName} — {repo.path}
+              {projects.map((project) => (
+                <option key={project.id} value={project.id}>
+                  {project.displayName}
                 </option>
               ))}
             </select>
