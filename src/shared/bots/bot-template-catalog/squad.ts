@@ -75,7 +75,7 @@ export const BOT_TEMPLATES_SQUAD: readonly BotTemplate[] = [
     name: '前端 (mini-squad)',
     line: '专注 UI/交互开发、状态管理与样式修复，默认直连当前项目分支。',
     firstChat:
-      '确认前端技术栈、构建/类型检查命令与样式规范；修改代码前先获取仓库写锁，若需并行实验可自主创建临时 worktree 并在完成后合并清理。',
+      '确认前端技术栈、构建/类型检查命令与样式规范；平时直连当前分支，若需与后端并行改代码或做高风险重构，可执行 `orca squad worktree create --bot frontend --task <id>` 隔离开发，完成后用 `orca squad worktree merge --path <worktreePath>` 合并并清理。',
     mascot: 'H1',
     watches: '项目群组内定向指派给 @前端 的界面与交互任务',
     does: '完成组件与交互改动，跑通前端类型检查与相关测试，并以 6 字段交接摘要回报或交棒给 @测试。',
@@ -95,7 +95,7 @@ export const BOT_TEMPLATES_SQUAD: readonly BotTemplate[] = [
     name: '后端 (mini-squad)',
     line: '专注接口设计、核心业务逻辑、数据一致性与并发安全。',
     firstChat:
-      '确认后端入口、数据库/存储层与测试命令；默认直连项目分支开发，写入受写锁队列保护，高风险重构可自主拉起临时 worktree 验证后合回。',
+      '确认后端入口、数据库/存储层与测试命令；默认直连当前分支，若需并行隔离开发，可执行 `orca squad worktree create --bot backend --task <id>`，完成后用 `orca squad worktree merge --path <worktreePath>` 合并并自动清理。',
     mascot: 'M1',
     watches: '项目群组内定向指派给 @后端 的接口、数据与性能任务',
     does: '实现服务端逻辑与单测，保障接口幂等、错误处理与向后兼容，按 6 字段协议交接给 @测试 或 @安全审计。',

@@ -291,6 +291,25 @@ export function BotGroupChat({
     },
     [roomId, group, bots]
   )
+  const resumeCircuitBreaker = useCallback(
+    async (message: BotGroupMessage) => {
+      if (!group) {
+        return
+      }
+      try {
+        await callBotRpc<{ ok: boolean }>(group, 'squad.handoff.resetCircuitBreaker', {
+          groupId: group.id,
+          rootRequestId: message.rootRequestId ?? message.id
+        })
+        toast.success('已解除自动交接熔断，回复或 @成员 即可继续流转')
+        composerRef.current?.focus()
+      } catch (err: unknown) {
+        toast.error(String(err))
+        throw err
+      }
+    },
+    [group]
+  )
 
   const { jumpToLatest } = follow
   const onSent = useCallback(
@@ -387,7 +406,10 @@ export function BotGroupChat({
                             onScrollMessageToTop={follow.scrollMessageToTop}
                           />
                         ) : message.fromItems && message.turns.length === 1 ? null : (
-                          <BotGroupPeerRequestLine message={message} />
+                          <BotGroupPeerRequestLine
+                            message={message}
+                            onResumeCircuitBreaker={resumeCircuitBreaker}
+                          />
                         )}
                         {message.turns.map((turn) => (
                           <BotGroupTurn

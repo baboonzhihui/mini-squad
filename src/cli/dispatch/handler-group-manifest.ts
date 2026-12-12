@@ -265,5 +265,15 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
     name: 'ports',
     keys: ['ports'],
     load: async () => (await import('../workspace-ports/ports.js')).PORTS_HANDLERS
+  },
+  {
+    name: 'squad',
+    keys: [
+      'squad worktree create',
+      'squad worktree list',
+      'squad worktree merge',
+      'squad worktree cleanup'
+    ],
+    load: async () => (await import('../squad/squad.js')).SQUAD_HANDLERS
   }
 ]

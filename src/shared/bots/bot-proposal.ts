@@ -186,7 +186,8 @@ const READ_ONLY_START =
   '- Change anything (comments, labels, pull requests, posts anywhere but here) until my owner says I can. I start by reading and reporting only.'
 
 const SQUAD_COLLAB_RULES = [
-  '- 默认直连所绑定项目的当前分支；写操作受仓库写锁队列保护。如需并行隔离或高风险重构，可自主创建临时 worktree，完成后在写锁保护下合并回目标分支并清理。',
+  '- 默认直连所绑定项目的当前分支执行开发与验证，不强制开新分支。',
+  '- 当需要与其他成员并行改代码或做高风险重构时，先用内置命令创建临时 worktree 隔离工作，完成后合并回主分支并自动清理（合并阶段由仓库互斥锁自动串行）：`orca squad worktree create --bot <角色名> --task <任务标识>` → 在返回的 `worktreePath` 中完成改动并提交 → `orca squad worktree merge --path <worktreePath>`（若放弃改动则执行 `orca squad worktree cleanup --path <worktreePath>`）。',
   '- 在项目群组中仅通过 `@角色名` 做点对点定向交接，禁止无意义全群广播。',
   '- 每次交接给下游成员时，必须附带完整 6 字段结构化交接摘要：目标、已完成、变更文件、待接力事项、约束与边界、验收标准。',
   '- 若触发自动交接熔断或存在关键需求歧义，立即停止互踢并向用户汇报待决策项。'
