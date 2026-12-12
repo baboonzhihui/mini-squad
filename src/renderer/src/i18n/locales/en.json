@@ -25751,7 +25751,7 @@
           "mobileUpdateFirstShort": "Update Squad first",
           "mobileSingleSignedOut": "isn’t signed in — needed for direct phone access.",
           "mobileSingleExpired": "sign-in expired — needed for direct phone access.",
-          "mobileSingleUpdateFirst": "needs an Squad update for direct phone access.",
+          "mobileSingleUpdateFirst": "needs a Squad update for direct phone access.",
           "mobileSingleCantSave": "can’t save sign-in: {{reason}}"
         }
       },
@@ -29828,7 +29828,7 @@
       "defaultHostNoBots": "Squad on your default host {{host}} can’t run bots yet.",
       "defaultHostNotConnected": "Your default host {{host}} isn’t connected. Connect it to make the bot there.",
       "hostNeedsServer": "Needs Squad server",
-      "hostNeedsServerHint": "Set up an Squad server on {{host}} in Settings → Remote Squad Servers to run bots.",
+      "hostNeedsServerHint": "Set up a Squad server on {{host}} in Settings → Remote Squad Servers to run bots.",
       "hostAs": "as {{account}}",
       "hostReconnect": "Reconnect",
       "hostReconnecting": "Reconnecting…",

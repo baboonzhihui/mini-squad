@@ -111,7 +111,7 @@ describe("a leftover bridge folder group's header", () => {
   it("offers Remove, which opens the group's own remove dialog", async () => {
     const { onDelete } = renderHeader(true)
     await openMenu()
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Remove from Orca…' }))
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Remove from Squad…' }))
     expect(onDelete).toHaveBeenCalledWith('group-1', 'notes', 'local')
   })
 })

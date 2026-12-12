@@ -113,7 +113,7 @@ describe('a leftover bridge project', () => {
   it('offers Remove, which opens the usual remove confirmation', async () => {
     const { openModal } = renderRepo({ offline: true, wsl1: false })
     await openMenu()
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Remove from Orca…' }))
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Remove from Squad…' }))
     expect(openModal).toHaveBeenCalledWith(
       'confirm-remove-folder',
       expect.objectContaining({ repoId: 'repo-1' })
@@ -128,7 +128,7 @@ describe('a leftover bridge project', () => {
     ).toBeTruthy()
     expect(screen.getByText(/Convert it with wsl --set-version Ubuntu 2/)).toBeTruthy()
     expect(screen.queryByRole('menuitem', { name: 'Move to Ubuntu host…' })).toBeNull()
-    expect(screen.getByRole('menuitem', { name: 'Remove from Orca…' })).toBeTruthy()
+    expect(screen.getByRole('menuitem', { name: 'Remove from Squad…' })).toBeTruthy()
   })
 
   it('with the WSL hosts switch off, stays offline and offers Turn on before Move', async () => {
