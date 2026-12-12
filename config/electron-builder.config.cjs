@@ -177,7 +177,7 @@ const extraMetadata = buildElectronBuilderExtraMetadata({
 })
 // Separate dev-channel repos: 24 hourly tags/day would evict stable/RC from the ten-entry release feed; isolate adhoc from hourly subscribers too.
 const devChannelRepo = isHourlyChannel ? 'orca-hourly' : isAdhocChannel ? 'orca-adhoc' : null
-const appId = 'com.minisquad.app'
+const appId = 'com.squad.app'
 const featureWallResources = {
   from: 'resources/onboarding/feature-wall',
   to: 'onboarding/feature-wall'
@@ -304,29 +304,29 @@ const windowsRuntimeResources = existsSync(
 // Shared with the terminal host helper so its purpose strings cannot drift from the app's.
 const macUsageDescriptions = {
   NSAppleEventsUsageDescription:
-    'mini-squad allows terminal-launched developer tools to automate local apps when you request it.',
+    'Squad allows terminal-launched developer tools to automate local apps when you request it.',
   NSBluetoothAlwaysUsageDescription:
-    'mini-squad allows terminal-launched developer tools to access Bluetooth devices when you request it.',
+    'Squad allows terminal-launched developer tools to access Bluetooth devices when you request it.',
   NSBluetoothPeripheralUsageDescription:
-    'mini-squad allows terminal-launched developer tools to access Bluetooth devices when you request it.',
+    'Squad allows terminal-launched developer tools to access Bluetooth devices when you request it.',
   NSCalendarsUsageDescription:
-    'mini-squad allows terminal-launched developer tools to access your calendars when you request it.',
+    'Squad allows terminal-launched developer tools to access your calendars when you request it.',
   NSCalendarsFullAccessUsageDescription:
-    'mini-squad allows terminal-launched developer tools to access your calendars when you request it.',
+    'Squad allows terminal-launched developer tools to access your calendars when you request it.',
   NSCameraUsageDescription: "Application requests access to the device's camera.",
   NSContactsUsageDescription:
-    'mini-squad allows terminal-launched developer tools to access your contacts when you request it.',
+    'Squad allows terminal-launched developer tools to access your contacts when you request it.',
   NSLocationUsageDescription:
-    'mini-squad allows terminal-launched developer tools to access location when you request it.',
+    'Squad allows terminal-launched developer tools to access location when you request it.',
   NSLocalNetworkUsageDescription:
-    'mini-squad allows terminal-launched developer tools to discover and connect to local development servers when you request it.',
+    'Squad allows terminal-launched developer tools to discover and connect to local development servers when you request it.',
   NSMicrophoneUsageDescription: "Application requests access to the device's microphone.",
   NSRemindersUsageDescription:
-    'mini-squad allows terminal-launched developer tools to access your reminders when you request it.',
+    'Squad allows terminal-launched developer tools to access your reminders when you request it.',
   NSRemindersFullAccessUsageDescription:
-    'mini-squad allows terminal-launched developer tools to access your reminders when you request it.',
+    'Squad allows terminal-launched developer tools to access your reminders when you request it.',
   NSAudioCaptureUsageDescription:
-    'mini-squad allows terminal-launched developer tools to capture desktop audio when you request it.',
+    'Squad allows terminal-launched developer tools to capture desktop audio when you request it.',
   NSBonjourServices: ['_http._tcp', '_https._tcp'],
   ...MACOS_FOLDER_USAGE_DESCRIPTIONS
 }
@@ -336,8 +336,8 @@ const ORCA_MAC_TEAM_ID = '6CX3WHS9HZ'
 /** @type {import('electron-builder').Configuration} */
 module.exports = {
   appId,
-  productName: 'mini-squad',
-  protocols: [{ name: 'mini-squad', schemes: ['minisquad'] }],
+  productName: 'Squad',
+  protocols: [{ name: 'Squad', schemes: ['squad'] }],
   releaseInfo: createUpdateManifestReleaseInfo(),
   toolsets: { appimage: '1.0.3' },
   // Temporary while on SignPath quota: omit the INTEGRITY/ELECTRONASAR resource from Orca.exe
@@ -855,7 +855,7 @@ module.exports = {
     })
   },
   win: {
-    executableName: 'mini-squad',
+    executableName: 'squad',
     // SignPath signs Windows installers after packaging, so set release publisherName explicitly.
     // Unsigned dev channels omit it or updater signature checks reject dev updates and return to stable.
     // Sign hook signs nothing: it relays transient NSIS uninstaller files to CI SignPath; unset relay env leaves local/dev builds inert.
@@ -1011,7 +1011,7 @@ module.exports = {
   // silently downgrading to ad-hoc artifacts that look shippable in CI logs.
   forceCodeSigning: isMacRelease,
   dmg: {
-    artifactName: 'mini-squad-macos-${arch}.${ext}',
+    artifactName: 'squad-macos-${arch}.${ext}',
     // LZFSE (macOS 10.11+, app requires 13.4+) is smaller and faster to mount than UDZO.
     format: 'ULFO'
   },
@@ -1019,12 +1019,12 @@ module.exports = {
     // shared-mime-info already maps md/markdown: advertise handler only, leaving mimeapps.list defaults intact.
     // Omit mdx because Ubuntu 24.04 maps it to application/x-genesis-32x-rom; claiming it would need a glob override.
     mimeTypes: ['text/markdown', 'text/csv', 'text/tab-separated-values'],
-    executableName: 'mini-squad',
+    executableName: 'squad',
     // Use icns to generate hicolor sizes; some Linux docks ignore a lone 1024px PNG.
     icon: 'resources/build/icon.icns',
     desktop: {
       entry: {
-        StartupWMClass: 'mini-squad',
+        StartupWMClass: 'squad',
         GenericName: 'AI Squad IDE',
         Keywords: 'IDE;agent;agents;AI;squad;coding;terminal;git;worktree;'
       }
@@ -1061,11 +1061,11 @@ module.exports = {
     category: 'Development;IDE'
   },
   appImage: {
-    artifactName: isLinuxArm64Release ? 'mini-squad-linux-arm64.${ext}' : 'mini-squad-linux.${ext}'
+    artifactName: isLinuxArm64Release ? 'squad-linux-arm64.${ext}' : 'squad-linux.${ext}'
   },
   deb: {
-    packageName: 'mini-squad',
-    artifactName: 'mini-squad_${version}_${arch}.${ext}',
+    packageName: 'squad',
+    artifactName: 'squad_${version}_${arch}.${ext}',
     // Headless Chromium still needs display service; orca serve starts packaged Xvfb when available (ensure-virtual-display.ts).
     depends: [
       ...debElectronRuntimeDependencies,
@@ -1084,8 +1084,8 @@ module.exports = {
     fpm: appImageNodeRuntimeFpmArgs
   },
   rpm: {
-    packageName: 'mini-squad',
-    artifactName: 'mini-squad-${version}.${arch}.${ext}',
+    packageName: 'squad',
+    artifactName: 'squad-${version}.${arch}.${ext}',
     // Why: see deb depends. RPM distros ship Xvfb as xorg-x11-server-Xvfb (there
     // is no `xvfb` package), so the name differs from the deb here.
     depends: [

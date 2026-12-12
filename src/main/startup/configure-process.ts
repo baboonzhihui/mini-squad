@@ -229,7 +229,7 @@ export function configureDevUserDataPath(isDev: boolean): void {
     app.setPath('userData', overrideUserDataPath)
     return
   }
-  app.setPath('userData', join(app.getPath('appData'), 'mini-squad-dev'))
+  app.setPath('userData', join(app.getPath('appData'), 'Squad-dev'))
 }
 
 function areSameE2EHomePath(left: string, right: string): boolean {

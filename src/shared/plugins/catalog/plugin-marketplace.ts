@@ -19,10 +19,10 @@ export const PLUGIN_MARKETPLACE_FILENAME = 'orca-marketplace.json'
 export const PLUGIN_MARKETPLACE_ENTRY_LIMIT = 2_048
 export const PLUGIN_MARKETPLACE_CATEGORY_LIMIT = 16
 
-export const OFFICIAL_PLUGIN_PUBLISHER = 'minisquad'
-export const OFFICIAL_PLUGIN_ID_PREFIX = 'mini-squad-'
+export const OFFICIAL_PLUGIN_PUBLISHER = 'squad'
+export const OFFICIAL_PLUGIN_ID_PREFIX = 'Squad-'
 export const OFFICIAL_MARKETPLACE_OWNER = 'baboonzhihui'
-export const OFFICIAL_MARKETPLACE_REPOSITORY = 'mini-squad-plugins'
+export const OFFICIAL_MARKETPLACE_REPOSITORY = 'Squad-plugins'
 
 // Why: skill contributions are not supported, so a plugin declaring one fails to install.
 // Shared catalogs this build does not control still list such packs; hide them so users never

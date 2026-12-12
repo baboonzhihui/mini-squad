@@ -7,7 +7,7 @@ export class StarNagService {
   constructor(_store: Store, _stats: StatsCollector) {}
 
   start(): void {
-    // Disabled in mini-squad (DR-10): never nag users to star upstream Orca.
+    // Disabled in Squad (DR-10): never nag users to star upstream Orca.
   }
 
   stop(): void {}

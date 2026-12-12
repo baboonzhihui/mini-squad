@@ -185,7 +185,7 @@ export function WorktreeVisibilitySourceAddForm({
         {inputError ??
           t(
             'auto.components.sidebar.WorktreeVisibilitySourceList.rootHelp',
-            'mini-squad will recognize worktrees beneath this folder.'
+            'Squad will recognize worktrees beneath this folder.'
           )}
       </p>
     </form>

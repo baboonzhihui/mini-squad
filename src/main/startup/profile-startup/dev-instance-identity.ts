@@ -2,8 +2,8 @@ import { createHash } from 'node:crypto'
 import path from 'node:path'
 import type { AppIdentity } from '../../../shared/app-lifecycle/identity/app-identity'
 
-const BASE_APP_NAME = 'mini-squad'
-const BASE_APP_USER_MODEL_ID = 'com.minisquad.app'
+const BASE_APP_NAME = 'Squad'
+const BASE_APP_USER_MODEL_ID = 'com.squad.app'
 const MAX_LABEL_LENGTH = 80
 
 export type DevInstanceIdentity = AppIdentity & {

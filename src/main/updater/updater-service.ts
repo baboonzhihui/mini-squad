@@ -62,23 +62,23 @@ export function installRemoteServerUpdate(
 }
 
 export function checkForUpdates(): void {
-  // Disabled in mini-squad (DR-10): never poll upstream Orca releases.
+  // Disabled in Squad (DR-10): never poll upstream Orca releases.
 }
 
 export function checkForUpdatesFromMenu(_options?: UpdateCheckOptions): void {
-  // Disabled in mini-squad (DR-10).
+  // Disabled in Squad (DR-10).
 }
 
 export function applyAutomaticUpdatesSetting(): void {
-  // Disabled in mini-squad (DR-10).
+  // Disabled in Squad (DR-10).
 }
 
 export function downloadUpdate(): void {
-  // Disabled in mini-squad (DR-10).
+  // Disabled in Squad (DR-10).
 }
 
 export function quitAndInstall(): void {
-  // Disabled in mini-squad (DR-10).
+  // Disabled in Squad (DR-10).
 }
 
 export function snoozeRequiredUpdate(): Promise<void> {
@@ -94,7 +94,7 @@ export function isNativeUpdateInstallUnderWay(): boolean {
 }
 
 export function applyTeamPolicyBeforeQuit(): void {
-  // Disabled in mini-squad (DR-10).
+  // Disabled in Squad (DR-10).
 }
 
 export async function getLinuxPackageInstallInstructions(): Promise<LinuxPackageInstallInstructions> {
@@ -124,5 +124,5 @@ export function setupAutoUpdater(
   _mainWindow: BrowserWindow | null,
   _opts?: UpdaterSetupOptions
 ): void {
-  // Disabled in mini-squad (DR-10): no upstream auto-updater initialization.
+  // Disabled in Squad (DR-10): no upstream auto-updater initialization.
 }

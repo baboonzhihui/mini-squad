@@ -1,7 +1,7 @@
 import * as z from 'zod'
 
 /**
- * 迷你特战队（mini-squad）6 字段结构化定向交接协议 + 防死循环熔断器。
+ * 迷你特战队（Squad）6 字段结构化定向交接协议 + 防死循环熔断器。
  * 强制要求点对点交接携带完整压缩上下文，避免全群广播与无限互踢。
  */
 export const SQUAD_HANDOFF_FIELDS = [

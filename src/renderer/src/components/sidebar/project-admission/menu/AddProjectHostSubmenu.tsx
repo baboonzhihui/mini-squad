@@ -254,7 +254,7 @@ export function AddProjectHostSubmenu({
                     <span className="text-[11px] text-muted-foreground">
                       {t(
                         'auto.components.sidebar.AddRepoHostSelector.addRemoteServerDetail',
-                        'mini-squad on another computer, no SSH needed.'
+                        'Squad on another computer, no SSH needed.'
                       )}
                     </span>
                   </span>
@@ -276,7 +276,7 @@ export function AddProjectHostSubmenu({
                       <span className="text-[11px] text-muted-foreground">
                         {t(
                           'auto.components.sidebar.AddRepoHostSelector.addWslHostDetailNative',
-                          'Run a mini-squad server inside a WSL 2 distro.'
+                          'Run a Squad server inside a WSL 2 distro.'
                         )}
                       </span>
                     </span>

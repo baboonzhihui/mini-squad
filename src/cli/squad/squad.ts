@@ -5,20 +5,17 @@ import { printResult } from '../output/command-result-output'
 
 type TempWorktreeHandle = {
   repoPath: string
-  baseBranch: string
-  branchName: string
   worktreePath: string
+  tempBranch: string
+  targetBranch: string
   botId: string
   taskId: string
   createdAt: number
 }
 
-type MergeAndCleanupResult = {
-  merged: boolean
-  targetBranch: string
-  cleaned: boolean
-  error?: string
-}
+type MergeAndCleanupResult =
+  | { merged: true; targetBranch: string; cleaned: true }
+  | { merged: false; conflict: true; message: string; worktreePath: string; tempBranch: string }
 
 export const SQUAD_HANDLERS: Record<string, CommandHandler> = {
   'squad worktree create': async ({ flags, client, cwd, json }) => {
@@ -36,7 +33,7 @@ export const SQUAD_HANDLERS: Record<string, CommandHandler> = {
       response,
       json,
       ({ handle }) =>
-        `Created temporary worktree\n  path: ${handle.worktreePath}\n  branch: ${handle.branchName}\n  base: ${handle.baseBranch}\n`
+        `Created temporary worktree\n  path: ${handle.worktreePath}\n  branch: ${handle.tempBranch}\n  target: ${handle.targetBranch}\n`
     )
   },
   'squad worktree list': async ({ flags, client, json }) => {
@@ -51,7 +48,7 @@ export const SQUAD_HANDLERS: Record<string, CommandHandler> = {
         : `${handles
             .map(
               (entry) =>
-                `${entry.branchName}\t${entry.worktreePath}\t(bot=${entry.botId}, task=${entry.taskId}, base=${entry.baseBranch})`
+                `${entry.tempBranch}\t${entry.worktreePath}\t(bot=${entry.botId}, task=${entry.taskId}, target=${entry.targetBranch})`
             )
             .join('\n')}\n`
     )
@@ -65,7 +62,7 @@ export const SQUAD_HANDLERS: Record<string, CommandHandler> = {
     printResult(response, json, ({ result }) =>
       result.merged
         ? `Merged into ${result.targetBranch} and cleaned up ${worktreePath}.\n`
-        : `Merge failed for ${worktreePath} (target ${result.targetBranch}): ${result.error ?? 'unknown error'}\n`
+        : `Merge conflict for ${result.worktreePath} (${result.tempBranch}): ${result.message}\n`
     )
   },
   'squad worktree cleanup': async ({ flags, client, json }) => {

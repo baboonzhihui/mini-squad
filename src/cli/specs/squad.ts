@@ -33,13 +33,13 @@ export const SQUAD_COMMAND_SPECS: CommandSpec[] = [
       'Serializes the git merge with the repo write-lock queue so concurrent merges never collide.',
       'Automatically removes the temporary worktree and deletes the temporary branch on success.'
     ],
-    examples: ['orca squad worktree merge --path /tmp/mini-squad-wt-... --json']
+    examples: ['orca squad worktree merge --path /tmp/squad-wt-... --json']
   },
   {
     path: ['squad', 'worktree', 'cleanup'],
     summary: 'Remove a temporary squad worktree and its temporary branch without merging',
     usage: 'orca squad worktree cleanup --path <worktreePath> [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'path'],
-    examples: ['orca squad worktree cleanup --path /tmp/mini-squad-wt-... --json']
+    examples: ['orca squad worktree cleanup --path /tmp/squad-wt-... --json']
   }
 ]

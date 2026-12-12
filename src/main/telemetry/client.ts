@@ -42,7 +42,7 @@ import { setRolloutInstallId } from '../updater/rollout/rollout-flags'
 
 export { shouldOptOutSdkAtInit } from './posthog-transport'
 
-// Compile-time feature flag: permanently disabled in mini-squad (DR-10 zero telemetry).
+// Compile-time feature flag: permanently disabled in Squad (DR-10 zero telemetry).
 // NOTE: config/scripts/verify-telemetry-constants.mjs greps `const TELEMETRY_ENABLED = true|false`; keep that shape or update its regex.
 const TELEMETRY_ENABLED = false
 

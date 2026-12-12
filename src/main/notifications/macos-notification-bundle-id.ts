@@ -1,4 +1,4 @@
-const MACOS_PACKAGED_BUNDLE_ID = 'com.minisquad.app'
+const MACOS_PACKAGED_BUNDLE_ID = 'com.squad.app'
 
 // Dev launches run a rebranded Electron.app whose bundle ID the launcher exports.
 export function getMacosNotificationBundleId(): string {

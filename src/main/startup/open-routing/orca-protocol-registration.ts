@@ -12,13 +12,13 @@ export function registerOrcaProtocolClient(
   if (options.platform !== 'win32' || !app.isPackaged || !options.desktopLaunch) {
     return false
   }
-  if (app.isDefaultProtocolClient('minisquad')) {
+  if (app.isDefaultProtocolClient('squad')) {
     return false
   }
   try {
-    return app.setAsDefaultProtocolClient('minisquad')
+    return app.setAsDefaultProtocolClient('squad')
   } catch (error) {
-    console.warn('[protocol] Failed to register minisquad:// links:', error)
+    console.warn('[protocol] Failed to register squad:// links:', error)
     return false
   }
 }

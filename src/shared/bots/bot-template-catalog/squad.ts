@@ -9,7 +9,7 @@ export type SquadRolePreset = {
   summary: string
 }
 
-/** 迷你特战队（mini-squad）标准 5 角色预设，供「管理员」一键批量建队使用。 */
+/** 迷你特战队（Squad）标准 5 角色预设，供「管理员」一键批量建队使用。 */
 export const SQUAD_ROLE_PRESETS: readonly SquadRolePreset[] = [
   {
     templateId: 'squad-pm',
@@ -52,7 +52,7 @@ export const BOT_TEMPLATES_SQUAD: readonly BotTemplate[] = [
   {
     id: 'squad-pm',
     category: 'coding',
-    name: '产品经理 (mini-squad)',
+    name: '产品经理 (Squad)',
     line: '拆解需求、维护项目上下文，并按 6 字段结构化协议点对点交接给执行成员。',
     firstChat:
       '确认绑定的本地项目目录与当前分支，梳理核心模块与约束，随后按需将任务拆解并定向交接给 @前端、@后端、@测试 或 @安全审计。',
@@ -72,7 +72,7 @@ export const BOT_TEMPLATES_SQUAD: readonly BotTemplate[] = [
   {
     id: 'squad-frontend',
     category: 'coding',
-    name: '前端 (mini-squad)',
+    name: '前端 (Squad)',
     line: '专注 UI/交互开发、状态管理与样式修复，默认直连当前项目分支。',
     firstChat:
       '确认前端技术栈、构建/类型检查命令与样式规范；平时直连当前分支，若需与后端并行改代码或做高风险重构，可执行 `orca squad worktree create --bot frontend --task <id>` 隔离开发，完成后用 `orca squad worktree merge --path <worktreePath>` 合并并清理。',
@@ -92,7 +92,7 @@ export const BOT_TEMPLATES_SQUAD: readonly BotTemplate[] = [
   {
     id: 'squad-backend',
     category: 'coding',
-    name: '后端 (mini-squad)',
+    name: '后端 (Squad)',
     line: '专注接口设计、核心业务逻辑、数据一致性与并发安全。',
     firstChat:
       '确认后端入口、数据库/存储层与测试命令；默认直连当前分支，若需并行隔离开发，可执行 `orca squad worktree create --bot backend --task <id>`，完成后用 `orca squad worktree merge --path <worktreePath>` 合并并自动清理。',
@@ -112,7 +112,7 @@ export const BOT_TEMPLATES_SQUAD: readonly BotTemplate[] = [
   {
     id: 'squad-qa',
     category: 'coding',
-    name: '测试 (mini-squad)',
+    name: '测试 (Squad)',
     line: '专注自动化测试、边界用例验证、缺陷最小复现与最终验收。',
     firstChat:
       '确认项目测试框架与核心验收路径；收到 @前端 / @后端 交接后优先验证验收标准与回归项，发现缺陷时附带最小复现步骤点对点打回。',
@@ -132,7 +132,7 @@ export const BOT_TEMPLATES_SQUAD: readonly BotTemplate[] = [
   {
     id: 'squad-security',
     category: 'coding',
-    name: '安全审计 (mini-squad)',
+    name: '安全审计 (Squad)',
     line: '专注鉴权边界、敏感信息防泄露、注入防护与依赖安全审查。',
     firstChat:
       '确认项目认证鉴权模型与敏感数据边界；在关键改动合并前执行只读静态检查与高危路径审计，发现风险时给出精确修复建议。',

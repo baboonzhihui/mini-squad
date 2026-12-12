@@ -112,7 +112,7 @@ export function buildRemoteSettingsSections(
             title: t('auto.hooks.useSettingsNavigationMetadata.pluginsTitle', 'Plugins'),
             description: t(
               'auto.hooks.useSettingsNavigationMetadata.pluginsDescription',
-              'Install and manage local mini-squad plugins.'
+              'Install and manage local Squad plugins.'
             ),
             icon: Blocks,
             searchEntries: getPluginsPaneSearchEntries(),

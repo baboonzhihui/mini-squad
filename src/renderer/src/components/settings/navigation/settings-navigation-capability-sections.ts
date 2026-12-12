@@ -67,7 +67,7 @@ export function buildCapabilitySettingsSections(
       title: t('auto.hooks.useSettingsNavigationMetadata.58a868e8e4', 'Orchestration'),
       description: t(
         'auto.hooks.useSettingsNavigationMetadata.cd50cec5d7',
-        'Coordinate multiple coding agents through mini-squad.'
+        'Coordinate multiple coding agents through Squad.'
       ),
       icon: Network,
       searchEntries: getOrchestrationPaneSearchEntries({
@@ -124,7 +124,7 @@ export function buildSetupSettingsSections(
             title: t('components.settings.workspaceCleanup.title', 'Workspace Cleanup'),
             description: t(
               'components.settings.workspaceCleanup.description',
-              "Remove workspaces you're done with. Before removing anything, mini-squad checks again for unsaved work."
+              "Remove workspaces you're done with. Before removing anything, Squad checks again for unsaved work."
             ),
             icon: BrushCleaning,
             searchEntries: getWorkspaceCleanupSettingsSearchEntries(),

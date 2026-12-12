@@ -39,7 +39,7 @@ async function git(cwd: string, args: string[]): Promise<string> {
 /**
  * 自主临时 Worktree 管理器：
  * 默认项目群组直连当前分支；当 Bot 需要隔离并行修改或高风险实验时，
- * 可自主在 `<repo>/.mini-squad/worktrees/<taskId>` 拉起临时 worktree，
+ * 可自主在 `<repo>/.squad/worktrees/<taskId>` 拉起临时 worktree，
  * 完成后在写锁保护下合并回目标分支并自动清理临时 worktree 与分支。
  */
 export class TempWorktreeManager {
@@ -55,8 +55,8 @@ export class TempWorktreeManager {
     const targetBranch =
       params.baseBranch ?? (await git(repoPath, ['rev-parse', '--abbrev-ref', 'HEAD']))
     const slug = `${sanitizeSegment(params.botId)}-${sanitizeSegment(params.taskId)}-${Date.now().toString(36)}`
-    const tempBranch = `mini-squad/tmp/${slug}`
-    const worktreesRoot = join(repoPath, '.mini-squad', 'worktrees')
+    const tempBranch = `squad/tmp/${slug}`
+    const worktreesRoot = join(repoPath, '.squad', 'worktrees')
     const worktreePath = join(worktreesRoot, slug)
 
     mkdirSync(worktreesRoot, { recursive: true })
@@ -92,7 +92,7 @@ export class TempWorktreeManager {
             '--no-ff',
             handle.tempBranch,
             '-m',
-            `chore(mini-squad): merge ${handle.botId}/${handle.taskId} from temp worktree`
+            `chore(squad): merge ${handle.botId}/${handle.taskId} from temp worktree`
           ])
         } catch (error) {
           await git(handle.repoPath, ['merge', '--abort']).catch(() => {})

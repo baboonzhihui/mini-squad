@@ -141,7 +141,7 @@ const AddProjectFromFolderDialog = React.memo(function AddProjectFromFolderDialo
           <DialogDescription>
             {t(
               'auto.components.sidebar.AddProjectFromFolderDialog.046751dbfb',
-              'Add this folder as a separate mini-squad project.'
+              'Add this folder as a separate Squad project.'
             )}
           </DialogDescription>
         </DialogHeader>
