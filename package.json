@@ -1,9 +1,9 @@
 {
-  "name": "orca",
+  "name": "mini-squad",
   "version": "1.4.214",
-  "description": "Next-gen IDE for parallel agentic development",
-  "homepage": "https://github.com/stablyai/orca",
-  "author": "stablyai",
+  "description": "Squad desktop app for parallel agentic development with local CLI engines",
+  "homepage": "https://github.com/baboonzhihui/mini-squad",
+  "author": "mini-squad",
   "bin": {
     "orca": "./out/cli/index.js",
     "orca-dev": "./config/scripts/development/launch/orca-dev.mjs"
