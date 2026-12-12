@@ -1029,6 +1029,7 @@ import {
 } from './speech/speech-params'
 import {
   SquadHandoffResetCircuitBreakerParams,
+  SquadHandoffStatusParams,
   SquadHandoffValidateParams,
   SquadTempWorktreeCreateParams,
   SquadTempWorktreeHandleParams,
@@ -2448,6 +2449,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'speech.openAiKey.set': OpenAiSpeechKeySet,
   'speech.openAiKey.status': null,
   'squad.handoff.resetCircuitBreaker': SquadHandoffResetCircuitBreakerParams,
+  'squad.handoff.status': SquadHandoffStatusParams,
   'squad.handoff.validate': SquadHandoffValidateParams,
   'squad.tempWorktree.cleanup': SquadTempWorktreeHandleParams,
   'squad.tempWorktree.create': SquadTempWorktreeCreateParams,

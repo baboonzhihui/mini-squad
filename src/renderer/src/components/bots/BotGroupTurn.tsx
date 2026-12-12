@@ -4,7 +4,8 @@ import { useTranslate } from '@/i18n/use-translate'
 import { memo, useCallback, useMemo } from 'react'
 import { useBotGroupTurnRows } from './use-bot-group-turn-rows'
 import { createNativeChatMessageListProjection } from '../native-chat/conversation/projection/native-chat-message-list-projection'
-import { Reply, Square } from 'lucide-react'
+import { ArrowUpRight, Reply, Square } from 'lucide-react'
+import { openBotHomeTabById } from '@/lib/bot-home-open'
 import { Button } from '@/components/ui/button'
 import { NativeChatWorkingStatus } from '../native-chat/conversation/turns/NativeChatWorkingStatus'
 import type { NativeChatTranscriptRowContext } from '../native-chat/messages/rows/NativeChatTranscriptRow'
@@ -367,6 +368,15 @@ export const BotGroupTurn = memo(function BotGroupTurn({
                   onClick={() => onReply(turn.botId)}
                 >
                   <Reply className="size-3.5" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
+                  title={`进入 @${turn.botName} 执行详情与配置`}
+                  aria-label={`进入 @${turn.botName} 执行详情`}
+                  onClick={() => void openBotHomeTabById({ hostId, id: turn.botId })}
+                >
+                  <ArrowUpRight className="size-3.5" />
                 </Button>
               </>
             }

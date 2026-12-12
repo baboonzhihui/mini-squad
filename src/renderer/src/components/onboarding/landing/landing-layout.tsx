@@ -1,7 +1,6 @@
 import { ShortcutKeyCombo } from '../../ui/ShortcutKeyCombo'
 import type { ShortcutKeyComboDetails } from '@/lib/keyboard/useShortcutLabel'
-import logo from '../../../../../../resources/logo.svg'
-import { useTranslate } from '@/i18n/use-translate'
+import { SquadBrandCrest } from '../../ui/SquadBrandCrest'
 
 export type LandingShortcutItem = {
   id: string
@@ -10,26 +9,19 @@ export type LandingShortcutItem = {
 }
 
 export const LANDING_ACTION_BUTTON_CLASS =
-  'inline-flex items-center gap-1.5 bg-secondary/70 border border-border/80 text-foreground font-medium text-sm px-4 py-2 rounded-md cursor-pointer hover:bg-accent transition-colors'
+  'inline-flex items-center gap-1.5 bg-secondary/70 border border-border/80 text-foreground font-medium text-sm px-4 py-2 rounded-xl cursor-pointer hover:bg-accent transition-colors'
 
 export function LandingBrand(): React.JSX.Element {
-  const t = useTranslate()
   return (
-    <>
-      <div
-        className="flex items-center justify-center size-20 rounded-2xl border border-border/80 shadow-lg shadow-black/40"
-        style={{ backgroundColor: '#12181e' }}
-      >
-        <img
-          src={logo}
-          alt={t('auto.components.Landing.520304a067', 'Orca logo')}
-          className="size-12"
-        />
+    <div className="flex flex-col items-center gap-3">
+      <SquadBrandCrest size="lg" />
+      <div className="text-center">
+        <h1 className="text-3xl font-bold tracking-tight text-foreground">mini-squad</h1>
+        <p className="mt-1 text-xs tracking-wider text-muted-foreground">
+          迷你特战队 · 本地多智能体协作工作台
+        </p>
       </div>
-      <h1 className="text-4xl font-bold text-foreground tracking-tight">
-        {t('auto.components.Landing.6ca6ff404e', 'ORCA')}
-      </h1>
-    </>
+    </div>
   )
 }
 
@@ -43,11 +35,7 @@ export function LandingShortcutList({
       {shortcuts.map((shortcut) => (
         <div key={shortcut.id} className="grid grid-cols-[1fr_auto] items-center gap-3">
           <span className="text-sm text-muted-foreground">{shortcut.action}</span>
-          <ShortcutKeyCombo
-            keys={shortcut.shortcut.keys}
-            doubleTap={shortcut.shortcut.doubleTap}
-            separatorClassName="mx-0.5 text-[10px] text-muted-foreground"
-          />
+          <ShortcutKeyCombo keys={shortcut.shortcut.keys} doubleTap={shortcut.shortcut.doubleTap} />
         </div>
       ))}
     </div>

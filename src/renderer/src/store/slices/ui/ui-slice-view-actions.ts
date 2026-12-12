@@ -155,6 +155,18 @@ export function createUiViewActions(set: UISliceSet, get: UISliceGet): Partial<U
       set((state) => ({
         activeView: state.previousViewBeforePlugins
       })),
+    openSquadManagerPage: () =>
+      set((state) => ({
+        activeView: 'squad-manager',
+        previousViewBeforeSquadManager:
+          state.activeView === 'squad-manager'
+            ? state.previousViewBeforeSquadManager
+            : state.activeView
+      })),
+    closeSquadManagerPage: () =>
+      set((state) => ({
+        activeView: state.previousViewBeforeSquadManager
+      })),
     setNewWorkspaceDraft: (draft) => set({ newWorkspaceDraft: draft }),
     clearNewWorkspaceDraft: () => set({ newWorkspaceDraft: null })
   }

@@ -2,13 +2,17 @@ import { resolve } from 'node:path'
 import { parseSquadHandoffFromText } from '../../../../shared/squad/handoff-protocol'
 import {
   SquadHandoffResetCircuitBreakerParams,
+  SquadHandoffStatusParams,
   SquadHandoffValidateParams,
   SquadTempWorktreeCreateParams,
   SquadTempWorktreeHandleParams,
   SquadTempWorktreeListParams,
   SquadWriteLockStatusParams
 } from '../../../../shared/rpc-contract/squad-params'
-import { resetGroupHandoffCircuitBreaker } from '../../../bots/bot-group-mention-handoffs'
+import {
+  getGroupHandoffCircuitBreakerStatus,
+  resetGroupHandoffCircuitBreaker
+} from '../../../bots/bot-group-mention-handoffs'
 import { sharedRepoWriteLockQueue } from '../../../squad/write-lock-queue'
 import {
   sharedTempWorktreeManager,
@@ -102,5 +106,12 @@ export const SQUAD_METHODS = [
       resetGroupHandoffCircuitBreaker(params.groupId, params.rootRequestId)
       return { ok: true }
     }
+  }),
+  defineMethod({
+    name: 'squad.handoff.status',
+    permission: 'workspace',
+    share: 'not-shared',
+    params: SquadHandoffStatusParams,
+    handler: (params) => getGroupHandoffCircuitBreakerStatus(params.groupId)
   })
 ]

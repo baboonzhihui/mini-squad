@@ -1,6 +1,7 @@
 import { useCallback } from 'react'
 import { useAppStore } from '../../../store/index'
 import TabBar from '../../tab-bar/TabBar'
+import { ThemeToggleButton } from '@/app-shell/chrome/ThemeToggleButton'
 import { TabGroupStripActions } from './TabGroupStripActions'
 import { useTabGroupWorkspaceModel } from '../workspace-model/useTabGroupWorkspaceModel'
 import { closeTerminalTab } from '../../terminal/tab-lifecycle/terminal-tab-actions'
@@ -228,6 +229,11 @@ export function TabGroupHeaderStrip({
             hasSplitGroups={hasSplitGroups}
             onCloseGroup={commands.closeGroup}
           />
+          {isTopEdge && isShellTopStrip ? (
+            <div className="my-auto flex shrink-0 items-center pl-1">
+              <ThemeToggleButton />
+            </div>
+          ) : null}
         </div>
         {/* Why: this no-drag spacer keeps right-sidebar or host window controls clickable. */}
         {reservedRightWidth !== undefined ? (

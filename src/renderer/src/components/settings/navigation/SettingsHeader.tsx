@@ -87,7 +87,12 @@ export function SettingsHeader({
           </span>
         )}
       </nav>
-      <div className="ml-auto min-w-0">{hostPicker}</div>
+      <div className="ml-auto flex min-w-0 items-center gap-3">
+        <span className="hidden font-mono text-[10.5px] text-muted-foreground sm:inline">
+          ~/.mini-squad/config.yaml · 零遥测
+        </span>
+        {hostPicker}
+      </div>
       <Button
         variant="ghost"
         size="icon-sm"

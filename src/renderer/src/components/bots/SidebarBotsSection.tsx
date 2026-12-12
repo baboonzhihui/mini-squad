@@ -20,11 +20,11 @@ import {
   folderWorkspaceKey,
   getActiveSidebarWorkspaceId
 } from '../../../../shared/workspace/identity/workspace-scope'
-import { botGroupMemberBots } from '../../../../shared/bots/bot-sidebar-entries'
 import { botSidebarEntryKey, getHostKeyedBotSidebarEntries } from './bot-sidebar-entry-keys'
 import { readBotHostState } from '@/lib/bot-catalog-snapshot'
-import { BotSidebarDragFrame, BotSidebarEntry, type BotSidebarEntryDrag } from './BotSidebarEntry'
-import { BotGroupRow } from './BotGroupRow'
+import type { BotSidebarEntryDrag } from './BotSidebarEntry'
+import { BotSidebarVirtualEntryRow } from './BotSidebarVirtualEntryRow'
+import { SidebarBotsDialogs } from './SidebarBotsDialogs'
 import { SharedBotRequestRows } from './sharing/SharedBotRequestRows'
 import { useSharedBotRequests } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
 import { useBotGroupDelete } from './use-bot-group-delete'
@@ -35,12 +35,6 @@ import { getFolderWorkspaceHostIdentity } from '../../../../shared/folder-worksp
 import { useBotHomeWorkers, useBotSidebarArrangement } from './use-bot-sidebar-arrangement'
 import { botErrorMessage } from './bot-presentation'
 
-import {
-  LazyBatchCreateSquadDialog,
-  LazyBotGroupMembersDialog,
-  LazyImportBotDialog,
-  LazyNewBotDialog
-} from './lazy-bot-dialogs'
 import { BotCollapsedPreview, useBotPreviewFacts } from './BotCollapsedPreview'
 import {
   botPreviewSignal,
@@ -253,7 +247,7 @@ export function SidebarBotsSection({
     <div className={cn('flex min-h-0 flex-col', searchOpen && 'grow')}>
       {/* Each folded face is a button of its own above the shared fold button. */}
       <SidebarSectionHeader
-        title={t('bots.section.title', 'Bots')}
+        title={t('bots.section.title', '特战小队')}
         sectionId="bots"
         reorderable={reorderable}
         fold={{
@@ -361,29 +355,20 @@ export function SidebarBotsSection({
                           onPointerDown: (event) => drag.onHandlePointerDown(event, entry.id)
                         }
                       : undefined
-                    return entry.kind === 'group' ? (
-                      <BotSidebarDragFrame id={entry.id} drag={entryDrag}>
-                        <BotGroupRow
-                          group={entry.group}
-                          home={entry.home}
-                          members={botGroupMemberBots(entry.group, bots)}
-                          isActive={activeGroupId === entry.group.id}
-                          onOpen={onOpenBot}
-                          onManageMembers={() => setEditingGroup(entry.group)}
-                          onDelete={() => void deleteGroup(entry.group)}
-                          dragHandle={draggable}
-                        />
-                      </BotSidebarDragFrame>
-                    ) : (
-                      <BotSidebarEntry
-                        bot={entry.bot}
-                        home={entry.home}
-                        isActive={activeWorkspaceId === folderWorkspaceKey(entry.home.id)}
-                        onOpen={onOpenBot}
-                        drag={entryDrag}
-                        beginRename={pendingRenameKey === entry.id}
-                        onBeginRenameConsumed={() =>
-                          setPendingRenameKey((current) => (current === entry.id ? null : current))
+                    return (
+                      <BotSidebarVirtualEntryRow
+                        entry={entry}
+                        entryDrag={entryDrag}
+                        bots={bots}
+                        activeGroupId={activeGroupId}
+                        activeWorkspaceId={activeWorkspaceId}
+                        pendingRenameKey={pendingRenameKey}
+                        draggable={draggable}
+                        onOpenBot={onOpenBot}
+                        onManageMembers={setEditingGroup}
+                        onDeleteGroup={(group) => void deleteGroup(group)}
+                        onClearRename={(entryId) =>
+                          setPendingRenameKey((current) => (current === entryId ? null : current))
                         }
                       />
                     )
@@ -397,30 +382,17 @@ export function SidebarBotsSection({
           </div>
         </BotsRevealProvider>
       </BotSidebarSearchHost>
-      {batchSquadOpen ? (
-        <LazyBatchCreateSquadDialog
-          open={batchSquadOpen}
-          onOpenChange={setBatchSquadOpen}
-          onCreated={onOpenBot}
-        />
-      ) : null}
-      {newBotOpen ? (
-        <LazyNewBotDialog
-          open={newBotOpen}
-          onOpenChange={setNewBotOpen}
-          onCreated={onOpenBot}
-          onImport={() => setImportOpen(true)}
-        />
-      ) : null}
-      {importOpen ? (
-        <LazyImportBotDialog open={importOpen} onOpenChange={setImportOpen} onCreated={onOpenBot} />
-      ) : null}
-      {editingGroup ? (
-        <LazyBotGroupMembersDialog
-          group={editingGroup === 'new' ? undefined : editingGroup}
-          onClose={() => setEditingGroup(null)}
-        />
-      ) : null}
+      <SidebarBotsDialogs
+        batchSquadOpen={batchSquadOpen}
+        onBatchSquadOpenChange={setBatchSquadOpen}
+        newBotOpen={newBotOpen}
+        onNewBotOpenChange={setNewBotOpen}
+        importOpen={importOpen}
+        onImportOpenChange={setImportOpen}
+        editingGroup={editingGroup}
+        onCloseEditingGroup={() => setEditingGroup(null)}
+        onCreated={onOpenBot}
+      />
     </div>
   )
 }

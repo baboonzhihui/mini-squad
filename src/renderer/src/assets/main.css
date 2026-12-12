@@ -332,10 +332,11 @@
   --orca-security-ring: #a1a1a1;
   --orca-security-floating-surface: rgba(255, 255, 255, 0.82);
   --orca-security-dialog-surface: rgba(255, 255, 255, 0.96);
-  /* Squad Porcelain (Light) palette */
-  --background: #f8f9fb;
+  /* Squad Porcelain (Light) palette — aligned with mini_squad.html */
+  --background: #f6f5f1;
   --editor-surface: #ffffff;
-  --foreground: #0f172a;
+  --foreground: #151821;
+  --ambient-glow: radial-gradient(60% 35% at 50% 0%, rgba(184, 121, 20, 0.06) 0%, transparent 100%);
   --chat-canvas-mix: 0%;
   --chat-foreground-mix: 88%;
   --chat-strong-mix: 98%;
@@ -375,20 +376,20 @@
   --panel-border-default: rgb(15 23 42 / 0.18);
   --menu-border-default: rgb(15 23 42 / 0.08);
   --menu-separator-default: rgb(15 23 42 / 0.07);
-  --primary: #b7791f;
+  --primary: #b87914;
   --primary-foreground: #ffffff;
-  --secondary: #eef2f6;
-  --secondary-foreground: #0f172a;
-  --muted: #eef2f6;
-  --muted-foreground: #475569;
+  --secondary: #f9f8f5;
+  --secondary-foreground: #151821;
+  --muted: #f9f8f5;
+  --muted-foreground: #525b6c;
   --quiet-banner-surface: color-mix(in srgb, var(--muted) 70%, transparent);
   --accent: #e6ebf2;
-  --accent-foreground: #0f172a;
-  --border: #e2e8f0;
-  --input: #cbd5e1;
-  --ring: #b7791f;
-  --terminal-pane-locate: var(--color-teal-600);
-  --ai-action-accent: #0d9488;
+  --accent-foreground: #151821;
+  --border: rgba(20, 23, 31, 0.085);
+  --input: rgba(20, 23, 31, 0.16);
+  --ring: #b87914;
+  --terminal-pane-locate: #0f766e;
+  --ai-action-accent: #0f766e;
   /* Use one question hue across surfaces, distinct from working-yellow. */
   --agent-question: var(--color-orange-600);
   /* The working-state yellow every agent working/monitoring glyph paints. */
@@ -417,22 +418,22 @@
   --chart-3: var(--color-blue-600);
   --chart-4: var(--color-blue-700);
   --chart-5: var(--color-blue-800);
-  --worktree-sidebar: #f1f3f7;
-  --worktree-sidebar-foreground: #0f172a;
-  --worktree-sidebar-accent: #e6ebf2;
-  --worktree-sidebar-accent-foreground: #0f172a;
-  --worktree-sidebar-border: #e2e8f0;
-  --worktree-sidebar-section-divider: #cbd5e1;
-  --worktree-sidebar-ring: #b7791f;
+  --worktree-sidebar: #efece5;
+  --worktree-sidebar-foreground: #151821;
+  --worktree-sidebar-accent: rgba(180, 120, 22, 0.1);
+  --worktree-sidebar-accent-foreground: #b87914;
+  --worktree-sidebar-border: rgba(20, 23, 31, 0.085);
+  --worktree-sidebar-section-divider: rgba(20, 23, 31, 0.14);
+  --worktree-sidebar-ring: #b87914;
   --sidebar-seam-border: none;
-  --sidebar: #f1f3f7;
-  --sidebar-foreground: #0f172a;
-  --sidebar-primary: #b7791f;
+  --sidebar: #efece5;
+  --sidebar-foreground: #151821;
+  --sidebar-primary: #b87914;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e6ebf2;
-  --sidebar-accent-foreground: #0f172a;
-  --sidebar-border: #e2e8f0;
-  --sidebar-ring: #b7791f;
+  --sidebar-accent: rgba(180, 120, 22, 0.1);
+  --sidebar-accent-foreground: #b87914;
+  --sidebar-border: rgba(20, 23, 31, 0.085);
+  --sidebar-ring: #b87914;
   --terminal-pane-title-on-dark-fg: rgb(255 255 255 / 0.49);
   --terminal-pane-title-on-dark-active-fg: rgb(255 255 255 / 0.58);
   --terminal-pane-title-on-dark-input-fg: rgb(255 255 255 / 0.7);
@@ -532,10 +533,16 @@
   --orca-security-ring: #737373;
   --orca-security-floating-surface: rgba(0, 0, 0, 0.72);
   --orca-security-dialog-surface: rgba(23, 23, 23, 0.96);
-  /* Squad Obsidian Atelier (Dark Default) palette */
+  /* Squad Obsidian Atelier (Dark Default) palette — aligned with mini_squad.html */
   --background: #0b0d12;
   --editor-surface: #0f131b;
-  --foreground: #f1f5f9;
+  --foreground: #f3f5f8;
+  --ambient-glow: radial-gradient(
+    60% 35% at 50% 0%,
+    rgba(229, 169, 60, 0.08) 0%,
+    rgba(45, 212, 191, 0.03) 45%,
+    transparent 100%
+  );
   --chat-canvas-mix: 4%;
   --chat-foreground-mix: 90%;
   --chat-strong-mix: 98%;
@@ -553,16 +560,16 @@
   --chat-composer-border-mix: 11%;
   --chat-selection-mix: 40%;
   --chat-content-max-width: 46rem;
-  --card: #121620;
-  --card-foreground: #f1f5f9;
+  --card: #141822;
+  --card-foreground: #f3f5f8;
   --brand-mark: #e5a93c;
   --brand-mark-foreground: #0b0d12;
   --discord-mention: rgb(45 212 191 / 0.16);
   --discord-mention-foreground: #5eead4;
   --popover: #141822;
-  --popover-foreground: #f1f5f9;
-  --floating-surface: rgba(14, 17, 24, 0.86);
-  --dialog-surface: rgba(18, 22, 32, 0.96);
+  --popover-foreground: #f3f5f8;
+  --floating-surface: rgba(15, 18, 25, 0.9);
+  --dialog-surface: rgba(20, 24, 34, 0.97);
   --panel-surface: #141822;
   --floating-border-default: rgb(255 255 255 / 0.12);
   --panel-border-default: rgb(255 255 255 / 0.18);
@@ -570,10 +577,10 @@
   --menu-separator-default: rgb(255 255 255 / 0.09);
   --primary: #e5a93c;
   --primary-foreground: #0b0d12;
-  --secondary: #181d2a;
-  --secondary-foreground: #f1f5f9;
-  --muted: #181d2a;
-  --muted-foreground: #94a3b8;
+  --secondary: #1a202e;
+  --secondary-foreground: #f3f5f8;
+  --muted: #1a202e;
+  --muted-foreground: #98a1b3;
   --quiet-banner-surface: color-mix(in srgb, var(--muted) 42%, var(--background));
   --accent: #1e2536;
   --accent-foreground: #f1f5f9;
@@ -598,21 +605,21 @@
   --chart-4: var(--color-blue-700);
   --chart-5: var(--color-blue-800);
   /* Obsidian Atelier sidebar surfaces */
-  --worktree-sidebar: #0e1118;
-  --worktree-sidebar-foreground: #f1f5f9;
-  --worktree-sidebar-accent: #181d2a;
-  --worktree-sidebar-accent-foreground: #f1f5f9;
-  --worktree-sidebar-border: rgb(255 255 255 / 0.07);
-  --worktree-sidebar-section-divider: rgb(255 255 255 / 0.12);
+  --worktree-sidebar: #0f1219;
+  --worktree-sidebar-foreground: #f3f5f8;
+  --worktree-sidebar-accent: rgba(229, 169, 60, 0.11);
+  --worktree-sidebar-accent-foreground: #e5a93c;
+  --worktree-sidebar-border: rgb(255 255 255 / 0.075);
+  --worktree-sidebar-section-divider: rgb(255 255 255 / 0.14);
   --worktree-sidebar-ring: #e5a93c;
   --sidebar-seam-border: none;
-  --sidebar: #0e1118;
-  --sidebar-foreground: #f1f5f9;
+  --sidebar: #0f1219;
+  --sidebar-foreground: #f3f5f8;
   --sidebar-primary: #e5a93c;
   --sidebar-primary-foreground: #0b0d12;
-  --sidebar-accent: #181d2a;
-  --sidebar-accent-foreground: #f1f5f9;
-  --sidebar-border: rgb(255 255 255 / 0.07);
+  --sidebar-accent: rgba(229, 169, 60, 0.11);
+  --sidebar-accent-foreground: #e5a93c;
+  --sidebar-border: rgb(255 255 255 / 0.075);
   --sidebar-ring: #e5a93c;
   --terminal-pane-title-on-dark-fg: rgb(255 255 255 / 0.49);
   --terminal-pane-title-on-dark-active-fg: rgb(255 255 255 / 0.58);
@@ -1803,6 +1810,7 @@ body[data-modal-overlay-open]
   border-top: none;
   border-radius: var(--shell-card-radius);
   background-color: var(--background);
+  background-image: var(--ambient-glow, none);
   background-clip: padding-box;
 }
 

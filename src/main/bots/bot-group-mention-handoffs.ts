@@ -20,6 +20,14 @@ export function resetGroupHandoffCircuitBreaker(groupId: string, rootRequestId: 
   groupHandoffCircuitBreaker.reset(groupId, rootRequestId)
 }
 
+export function getGroupHandoffCircuitBreakerStatus(groupId: string): {
+  maxHops: number
+  hopCount: number
+  tripped: boolean
+} {
+  return groupHandoffCircuitBreaker.getGroupStatus(groupId)
+}
+
 type MarkdownParser = { parse(value: string): Nodes }
 let markdownLoader: Promise<MarkdownParser> | null = null
 

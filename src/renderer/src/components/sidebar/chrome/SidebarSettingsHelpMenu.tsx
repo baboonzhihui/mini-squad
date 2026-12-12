@@ -47,14 +47,16 @@ export function SidebarSettingsHelpMenu(): React.JSX.Element {
       <Tooltip>
         <TooltipTrigger asChild>
           <Button
-            variant="ghost"
-            size="icon-xs"
+            variant="ghost-muted"
+            size="xs"
             type="button"
             aria-label={t('auto.components.sidebar.SidebarSettingsHelpMenu.a428c25998', 'Settings')}
-            className="text-muted-foreground"
             onClick={openSettingsPage}
           >
-            <Settings className="size-3.5" />
+            <Settings />
+            <span className="truncate">
+              {t('auto.components.sidebar.SidebarSettingsHelpMenu.a428c25998', '设置与配置')}
+            </span>
           </Button>
         </TooltipTrigger>
         <TooltipContent side="top" sideOffset={4} className="flex items-center gap-1.5">

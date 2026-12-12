@@ -233,6 +233,38 @@ export function BotGroupItemsPanel({ group }: { group: BotGroup }): React.JSX.El
     )
   }
   // The readers stay mounted in one place across list and item: the item's walk and bot come from them.
+  const [breakerStatus, setBreakerStatus] = useState<{
+    maxHops: number
+    hopCount: number
+    tripped: boolean
+  }>({ maxHops: 8, hopCount: 0, tripped: false })
+  useEffect(() => {
+    let cancelled = false
+    const loadBreakerStatus = (): void => {
+      void callBotRpc<{ maxHops: number; hopCount: number; tripped: boolean }>(
+        group,
+        'squad.handoff.status',
+        { groupId: group.id }
+      )
+        .then((res) => {
+          if (!cancelled && res && typeof res.hopCount === 'number') {
+            setBreakerStatus(res)
+          }
+        })
+        .catch(() => {})
+    }
+    loadBreakerStatus()
+    const timer = window.setInterval(loadBreakerStatus, 3000)
+    return () => {
+      cancelled = true
+      window.clearInterval(timer)
+    }
+  }, [group])
+  const hopPct = Math.min(
+    100,
+    Math.round((breakerStatus.hopCount / Math.max(1, breakerStatus.maxHops)) * 100)
+  )
+
   return (
     <BotGroupFacePicturesContext.Provider value={facePictures}>
       {merged.readers}
@@ -247,72 +279,105 @@ export function BotGroupItemsPanel({ group }: { group: BotGroup }): React.JSX.El
           named
         />
       ) : (
-        <div
-          data-bot-items-scroller=""
-          tabIndex={-1}
-          // The wider left padding is the sidebar's resize grab area, 4 px clear of every row.
-          className="@container scrollbar-sleek flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto pl-3.5 pr-2 py-3 outline-none"
-          {...gutterResize}
-        >
-          <BotGroupPanelHeader
-            group={group}
-            members={members}
-            needsYou={merged.needsYou}
-            working={merged.working}
-            next={merged.next}
-            now={clock}
-            filter={
-              members.length > 0 ? (
-                <BotItemsFilterButton
-                  items={merged.shown}
-                  filter={filter}
-                  onFilter={setFilter}
-                  group={{
-                    bots: members.map((bot) => ({
-                      bot,
-                      count: merged.openCounts.get(bot.id) ?? 0
-                    })),
-                    cleared,
-                    named: named || null
-                  }}
-                />
-              ) : null
-            }
-          />
-          <fieldset disabled={merged.offline} className="contents">
-            {/* A member's kept rows show while its refresh failed: say so above them, with Retry. */}
-            {merged.ready && merged.failedRetry ? (
-              <BotItemsReadFailed stale onRetry={merged.failedRetry} />
-            ) : null}
-            <BotItemsList
-              allClear={allClear ? renderBotGroupItemsAllClear(members) : null}
-              bot={{
-                foldKey: `group:${group.id}`,
-                botOf: merged.botOf,
-                seenOf: merged.seenOf,
-                needBot: merged.needBot,
-                placeOf,
-                placed
-              }}
-              groups={merged.list.groups}
-              seenEventId=""
-              closedTotal={merged.list.closedTotal}
-              onMoreClosed={merged.list.loadMoreClosed}
-              staleDays={null}
+        <div className="flex min-h-0 flex-1 flex-col">
+          <div
+            data-bot-items-scroller=""
+            tabIndex={-1}
+            // The wider left padding is the sidebar's resize grab area, 4 px clear of every row.
+            className="@container scrollbar-sleek flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto pl-3.5 pr-2 py-3 outline-none"
+            {...gutterResize}
+          >
+            <BotGroupPanelHeader
+              group={group}
+              members={members}
+              needsYou={merged.needsYou}
+              working={merged.working}
+              next={merged.next}
               now={clock}
-              focusUid={returnTo}
-              onOpen={(item) => openItem(item.uid)}
-              asks={{
-                needs: merged.needs,
-                stoppedForSignIn: merged.stoppedForSignIn,
-                itemOf: merged.itemOf
-              }}
-              offline={merged.offline}
-              focusFallback={scroll}
-              scroller={scroll}
+              filter={
+                members.length > 0 ? (
+                  <BotItemsFilterButton
+                    items={merged.shown}
+                    filter={filter}
+                    onFilter={setFilter}
+                    group={{
+                      bots: members.map((bot) => ({
+                        bot,
+                        count: merged.openCounts.get(bot.id) ?? 0
+                      })),
+                      cleared,
+                      named: named || null
+                    }}
+                  />
+                ) : null
+              }
             />
-            {note()}
-          </fieldset>
+            <fieldset disabled={merged.offline} className="contents">
+              {/* A member's kept rows show while its refresh failed: say so above them, with Retry. */}
+              {merged.ready && merged.failedRetry ? (
+                <BotItemsReadFailed stale onRetry={merged.failedRetry} />
+              ) : null}
+              <BotItemsList
+                allClear={allClear ? renderBotGroupItemsAllClear(members) : null}
+                bot={{
+                  foldKey: `group:${group.id}`,
+                  botOf: merged.botOf,
+                  seenOf: merged.seenOf,
+                  needBot: merged.needBot,
+                  placeOf,
+                  placed
+                }}
+                groups={merged.list.groups}
+                seenEventId=""
+                closedTotal={merged.list.closedTotal}
+                onMoreClosed={merged.list.loadMoreClosed}
+                staleDays={null}
+                now={clock}
+                focusUid={returnTo}
+                onOpen={(item) => openItem(item.uid)}
+                asks={{
+                  needs: merged.needs,
+                  stoppedForSignIn: merged.stoppedForSignIn,
+                  itemOf: merged.itemOf
+                }}
+                offline={merged.offline}
+                focusFallback={scroll}
+                scroller={scroll}
+              />
+              {note()}
+            </fieldset>
+          </div>
+
+          <div className="shrink-0 border-t border-border bg-worktree-sidebar/60 px-3.5 py-3 space-y-2">
+            <div className="flex items-center justify-between text-[11px]">
+              <span className="text-muted-foreground">本群小队</span>
+              <span className="font-mono text-foreground">
+                {members.length} 名成员 · {merged.working > 0 ? `${merged.working} 运行中` : '待命'}
+              </span>
+            </div>
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="text-muted-foreground">交接熔断</span>
+                <span
+                  className={
+                    breakerStatus.tripped
+                      ? 'font-mono font-medium text-destructive'
+                      : 'font-mono font-medium text-primary'
+                  }
+                >
+                  {breakerStatus.hopCount} / {breakerStatus.maxHops} 跳
+                </span>
+              </div>
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
+                <div
+                  className={`h-full rounded-full transition-all duration-300 ${
+                    breakerStatus.tripped ? 'bg-destructive' : 'bg-primary'
+                  }`}
+                  style={{ width: `${hopPct}%` }}
+                />
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </BotGroupFacePicturesContext.Provider>

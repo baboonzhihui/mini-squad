@@ -1,5 +1,5 @@
 import React from 'react'
-import { BookOpen, CalendarClock, EyeOff, Files, Search, Smartphone } from 'lucide-react'
+import { BookOpen, CalendarClock, EyeOff, Files, Search, Smartphone, Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '@/store/index'
 import { cn } from '@/lib/class-names'
@@ -69,9 +69,11 @@ const SidebarNav = React.memo(function SidebarNav() {
   const openMobilePage = useAppStore((s) => s.openMobilePage)
   const openArtifactsPage = useAppStore((s) => s.openArtifactsPage)
   const openSkillsPage = useAppStore((s) => s.openSkillsPage)
+  const openSquadManagerPage = useAppStore((s) => s.openSquadManagerPage)
   const openModal = useAppStore((s) => s.openModal)
   const updateSettings = useAppStore((s) => s.updateSettings)
   const activeView = useAppStore((s) => s.activeView)
+  const squadManagerActive = activeView === 'squad-manager'
   const showAgentDashboardButton = useAppStore((s) => shouldShowAgentDashboardButton(s.settings))
   const showAutomationsButton = useAppStore((s) => shouldShowAutomationsButton(s.settings))
   const showMobileButton = useAppStore((s) => shouldShowMobileButton(s.settings))
@@ -262,7 +264,7 @@ const SidebarNav = React.memo(function SidebarNav() {
                   strokeWidth={mobileActive ? 2.25 : 1.75}
                 />
                 <span className="min-w-0 flex-1 truncate">
-                  {t('auto.components.sidebar.SidebarNav.1b5c41caee', 'Orca Mobile')}
+                  {t('auto.components.sidebar.SidebarNav.1b5c41caee', 'mini-squad 手机端')}
                 </span>
                 {mobileOnboardingBadge.visible ? (
                   <span className="shrink-0 rounded-full bg-primary px-1.5 py-px text-[10px] font-semibold text-primary-foreground">
@@ -270,39 +272,67 @@ const SidebarNav = React.memo(function SidebarNav() {
                   </span>
                 ) : null}
               </button>
-              {mobileOnboardingBadge.hasPairedDevice ? (
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-xs"
-                      className={cn(
-                        'mr-1 text-worktree-sidebar-foreground/55 hover:bg-worktree-sidebar-foreground/10 hover:text-worktree-sidebar-foreground',
-                        mobileActive &&
-                          'text-worktree-sidebar-accent-foreground/70 hover:text-worktree-sidebar-accent-foreground'
-                      )}
-                      onClick={(event) => {
-                        event.stopPropagation()
-                        hideMobileButton()
-                      }}
-                      aria-label={t(
-                        'auto.components.sidebar.SidebarNav.d599269755',
-                        'Hide from sidebar'
-                      )}
-                    >
-                      <EyeOff className="size-3.5" />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent side="top" sideOffset={4}>
-                    {t('auto.components.sidebar.SidebarNav.d599269755', 'Hide from sidebar')}
-                  </TooltipContent>
-                </Tooltip>
-              ) : null}
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-xs"
+                    className={cn(
+                      'mr-1 text-worktree-sidebar-foreground/55 hover:bg-worktree-sidebar-foreground/10 hover:text-worktree-sidebar-foreground',
+                      mobileActive &&
+                        'text-worktree-sidebar-accent-foreground/70 hover:text-worktree-sidebar-accent-foreground'
+                    )}
+                    onClick={(event) => {
+                      event.stopPropagation()
+                      hideMobileButton()
+                    }}
+                    aria-label={t(
+                      'auto.components.sidebar.SidebarNav.d599269755',
+                      'Hide from sidebar'
+                    )}
+                  >
+                    <EyeOff className="size-3.5" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="top" sideOffset={4}>
+                  {t('auto.components.sidebar.SidebarNav.d599269755', 'Hide from sidebar')}
+                </TooltipContent>
+              </Tooltip>
             </div>
           </ContextMenuTrigger>
           <HideSidebarMenu onHide={hideMobileButton} />
         </ContextMenu>
+      ) : null}
+      {!appRailVisible ? (
+        <div className="pt-1.5 mt-1 border-t border-worktree-sidebar-border">
+          <button
+            type="button"
+            onClick={() => {
+              if (!botsEnabled) {
+                void updateSettings({ botsEnabled: true })
+              }
+              openSquadManagerPage()
+            }}
+            aria-current={squadManagerActive ? 'page' : undefined}
+            className={cn(
+              'flex w-full items-center justify-between rounded-xl border px-2 py-1.5 text-left text-[13px] font-medium tracking-tight transition-colors',
+              squadManagerActive
+                ? 'border-primary/35 bg-primary/12 text-primary'
+                : 'border-transparent text-worktree-sidebar-foreground/80 hover:bg-worktree-sidebar-foreground/8'
+            )}
+          >
+            <span className="flex min-w-0 items-center gap-2">
+              <span className="flex size-5 shrink-0 items-center justify-center rounded-md bg-primary/15 text-primary">
+                <Users className="size-3.5" />
+              </span>
+              <span className="truncate">管理员</span>
+            </span>
+            <span className="shrink-0 rounded-md bg-primary/15 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+              建队
+            </span>
+          </button>
+        </div>
       ) : null}
     </div>
   )

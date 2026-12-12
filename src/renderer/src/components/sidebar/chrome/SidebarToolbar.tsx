@@ -36,14 +36,25 @@ const SidebarToolbar = React.memo(function SidebarToolbar({
   }
   return (
     <div className="mt-auto shrink-0">
-      <div className="flex items-center justify-between border-t border-worktree-sidebar-border px-2 py-1.5">
+      <div className="flex items-center justify-between gap-2 border-t border-worktree-sidebar-border px-2.5 py-2">
         <div className="flex min-w-0 items-center gap-1">
           <SidebarSettingsHelpMenu />
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1.5">
           <ScrollToCurrentWorkspaceToolbarButton />
           {/* Unmounted for new profiles, so its one-time "moved" hint never runs either. */}
           {workspaceBoardAvailable ? <WorkspaceBoardToolbarButton {...boardProps} /> : null}
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span className="inline-flex items-center gap-1.5 rounded-lg border border-worktree-sidebar-border bg-secondary/60 px-2 py-0.5 font-mono text-[10px] text-muted-foreground select-none">
+                <span className="size-1.5 rounded-full bg-ai-action-accent" />
+                v0.1
+              </span>
+            </TooltipTrigger>
+            <TooltipContent side="top" sideOffset={4}>
+              纯本地运行 · 零遥测
+            </TooltipContent>
+          </Tooltip>
         </div>
       </div>
     </div>

@@ -13,7 +13,7 @@ import {
   LOCAL_EXECUTION_HOST_ID
 } from '../../../../shared/execution-host/execution-host'
 
-type GroupFileContext = {
+export type GroupFileContext = {
   fileLinkContext: NativeChatFileLinkContext
   runtimeContext: RuntimeFileOperationArgs
   existence: ReturnType<typeof createNativeChatFileLinkExistence>

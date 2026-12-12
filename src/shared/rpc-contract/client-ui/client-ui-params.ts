@@ -56,8 +56,7 @@ export const RightSidebarTabParam = lazyZodSchema(() =>
   z.custom<StaticRightSidebarTab | `plugin:${string}`>(
     (value) =>
       typeof value === 'string' &&
-      (STATIC_RIGHT_SIDEBAR_TABS.includes(value as StaticRightSidebarTab) ||
-        isPluginPanelTabKey(value)),
+      (STATIC_RIGHT_SIDEBAR_TABS.some((tab) => tab === value) || isPluginPanelTabKey(value)),
     { message: 'Unknown right sidebar tab' }
   )
 )
@@ -116,7 +115,8 @@ export const TopLevelViewSchema = lazyZodSchema(() =>
       // Bot templates was a view before it became a dialog; an older peer can still send it.
       'botTemplates',
       'artifacts',
-      'mobile'
+      'mobile',
+      'squad-manager'
     ])
     .transform((view) => (view === 'botTemplates' ? 'terminal' : view))
 )
