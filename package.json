@@ -1,9 +1,9 @@
 {
   "name": "mini-squad",
-  "version": "1.4.214",
-  "description": "Squad desktop app for parallel agentic development with local CLI engines",
+  "version": "0.1.0",
+  "description": "Local multi-agent squad IDE",
   "homepage": "https://github.com/baboonzhihui/mini-squad",
-  "author": "mini-squad",
+  "author": "baboonzhihui",
   "bin": {
     "orca": "./out/cli/index.js",
     "orca-dev": "./config/scripts/development/launch/orca-dev.mjs"
