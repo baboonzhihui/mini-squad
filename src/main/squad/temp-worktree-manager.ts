@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process'
-import { mkdirSync, rmSync } from 'node:fs'
+import { mkdir, rm } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { promisify } from 'node:util'
 import { sharedRepoWriteLockQueue, type RepoWriteLockQueue } from './write-lock-queue'
@@ -21,11 +21,13 @@ export type MergeAndCleanupResult =
   | { merged: false; conflict: true; message: string; worktreePath: string; tempBranch: string }
 
 function sanitizeSegment(value: string): string {
-  return value
-    .toLowerCase()
-    .replace(/[^a-z0-9._-]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 48) || 'task'
+  return (
+    value
+      .toLowerCase()
+      .replace(/[^a-z0-9._-]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 48) || 'task'
+  )
 }
 
 async function git(cwd: string, args: string[]): Promise<string> {
@@ -59,7 +61,7 @@ export class TempWorktreeManager {
     const worktreesRoot = join(repoPath, '.squad', 'worktrees')
     const worktreePath = join(worktreesRoot, slug)
 
-    mkdirSync(worktreesRoot, { recursive: true })
+    await mkdir(worktreesRoot, { recursive: true })
     await git(repoPath, ['worktree', 'add', '-b', tempBranch, worktreePath, targetBranch])
 
     return {
@@ -115,9 +117,11 @@ export class TempWorktreeManager {
 
   /** 强制清理临时 worktree 目录及临时分支（用于取消、失败或合并后收尾）。 */
   async cleanup(handle: TempWorktreeHandle): Promise<void> {
-    await git(handle.repoPath, ['worktree', 'remove', '--force', handle.worktreePath]).catch(() => {
-      rmSync(handle.worktreePath, { recursive: true, force: true })
-    })
+    await git(handle.repoPath, ['worktree', 'remove', '--force', handle.worktreePath]).catch(
+      async () => {
+        await rm(handle.worktreePath, { recursive: true, force: true })
+      }
+    )
     await git(handle.repoPath, ['worktree', 'prune']).catch(() => {})
     await git(handle.repoPath, ['branch', '-D', handle.tempBranch]).catch(() => {})
   }

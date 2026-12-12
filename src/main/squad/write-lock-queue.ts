@@ -26,7 +26,7 @@ type RepoLockState = {
   activeWriter: WriteLockHolder | null
   activeReaders: number
   writerQueue: PendingWriter[]
-  readerWaiters: Array<() => void>
+  readerWaiters: (() => void)[]
 }
 
 /**
@@ -184,8 +184,12 @@ export class RepoWriteLockQueue {
       nextWriter.grant()
       return
     }
-    if (state.activeWriter === null && state.writerQueue.length === 0 && state.readerWaiters.length > 0) {
-      const waiters = state.readerWaiters.splice(0, state.readerWaiters.length)
+    if (
+      state.activeWriter === null &&
+      state.writerQueue.length === 0 &&
+      state.readerWaiters.length > 0
+    ) {
+      const waiters = state.readerWaiters.splice(0)
       for (const wake of waiters) {
         wake()
       }

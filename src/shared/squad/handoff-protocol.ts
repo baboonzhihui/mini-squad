@@ -1,4 +1,5 @@
 import * as z from 'zod'
+import { lazyZodSchema } from '../schema/lazy-zod-schema'
 
 /**
  * 迷你特战队（Squad）6 字段结构化定向交接协议 + 防死循环熔断器。
@@ -15,20 +16,22 @@ export const SQUAD_HANDOFF_FIELDS = [
 
 export type SquadHandoffField = (typeof SQUAD_HANDOFF_FIELDS)[number]
 
-export const SquadHandoffPayloadSchema = z.object({
-  /** 本次交接的单一明确目标 */
-  goal: z.string().trim().min(1),
-  /** 上一棒已完成的关键进展与结论 */
-  completed: z.string().trim().min(1),
-  /** 已修改或强相关的文件路径列表（无代码改动可填 ["无"]） */
-  changedFiles: z.array(z.string().trim().min(1)).min(1),
-  /** 明确要求下一棒执行的具体动作 */
-  nextAction: z.string().trim().min(1),
-  /** 不可违背的边界、技术约束或禁止触碰的模块 */
-  constraints: z.string().trim().min(1),
-  /** 可验证的完成标准（测试命令、行为预期等） */
-  acceptanceCriteria: z.string().trim().min(1)
-})
+export const SquadHandoffPayloadSchema = lazyZodSchema(() =>
+  z.object({
+    /** 本次交接的单一明确目标 */
+    goal: z.string().trim().min(1),
+    /** 上一棒已完成的关键进展与结论 */
+    completed: z.string().trim().min(1),
+    /** 已修改或强相关的文件路径列表（无代码改动可填 ["无"]） */
+    changedFiles: z.array(z.string().trim().min(1)).min(1),
+    /** 明确要求下一棒执行的具体动作 */
+    nextAction: z.string().trim().min(1),
+    /** 不可违背的边界、技术约束或禁止触碰的模块 */
+    constraints: z.string().trim().min(1),
+    /** 可验证的完成标准（测试命令、行为预期等） */
+    acceptanceCriteria: z.string().trim().min(1)
+  })
+)
 
 export type SquadHandoffPayload = z.infer<typeof SquadHandoffPayloadSchema>
 
@@ -36,7 +39,7 @@ export type SquadHandoffValidationResult =
   | { ok: true; payload: SquadHandoffPayload }
   | { ok: false; missingFields: SquadHandoffField[] }
 
-const FIELD_LABEL_MAP: ReadonlyArray<{ field: SquadHandoffField; labels: readonly string[] }> = [
+const FIELD_LABEL_MAP: readonly { field: SquadHandoffField; labels: readonly string[] }[] = [
   { field: 'goal', labels: ['目标', 'goal'] },
   { field: 'completed', labels: ['已完成', 'completed'] },
   { field: 'changedFiles', labels: ['变更文件', 'changedFiles', 'changed_files', '涉及文件'] },
@@ -74,19 +77,22 @@ export function parseSquadHandoffFromText(text: string): SquadHandoffValidationR
         const match = cleaned.match(pattern)
         if (match?.[1]) {
           const value = match[1].trim()
-          if (field === 'changedFiles') {
-            extracted[field] = value
-              .split(/[,，、;；]/)
-              .map((entry) => entry.trim().replace(/^`|`$/g, ''))
-              .filter(Boolean)
-          } else {
-            extracted[field] = value
-          }
+          extracted[field] =
+            field === 'changedFiles'
+              ? value
+                  .split(/[,，、;；]/)
+                  .map((entry) => entry.trim().replace(/^`|`$/g, ''))
+                  .filter(Boolean)
+              : value
         }
       }
     }
   }
   return validateSquadHandoff(extracted)
+}
+
+function findSquadHandoffField(key: PropertyKey | undefined): SquadHandoffField | undefined {
+  return SQUAD_HANDOFF_FIELDS.find((field) => field === key)
 }
 
 export function validateSquadHandoff(candidate: unknown): SquadHandoffValidationResult {
@@ -96,9 +102,9 @@ export function validateSquadHandoff(candidate: unknown): SquadHandoffValidation
   }
   const missing = new Set<SquadHandoffField>()
   for (const issue of parsed.error.issues) {
-    const key = issue.path[0]
-    if (typeof key === 'string' && (SQUAD_HANDOFF_FIELDS as readonly string[]).includes(key)) {
-      missing.add(key as SquadHandoffField)
+    const field = findSquadHandoffField(issue.path[0])
+    if (field !== undefined) {
+      missing.add(field)
     }
   }
   return {
@@ -208,5 +214,22 @@ export class HandoffCircuitBreaker {
 
   getHopCount(groupId: string, rootRequestId: string): number {
     return this.chains.get(this.key(groupId, rootRequestId))?.hops ?? 0
+  }
+
+  getGroupStatus(groupId: string): { maxHops: number; hopCount: number; tripped: boolean } {
+    const prefix = `${groupId}::`
+    let hopCount = 0
+    let tripped = false
+    for (const [chainKey, chainState] of this.chains.entries()) {
+      if (chainKey.startsWith(prefix)) {
+        if (chainState.hops > hopCount) {
+          hopCount = chainState.hops
+        }
+        if (chainState.tripped) {
+          tripped = true
+        }
+      }
+    }
+    return { maxHops: this.maxHops, hopCount, tripped }
   }
 }
