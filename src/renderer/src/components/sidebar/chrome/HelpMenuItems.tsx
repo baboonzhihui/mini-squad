@@ -16,7 +16,6 @@ import { DiscordIcon } from '../../icons/DiscordIcon'
 import { useAppStore } from '@/store/index'
 import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 import { showOnboardingFromRenderer } from '../../onboarding/show-onboarding-event'
-import { SetupGuideProgressRing } from '../../setup-guide/SetupGuideProgressRing'
 import { useTranslate } from '@/i18n/use-translate'
 import {
   getUpdateCheckClickOptions,
@@ -65,8 +64,7 @@ function ExternalMenuItem({
 
 /** Help's Milestones row (opens the setup guide). `badge` shows done/total as text (the rail's account menu). */
 export function MilestonesMenuItemContent({
-  milestones,
-  progress = 'ring'
+  milestones
 }: {
   milestones: SetupMilestones
   progress?: 'ring' | 'badge'
@@ -85,18 +83,9 @@ export function MilestonesMenuItemContent({
         className="size-3.5 object-contain invert opacity-55 dark:invert-0"
       />
       {t('auto.components.sidebar.SidebarSettingsHelpMenu.f8a2c91d4e', 'Milestones')}
-      {progress === 'badge' ? (
-        <span className="ml-auto rounded-full bg-muted px-1.5 text-[10px] leading-4 text-muted-foreground tabular-nums">
-          {milestones.done}/{milestones.total}
-        </span>
-      ) : (
-        <SetupGuideProgressRing
-          done={milestones.done}
-          total={milestones.total}
-          sizeClassName="size-4"
-          className="ml-auto"
-        />
-      )}
+      <span className="ml-auto rounded-full bg-muted px-1.5 text-[10px] leading-4 text-muted-foreground tabular-nums">
+        {milestones.done}/{milestones.total}
+      </span>
     </DropdownMenuItem>
   )
 }

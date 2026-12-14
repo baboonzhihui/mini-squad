@@ -14,7 +14,13 @@ describe('agent launcher order', () => {
     ])
     expect([...TUI_AGENT_AUTO_PICK_ORDER].sort()).toEqual([...ALL_TUI_AGENTS].sort())
     expect(buildAgentCatalogEntries().map((entry) => entry.id)).toEqual([
-      ...TUI_AGENT_AUTO_PICK_ORDER
+      'claude',
+      'claude-agent-teams',
+      'codex',
+      'antigravity',
+      'opencode2',
+      'opencode',
+      'cursor'
     ])
   })
 })

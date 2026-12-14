@@ -44,19 +44,24 @@ describe('existing-profile default cohorts', () => {
     rmSync(testState.dir, { recursive: true, force: true })
   })
 
-  const legacyProfile = (settings: Record<string, unknown>) => ({
+  const legacyProfile = (settings: Record<string, unknown>, ui: Record<string, unknown> = {}) => ({
     schemaVersion: 1,
     repos: [],
     worktreeMeta: {},
     settings,
-    ui: {},
+    ui,
     githubCache: { pr: {}, issue: {} },
     workspaceSession: {}
   })
 
-  it('starts App rail and Activity Center on and the sidebar Mobile item off for a new profile, and keeps turning them off across restart', async () => {
+  it('starts App rail and Activity Center off and the sidebar Mobile item shown for a new profile, and keeps manual overrides across restart', async () => {
     const store = createStore()
     expect(store.getSettings()).toMatchObject({
+      experimentalAppRail: false,
+      experimentalActivityCenter: false,
+      showMobileButton: true
+    })
+    store.updateSettings({
       experimentalAppRail: true,
       experimentalActivityCenter: true,
       showMobileButton: false
@@ -90,19 +95,19 @@ describe('existing-profile default cohorts', () => {
     })
   })
 
-  it('starts App rail and Activity Center on for a profile created before its first load, through that load', async () => {
+  it('starts App rail and Activity Center off for a profile created before its first load, through that load', async () => {
     installFakeAppEnvironment({ getPath: () => testState.dir })
     initializeNewOrcaProfileState('persistence-test', undefined, testState.dir)
     const createdFile = getOrcaProfileDataFile('persistence-test', testState.dir)
     expect(readPersistedState(createdFile).settings).toMatchObject({
-      experimentalAppRail: true,
-      experimentalActivityCenter: true
+      experimentalAppRail: false,
+      experimentalActivityCenter: false
     })
     for (let run = 0; run < 2; run++) {
       const store = createSqliteTestStore(Store, { dataFile: createdFile })
       expect(store.getSettings()).toMatchObject({
-        experimentalAppRail: true,
-        experimentalActivityCenter: true
+        experimentalAppRail: false,
+        experimentalActivityCenter: false
       })
       await store.flushAsync()
       await closeTestStores()
@@ -138,14 +143,15 @@ describe('existing-profile default cohorts', () => {
     expect(store.getSettings().experimentalActivityCenter).toBe(false)
   })
 
-  it('keeps App rail and Activity Center off for an existing profile without a choice, keeps saved choices, and starts telemetry-only secondary profiles on', async () => {
+  it('migrates legacy App rail and Activity Center choices off once, then keeps subsequent saved choices', async () => {
     const railAndActivity = (store: Store) => {
       const { experimentalAppRail, experimentalActivityCenter } = store.getSettings()
       return [experimentalAppRail, experimentalActivityCenter]
     }
-    writeDataFile(legacyProfile({ theme: 'dark' }))
+    writeDataFile(legacyProfile({ experimentalAppRail: true, experimentalActivityCenter: true }))
     const existing = createStore()
     expect(railAndActivity(existing)).toEqual([false, false])
+    expect(existing.getUI()).toMatchObject({ statusBarVisible: false, _squadShellV1Migrated: true })
     await existing.flushAsync()
     await closeTestStores()
     expect(readPersistedState().settings).toMatchObject({
@@ -155,20 +161,30 @@ describe('existing-profile default cohorts', () => {
     expect(railAndActivity(createStore())).toEqual([false, false])
     await closeTestStores()
 
-    writeDataFile(legacyProfile({ experimentalAppRail: false }))
+    writeDataFile(legacyProfile({ experimentalAppRail: false }, { _squadShellV1Migrated: true }))
     expect(railAndActivity(createStore())).toEqual([false, false])
     await closeTestStores()
 
-    // Rail opted in before Activity Center existed: Activity Center stays off.
-    writeDataFile(legacyProfile({ experimentalAppRail: true }))
+    // Rail opted in after Squad shell migration: kept, and Activity Center stays off unless opted in.
+    writeDataFile(legacyProfile({ experimentalAppRail: true }, { _squadShellV1Migrated: true }))
     expect(railAndActivity(createStore())).toEqual([true, false])
     await closeTestStores()
 
-    writeDataFile(legacyProfile({ experimentalAppRail: true, experimentalActivityCenter: true }))
+    writeDataFile(
+      legacyProfile(
+        { experimentalAppRail: true, experimentalActivityCenter: true },
+        { _squadShellV1Migrated: true }
+      )
+    )
     expect(railAndActivity(createStore())).toEqual([true, true])
     await closeTestStores()
 
-    writeDataFile(legacyProfile({ experimentalAppRail: false, experimentalActivityCenter: false }))
+    writeDataFile(
+      legacyProfile(
+        { experimentalAppRail: false, experimentalActivityCenter: false },
+        { _squadShellV1Migrated: true }
+      )
+    )
     expect(railAndActivity(createStore())).toEqual([false, false])
     await closeTestStores()
 
@@ -181,11 +197,11 @@ describe('existing-profile default cohorts', () => {
         }
       }
     })
-    expect(railAndActivity(createStore())).toEqual([true, true])
+    expect(railAndActivity(createStore())).toEqual([false, false])
   })
 
-  it('keeps the sidebar Mobile item shown for an existing profile without a choice and keeps a saved choice', async () => {
-    writeDataFile(legacyProfile({ theme: 'dark' }))
+  it('shows the sidebar Mobile item during one-shot Squad shell migration, then keeps subsequent saved choices', async () => {
+    writeDataFile(legacyProfile({ showMobileButton: false }))
     const existing = createStore()
     expect(existing.getSettings().showMobileButton).toBe(true)
     await existing.flushAsync()
@@ -194,7 +210,7 @@ describe('existing-profile default cohorts', () => {
     expect(createStore().getSettings().showMobileButton).toBe(true)
     await closeTestStores()
 
-    writeDataFile(legacyProfile({ showMobileButton: false }))
+    writeDataFile(legacyProfile({ showMobileButton: false }, { _squadShellV1Migrated: true }))
     expect(createStore().getSettings().showMobileButton).toBe(false)
     await closeTestStores()
 
@@ -211,7 +227,7 @@ describe('existing-profile default cohorts', () => {
         }
       }
     })
-    expect(createStore().getSettings().showMobileButton).toBe(false)
+    expect(createStore().getSettings().showMobileButton).toBe(true)
   })
 
   it('marks the Agent Dashboard as enabled before only for profiles that turned it on', async () => {
@@ -777,19 +793,19 @@ describe('existing-profile default cohorts', () => {
     })
   })
 
-  it('starts App rail and Activity Center on for a never-loaded profile first written offline', () => {
+  it('starts App rail and Activity Center off for a never-loaded profile first written offline', () => {
     updateAgentHookSettingsFromProfileState(offlineLocation(), false)
     expect(readPersistedState().settings).toMatchObject({
-      experimentalAppRail: true,
-      experimentalActivityCenter: true
+      experimentalAppRail: false,
+      experimentalActivityCenter: false
     })
     expect(createStore().getSettings()).toMatchObject({
-      experimentalAppRail: true,
-      experimentalActivityCenter: true
+      experimentalAppRail: false,
+      experimentalActivityCenter: false
     })
   })
 
-  it('keeps the sidebar Mobile item hidden for a telemetry-only profile written offline before its first load', () => {
+  it('keeps the sidebar Mobile item shown for a telemetry-only profile written offline before its first load', () => {
     writeDataFile({
       settings: {
         telemetry: { optedIn: true, existedBeforeTelemetryRelease: true, installId: 'install-1' }
@@ -803,8 +819,8 @@ describe('existing-profile default cohorts', () => {
       },
       true
     )
-    expect(readPersistedState().settings.showMobileButton).toBe(false)
-    expect(createStore().getSettings().showMobileButton).toBe(false)
+    expect(readPersistedState().settings.showMobileButton).toBe(true)
+    expect(createStore().getSettings().showMobileButton).toBe(true)
   })
 
   it('gates the large chat history tip to existing profiles whose deletion switch is off', async () => {

@@ -2,13 +2,9 @@ import {
   throwIfAiVaultScanCancelled,
   waitForAiVaultScan
 } from '../scan-lifecycle/ai-vault-scan-cancellation'
-import { parseQoderSessionFile } from '../scanners/qoder/session-scanner-qoder-parser'
-import { parseCodebuddySessionFile } from '../scanners/codebuddy/session-scanner-codebuddy-parser'
 import type { AiVaultSession } from '../../../shared/ai-vault/contracts/ai-vault-types'
 import { parseDevinSessionFile } from '../scanners/devin/session-scanner-devin-parser'
 import { parseAntigravitySessionFile } from '../scanners/antigravity/session-scanner-antigravity-parser'
-import { parseDroidSessionFile } from '../scanners/droid/session-scanner-droid-parser'
-import { parseClineSessionFile } from '../scanners/cline/session-scanner-cline-parser'
 import { parseGrokSessionFile } from '../scanners/grok/session-scanner-grok-parser'
 import { parseGrokAgentHostSessionFile } from '../scanners/grok/session-scanner-grok-agent-host-parser'
 import { grokAgentHostMetadataPath } from '../scanners/grok/session-scanner-grok-agent-host-paths'
@@ -17,23 +13,13 @@ import {
   parseRovoSessionFile
 } from '../scanners/session-scanner-graph-parsers'
 import { parseKimiSessionFile } from '../scanners/kimi/session-scanner-kimi-parser'
-import { parseMuseSessionFile } from '../scanners/muse/session-scanner-muse-parser'
 import { splitOpenCodeSqliteCandidate } from '../../../shared/agent-session/lifecycle/provider-handles/opencode-sqlite-session-path'
-import { parseJcodeSessionFile } from '../scanners/jcode/session-scanner-jcode-parser'
-import { parseKiroSessionFile } from '../scanners/kiro/session-scanner-kiro-parser'
-import { parseDshSessionFile } from '../scanners/dsh/session-scanner-dsh-parser'
-import {
-  isKiroV3SessionManifestPath,
-  parseKiroV3SessionFile
-} from '../scanners/kiro/session-scanner-kiro-v3-parser'
 import {
   captureForHost,
   parseForHost
 } from '../scanners/opencode/reader-transport/session-scanner-opencode-sqlite-worker-spawn'
 import { parseClaudeSessionFile } from '../scanners/claude/session-scanner-primary-parsers'
-import { parseGeminiSessionFile } from '../scanners/gemini/session-scanner-gemini-parsers'
 import { parseCodexSessionFile } from '../scanners/codex/session-scanner-codex-parser'
-import { parseCopilotSessionFile } from '../scanners/copilot/session-scanner-copilot-parser'
 import { parseCursorSessionFile } from '../scanners/cursor/session-scanner-cursor-parser'
 import { parseCursorAcpSessionFile } from '../scanners/cursor/session-scanner-cursor-acp-sessions'
 import { isCursorAcpSessionStorePath } from '../../../shared/ai-vault/session-display/cursor-acp-session-path'
@@ -92,10 +78,6 @@ export async function parseAgentSessionFile(
     })
   }
   switch (candidate.agent) {
-    case 'qoder':
-      return parseQoderSessionFile(candidate.file, platform, messages)
-    case 'codebuddy':
-      return parseCodebuddySessionFile(candidate.file, platform, messages)
     case 'claude':
       return parseClaudeSessionFile(candidate.file, platform, messages)
     case 'codex':
@@ -106,8 +88,6 @@ export async function parseAgentSessionFile(
         undefined,
         messages
       )
-    case 'gemini':
-      return parseGeminiSessionFile(candidate.file, platform, messages, signal)
     case 'antigravity':
       return parseAntigravitySessionFile(
         candidate.file,
@@ -116,8 +96,6 @@ export async function parseAgentSessionFile(
         signal,
         onSkippedRecords
       )
-    case 'copilot':
-      return parseCopilotSessionFile(candidate.file, platform, messages)
     case 'cursor':
       return isCursorAcpSessionStorePath(candidate.file.path)
         ? parseCursorAcpSessionFile(candidate.file, platform, signal)
@@ -163,10 +141,6 @@ export async function parseAgentSessionFile(
       return parseMessageGraphSessionFile('omp', candidate.file, platform, messages)
     case 'prime-agent':
       return parseMessageGraphSessionFile('prime-agent', candidate.file, platform, messages)
-    case 'droid':
-      return parseDroidSessionFile(candidate.file, platform, messages)
-    case 'cline':
-      return parseClineSessionFile(candidate.file, platform, messages, signal)
     case 'devin': {
       const sqliteCandidate = splitOpenCodeSqliteCandidate(candidate.file.path, 'devin')
       return sqliteCandidate
@@ -175,15 +149,16 @@ export async function parseAgentSessionFile(
     }
     case 'kimi':
       return parseKimiSessionFile(candidate.file, platform, messages, signal)
+    case 'qoder':
+    case 'codebuddy':
+    case 'gemini':
+    case 'copilot':
+    case 'droid':
+    case 'cline':
     case 'muse':
-      return parseMuseSessionFile(candidate.file, platform, messages, signal)
     case 'jcode':
-      return parseJcodeSessionFile(candidate.file, platform, messages, signal)
     case 'kiro':
-      return isKiroV3SessionManifestPath(candidate.file.path)
-        ? parseKiroV3SessionFile(candidate.file, platform, messages, onSkippedRecords, signal)
-        : parseKiroSessionFile(candidate.file, platform, messages, onSkippedRecords, signal)
     case 'dsh':
-      return parseDshSessionFile(candidate.file, platform, messages, signal, onSkippedRecords)
+      return null
   }
 }

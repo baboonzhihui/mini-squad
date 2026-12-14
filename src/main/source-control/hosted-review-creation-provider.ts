@@ -121,19 +121,8 @@ export async function isProviderAuthenticated(
   executionHostId: ExecutionHostId,
   options: HostedReviewExecutionOptions = {}
 ): Promise<boolean> {
-  if (provider === 'azure-devops') {
-    return (
-      await import('../azure-devops/pull-request-creation')
-    ).isAzureDevOpsReviewCreationAuthenticated()
-  }
-  if (provider === 'gitea') {
-    return (await import('../gitea/pull-request-creation')).isGiteaReviewCreationAuthenticated()
-  }
-  if (provider === 'bitbucket') {
-    // Bitbucket authentication must not fall through to GitHub login requirements.
-    return (
-      await import('../bitbucket/pull-request-creation')
-    ).isBitbucketReviewCreationAuthenticated()
+  if (provider === 'azure-devops' || provider === 'gitea' || provider === 'bitbucket') {
+    return false
   }
   // Only CLI-backed providers need host-routed Git reads; their CLIs run here. Token-backed providers do not touch the repo.
   const connectionId = hostedReviewSshConnectionId(executionHostId)

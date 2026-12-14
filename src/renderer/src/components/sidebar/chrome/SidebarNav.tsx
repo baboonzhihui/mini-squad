@@ -5,11 +5,9 @@ import { useAppStore } from '@/store/index'
 import { cn } from '@/lib/class-names'
 import { useShortcutKeyComboDetails } from '@/lib/keyboard/useShortcutLabel'
 import { ShortcutKeyCombo } from '@/components/ui/ShortcutKeyCombo'
-import { useMobileSidebarOnboardingBadge } from './mobile-sidebar-onboarding-badge'
 import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { SetupGuideSidebarEntry } from '../../setup-guide/SetupGuideSidebarEntry'
 import { HideSidebarMenu, SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME } from './sidebar-nav-controls'
 import { useTranslate } from '@/i18n/use-translate'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
@@ -85,8 +83,6 @@ const SidebarNav = React.memo(function SidebarNav() {
   const mobileActive = activeView === 'mobile'
   const artifactsActive = activeView === 'artifacts'
   const skillsActive = activeView === 'skills'
-  // The badge's paired-device lookup runs only while the list shows the Mobile row.
-  const mobileOnboardingBadge = useMobileSidebarOnboardingBadge(showMobileButton && !appRailVisible)
   const hideAutomationsButton = React.useCallback(() => {
     void updateSettings({ showAutomationsButton: false })
   }, [updateSettings])
@@ -138,7 +134,6 @@ const SidebarNav = React.memo(function SidebarNav() {
           ))}
         </span>
       </button>
-      <SetupGuideSidebarEntry />
       {appRailVisible ? null : (
         <React.Suspense fallback={null}>
           <LazySidebarTaskNavButton />
@@ -249,10 +244,7 @@ const SidebarNav = React.memo(function SidebarNav() {
             >
               <button
                 type="button"
-                onClick={() => {
-                  mobileOnboardingBadge.dismiss()
-                  openMobilePage()
-                }}
+                onClick={openMobilePage}
                 aria-current={mobileActive ? 'page' : undefined}
                 className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-left"
               >
@@ -263,14 +255,7 @@ const SidebarNav = React.memo(function SidebarNav() {
                   )}
                   strokeWidth={mobileActive ? 2.25 : 1.75}
                 />
-                <span className="min-w-0 flex-1 truncate">
-                  {t('auto.components.sidebar.SidebarNav.1b5c41caee', 'mini-squad 手机端')}
-                </span>
-                {mobileOnboardingBadge.visible ? (
-                  <span className="shrink-0 rounded-full bg-primary px-1.5 py-px text-[10px] font-semibold text-primary-foreground">
-                    {t('auto.components.sidebar.SidebarNav.c86d83b5c3', 'New')}
-                  </span>
-                ) : null}
+                <span className="min-w-0 flex-1 truncate">mini-squad 手机端</span>
               </button>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -304,36 +289,34 @@ const SidebarNav = React.memo(function SidebarNav() {
           <HideSidebarMenu onHide={hideMobileButton} />
         </ContextMenu>
       ) : null}
-      {!appRailVisible ? (
-        <div className="pt-1.5 mt-1 border-t border-worktree-sidebar-border">
-          <button
-            type="button"
-            onClick={() => {
-              if (!botsEnabled) {
-                void updateSettings({ botsEnabled: true })
-              }
-              openSquadManagerPage()
-            }}
-            aria-current={squadManagerActive ? 'page' : undefined}
-            className={cn(
-              'flex w-full items-center justify-between rounded-xl border px-2 py-1.5 text-left text-[13px] font-medium tracking-tight transition-colors',
-              squadManagerActive
-                ? 'border-primary/35 bg-primary/12 text-primary'
-                : 'border-transparent text-worktree-sidebar-foreground/80 hover:bg-worktree-sidebar-foreground/8'
-            )}
-          >
-            <span className="flex min-w-0 items-center gap-2">
-              <span className="flex size-5 shrink-0 items-center justify-center rounded-md bg-primary/15 text-primary">
-                <Users className="size-3.5" />
-              </span>
-              <span className="truncate">管理员</span>
+      <div className="pt-1.5 mt-1 border-t border-worktree-sidebar-border">
+        <button
+          type="button"
+          onClick={() => {
+            if (!botsEnabled) {
+              void updateSettings({ botsEnabled: true })
+            }
+            openSquadManagerPage()
+          }}
+          aria-current={squadManagerActive ? 'page' : undefined}
+          className={cn(
+            'flex w-full items-center justify-between rounded-xl border px-2 py-1.5 text-left text-[13px] font-medium tracking-tight transition-colors',
+            squadManagerActive
+              ? 'border-primary/35 bg-primary/12 text-primary'
+              : 'border-transparent text-worktree-sidebar-foreground/80 hover:bg-worktree-sidebar-foreground/8'
+          )}
+        >
+          <span className="flex min-w-0 items-center gap-2">
+            <span className="flex size-5 shrink-0 items-center justify-center rounded-md bg-primary/15 text-primary">
+              <Users className="size-3.5" />
             </span>
-            <span className="shrink-0 rounded-md bg-primary/15 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
-              建队
-            </span>
-          </button>
-        </div>
-      ) : null}
+            <span className="truncate">管理员</span>
+          </span>
+          <span className="shrink-0 rounded-md bg-primary/15 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+            建队
+          </span>
+        </button>
+      </div>
     </div>
   )
 })

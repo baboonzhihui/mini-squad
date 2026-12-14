@@ -11,7 +11,6 @@ import {
 import { mapSettledWithConcurrency } from '../../../../../shared/concurrency/map-with-concurrency'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import { getRepoExecutionHostId } from '../../../../../shared/execution-host/execution-host'
-import type { GitLabDialogRepoSelector } from '../../gitlab-item-dialog/gitlab-item-dialog-types'
 import type { GitLabWorkItem, GitLabTodo } from '../../../../../shared/gitlab/gitlab-types'
 import { getTaskPageRepoSourceContext } from '../../../lib/work-items/task-repo-source-context'
 import { isGitLabIssueFilter, isGitLabMRFilter } from '../task-page-source-context'
@@ -29,7 +28,7 @@ export function gitLabListQueryKey(
   return JSON.stringify([view, filter, view === 'mrs' ? involvement : null, reposKey])
 }
 
-function gitLabTaskRepoSelector(repo: Repo): GitLabDialogRepoSelector {
+function gitLabTaskRepoSelector(repo: Repo) {
   return {
     repoPath: repo.path,
     repoId: repo.id,

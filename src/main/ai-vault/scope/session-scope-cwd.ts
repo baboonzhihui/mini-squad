@@ -12,7 +12,6 @@ import {
 } from '../../native-chat/transcript-streaming/transcript-zstd-decompression'
 import {
   CLAUDE_CWD_BUCKET_LAYOUT,
-  CODEBUDDY_CWD_BUCKET_LAYOUT,
   PI_CWD_BUCKET_LAYOUT,
   type CwdBucketLayout
 } from './session-cwd-bucket-layouts'
@@ -24,7 +23,6 @@ import type {
 import { asRecord } from '../parsing/session-record-fields'
 import { extractString } from '../../../shared/text/trimmed-string'
 import { parseJsonObject } from '../parsing/session-json-object'
-import { clineManifestCwd } from '../scanners/cline/session-scanner-cline-parser'
 import {
   cursorChatMetaUnavailable,
   readCursorChatMeta,
@@ -34,10 +32,7 @@ import { readCursorAcpSessionMeta } from '../scanners/cursor/session-scanner-cur
 import { isCursorAcpSessionStorePath } from '../../../shared/ai-vault/session-display/cursor-acp-session-path'
 import { rovoSessionCwd } from '../scanners/session-scanner-rovo-metadata'
 import { readGrokSessionScopeCwd } from '../scanners/grok/session-scanner-grok-agent-host-metadata'
-import { listedKiroMetadata } from '../scanners/kiro/session-scanner-kiro-parser'
-import { kiroV3ManifestCwd } from '../scanners/kiro/session-scanner-kiro-v3-parser'
 import { openCodeSessionCwd } from '../scanners/opencode/session-scanner-opencode-parser'
-import { geminiSessionContext } from '../scanners/gemini/session-scanner-gemini-parsers'
 
 type HeadRecord = Record<string, unknown>
 
@@ -129,35 +124,22 @@ const CURSOR: SessionScopeCwdSource = {
   }
 }
 
-/** JSONL sessions name their folder in Gemini's opening context; legacy documents record none. */
-const GEMINI: SessionScopeCwdSource = {
-  kind: 'read',
-  readCwd: async ({ file }, signal) => {
-    if (!file.path.endsWith('.jsonl')) {
-      return { cwd: null }
-    }
-    const cwdOf = (record: HeadRecord): unknown => geminiSessionContext(record)?.cwd
-    const cwd = await readTranscriptHeadCwd(file, { cwdOf }, signal)
-    return cwd === null ? null : { cwd }
-  }
-}
-
 export const AI_VAULT_SCOPE_CWD_SOURCES: Record<AiVaultAgent, SessionScopeCwdSource> = {
   claude: { kind: 'bucket', layout: CLAUDE_CWD_BUCKET_LAYOUT },
   pi: { kind: 'bucket', layout: PI_CWD_BUCKET_LAYOUT },
-  codebuddy: { kind: 'bucket', layout: CODEBUDDY_CWD_BUCKET_LAYOUT },
+  codebuddy: { kind: 'none' },
   // Codex base instructions can enlarge the first record beyond the default read chunk.
   codex: head(
     (record) => (record.type === 'session_meta' ? asRecord(record.payload)?.cwd : undefined),
     64 * 1024
   ),
-  qoder: head((record) => record.cwd),
+  qoder: { kind: 'none' },
   omp: SESSION_HEADER,
   'prime-agent': SESSION_HEADER,
   openclaw: SESSION_HEADER,
-  dsh: SESSION_HEADER,
-  droid: head((record) => (record.type === 'session_start' ? record.cwd : undefined)),
-  gemini: GEMINI,
+  dsh: { kind: 'none' },
+  droid: { kind: 'none' },
+  gemini: { kind: 'none' },
   grok: {
     kind: 'read',
     readCwd: ({ file }, signal) =>
@@ -167,12 +149,8 @@ export const AI_VAULT_SCOPE_CWD_SOURCES: Record<AiVaultAgent, SessionScopeCwdSou
     const metadata = jsonRecord(content)
     return metadata ? rovoSessionCwd(metadata) : null
   }),
-  cline: document(clineManifestCwd),
-  // V2 records `cwd`; V3 manifests record `workspacePaths`.
-  kiro: document((content) => {
-    const metadata = listedKiroMetadata(content)
-    return metadata ? (extractString(metadata.cwd) ?? kiroV3ManifestCwd(metadata)) : null
-  }),
+  cline: { kind: 'none' },
+  kiro: { kind: 'none' },
   cursor: CURSOR,
   // Legacy session files; database rows (`<db>#<id>`) are already filtered by directory in SQL.
   opencode: {

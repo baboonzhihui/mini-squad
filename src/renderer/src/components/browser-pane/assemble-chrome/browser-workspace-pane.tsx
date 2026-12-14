@@ -13,7 +13,6 @@ import {
 } from '@/runtime/browser/ownership/browser-mobile-driver-state'
 import { IDLE_BROWSER_DRIVER } from '@/runtime/browser/ownership/browser-mobile-driver-store'
 import { useBrowserRemotelyViewedPageIds } from '@/runtime/browser/ownership/browser-remote-viewer-state'
-import { useContextualTour } from '@/components/contextual-tours/use-contextual-tour'
 import { getBrowserPageRuntimeEnvironmentId } from '../../../../../shared/browser/browser-page-runtime-owner'
 import type { BrowserChromeShortcutScope } from '../describe-page/browser-page-types'
 import { RemoteBrowserPagePane } from '../stream-remote/remote-browser-page-pane'
@@ -97,7 +96,7 @@ export default function BrowserPane({
 
   const localBrowserPageVisible =
     isActive && activeBrowserPage !== null && !runtimeEnvironmentActive
-  useContextualTour('browser', localBrowserPageVisible, 'browser_visible')
+  void localBrowserPageVisible
 
   const reclaimActiveBrowserForDesktop = useCallback(async (): Promise<void> => {
     if (!activeBrowserPageId) {

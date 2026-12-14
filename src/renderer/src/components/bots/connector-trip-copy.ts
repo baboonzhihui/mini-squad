@@ -3,10 +3,12 @@
 import { translate } from '@/i18n/i18n'
 import { BOT_SLACK_SIGN_IN_OFF } from '../../../../shared/connector-bot-slack-contract'
 import type { ConnectorConnectSource } from '../../../../shared/connectors/connector-cloud-contract'
-import { botDiscordErrorMessage } from './discord/bot-discord-copy'
 import { botGitHubErrorMessage } from './github/bot-github-copy'
 import { botLinearErrorMessage } from './linear/bot-linear-copy'
-import { botSlackErrorMessage } from './slack/bot-slack-copy'
+
+function unavailableConnectorErrorMessage(_code: string, _hostName: string | null): string {
+  return translate('bots.errors.connectFailed', 'Could not connect.')
+}
 
 /** Sign in with Slack's own trip codes; the rest are Slack setup's. */
 function slackTripErrorMessage(code: string, hostName: string | null): string {
@@ -24,7 +26,7 @@ function slackTripErrorMessage(code: string, hostName: string | null): string {
         'This sign-in was started from another Orca account. Sign in with Slack again from this one.'
       )
     default:
-      return botSlackErrorMessage(code, hostName)
+      return unavailableConnectorErrorMessage(code, hostName)
   }
 }
 
@@ -35,7 +37,7 @@ const TRIP_ERRORS: Record<
   linear: botLinearErrorMessage,
   github: botGitHubErrorMessage,
   slack: slackTripErrorMessage,
-  discord: botDiscordErrorMessage
+  discord: unavailableConnectorErrorMessage
 }
 
 export function connectorTripErrorMessage(

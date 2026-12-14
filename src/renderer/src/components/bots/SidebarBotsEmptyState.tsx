@@ -1,59 +1,44 @@
 import type { JSX } from 'react'
-import { Plus } from 'lucide-react'
+import { Plus, Users } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { HideSidebarMenu } from '@/components/sidebar/chrome/sidebar-nav-controls'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
-import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
-import { BotAvatarTile } from './BotAvatar'
-import { BOT_MASCOT_URLS } from './bot-mascots'
-
-// Three faces hint at a team of bots, the intro's fleet story in miniature.
-const FACES = [BOT_MASCOT_URLS.A1, BOT_MASCOT_URLS.E1, BOT_MASCOT_URLS.M1]
 
 /**
- * The Bots section before the first bot: a raised card to make one. Skip (or right-click › Hide) turns
- * bots off, the same switch as Settings › Bots › Enable bots, so turning that on brings the section back.
- * A web client has no Bots settings page to turn them back on, so it offers no Skip; the header folds it away.
+ * Empty state for the Squad sidebar section: opens the Squad Manager to batch-create a team,
+ * or lets users create a single bot directly or hide the section via context menu.
  */
 export function SidebarBotsEmptyState({ onNewBot }: { onNewBot: () => void }): JSX.Element {
-  const t = useTranslate()
   const updateSettings = useAppStore((s) => s.updateSettings)
+  const openSquadManagerPage = useAppStore((s) => s.openSquadManagerPage)
   const canSkip = !isWebClientLocation()
   const skipBots = (): void => {
     void updateSettings({ botsEnabled: false })
   }
 
-  // Opaque fill (not alpha) so the faces' ring can match the card and leave no halo.
   const card = (
-    <div className="mx-2 rounded-[10px] bg-(--bots-onboarding-card) p-3 shadow-xs ring-1 ring-foreground/[0.08] ring-inset [--bots-onboarding-card:var(--background)] dark:shadow-none dark:ring-foreground/10 dark:[--bots-onboarding-card:color-mix(in_srgb,var(--foreground)_7%,var(--sidebar))]">
-      {/* The title wraps beside the faces, and drops below them before it would split a word. */}
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
-        <span className="flex shrink-0 -space-x-1" aria-hidden="true">
-          {FACES.map((src) => (
-            <BotAvatarTile
-              key={src}
-              src={src}
-              fallback=""
-              className="size-5 rounded-[5px] ring-2 ring-(--bots-onboarding-card)"
-            />
-          ))}
+    <div className="mx-2 rounded-xl border border-border/70 bg-card p-3 shadow-xs">
+      <div className="flex items-start gap-2.5">
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
+          <Users className="size-3.5" />
         </span>
-        <div className="max-w-full grow basis-16 text-[13px] leading-tight font-semibold break-words text-foreground">
-          {t('bots.section.emptyCardTitle', 'Your AI teammate')}
+        <div className="min-w-0 flex-1">
+          <div className="text-xs font-semibold text-foreground">组建特战小队</div>
+          <p className="mt-0.5 text-2xs leading-relaxed text-muted-foreground">
+            由管理员按角色模板批量建队拉群
+          </p>
         </div>
       </div>
       <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-        <Button type="button" size="xs" onClick={onNewBot}>
-          <Plus />
-          {t('bots.section.newBot', 'New bot')}
+        <Button type="button" size="xs" onClick={openSquadManagerPage}>
+          管理员 · 一键建队
         </Button>
-        {canSkip ? (
-          <Button type="button" size="xs" variant="ghost-muted" onClick={skipBots}>
-            {t('bots.section.emptySkip', 'Skip')}
-          </Button>
-        ) : null}
+        <Button type="button" size="xs" variant="ghost-muted" onClick={onNewBot}>
+          <Plus />
+          新建 Bot
+        </Button>
       </div>
     </div>
   )

@@ -1,6 +1,5 @@
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
-import { SetupGuideProgressRing } from '../../setup-guide/SetupGuideProgressRing'
 import type { SettingsSetupGuideProgress } from '../setup-guide/settings-setup-guide-progress'
 
 export function SettingsSetupGuideNavRow({
@@ -30,16 +29,9 @@ export function SettingsSetupGuideNavRow({
           : 'text-worktree-sidebar-foreground/60 hover:bg-worktree-sidebar-foreground/8 hover:text-worktree-sidebar-foreground'
       )}
     >
-      <SetupGuideProgressRing
-        done={progress.doneCount}
-        total={progress.total}
-        sizeClassName="size-4"
-        tooltipLabel={t(
-          'auto.components.settings.SettingsSidebar.progressComplete',
-          '{{value0}}/{{value1}} complete',
-          { value0: progress.doneCount, value1: progress.total }
-        )}
-      />
+      <span className="shrink-0 rounded-full bg-muted px-1.5 text-[10px] leading-4 text-muted-foreground tabular-nums">
+        {progress.doneCount}/{progress.total}
+      </span>
       <span className="min-w-0 flex-1 truncate text-[13px] font-medium leading-4">
         {t('auto.components.settings.SettingsSidebar.6503182299', 'Onboarding checklist')}
       </span>

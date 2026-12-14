@@ -2,7 +2,8 @@ import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { z } from 'zod'
-import { QWEN_CODE_LAUNCH_SPEC } from '../../qwen-code/qwen-code-acp-launch-spec'
+import { KILO_LAUNCH_SPEC } from '../../kilo/kilo-acp-launch-spec'
+import type { AcpLaunchSpec } from '../launch/acp-launch-contract'
 import { tick } from '../process/testing/acp-scripted-agent.test-support'
 import {
   acquireScriptedAcpRun,
@@ -10,6 +11,12 @@ import {
 } from './testing/acp-scripted-run.test-fixture'
 
 const Settlement = z.object({ kind: z.literal('settlement'), resolution: z.unknown() })
+const ENFORCED_MODES_SPEC: AcpLaunchSpec = {
+  ...KILO_LAUNCH_SPEC,
+  permissionModeConfig: {
+    values: { ask: 'default', 'accept-edits': 'auto-edit', auto: 'auto', 'full-access': 'yolo' }
+  }
+}
 afterEach(removeScriptedAcpRunFolders)
 
 const permission = {
@@ -48,7 +55,7 @@ describe('a tool-free ACP run', () => {
   it('asks even when the chat chose full access, on an agent that enforces its own modes', async () => {
     const { configured } = await acquireScriptedAcpRun({
       toolFree: true,
-      spec: QWEN_CODE_LAUNCH_SPEC,
+      spec: ENFORCED_MODES_SPEC,
       permissionMode: 'full-access'
     })
     expect(configured).toEqual(['default'])
@@ -104,7 +111,7 @@ describe('a tool-free ACP run', () => {
     expect(settled).toEqual([])
     const chat = await acquireScriptedAcpRun({
       toolFree: false,
-      spec: QWEN_CODE_LAUNCH_SPEC,
+      spec: ENFORCED_MODES_SPEC,
       permissionMode: 'full-access'
     })
     expect(chat.configured).toEqual(['yolo'])

@@ -13,8 +13,19 @@ function agentOrderRank(agent: TuiAgent): number {
   return AGENT_ORDER_RANK.get(agent) ?? AGENT_ORDER_RANK.size
 }
 
+export const SQUAD_KEPT_TUI_AGENTS: ReadonlySet<TuiAgent> = new Set([
+  'claude',
+  'claude-agent-teams',
+  'codex',
+  'antigravity',
+  'opencode2',
+  'opencode',
+  'cursor'
+])
+
 export function buildAgentCatalogEntries(): AgentCatalogEntry[] {
   return [...primaryAgentCatalogEntries(), ...secondaryAgentCatalogEntries()]
+    .filter((entry) => SQUAD_KEPT_TUI_AGENTS.has(entry.id))
     .sort((a, b) => agentOrderRank(a.id) - agentOrderRank(b.id))
     .map((entry) => {
       const faviconDomain = TUI_AGENT_FAVICON_DOMAINS[entry.id]

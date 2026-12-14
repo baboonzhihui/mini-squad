@@ -31,18 +31,12 @@ function makeDeepSeekCredentialError(message: string): ProviderRateLimits {
 
 export function fetchDeepSeekFromConfig(
   resolved: DeepSeekResolvedConfig,
-  signal: AbortSignal
+  _signal: AbortSignal
 ): Promise<SettledProviderResult> {
   if (resolved.error) {
     return settleSiblingProviderFetch(Promise.resolve(makeDeepSeekCredentialError(resolved.error)))
   }
-  return settleSiblingProviderFetch(
-    import('../providers/deepseek/deepseek-fetcher').then(({ fetchDeepSeekUsage }) =>
-      signal.aborted
-        ? providerDisabledUsageSnapshot('deepseek')
-        : fetchDeepSeekUsage(resolved.config.apiKey || null, resolved.config.source, signal)
-    )
-  )
+  return settleSiblingProviderFetch(Promise.resolve(providerDisabledUsageSnapshot('deepseek')))
 }
 
 export function startDeepSeekUsageFetch(options: {

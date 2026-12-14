@@ -9,7 +9,6 @@ import {
   type HostedReviewInfo
 } from '../../shared/source-control/hosted-review/hosted-review-contracts'
 import { assertRemoteUrlReadable } from '../git/remotes/remote-url-probe'
-import { forgetGiteaPullRequestReads } from '../gitea/pull-request-read-forgetting'
 import type { ForgeProviderId } from './forge-provider'
 import { getForgeProviderForRepository } from './forge-provider-detection'
 import { hostedReviewSshConnectionId } from './hosted-review-execution-host'
@@ -130,13 +129,6 @@ export async function readHostedReviewForBranch(
           return null
         }
         const providerOptions = provider.id === 'github' ? resolvedInput : input
-        if (input.userRefresh === true && provider.id === 'gitea') {
-          await forgetGiteaPullRequestReads({
-            repoPath: input.repoPath,
-            executionHostId: input.executionHostId,
-            localGitExecOptions: getHostedReviewLocalGitOptions(input)
-          })
-        }
         return provider.getReviewForBranch({
           repoPath: input.repoPath,
           executionHostId: input.executionHostId,

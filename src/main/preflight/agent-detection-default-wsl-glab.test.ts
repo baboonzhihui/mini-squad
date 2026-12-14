@@ -25,11 +25,6 @@ vi.mock('../wsl/discovery/wsl-background-exec-gate', () => ({
 vi.mock('../pty/environment/windows-environment-path', () => ({
   mergePersistedWindowsPathAsync: vi.fn(async () => undefined)
 }))
-vi.mock('../bitbucket/client', () => ({ getBitbucketAuthStatus: vi.fn(async () => undefined) }))
-vi.mock('../azure-devops/client', () => ({
-  getAzureDevOpsAuthStatus: vi.fn(async () => undefined)
-}))
-vi.mock('../gitea/client', () => ({ getGiteaAuthStatus: vi.fn(async () => undefined) }))
 
 const nativeWorkspace = {
   projectRuntime: {

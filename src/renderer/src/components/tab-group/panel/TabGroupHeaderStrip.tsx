@@ -229,7 +229,7 @@ export function TabGroupHeaderStrip({
             hasSplitGroups={hasSplitGroups}
             onCloseGroup={commands.closeGroup}
           />
-          {isTopEdge && isShellTopStrip ? (
+          {isTopEdge && isShellTopStrip && !rightSidebarOpen ? (
             <div className="my-auto flex shrink-0 items-center pl-1">
               <ThemeToggleButton />
             </div>

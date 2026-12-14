@@ -6,6 +6,7 @@ import type {
 import type { CheckStatus as CoarseCheckStatus } from '../../../../../shared/github/pull-requests/pull-request-types'
 type CheckStatus = CoarseCheckStatus | 'cancelled'
 import { cn } from '@/lib/class-names'
+import { ThemeToggleButton } from '@/app-shell/chrome/ThemeToggleButton'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { TopActivityOverflowMenu, type ActivityBarItem } from './activity-bar-buttons'
@@ -99,6 +100,7 @@ export function RightSidebarTopActivityBar({
               RIGHT_SIDEBAR_HEADER_NO_DRAG_CLASS_NAME
             )}
           >
+            <ThemeToggleButton />
             {closeButton}
           </div>
         </TooltipProvider>
@@ -149,6 +151,7 @@ export function RightSidebarTopActivityBar({
                 RIGHT_SIDEBAR_HEADER_NO_DRAG_CLASS_NAME
               )}
             >
+              <ThemeToggleButton />
               {closeButton}
             </div>
           </TooltipProvider>

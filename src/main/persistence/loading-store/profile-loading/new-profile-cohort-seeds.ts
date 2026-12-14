@@ -22,7 +22,7 @@ export const NEW_PROFILE_COHORT_SEEDS = {
   worktreeCardStyleInSettings: false,
   experimentalAppRail: DEFAULT_EXPERIMENTAL_SETTINGS.experimentalAppRail,
   experimentalActivityCenter: DEFAULT_EXPERIMENTAL_SETTINGS.experimentalActivityCenter,
-  showMobileButton: false,
+  showMobileButton: true,
   deleteOrcaChatsWithWorkspace: true,
   deleteAgentTranscriptsWithWorkspace: false,
   orcaChatHistoryNoticeEligible: false
@@ -47,7 +47,8 @@ export const ONE_SHOT_MIGRATION_MARKERS = {
     _inlineAgentsDefaultedForAllUsers: true,
     _expandedWorktreeCardPropertiesDefaulted: true,
     _jiraIssueWorktreeCardPropertyDefaulted: true,
-    _hostWorktreeCardPropertyDefaulted: true
+    _hostWorktreeCardPropertyDefaulted: true,
+    _squadShellV1Migrated: true
   }
 } as const satisfies { settings: Partial<GlobalSettings>; ui: Partial<PersistedState['ui']> }
 

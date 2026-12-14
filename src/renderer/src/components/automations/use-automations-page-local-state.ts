@@ -5,7 +5,6 @@ import type {
   ExternalAutomationManager
 } from '../../../../shared/automations/external/external-automation'
 import type { OrcaHooks } from '../../../../shared/workspace-setup/orca-yaml-hook-types'
-import { useContextualTour } from '@/components/contextual-tours/use-contextual-tour'
 import { useAppStore } from '@/store/index'
 import type { AutomationDraft } from './authoring/AutomationEditorDialog'
 import { AUTOMATION_DEFAULT_TIME } from './authoring/automation-draft-model'
@@ -116,11 +115,6 @@ export function useAutomationsPageLocalState(store: AutomationsPageStoreState) {
     job: ExternalAutomationJob
     scope: ExternalAutomationScope
   } | null>(null)
-  useContextualTour(
-    'automations',
-    !isLoading && !createOpen && !deleteTarget && !externalDeleteTarget,
-    'automations_open'
-  )
   const [dontAskDeleteAgain, setDontAskDeleteAgain] = useState(false)
   const editRequestRef = useRef(0)
   const deleteConfirmButtonRef = useRef<HTMLButtonElement>(null)

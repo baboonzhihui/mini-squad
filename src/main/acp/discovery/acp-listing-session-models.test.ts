@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
-import { DEVIN_LAUNCH_SPEC } from '../../devin/devin-acp-launch-spec'
+import { KILO_LAUNCH_SPEC } from '../../kilo/kilo-acp-launch-spec'
+import { DEVIN_ACP_DIALECT } from '../acp-dialects/devin-dialect'
+import type { AcpLaunchSpec } from '../launch/acp-launch-contract'
 import type { InitializeResponse, SessionConfigOption } from '../generated/acp-protocol.generated'
 import type { AcpSessionModelDiscovery } from './acp-model-discovery-policy'
 import {
@@ -29,6 +31,13 @@ const LISTING: AcpSessionModelDiscovery = {
 const DELETABLE_INITIALIZE: InitializeResponse = {
   protocolVersion: 1,
   agentCapabilities: { sessionCapabilities: { delete: {} } }
+}
+
+const DEVIN_TEST_SPEC: AcpLaunchSpec = {
+  ...KILO_LAUNCH_SPEC,
+  agent: 'devin',
+  dialect: DEVIN_ACP_DIALECT,
+  modelDiscovery: { kind: 'session', listingNamesConfiguredModel: false }
 }
 
 function devinConfigOptions(model: string): SessionConfigOption[] {
@@ -78,14 +87,14 @@ function createDevinListingConnection() {
 describe('readSessionModels on-demand effort probing', () => {
   it('probes only demanded Devin models', async () => {
     const initial = createDevinListingConnection()
-    const listed = await readSessionModels(DEVIN_LAUNCH_SPEC, LISTING, initial.connection, '/repo')
+    const listed = await readSessionModels(DEVIN_TEST_SPEC, LISTING, initial.connection, '/repo')
     expect(initial.setConfigOption).not.toHaveBeenCalled()
     expect(listed.attemptedModels).toEqual([])
     expect(listed.models.find((model) => model.id === 'kimi-k2-6')?.effortsKnown).toBe(false)
 
     const thinking = createDevinListingConnection()
     const probedThinking = await readSessionModels(
-      DEVIN_LAUNCH_SPEC,
+      DEVIN_TEST_SPEC,
       LISTING,
       thinking.connection,
       '/repo',
@@ -102,7 +111,7 @@ describe('readSessionModels on-demand effort probing', () => {
 
     const nonThinking = createDevinListingConnection()
     const probedNonThinking = await readSessionModels(
-      DEVIN_LAUNCH_SPEC,
+      DEVIN_TEST_SPEC,
       LISTING,
       nonThinking.connection,
       '/repo',

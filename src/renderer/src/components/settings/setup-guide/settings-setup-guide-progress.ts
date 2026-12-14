@@ -1,10 +1,8 @@
-import { useMemo } from 'react'
 import {
   FEATURE_WALL_SETUP_STEPS,
   getFirstIncompleteFeatureWallSetupStepId,
   type FeatureWallSetupStepId
 } from '../../../../../shared/feature-education/explore/feature-wall-setup-steps'
-import { useSetupGuideProgress } from '../../setup-guide/use-setup-guide-progress'
 
 export type SettingsSetupGuideProgress = {
   ready: boolean
@@ -32,9 +30,12 @@ export function getSettingsSetupGuideProgress(progress: {
 }
 
 export function useSettingsSetupGuideProgress(
-  shouldRefreshCoreState: boolean
+  _shouldRefreshCoreState: boolean
 ): SettingsSetupGuideProgress {
-  const fullProgress = useSetupGuideProgress(shouldRefreshCoreState, false, false)
-
-  return useMemo(() => getSettingsSetupGuideProgress(fullProgress), [fullProgress])
+  return {
+    ready: true,
+    doneCount: FEATURE_WALL_SETUP_STEPS.length,
+    total: FEATURE_WALL_SETUP_STEPS.length,
+    firstIncompleteStepId: null
+  }
 }

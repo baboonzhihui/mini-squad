@@ -1,12 +1,12 @@
 import { useMemo } from 'react'
 import type { CSSProperties, JSX, ReactNode } from 'react'
 import { ArrowUp, ChevronDown, Eye, Hand, Plus, X } from 'lucide-react'
-import { FlowDiagram } from '@/components/feature-tips/ChatUiHereFeatureTipVisual'
 import {
   CHAT_DEMO_FILE,
   CHAT_DEMO_MODEL,
+  FlowDiagram,
   getChatDemoCopy
-} from '@/components/feature-tips/chat-ui-here-feature-tip-demo'
+} from './chat-surface-preview-demo'
 import { nativeChatPermissionModeLabel } from '@/components/native-chat/session/options/controls/native-chat-permission-mode-labels'
 import { nativeChatToolRowVerb } from '@/components/native-chat/tools/lines/native-chat-tool-line-label'
 import { getTabRootStateClasses } from '@/components/tab-bar/strip/drop-indicator'

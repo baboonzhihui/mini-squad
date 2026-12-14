@@ -1,7 +1,6 @@
 import { homedir } from 'node:os'
-import { basename, dirname, join } from 'node:path'
+import { dirname, join, basename } from 'node:path'
 import { pathSegments } from './session-file-discovery'
-import { resolveAbsoluteDirOverride } from '../../../shared/file-access/absolute-dir-override'
 import type { AiVaultAgent } from '../../../shared/ai-vault/contracts/ai-vault-types'
 import type { AiVaultFileDeletableAgent } from '../../../shared/ai-vault/contracts/ai-vault-session-deletion'
 import { GROK_AGENT_SOURCE } from '../scanners/grok/session-scanner-grok-sources'
@@ -10,19 +9,13 @@ import {
   uniqueCodexSessionsDirs
 } from '../scanners/codex/session-scanner-codex-paths'
 import { codexSessionRootRank } from '../scanners/codex/codex-session-root-dedup'
-import { clineMessagesPathForMetadata } from '../../../shared/ai-vault/session-display/ai-vault-session-log-resource'
-import { isClineSessionMetadataPath } from '../scanners/cline/session-scanner-cline-parser'
 import { cursorChatMetaPath } from '../scanners/cursor/session-scanner-cursor-chat-meta'
 import { DEFAULT_CURSOR_PROJECTS_DIR } from '../scanners/cursor/session-scanner-cursor-desktop-projects'
 import { defaultDevinCliDirectory } from '../scanners/devin/session-scanner-devin-sources'
 import { devinSessionsDbDependencyPath } from '../scanners/devin/session-scanner-devin-db'
-import { droidSettingsPathForTranscript } from '../scanners/droid/session-scanner-droid-settings'
 import { resolveKimiSessionsDir } from '../scanners/kimi/session-scanner-kimi-paths'
-import { resolveMuseSessionsDir } from '../../../shared/agent-hook-listener/providers/muse/muse-session-log'
-import { KIRO_AGENT_SOURCE } from '../scanners/kiro/session-scanner-kiro-sources'
 
 import { OPENCLAW_AGENT_SOURCE } from '../scanners/openclaw/openclaw-session-layout'
-import { DSH_AGENT_SOURCE } from '../scanners/dsh/session-scanner-dsh-source'
 import { isOmpConversationDirectory } from '../scanners/omp/session-scanner-omp-subagent-transcripts'
 import {
   claudeProjectsRootDirs,
@@ -32,7 +25,6 @@ import {
   wslHomeSessionDirs
 } from './session-scanner-roots'
 import { isClaudeProjectBucketDirectory } from '../scanners/claude/claude-project-dir-encoding'
-import { SUBAGENT_DIR_NAME } from '../scanners/claude/session-scanner-subagent-transcripts'
 import type { AiVaultScanOptions, FileWithMtime } from '../session-scanner-types'
 import { ANTIGRAVITY_SESSION_SOURCE } from '../scanners/antigravity/session-scanner-antigravity-sources'
 import {
@@ -41,12 +33,6 @@ import {
 } from './agent-session-directories'
 
 export const DEFAULT_CODEX_HOME_DIR = join(homedir(), '.codex')
-const GEMINI_SESSIONS_DIR = join(homedir(), '.gemini', 'tmp')
-const COPILOT_SESSIONS_DIR = join(
-  resolveAbsoluteDirOverride(process.env.COPILOT_HOME, join(homedir(), '.copilot')),
-  'session-state'
-)
-const CODEBUDDY_PROJECTS_DIR = join(homedir(), '.codebuddy', 'projects')
 const ROVO_SESSIONS_DIR = join(homedir(), '.rovodev', 'sessions')
 export function piSessionHistorySessionsDir(): string {
   return normalizeAgentSessionsDir(
@@ -55,10 +41,7 @@ export function piSessionHistorySessionsDir(): string {
   )
 }
 const PRIME_AGENT_SESSIONS_DIR = primeAgentSessionsDirFromEnv()
-const DROID_SESSIONS_DIR = join(homedir(), '.factory', 'sessions')
-const DROID_PROJECTS_DIR = join(homedir(), '.factory', 'projects')
-const CLINE_SESSIONS_DIR =
-  process.env.CLINE_SESSION_DATA_DIR?.trim() || join(homedir(), '.cline', 'data', 'sessions')
+const EMPTY_AGENT_SOURCE: AiVaultAgentSource = { rootDirs: () => [], extensions: [] }
 
 /** Shared discovery rules constrain which paths the delete validator accepts. */
 export type AiVaultAgentSource = {
@@ -98,25 +81,8 @@ export const AI_VAULT_AGENT_SOURCES: AiVaultAgentSourceTable = {
     // Account homes link their projects folder to the user's shared one.
     dedupeRealRootDirs: true
   },
-  qoder: {
-    rootDirs: (options, wslHomeDirs) =>
-      sessionRootDirs(
-        options.qoderProjectsDir ?? join(homedir(), '.qoder', 'projects'),
-        wslHomeDirs,
-        ['.qoder', 'projects']
-      ),
-    extensions: ['.jsonl'],
-    directoryPredicate: (name) => name !== SUBAGENT_DIR_NAME
-  },
-  codebuddy: {
-    rootDirs: (options, wslHomeDirs) => [
-      options.codebuddyProjectsDir ?? CODEBUDDY_PROJECTS_DIR,
-      ...wslHomeDirs.map((homeDir) => join(homeDir, '.codebuddy', 'projects'))
-    ],
-    extensions: ['.jsonl'],
-    // Nested subagent transcripts are not independent top-level conversations.
-    directoryPredicate: (name) => name !== SUBAGENT_DIR_NAME
-  },
+  qoder: EMPTY_AGENT_SOURCE,
+  codebuddy: EMPTY_AGENT_SOURCE,
   codex: {
     rootDirs: (options, wslHomeDirs) => {
       const defaultHome = options.defaultCodexHomeDir ?? DEFAULT_CODEX_HOME_DIR
@@ -136,25 +102,8 @@ export const AI_VAULT_AGENT_SOURCES: AiVaultAgentSourceTable = {
     // Managed account homes link their sessions folder to the shared one.
     dedupeRealRootDirs: true
   },
-  gemini: {
-    rootDirs: (options, wslHomeDirs) =>
-      sessionRootDirs(options.geminiSessionsDir ?? GEMINI_SESSIONS_DIR, wslHomeDirs, [
-        '.gemini',
-        'tmp'
-      ]),
-    extensions: ['.json', '.jsonl'],
-    // Sessions live in each project's chats folder; its logs and checkpoints are not sessions.
-    directoryPredicate: (name, depth) => depth === 0 || (depth === 1 && name === 'chats'),
-    filePredicate: (filePath) => /[\\/]chats[\\/][^\\/]+$/.test(filePath)
-  },
-  copilot: {
-    rootDirs: (options, wslHomeDirs) =>
-      sessionRootDirs(options.copilotSessionsDir ?? COPILOT_SESSIONS_DIR, wslHomeDirs, [
-        '.copilot',
-        'session-state'
-      ]),
-    extensions: ['.jsonl']
-  },
+  gemini: EMPTY_AGENT_SOURCE,
+  copilot: EMPTY_AGENT_SOURCE,
   cursor: {
     rootDirs: (options, wslHomeDirs) =>
       sessionRootDirs(options.cursorProjectsDir ?? DEFAULT_CURSOR_PROJECTS_DIR, wslHomeDirs, [
@@ -184,19 +133,8 @@ export const AI_VAULT_AGENT_SOURCES: AiVaultAgentSourceTable = {
     // Database-only title or visibility changes must refresh sessions without rereading transcripts.
     contentDependencyPath: devinSessionsDbDependencyPath
   },
-  jcode: {
-    rootDirs: (options, wslHomeDirs) =>
-      sessionRootDirs(
-        options.jcodeSessionsDir ??
-          join(process.env.JCODE_HOME?.trim() || join(homedir(), '.jcode'), 'sessions'),
-        wslHomeDirs,
-        ['.jcode', 'sessions']
-      ),
-    extensions: ['.json'],
-    // Exclude live journals and consolidated backups.
-    filePredicate: (filePath) => basename(filePath).startsWith('session_')
-  },
-  kiro: KIRO_AGENT_SOURCE,
+  jcode: EMPTY_AGENT_SOURCE,
+  kiro: EMPTY_AGENT_SOURCE,
   rovo: {
     rootDirs: (options, wslHomeDirs) =>
       sessionRootDirs(options.rovoSessionsDir ?? ROVO_SESSIONS_DIR, wslHomeDirs, [
@@ -233,34 +171,8 @@ export const AI_VAULT_AGENT_SOURCES: AiVaultAgentSourceTable = {
     extensions: ['.jsonl']
   },
   openclaw: OPENCLAW_AGENT_SOURCE,
-  droid: {
-    rootDirs: (options, wslHomeDirs) => [
-      ...sessionRootDirs(options.droidSessionsDir ?? DROID_SESSIONS_DIR, wslHomeDirs, [
-        '.factory',
-        'sessions'
-      ]),
-      ...sessionRootDirs(options.droidProjectsDir ?? DROID_PROJECTS_DIR, wslHomeDirs, [
-        '.factory',
-        'projects'
-      ])
-    ],
-    extensions: ['.jsonl'],
-    // Settings-only model/token updates must refresh sessions without reparsing the transcript.
-    contentDependencyPath: droidSettingsPathForTranscript
-  },
-  cline: {
-    rootDirs: (options, wslHomeDirs) =>
-      sessionRootDirs(options.clineSessionsDir ?? CLINE_SESSIONS_DIR, wslHomeDirs, [
-        '.cline',
-        'data',
-        'sessions'
-      ]),
-    extensions: ['.json'],
-    filePredicate: isClineSessionMetadataPath,
-    contentDependencyPath: clineMessagesPathForMetadata,
-    // Cline stores one manifest directly beneath each session directory.
-    directoryPredicate: (_name, depth) => depth === 0
-  },
+  droid: EMPTY_AGENT_SOURCE,
+  cline: EMPTY_AGENT_SOURCE,
   kimi: {
     rootDirs: (options, wslHomeDirs) =>
       sessionRootDirs(resolveKimiSessionsDir(options.kimiSessionsDir), wslHomeDirs, [
@@ -272,19 +184,8 @@ export const AI_VAULT_AGENT_SOURCES: AiVaultAgentSourceTable = {
     filePredicate: (filePath) =>
       basename(filePath) === 'state.json' && basename(dirname(filePath)).startsWith('session_')
   },
-  muse: {
-    rootDirs: (options, wslHomeDirs) =>
-      sessionRootDirs(resolveMuseSessionsDir(options.museSessionsDir), wslHomeDirs, [
-        '.local',
-        'share',
-        'muse',
-        'sessions'
-      ]),
-    extensions: ['.jsonl'],
-    // Exclude log, SQLite and materialized-projection sidecars.
-    filePredicate: (filePath) => basename(filePath) === 'session.jsonl'
-  },
-  dsh: DSH_AGENT_SOURCE
+  muse: EMPTY_AGENT_SOURCE,
+  dsh: EMPTY_AGENT_SOURCE
 }
 
 export function sessionDeleteAgentSource(agent: AiVaultFileDeletableAgent): AiVaultAgentSource {

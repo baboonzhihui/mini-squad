@@ -21,11 +21,6 @@ vi.mock('../../../../pty/environment/windows-environment-path', () => ({
   mergePersistedWindowsPath: vi.fn(),
   mergePersistedWindowsPathAsync: vi.fn(async () => undefined)
 }))
-vi.mock('../../../../bitbucket/client', () => ({ getBitbucketAuthStatus: async () => undefined }))
-vi.mock('../../../../azure-devops/client', () => ({
-  getAzureDevOpsAuthStatus: async () => undefined
-}))
-vi.mock('../../../../gitea/client', () => ({ getGiteaAuthStatus: async () => undefined }))
 
 afterEach(() => {
   _resetPreflightCache()

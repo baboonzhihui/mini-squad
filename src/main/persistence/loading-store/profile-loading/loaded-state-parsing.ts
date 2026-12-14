@@ -38,6 +38,7 @@ import { backfillFolderScopeConnectionIds } from '../../restoring-sessions/folde
 import { prepareLoadedTerminalSettings } from './prepare-loaded-terminal-settings'
 import { prepareLoadedProfileSettings } from './prepare-loaded-profile-settings'
 import { normalizeLoadedProfileState } from './normalize-loaded-profile-state'
+import { applyLoadedProfileCohortMigrations } from './squad-shell-layout-migration'
 
 import type { StoreRuntimeState } from '../store-runtime-state'
 import type { LoadedCohortMigrationOperations } from './loaded-cohort-migrations'
@@ -263,33 +264,16 @@ export class LoadedStateParsingOperations {
     }
     const audience =
       chatUiLaunchTipAudience ?? this.cohorts.captureChatUiLaunchTipAudience(undefined)
-    const migrated = {
-      ...this.cohorts.carryChatUiChoices(
-        this.cohorts.seedDeleteOrcaChatsWithWorkspace(
-          this.cohorts.keepMobileButtonForExistingProfiles(
-            this.cohorts.keepAppRailAndActivityCenterOffForExistingProfiles(
-              this.cohorts.seedWorktreeCardStyle(
-                this.cohorts.keepResumeOnRestartOffForExistingProfiles(
-                  this.cohorts.migrateTelemetry(
-                    current,
-                    fileExistedOnLoad,
-                    assignOnboardingAgentSurfaceCohort
-                  ),
-                  parsed
-                ),
-                rawSavedProfile
-              ),
-              rawSavedProfile
-            ),
-            rawSavedProfile
-          ),
-          rawSavedProfile
-        ),
-        parsed,
-        audience
-      ),
-      chatUiLaunchTipAudience: audience
-    }
+    const migrated = applyLoadedProfileCohortMigrations({
+      cohorts: this.cohorts,
+      runtime: this.runtime,
+      current,
+      parsed,
+      rawSavedProfile,
+      fileExistedOnLoad,
+      audience,
+      assignOnboardingAgentSurfaceCohort
+    })
 
     // Cache precedence, resolved once: an inline legacy cache, else an older build's sidecar,
     // else the saved rows. Whatever wins is saved as rows, which retires any sidecar it supersedes.

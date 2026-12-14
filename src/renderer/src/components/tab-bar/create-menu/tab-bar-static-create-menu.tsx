@@ -1,14 +1,11 @@
 import React from 'react'
 import { FilePlus, FileText, Globe, Smartphone, TerminalSquare } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
-import { MobileEmulatorTabIntroCallout } from '../../emulator-pane/tab-intro/MobileEmulatorTabIntroCallout'
-import { NewTabMenuTipSlot } from '../menu-fit/NewTabMenuTipSlot'
 import { ShellIcon } from '../../terminal/shells/ShellIcon'
 import { useAppStore } from '@/store/index'
 import { usePluginNewFiles } from '@/store/plugins/file-creation/plugin-new-files'
 import { PluginContributionIcon } from '../../plugins/PluginContributionIcon'
 import type { WindowsShellMenuEntry } from './tab-bar-windows-shell-options'
-import { isMacOs } from '../model/use-tab-bar-runtime-model'
 import type { TabBarCreateMenuController } from './tab-bar-create-menu-contract'
 import type { TabBarProps } from '../tab-bar-props'
 import { TabBarCreateRow } from './TabBarCreateRow'
@@ -44,7 +41,7 @@ export function TabBarStaticCreateMenu({
   managedBrowserCreationEnabled,
   mobileEmulatorCreationEnabled,
   workspaceHasSimulatorTab,
-  showMobileEmulatorIntroCallout,
+  showMobileEmulatorIntroCallout: _showMobileEmulatorIntroCallout,
   props,
   windowsShellEntries,
   shellLaunchTarget,
@@ -205,15 +202,6 @@ export function TabBarStaticCreateMenu({
       items={items}
       customizable={!terminalOnly}
       layoutSetting={NEW_TAB_MENU_LAYOUT_SETTING[newTabMenuSurface]}
-      renderBelow={(shownIds, anchor) => (
-        <NewTabMenuTipSlot
-          eligible={
-            showMobileEmulatorIntroCallout && isMacOs && shownIds.has(CREATE_ROW_MOBILE_EMULATOR_ID)
-          }
-        >
-          <MobileEmulatorTabIntroCallout anchor={anchor} />
-        </NewTabMenuTipSlot>
-      )}
     />
   )
 }

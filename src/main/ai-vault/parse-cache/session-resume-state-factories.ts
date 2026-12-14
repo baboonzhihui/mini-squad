@@ -1,13 +1,7 @@
-import { createQoderSessionResumeState } from '../scanners/qoder/session-scanner-qoder-parser'
 import { createAntigravitySessionResumeState } from '../scanners/antigravity/session-scanner-antigravity-parser'
-import { createDshSessionResumeState } from '../scanners/dsh/session-scanner-dsh-parser'
 import { createSnapshottableCodexResumeState } from '../scanners/codex/session-scanner-codex-resume-restore'
-import { createDroidSessionResumeState } from '../scanners/droid/session-scanner-droid-parser'
 import { createMessageGraphSessionResumeState } from '../scanners/session-scanner-graph-parsers'
 import { createClaudeSessionResumeState } from '../scanners/claude/session-scanner-primary-parsers'
-import { createCodebuddySessionResumeState } from '../scanners/codebuddy/session-scanner-codebuddy-parser'
-import { createGeminiJsonlSessionResumeState } from '../scanners/gemini/session-scanner-gemini-parsers'
-import { createCopilotSessionResumeState } from '../scanners/copilot/session-scanner-copilot-parser'
 import { createCursorSessionResumeState } from '../scanners/cursor/session-scanner-cursor-parser'
 import { grokAgentHostMetadataPath } from '../scanners/grok/session-scanner-grok-agent-host-paths'
 import { isCursorAcpSessionStorePath } from '../../../shared/ai-vault/session-display/cursor-acp-session-path'
@@ -25,10 +19,6 @@ export function resumableStateFactoryFor(
   switch (candidate.agent) {
     case 'claude':
       return (messages) => createClaudeSessionResumeState(candidate.file, messages)
-    case 'qoder':
-      return (messages) => createQoderSessionResumeState(candidate.file, messages)
-    case 'codebuddy':
-      return (messages) => createCodebuddySessionResumeState(candidate.file, messages)
     case 'codex':
       return (messages) =>
         createSnapshottableCodexResumeState(candidate.file, candidate.codexHome, messages)
@@ -36,10 +26,6 @@ export function resumableStateFactoryFor(
       return isCursorAcpSessionStorePath(candidate.file.path)
         ? null
         : (messages) => createCursorSessionResumeState(candidate.file, messages)
-    case 'copilot':
-      return (messages) => createCopilotSessionResumeState(candidate.file, messages)
-    case 'droid':
-      return (messages) => createDroidSessionResumeState(candidate.file, messages)
     case 'openclaw':
     case 'pi':
     case 'omp':
@@ -47,18 +33,18 @@ export function resumableStateFactoryFor(
       const agent = candidate.agent
       return (messages) => createMessageGraphSessionResumeState(agent, candidate.file, messages)
     }
-    case 'gemini':
-      return candidate.file.path.endsWith('.jsonl')
-        ? (messages) => createGeminiJsonlSessionResumeState(candidate.file, messages)
-        : null
     case 'antigravity':
       return (messages) => createAntigravitySessionResumeState(candidate.file, messages)
-    case 'dsh':
-      return (messages) => createDshSessionResumeState(candidate.file, messages)
     case 'grok':
       return grokAgentHostMetadataPath(candidate.file.path)
         ? (messages) => createCursorSessionResumeState(candidate.file, messages, 'grok')
         : null
+    case 'qoder':
+    case 'codebuddy':
+    case 'copilot':
+    case 'droid':
+    case 'gemini':
+    case 'dsh':
     case 'devin':
     case 'hermes':
     case 'jcode':

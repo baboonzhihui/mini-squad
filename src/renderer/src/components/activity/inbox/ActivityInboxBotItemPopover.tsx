@@ -1,7 +1,7 @@
 // Anchored side popover for answering a bot's item directly from the Activity inbox without switching
 // workspaces. Reuses BotItemView so quick replies, multi-step asks, comments, attachments, status and
 // snooze behave identically to the bot's Home panel.
-import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import React, { useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ExternalLink, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover'
@@ -15,7 +15,6 @@ import {
   canBotItemPaneTakeFocus,
   typeIntoBotItemComment
 } from '@/components/bots/items/bot-item-comment-typing'
-import { registerDictationInputOwner } from '@/components/dictation/dictation-insertion-target'
 import { BotItemAnswerSentContext } from '@/components/bots/items/bot-item-answer-sent'
 import type { Bot } from '../../../../../shared/bot-types'
 import type { BotItem } from '../../../../../shared/bots/bot-items'
@@ -218,13 +217,6 @@ function ActivityInboxBotItemPopoverPane({
     getShortcutPlatform() === 'darwin'
       ? t('activityInbox.openInBotMacHint', 'Open in bot (⌘-click)')
       : t('activityInbox.openInBotOtherHint', 'Open in bot (Ctrl-click)')
-
-  useEffect(() => {
-    const pane = paneRef.current
-    return pane
-      ? registerDictationInputOwner(pane, { focusInput: () => commentRef.current?.focus() })
-      : undefined
-  }, [paneRef, commentRef])
 
   return (
     <div

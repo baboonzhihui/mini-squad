@@ -9,7 +9,6 @@ import { splitOpenCodeSqliteCandidate } from '../../../shared/agent-session/life
 import { isCursorAcpSessionStorePath } from '../../../shared/ai-vault/session-display/cursor-acp-session-path'
 import { isOrcaJournalSessionPath } from '../../../shared/ai-vault/session-display/orca-journal-session-path'
 import { devinSessionsIndexForSidecar } from '../scanners/devin/session-scanner-devin-db'
-import { enrichDroidSessionFromSettings } from '../scanners/droid/session-scanner-droid-settings'
 import { enrichGrokAgentHostSession } from '../scanners/grok/session-scanner-grok-agent-host-metadata'
 import { grokAgentHostMetadataPath } from '../scanners/grok/session-scanner-grok-agent-host-paths'
 import type { SessionSidecarObservation } from './session-sidecar-stat'
@@ -62,8 +61,7 @@ export function sidecarEnrichesWithoutReparse(candidate: SessionFileCandidate): 
     (candidate.agent === 'cursor' && !isCursorAcpSessionStorePath(candidate.file.path)) ||
     (candidate.agent === 'grok' && grokAgentHostMetadataPath(candidate.file.path) !== undefined) ||
     (candidate.agent === 'devin' &&
-      splitOpenCodeSqliteCandidate(candidate.file.path, 'devin') === null) ||
-    candidate.agent === 'droid'
+      splitOpenCodeSqliteCandidate(candidate.file.path, 'devin') === null)
   )
 }
 
@@ -81,9 +79,6 @@ export async function enrichSessionFromSidecar(
       return { session: foldSession, refused: false }
     }
     return enrichDevinSessionFromDb(candidate.file.sidecar, foldSession, platform)
-  }
-  if (candidate.agent === 'droid') {
-    return enrichDroidSessionFromSettings(foldSession, candidate.file.path, signal)
   }
   if (candidate.agent === 'grok' && grokAgentHostMetadataPath(candidate.file.path)) {
     return enrichGrokAgentHostSession(foldSession, platform, signal, candidate.file.sidecar)

@@ -3,7 +3,6 @@ import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { matchesSettingsSearch } from '../search/settings-search'
 import { GitHubRateLimitPanel } from '../../github/github-rate-limit-display'
-import { GitLabRateLimitPanel } from '../../gitlab/gitlab-rate-limit-display'
 import { useTranslate } from '@/i18n/use-translate'
 import type { SettingsHostScope } from '../host-scope/settings-host-scope'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
@@ -63,32 +62,6 @@ export function GitProviderApiBudgetPane({
         className="space-y-3 py-3"
       >
         <GitHubRateLimitPanel target={target} />
-      </SearchableSetting>
-    ) : null,
-    matchesSettingsSearch(searchQuery, {
-      title: t('auto.components.settings.GitPane.f2765fbbf6', 'GitLab API budget'),
-      description: t(
-        'auto.components.settings.GitPane.c4f610d057',
-        'Current GitLab CLI REST rate-limit headers when available.'
-      ),
-      keywords: [
-        t('auto.components.settings.GitPane.8a527d48e3', 'gitlab'),
-        t('auto.components.settings.GitPane.3072428ac7', 'glab'),
-        t('auto.components.settings.GitPane.b9c011fbc2', 'rate limit'),
-        t('auto.components.settings.GitPane.cdd793134e', 'api budget')
-      ]
-    }) ? (
-      <SearchableSetting
-        key="gitlab-api-budget"
-        title={t('auto.components.settings.GitPane.f2765fbbf6', 'GitLab API budget')}
-        description={t(
-          'auto.components.settings.GitPane.c4f610d057',
-          'Current GitLab CLI REST rate-limit headers when available.'
-        )}
-        keywords={['gitlab', 'glab', 'rate limit', 'api budget']}
-        className="space-y-3 py-3"
-      >
-        <GitLabRateLimitPanel target={target} />
       </SearchableSetting>
     ) : null
   ].filter(Boolean)

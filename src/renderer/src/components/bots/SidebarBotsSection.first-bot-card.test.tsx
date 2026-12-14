@@ -65,8 +65,8 @@ function renderSection(): void {
 }
 
 function expectNoCard(): void {
-  expect(screen.queryByText('Your AI teammate')).toBeNull()
-  expect(screen.queryByRole('button', { name: 'Skip' })).toBeNull()
+  expect(screen.queryByText('组建特战小队')).toBeNull()
+  expect(screen.queryByRole('button', { name: '管理员 · 一键建队' })).toBeNull()
 }
 
 it('offers no Skip while the first bot list read is pending, after it fails, or with a bot whose home is not listed', async () => {

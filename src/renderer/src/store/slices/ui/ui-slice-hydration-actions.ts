@@ -26,10 +26,9 @@ import { normalizeBrowserPageZoomLevel } from '../../../../../shared/browser/sit
 import { normalizeKagiSessionLink } from '../../../../../shared/browser/navigation/browser-url'
 import { isReleaseChannel } from '../../../../../shared/updater/release-channel'
 import {
-  filterSetupScriptPromptDismissalsToValidRepos,
-  sanitizeSetupScriptPromptDismissals
+  sanitizeSetupScriptPromptDismissals,
+  filterSetupScriptPromptDismissalsToValidRepos
 } from '../../../runtime/repo-hooks/setup-script-prompt'
-import { isBundledPetId, DEFAULT_PET_ID } from '../../../components/pet/pet-model-ids'
 import { getRepoHostIdentity } from '../../../../../shared/repository/repo-host-identity'
 import {
   withWslMovedRepoIds,
@@ -160,20 +159,7 @@ export function createUiHydrationActions(set: UISliceSet, _get: UISliceGet): Par
             fallback: PET_SIZE_DEFAULT
           }),
           customPets,
-          // Why: fall back to default when the persisted id is unknown (e.g. custom pet removed elsewhere) so the overlay renders.
-          petId: ((): string => {
-            const id = petId
-            if (typeof id !== 'string') {
-              return DEFAULT_PET_ID
-            }
-            if (isBundledPetId(id)) {
-              return id
-            }
-            if (customPets.some((m) => m.id === id)) {
-              return id
-            }
-            return DEFAULT_PET_ID
-          })(),
+          petId: typeof petId === 'string' && petId.length > 0 ? petId : 'default',
           dismissedUpdateVersion: ui.dismissedUpdateVersion ?? null,
           ...hydrateUnexpectedSignoutDismissal(s, ui.dismissedUnexpectedSignoutVersion),
           // Reject channels unknown to this build; activeChannel falls back only on null, otherwise leaking invalid values to listBuilds/controls.
