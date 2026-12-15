@@ -291,7 +291,7 @@ export function SidebarBotsSection({
                 onNewBot={openNewBot}
                 onImport={() => setImportOpen(true)}
                 onNewGroup={() => setEditingGroup('new')}
-                onBatchCreateSquad={openBatchSquad}
+                onOpenSquadManager={openBatchSquad}
               />
             </>
           )

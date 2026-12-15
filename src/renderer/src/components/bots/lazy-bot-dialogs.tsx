@@ -4,7 +4,6 @@ import type { NewBotDialog } from './NewBotDialog'
 import type { ImportBotDialog } from './ImportBotDialog'
 import type { BotGroupMembersDialog } from './BotGroupMembersDialog'
 import type { AddConnectorDialog } from './AddConnectorDialog'
-import type { BatchCreateSquadDialog } from './BatchCreateSquadDialog'
 
 const NewBotDialogImpl = lazy(() =>
   import('./NewBotDialog').then((module) => ({ default: module.NewBotDialog }))
@@ -17,9 +16,6 @@ const BotGroupMembersDialogImpl = lazy(() =>
 )
 const AddConnectorDialogImpl = lazy(() =>
   import('./AddConnectorDialog').then((module) => ({ default: module.AddConnectorDialog }))
-)
-const BatchCreateSquadDialogImpl = lazy(() =>
-  import('./BatchCreateSquadDialog').then((module) => ({ default: module.BatchCreateSquadDialog }))
 )
 
 export function LazyNewBotDialog(props: ComponentProps<typeof NewBotDialog>): React.JSX.Element {
@@ -56,16 +52,6 @@ export function LazyAddConnectorDialog(
   return (
     <Suspense fallback={null}>
       <AddConnectorDialogImpl {...props} />
-    </Suspense>
-  )
-}
-
-export function LazyBatchCreateSquadDialog(
-  props: ComponentProps<typeof BatchCreateSquadDialog>
-): React.JSX.Element {
-  return (
-    <Suspense fallback={null}>
-      <BatchCreateSquadDialogImpl {...props} />
     </Suspense>
   )
 }

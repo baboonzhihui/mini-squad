@@ -25,7 +25,7 @@ export function BotSidebarNewMenu({
   onNewBot,
   onImport,
   onNewGroup,
-  onBatchCreateSquad
+  onOpenSquadManager
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -33,7 +33,7 @@ export function BotSidebarNewMenu({
   onNewBot: () => void
   onImport: () => void
   onNewGroup: () => void
-  onBatchCreateSquad?: () => void
+  onOpenSquadManager?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   const newBotLabel = t('bots.section.newBot', 'New bot')
@@ -59,9 +59,9 @@ export function BotSidebarNewMenu({
         </TooltipContent>
       </Tooltip>
       <DropdownMenuContent side="bottom" align="start" sideOffset={6}>
-        {onBatchCreateSquad ? (
+        {onOpenSquadManager ? (
           <>
-            <DropdownMenuItem onSelect={onBatchCreateSquad}>
+            <DropdownMenuItem onSelect={onOpenSquadManager}>
               <span className={BOT_MENU_ROW}>
                 <ShieldCheck className="size-3.5 text-primary" />
                 管理员 · 一键组建特战队
