@@ -8,7 +8,6 @@ import {
 import { WorktreeSidebarDropIndicator } from '@/components/sidebar/worktree-list/drag/WorktreeSidebarDropIndicator'
 import { SidebarSectionHeader } from '@/components/sidebar/SidebarSectionHeader'
 import { selectActiveBotGroupRoomId } from '@/lib/bot-group-catalog'
-import { useBotGroups } from '@/lib/bot-group-list'
 import { useTranslate } from '@/i18n/use-translate'
 import { updateBot, useBotHomeWorkspaces, useBots } from '@/lib/bot-catalog'
 import { useKnownNoBot } from '@/lib/bot-known-no-bot'
@@ -27,8 +26,6 @@ import { BotSidebarVirtualEntryRow } from './BotSidebarVirtualEntryRow'
 import { SidebarBotsDialogs } from './SidebarBotsDialogs'
 import { SharedBotRequestRows } from './sharing/SharedBotRequestRows'
 import { useSharedBotRequests } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
-import { useBotGroupDelete } from './use-bot-group-delete'
-import { findBotGroupRoom, type BotGroup } from '../../../../shared/bots/bot-group'
 import { BotSidebarNewMenu } from './BotSidebarNewMenu'
 import { BotSidebarHeaderTools } from './BotSidebarHeaderTools'
 import { getFolderWorkspaceHostIdentity } from '../../../../shared/folder-workspaces/folder-workspace-worktree'
@@ -70,13 +67,9 @@ export function SidebarBotsSection({
       ? null
       : getActiveSidebarWorkspaceId(s.activeWorkspaceKey, s.activeWorktreeId)
   )
-  const groups = useBotGroups()
-  const folderWorkspaces = useBotHomeWorkspaces(bots, groups)
-  const activeRoomId = useAppStore(selectActiveBotGroupRoomId)
-  const activeGroupId = activeRoomId ? findBotGroupRoom(groups, activeRoomId)?.group.id : null
-  const deleteGroup = useBotGroupDelete()
+  const folderWorkspaces = useBotHomeWorkspaces(bots, [])
+  const openSquadManagerPage = useAppStore((s) => s.openSquadManagerPage)
   const [newBotOpen, setNewBotOpen] = useState(false)
-  const [batchSquadOpen, setBatchSquadOpen] = useState(false)
   const [newMenuOpen, setNewMenuOpen] = useState(false)
   const openNewBot = (): void => {
     setNewMenuOpen(false)
@@ -84,15 +77,15 @@ export function SidebarBotsSection({
   }
   const openBatchSquad = (): void => {
     setNewMenuOpen(false)
-    setBatchSquadOpen(true)
+    openSquadManagerPage()
   }
   const [importOpen, setImportOpen] = useState(false)
-  const [editingGroup, setEditingGroup] = useState<BotGroup | 'new' | null>(null)
+  const [editingGroup, setEditingGroup] = useState<'new' | null>(null)
   const [pendingRenameKey, setPendingRenameKey] = useState<string | null>(null)
-  // Bots and groups share one list and one order; the folded header shows bots only.
+  // This section lists people only; project groups live under their project headers.
   const savedEntries = useMemo(
-    () => getHostKeyedBotSidebarEntries(bots, groups, folderWorkspaces),
-    [bots, groups, folderWorkspaces]
+    () => getHostKeyedBotSidebarEntries(bots, [], folderWorkspaces),
+    [bots, folderWorkspaces]
   )
   // Compute home & worker statuses once and share across sorting and folded preview.
   const savedHomes = useMemo(() => savedEntries.map((entry) => entry.home), [savedEntries])
@@ -359,14 +352,9 @@ export function SidebarBotsSection({
                       <BotSidebarVirtualEntryRow
                         entry={entry}
                         entryDrag={entryDrag}
-                        bots={bots}
-                        activeGroupId={activeGroupId}
                         activeWorkspaceId={activeWorkspaceId}
                         pendingRenameKey={pendingRenameKey}
-                        draggable={draggable}
                         onOpenBot={onOpenBot}
-                        onManageMembers={setEditingGroup}
-                        onDeleteGroup={(group) => void deleteGroup(group)}
                         onClearRename={(entryId) =>
                           setPendingRenameKey((current) => (current === entryId ? null : current))
                         }
@@ -383,8 +371,6 @@ export function SidebarBotsSection({
         </BotsRevealProvider>
       </BotSidebarSearchHost>
       <SidebarBotsDialogs
-        batchSquadOpen={batchSquadOpen}
-        onBatchSquadOpenChange={setBatchSquadOpen}
         newBotOpen={newBotOpen}
         onNewBotOpenChange={setNewBotOpen}
         importOpen={importOpen}

@@ -12,7 +12,7 @@ import { useActiveClientHostedBrowserRowId } from '@/runtime/browser/client-host
 import { useEditorGroupFileDropOwner } from '../editor/file-drop/use-editor-group-file-drop-owner'
 import {
   findBotByWorkspace,
-  useBotGroupForWorkspace,
+  useActiveBotGroupForRightSidebar,
   useHostlessChatsAreLocal,
   useWorkspaceAgents
 } from '../bots/bot-workspace'
@@ -62,7 +62,7 @@ function TabBarInner(props: TabBarProps): React.JSX.Element {
   const t = useTranslate()
   const { worktreeId, groupId, onPinFile } = props
   const runtime = useTabBarRuntimeModel({ worktreeId, groupId })
-  const botGroup = useBotGroupForWorkspace(worktreeId)
+  const botGroup = useActiveBotGroupForRightSidebar(worktreeId)
   useSharedBotHosts()
   const createMenu = useTabBarCreateMenuShell()
   const projectedItems = useTabBarItemProjection({

@@ -9,16 +9,19 @@ import type { BotGroup } from '../../shared/bots/bot-group'
  * roster, the remote answers and the image refs. The database keeps them, so the trigger runs in
  * whichever build writes. A build that knows a field clears it by writing an empty list.
  */
-const KEPT_FIELDS = [
+export const KEPT_FIELDS = [
   ['bot_groups', 'remoteMembers'],
+  ['bot_groups', 'projectId'],
   ['bot_group_messages', 'images'],
-  ['bot_group_messages', 'remoteAsks']
+  ['bot_group_messages', 'remoteAsks'],
+  ['bot_group_messages', 'mailFollowUp']
 ] as const
 
-function keepFieldTrigger(table: string, field: string): string {
+export function keepFieldTrigger(table: string, field: string): string {
   const path = `'$.${field}'`
+  const scope = field === 'mailFollowUp' ? "substr(NEW.id, 1, 5) = 'mail:' AND " : ''
   return `CREATE TRIGGER IF NOT EXISTS ${table}_keep_${field} AFTER UPDATE OF record ON ${table}
-    WHEN json_type(NEW.record, ${path}) IS NULL AND json_type(OLD.record, ${path}) IS NOT NULL
+    WHEN ${scope}json_type(NEW.record, ${path}) IS NULL AND json_type(OLD.record, ${path}) IS NOT NULL
     BEGIN
       UPDATE ${table} SET record = json_set(record, ${path}, OLD.record -> ${path}) WHERE rowid = NEW.rowid;
     END;`

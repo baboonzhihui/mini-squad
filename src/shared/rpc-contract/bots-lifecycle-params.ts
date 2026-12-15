@@ -68,6 +68,8 @@ export const BotCreate = lazyZodSchema(() =>
     handOff: HandedWorkspaces.optional(),
     /** Made in Hand to bot: its first turn is the hand-over (`bots.takeOver`), sent once the workspace moved. */
     takingOver: z.literal(true).optional(),
+    /** Squad manager bulk creation: initialize the bot without sending its first greeting turn. */
+    skipKickoff: z.literal(true).optional(),
     /** What the new bot is for, from a template or a proposal: seeded into its SOUL.md before its first turn. */
     seed: BotProposalSeedSchema.optional(),
     /** The bot-create card the owner accepted: the proposing bot and that card's id. */

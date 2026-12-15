@@ -27,6 +27,10 @@ export function hasRenderedSidebarRowKey(
       if (`pending:${row.creationId}` === rowKey) {
         return true
       }
+    } else if (row.type === 'project-bot-group') {
+      if (row.key === rowKey) {
+        return true
+      }
     } else if (
       (row.type === 'imported-worktrees-card' || row.type === 'new-external-worktrees-inbox') &&
       row.key === rowKey
@@ -49,6 +53,8 @@ export function collectRenderedSidebarRowKeys(sectionRows: readonly HostSectionR
       keys.add(folderWorkspaceKey(row.folderWorkspace.id))
     } else if (row.type === 'pending-creation') {
       keys.add(`pending:${row.creationId}`)
+    } else if (row.type === 'project-bot-group') {
+      keys.add(row.key)
     } else if (row.type === 'imported-worktrees-card') {
       keys.add(row.key)
     } else if (row.type === 'new-external-worktrees-inbox') {

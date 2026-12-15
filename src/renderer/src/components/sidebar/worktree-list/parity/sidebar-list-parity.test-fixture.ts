@@ -313,6 +313,8 @@ export function projectParityRows(
       case 'imported-worktrees-card':
       case 'new-external-worktrees-inbox':
         return []
+      case 'project-bot-group':
+        return [`BOTGROUP ${row.key} group=${row.group.id}`]
     }
   })
 }

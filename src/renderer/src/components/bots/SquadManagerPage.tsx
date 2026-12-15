@@ -3,25 +3,26 @@ import { ArrowLeft, ArrowUp, Folder, GitBranch, Loader2, ShieldCheck, Users } fr
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { createBot, useBots } from '@/lib/bot-catalog'
+import { useBots } from '@/lib/bot-catalog'
+import { useTranslate } from '@/i18n/use-translate'
+import { useBotHostProjects } from './BotProjectPicker'
+import { SquadManagerProjectSelect } from './SquadManagerProjectSelect'
+import { createOrReuseSquadBots, squadEmployeePlanLabel } from './squad-manager-submit'
 import { openBotGroup } from '@/lib/bot-group-catalog'
 import { refreshBotGroups } from '@/lib/bot-group-list'
 import { callBotGroupRpc } from '@/lib/bot-group-rpc'
 import { useAppStore } from '@/store'
 import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
-import { isBotMascotId, mascotAvatar } from '../../../../shared/bot-avatar'
 import { BOT_AGENTS, type BotAgent } from '../../../../shared/bot-types'
 import type { BotGroup } from '../../../../shared/bots/bot-group'
 import { BOT_GROUP_NAME_MAX_LENGTH } from '../../../../shared/bots/bot-group-pick'
-import { proposalSeed } from '../../../../shared/bots/bot-proposal'
-import { botTemplate, SQUAD_ROLE_PRESETS } from '../../../../shared/bots/bot-templates'
+import { SQUAD_ROLE_PRESETS } from '../../../../shared/bots/bot-templates'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import { botAgentLabel, botErrorText } from './bot-presentation'
 import {
   buildSquadProposalFromPrompt,
   formatSquadManagerHm,
-  makeUniqueSquadBotName,
   SQUAD_QUICK_EXAMPLES,
   type ManagerMessage,
   type SquadProposal
@@ -29,8 +30,9 @@ import {
 import { SquadRoleLibraryPanel } from './SquadRoleLibraryPanel'
 
 export default function SquadManagerPage(): React.JSX.Element {
+  const t = useTranslate()
   const existingBots = useBots()
-  const projects = useAppStore((s) => s.projects)
+  const defaultProjectId = useBotHostProjects(LOCAL_EXECUTION_HOST_ID)[0]?.id ?? ''
   const worktreesByRepo = useAppStore(selectWorktreesByRepo)
   const closeSquadManagerPage = useAppStore((s) => s.closeSquadManagerPage)
 
@@ -72,7 +74,7 @@ export default function SquadManagerPage(): React.JSX.Element {
       return
     }
     const now = formatSquadManagerHm()
-    const nextProposal = buildSquadProposalFromPrompt(text, projects[0]?.id ?? '')
+    const nextProposal = buildSquadProposalFromPrompt(text, defaultProjectId)
     const selectedCount = nextProposal.members.filter((m) => m.selected).length
     setMessages((prev) => [
       ...prev,
@@ -135,46 +137,31 @@ export default function SquadManagerPage(): React.JSX.Element {
     }
 
     setCreating(true)
-    const takenNames = new Set(existingBots.map((bot) => bot.name.toLowerCase()))
-    const createdBotIds: string[] = []
     try {
-      for (let index = 0; index < chosen.length; index += 1) {
-        const role = chosen[index]!
-        const uniqueName = makeUniqueSquadBotName(role.name || role.handle, takenNames)
-        const template = botTemplate(role.templateId)
-        setProgress(`正在创建 @${uniqueName}（${index + 1}/${chosen.length}）…`)
-        const created = await createBot(LOCAL_EXECUTION_HOST_ID, {
-          name: uniqueName,
-          agent: role.agent,
-          ...(proposal.projectId ? { projectId: proposal.projectId } : {}),
-          ...(template && isBotMascotId(template.mascot)
-            ? { avatar: mascotAvatar(template.mascot) }
-            : {}),
-          ...(template
-            ? {
-                seed: proposalSeed({
-                  purpose: template.line,
-                  watches: template.watches,
-                  does: template.does,
-                  reports: template.reports,
-                  templateId: template.id
-                }),
-                fromTemplate: { id: template.id, skills: [...template.skills] },
-                templateNameShown: template.name
-              }
-            : {})
-        })
-        createdBotIds.push(created.id)
-      }
+      const { botIds, reused, created } = await createOrReuseSquadBots({
+        proposal,
+        existingBots,
+        onProgress: setProgress
+      })
 
-      setProgress('正在组建项目特战队群组…')
+      setProgress(t('bots.manager.creatingGroup', 'Creating the project group…'))
       const { group } = await callBotGroupRpc<{ group: BotGroup }>(
         { hostId: LOCAL_EXECUTION_HOST_ID },
         'bots.groups.create',
-        { name: groupName, botIds: createdBotIds }
+        {
+          name: groupName,
+          botIds,
+          ...(proposal.projectId ? { projectId: proposal.projectId } : {})
+        }
       )
       await refreshBotGroups()
-      toast.success(`已创建项目群「${group.name}」并拉入 ${createdBotIds.length} 名成员`)
+      toast.success(
+        t(
+          'bots.manager.groupCreated',
+          'Created group “{{name}}”: {{reused}} reused, {{created}} new',
+          { name: group.name, reused, created }
+        )
+      )
       setProposal(null)
       setCreating(false)
       setProgress(null)
@@ -257,21 +244,13 @@ export default function SquadManagerPage(): React.JSX.Element {
                     }
                     placeholder="群组名称"
                   />
-                  <select
+                  <SquadManagerProjectSelect
                     disabled={creating}
                     value={proposal.projectId}
-                    onChange={(e) =>
-                      setProposal((prev) => (prev ? { ...prev, projectId: e.target.value } : null))
+                    onChange={(projectId) =>
+                      setProposal((prev) => (prev ? { ...prev, projectId } : null))
                     }
-                    className="h-8 rounded-md border border-input bg-background px-2.5 text-xs text-foreground outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                  >
-                    <option value="">暂不绑定项目（独立文件夹模式）</option>
-                    {projects.map((proj) => (
-                      <option key={proj.id} value={proj.id}>
-                        {proj.displayName}
-                      </option>
-                    ))}
-                  </select>
+                  />
                 </div>
                 <div className="flex items-center gap-2 font-mono text-[11px] text-muted-foreground">
                   <GitBranch className="size-3 text-primary" />
@@ -295,6 +274,9 @@ export default function SquadManagerPage(): React.JSX.Element {
                       />
                       <span className="font-semibold text-foreground">@{mb.name}</span>
                       <span className="text-muted-foreground">{mb.roleTitle}</span>
+                      <span className="text-[10px] text-muted-foreground/80">
+                        {squadEmployeePlanLabel(existingBots, mb, t)}
+                      </span>
                     </label>
                     <select
                       disabled={creating || !mb.selected}

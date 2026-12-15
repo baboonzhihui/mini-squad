@@ -46,6 +46,7 @@ function room(question = 'q-1') {
     revision: 1,
     folder: 'group-crew',
     folderWorkspaceId: 'home-1',
+    projectId: 'proj-acme',
     createdAt: 1,
     members: [],
     remoteMembers: [ATLAS],
@@ -115,7 +116,7 @@ describe('a rollback to a build that predates these fields', () => {
     const groupRecord = db.prepare('SELECT record FROM bot_groups WHERE id = ?').get(group.id)!
     db.prepare(
       'INSERT INTO bot_groups(id, record) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET record = excluded.record'
-    ).run(group.id, strip(groupRecord.record, 'remoteMembers'))
+    ).run(group.id, strip(groupRecord.record, 'remoteMembers', 'projectId'))
     const record = db.prepare('SELECT record FROM bot_group_messages WHERE id = ?').get(posted.id)!
     db.prepare('UPDATE bot_group_messages SET record = ? WHERE id = ?').run(
       strip(record.record, 'remoteAsks', 'images'),
@@ -123,6 +124,7 @@ describe('a rollback to a build that predates these fields', () => {
     )
 
     expect(groups.store.get(group.id).remoteMembers).toEqual([ATLAS])
+    expect(groups.store.get(group.id).projectId).toBe('proj-acme')
     expect(groups.store.message(posted.id)).toEqual(answered)
     expect(answered.images).toEqual([image])
     expect(answered.remoteAsks![0].reply).toEqual({ kind: 'answer', text: 'Green on main.' })
@@ -132,6 +134,14 @@ describe('a rollback to a build that predates these fields', () => {
     const { groups, group } = room()
     groups.store.put({ ...group, remoteMembers: undefined })
     expect(groups.store.get(group.id).remoteMembers).toBeUndefined()
+  })
+
+  it('still unbinds a project removed on a build that knows it, and binds another after', () => {
+    const { groups, group } = room()
+    groups.store.put({ ...group, projectId: undefined })
+    expect(groups.store.get(group.id).projectId).toBeUndefined()
+    groups.store.put({ ...group, projectId: 'proj-beta' })
+    expect(groups.store.get(group.id).projectId).toBe('proj-beta')
   })
 })
 

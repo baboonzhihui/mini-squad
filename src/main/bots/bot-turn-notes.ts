@@ -38,6 +38,8 @@ export type BotTurnNoteSources = {
   ) => Parameters<typeof botIdleItemsNote>[3] | undefined
   /** Whether this turn is a registered Look-around opening message. */
   isLookOpening?: (botId: string, sessionId: string, clientMessageId: string) => boolean
+  /** Project groups the bot belongs to, for a private owner chat; null in rooms and for other audiences. */
+  projectGroups?: (botId: string, sessionId: string) => Promise<string | null>
 }
 
 export type BotTurnNotes = {
@@ -93,7 +95,7 @@ export function createBotTurnNotes(sources: BotTurnNoteSources): BotTurnNotes {
       const audience = sources.audience(sessionId)
       const scope = botTurnScope(audience)
       const automationRun = Boolean(message?.automationRun)
-      const [unanswered, work] = await Promise.all([
+      const [unanswered, work, projectGroups] = await Promise.all([
         scope.ownerAsks && !automationRun
           ? withTimeout(
               unansweredQuestionNote(sessionId).catch(() => null),
@@ -101,7 +103,14 @@ export function createBotTurnNotes(sources: BotTurnNoteSources): BotTurnNotes {
               null
             )
           : null,
-        activeWorkSlot(botId, audience)
+        activeWorkSlot(botId, audience),
+        sources.projectGroups && audience.kind === 'owner'
+          ? withTimeout(
+              sources.projectGroups(botId, sessionId).catch(() => null),
+              BOT_WORK_NOTE_TIMEOUT_MS,
+              null
+            )
+          : null
       ])
       const needsYou =
         !automationRun && work?.needsYou && scope.ownerAsks
@@ -115,7 +124,7 @@ export function createBotTurnNotes(sources: BotTurnNoteSources): BotTurnNotes {
       const items = work?.idle
       const lookItems = clientMessageId && work?.idleLookItems?.length ? work.idleLookItems : null
       let idle: ReturnType<typeof botIdleItemsNote> = null
-      if (!unanswered && !needsYou && !work && !asker) {
+      if (!unanswered && !needsYou && !work && !asker && !projectGroups) {
         return null
       }
       return {
@@ -136,7 +145,7 @@ export function createBotTurnNotes(sources: BotTurnNoteSources): BotTurnNotes {
             sources.isLookOpening?.(botId, sessionId, clientMessageId)
               ? lookAroundIdleItemFacts(lookItems)
               : null
-          return [unanswered, needsYou?.text, idle?.text, lookFacts, asker]
+          return [projectGroups, unanswered, needsYou?.text, idle?.text, lookFacts, asker]
             .filter(Boolean)
             .join('\n\n')
         },

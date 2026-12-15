@@ -16,7 +16,7 @@ export const BOT_CREATE_METHOD = defineMethod({
   share: 'not-shared',
   params: BotCreate,
   handler: async (
-    { handOff, takingOver, fromOffer, fromShare, fromTemplate, ...params },
+    { handOff, takingOver, skipKickoff, fromOffer, fromShare, fromTemplate, ...params },
     context
   ) => {
     const { runtime } = context
@@ -61,6 +61,11 @@ export const BOT_CREATE_METHOD = defineMethod({
     }
     // Made in Hand to bot: its first turn is the hand-over, once the workspace is under its home.
     if (takingOver) {
+      return { bot }
+    }
+    // Squad bulk creation: the bot starts with its profile and speaks only when its room or owner does.
+    if (skipKickoff) {
+      await runtime.bots.endFirstRun(bot.id)
       return { bot }
     }
     // The bot speaks first: its first-run rules turn this into a greeting. Made for workspaces, it then

@@ -17,7 +17,9 @@ export const BotGroupCreate = lazyZodSchema(() =>
   z.object({
     name: BotNameSchema,
     botIds: z.array(z.string().min(1)).min(1).max(32),
-    remoteBots: RemoteBots.optional()
+    remoteBots: RemoteBots.optional(),
+    /** The Project this room works in (`Project.id`); absent keeps an unbound folder room. */
+    projectId: z.string().min(1).max(256).optional()
   })
 )
 
@@ -51,7 +53,9 @@ export const BotGroupUpdate = lazyZodSchema(() =>
     botIds: z.array(z.string().min(1)).min(1).max(32).optional(),
     /** The whole remote roster when present; absent keeps it. */
     remoteBots: RemoteBots.optional(),
-    replyMode: BotGroupReplyMode.optional()
+    replyMode: BotGroupReplyMode.optional(),
+    /** Absent keeps the bound Project; null unbinds it. */
+    projectId: z.string().min(1).max(256).nullable().optional()
   })
 )
 

@@ -5,13 +5,16 @@ import type {
 } from '../../../../../shared/agent-session/view/open-structured-agent-session'
 import { isBotGroupMemberSession } from '../../../../../shared/bots/bot-group'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
-import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { getRuntimeTargetHostId } from '@/runtime/rpc/targets/runtime-client-target'
 import { useAppStore } from '@/store/index'
 import { readBotGroupsForOpen } from '../../bot-group-list'
 import { readBotGroupsOnHost } from '../../bot-group-catalog-snapshot'
-import { BotGroupRoomUnavailableError, openBotGroupRoom } from '../../bot-group-catalog'
+import {
+  BotGroupRoomUnavailableError,
+  botGroupWorkspaceKey,
+  openBotGroupRoom
+} from '../../bot-group-catalog'
 import { botGroupRoomOfRow } from '../../bot-group-room-history'
 import type { StructuredSessionOpenFeedback } from './activate-ai-vault-structured-session'
 
@@ -179,7 +182,7 @@ async function executeBotGroupMemberRoomOpen(
     if (attempt.kind !== 'revalidate') {
       if (attempt.kind === 'opened') {
         onOpenedRoom?.({
-          worktreeId: folderWorkspaceKey(room.group.folderWorkspaceId),
+          worktreeId: botGroupWorkspaceKey(room.group),
           roomId: room.roomId
         })
       }
@@ -206,7 +209,7 @@ async function executeBotGroupMemberRoomOpen(
       )
       if (retryAttempt.kind === 'opened') {
         onOpenedRoom?.({
-          worktreeId: folderWorkspaceKey(updated.group.folderWorkspaceId),
+          worktreeId: botGroupWorkspaceKey(updated.group),
           roomId: updated.roomId
         })
       }

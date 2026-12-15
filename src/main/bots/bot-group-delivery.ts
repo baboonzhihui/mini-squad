@@ -20,12 +20,13 @@ import { hasAttachmentStoreReference } from './bot-attachment-images'
 import { admitBotGroupMessageAttachments, botGroupMessageSummary } from './bot-group-attachments'
 import { requireStructuredHost } from './bot-chat-session'
 import { assertBotRunWanted, botRunAdmission, type BotRunFields } from './bot-run-message-body'
-import { requireGroupBots } from './bot-group-membership'
+import { requireGroupBots } from './bot-group-require-bots'
 import type { BotGroupRuntime } from './bot-group-runtime'
 import { settleDeadGroupMailTurns } from './bot-group-dead-mail-turns'
 import { reserveGroupTurns } from './bot-group-turn-reservation'
 import { groupOperationTurn, isGroupTurnStopped } from './bot-group-stopped-turn'
 import { botGroupTurnBody } from './bot-group-turn-body'
+import { resolveBotGroupProjectScope } from './bot-group-project-scope'
 import { deliverRemoteAsks } from './bot-group-remote'
 import { collectRemoteAnswers, presentPageAnswers } from './bot-group-remote-answers'
 import { remoteAsksFor } from './bot-group-remote-question'
@@ -236,13 +237,16 @@ export async function deliverTurn(
     const original =
       (message.mentioned && message.rootRequestId && groups.store.message(message.rootRequestId)) ||
       message
+    const group = groups.store.get(message.groupId)
+    const projectContext = resolveBotGroupProjectScope(groups.runtime, group)
     const body = botGroupTurnBody({
       message,
       original,
       botName: turn.botName,
-      roomName: groups.store.get(message.groupId).name,
+      roomName: group.name,
       context,
-      run
+      run,
+      ...(projectContext ? { projectContext } : {})
     })
     const outcome = await sendAgentTurn({
       kind: 'structured-session',

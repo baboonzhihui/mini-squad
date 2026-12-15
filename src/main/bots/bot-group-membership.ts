@@ -17,24 +17,10 @@ import * as remote from './bot-group-remote'
 import { closeMemberChat } from './bot-mail-chat'
 import { publishMembershipRevocation } from './bot-group-membership-revocation'
 import { removeBotGroupHome } from './bot-home-workspace'
+import { patchBotGroupProjectId } from './bot-group-project-patch'
+import { requireGroupBots } from './bot-group-require-bots'
 
-/** The bots behind these ids, refusing duplicates and bots this host cannot run in a room. */
-export function requireGroupBots(groups: BotGroupRuntime, ids: readonly string[]): Bot[] {
-  groups.runtime.bots.assertEnabled()
-  if (new Set(ids).size !== ids.length) {
-    throw new BotFailureError('groupBotTwice')
-  }
-  return ids.map((id) => {
-    const bot = groups.runtime.bots.list().find((bot) => bot.id === id)
-    if (!bot) {
-      throw new BotFailureError('groupBotGone')
-    }
-    if (bot.hostId !== 'local') {
-      throw new BotFailureError('groupLocalOnly')
-    }
-    return bot
-  })
-}
+export { requireGroupBots } from './bot-group-require-bots'
 
 export async function createBotGroup(
   groups: BotGroupRuntime,
@@ -54,6 +40,7 @@ export async function createBotGroup(
       revision: 1,
       ...home,
       members,
+      ...(input.projectId ? { projectId: input.projectId } : {}),
       ...(remoteMembers.length > 0 ? { remoteMembers } : {}),
       replyMode: { kind: 'bot', botId: bots[0].id },
       createdAt: Date.now()
@@ -111,7 +98,7 @@ export async function updateBotGroup(
         // A remote member answers when mentioned or in "all"; the default stays on this computer.
         throw new BotFailureError('groupReplierGone')
       }
-      return await retireMembers(groups, {
+      const next: BotGroup = {
         ...previous,
         name: input.name ?? previous.name,
         members: roster(previous.members, joining[0] ?? []),
@@ -123,7 +110,9 @@ export async function updateBotGroup(
           }))
         }),
         replyMode
-      })
+      }
+      patchBotGroupProjectId(next, previous.projectId, input.projectId)
+      return await retireMembers(groups, next)
     } catch (error) {
       await closeSessions(groups, joining.flat())
       throw error

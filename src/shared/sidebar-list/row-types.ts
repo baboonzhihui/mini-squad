@@ -1,6 +1,8 @@
 import type { WorktreeLineageSource } from './worktree-lineage-range'
 import type { WorktreeOccurrence } from './lineage/worktree-occurrence-plan'
 import type { FolderWorkspace } from '../folder-workspaces/folder-workspace-types'
+import type { Bot } from '../bot-types'
+import type { BotGroup } from '../bots/bot-group-schema'
 import type { ProjectGroup } from '../project/groups/project-group-types'
 import type { Repo } from '../repository/repo-types'
 import type { DetectedWorktree, WorkspaceStatus, Worktree } from '../worktree/types'
@@ -136,6 +138,15 @@ export type FolderWorkspaceRow = {
 
 /** Stable create/repo identity only: subscribing to full progress records would rebuild the list on phase/loader churn. */
 export type PendingCreationRef = { creationId: string; repoId: string }
+
+/** A project group's room listed under its bound project header, before the native worktree rows. */
+export type ProjectBotGroupRow = {
+  type: 'project-bot-group'
+  key: string
+  group: BotGroup
+  home: FolderWorkspace
+  members: readonly Bot[]
+}
 
 export type Row =
   | GroupHeaderRow

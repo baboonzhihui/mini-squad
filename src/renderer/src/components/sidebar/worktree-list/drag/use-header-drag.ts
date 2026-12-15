@@ -149,7 +149,7 @@ export function useWorktreeSidebarHeaderDrag(args: {
       const row = rows[i]
       if (row.type === 'host-header') {
         hosts.push(row.hostId)
-      } else {
+      } else if (row.type !== 'project-bot-group') {
         nonHosts.push(row)
       }
     }

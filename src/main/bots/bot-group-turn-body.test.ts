@@ -119,3 +119,29 @@ describe("a room turn on an event's or an item's words never reads as the owner'
     expect(ownerLines(turnOn(handoff, own)).map(({ by }) => by)).toEqual(['owner', 'bot'])
   })
 })
+
+describe('a bound project room scopes its turns to that project', () => {
+  it('names the bound project and path, and leaves an unbound room without them', () => {
+    const base = {
+      message: line({}),
+      original: line({}),
+      botName: 'Forge',
+      roomName: 'Release',
+      context: 'hi'
+    }
+    const bound = botGroupTurnBody({
+      ...base,
+      projectContext: { name: 'Alpha', path: '/repos/alpha' }
+    })
+    const boundText = bound.blocks
+      .flatMap((block) => (block.type === 'text' ? [block.text] : []))
+      .join('')
+    expect(boundText).toContain('"Alpha"')
+    expect(boundText).toContain('"/repos/alpha"')
+    const unbound = botGroupTurnBody(base)
+    const unboundText = unbound.blocks
+      .flatMap((block) => (block.type === 'text' ? [block.text] : []))
+      .join('')
+    expect(unboundText).not.toContain('/repos/alpha')
+  })
+})

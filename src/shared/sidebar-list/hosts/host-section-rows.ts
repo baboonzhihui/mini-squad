@@ -14,7 +14,7 @@ import type {
 import type { RuntimeCompatVerdict } from '../../remote-runtime/protocol/protocol-compat'
 import type { RuntimeHostBlockedReason } from '../../remote-runtime/host-status/runtime-host-status'
 import type { SshConnectionStatus } from '../../remote-runtime/ssh/ssh-types'
-import type { Row } from '../row-types'
+import type { ProjectBotGroupRow, Row } from '../row-types'
 import { getFolderWorkspaceHostId } from './folder-workspace-host-id'
 import {
   createEmittedPathTracker,
@@ -45,7 +45,7 @@ export type HostHeaderRow = {
   count: number
 }
 
-export type HostSectionRow = Row | HostHeaderRow
+export type HostSectionRow = Row | HostHeaderRow | ProjectBotGroupRow
 
 export type HostSectionOption = {
   id: ExecutionHostId

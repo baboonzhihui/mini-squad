@@ -45,6 +45,7 @@ import {
   toPendingCreationRefs
 } from './pending-worktree-creation-keys'
 import { selectEphemeralVmHostLifecycles } from '@/store/slices/ephemeral-vm/ephemeral-vm-lifecycle'
+import { useProjectBotGroupRows } from './use-project-bot-group-rows'
 
 const getAppStoreState = (): ReturnType<typeof useAppStore.getState> => useAppStore.getState()
 const EMPTY_WORKSPACE_STATUSES: SectionRowsArgs['workspaceStatuses'] = []
@@ -255,7 +256,7 @@ export function useSidebarSectionRows(args: SectionRowsArgs) {
       ),
     [orderedHostOptions, setWorkspaceHostOrder, workspaceHostOrder]
   )
-  const sectionRows = useMemo(() => {
+  const baseSectionRows = useMemo(() => {
     const sectioned = addHostSectionRows({
       rows,
       hostOptions: orderedHostOptions,
@@ -287,6 +288,7 @@ export function useSidebarSectionRows(args: SectionRowsArgs) {
     rowPlan.getProjectGroupHostIds,
     rows
   ])
+  const sectionRows = useProjectBotGroupRows(baseSectionRows)
   const headerHostOptions: readonly ExecutionHostRegistryEntry[] = hostOptions
   return {
     occurrencePlan: rowPlan.occurrencePlan,

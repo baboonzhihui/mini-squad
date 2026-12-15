@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { GitBranch } from 'lucide-react'
 import type { Bot } from '../../../../shared/bot-types'
 import type { BotGroup } from '../../../../shared/bots/bot-group'
+import { botGroupBoundProjectId } from '../../../../shared/bots/bot-group-project'
 import { useAppStore } from '@/store'
 import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 
@@ -15,12 +16,17 @@ export function useBotGroupBoundBranch(
       return null
     }
     const projectIds = new Set<string>()
-    for (const member of group.members) {
-      const bot = bots.find(
-        (candidate) => candidate.id === member.botId && candidate.hostId === group.hostId
-      )
-      if (bot?.projectId) {
-        projectIds.add(bot.projectId)
+    const boundProjectId = botGroupBoundProjectId(group, bots)
+    if (boundProjectId) {
+      projectIds.add(boundProjectId)
+    } else {
+      for (const member of group.members) {
+        const bot = bots.find(
+          (candidate) => candidate.id === member.botId && candidate.hostId === group.hostId
+        )
+        if (bot?.projectId) {
+          projectIds.add(bot.projectId)
+        }
       }
     }
     if (projectIds.size === 0) {

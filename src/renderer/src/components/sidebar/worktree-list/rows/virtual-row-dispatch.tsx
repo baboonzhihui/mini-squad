@@ -32,6 +32,7 @@ import {
 import { renderWorktreeItemRow, type WorktreeItemRowContext } from './item-row'
 import { LineageGuides } from './lineage-guides'
 import { renderWorktreeSectionHeaderRow } from './SectionHeader'
+import { ProjectBotGroupSidebarRow } from './ProjectBotGroupSidebarRow'
 import { getCollapsibleSectionHeaderKeys } from './header-event-guards'
 import type { SectionHeaderRowContext } from './section-header-row-context'
 import type { WorktreeRowDragState } from '../drag/row-state'
@@ -184,6 +185,17 @@ export function renderWorktreeVirtualRow(
       vItem,
       measureVirtualRowElement: ctx.measureVirtualRowElement
     })
+  }
+
+  if (row.type === 'project-bot-group') {
+    return (
+      <ProjectBotGroupSidebarRow
+        key={vItem.key}
+        row={row}
+        vItem={vItem}
+        measureVirtualRowElement={ctx.measureVirtualRowElement}
+      />
+    )
   }
 
   const frame = ctx.projection.frames[vItem.index]

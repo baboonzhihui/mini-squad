@@ -1,4 +1,5 @@
 import type { BotGroup } from '../../../shared/bots/bot-group'
+import { botGroupBoundProjectId } from '../../../shared/bots/bot-group-project'
 import { waitForPromiseWithSignal } from '../../../shared/concurrency/abort-signal-reason'
 import { botGroupRoomLabel } from './bot-group-room-label'
 import { refreshBotHostGroups } from './bot-group-list'
@@ -14,15 +15,66 @@ import { openContentTabThroughLayoutOwner } from '@/runtime/workspace-layout/int
 import { createNonSecureContextUuid as createBrowserUuid } from '../../../shared/identifiers/non-secure-context-uuid'
 import { cancelPendingBotThreadOpen } from './agent-session/open/bot-thread-open-lifecycle'
 import { cancelPendingChatOpen } from './agent-session/open/chat-open-intent'
-import { activateAndRevealFolderWorkspaceWithOutcome } from './workspace/activation/worktree-activation'
+import {
+  activateAndRevealFolderWorkspaceWithOutcome,
+  activateAndRevealWorktreeWithOutcome
+} from './workspace/activation/worktree-activation'
 import type { AppState } from '../store/types'
 import { selectFrontTab } from '../store/slices/tabs/active-tab-selection'
+import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
+import { readBots } from '@/lib/bot-catalog'
+import type { Worktree } from '../../../shared/worktree/types'
+import type { Tab } from '../../../shared/workspace-layout/tab-groups/tab-types'
 
-/** The tab of one room in the group: the original room's, or a thread's. */
-function roomTab(state: AppState, group: Pick<BotGroup, 'folderWorkspaceId'>, roomId: string) {
-  return state.unifiedTabsByWorktree[folderWorkspaceKey(group.folderWorkspaceId)]?.find(
-    (tab) => tab.contentType === 'room' && tab.entityId === roomId
+/** The real Project worktree a group's room runs in: its bound Project's main worktree, else null. */
+export function resolveBotGroupProjectWorktree(
+  state: AppState,
+  group: Pick<BotGroup, 'projectId' | 'members'>
+): Worktree | null {
+  const projectId = botGroupBoundProjectId(group, readBots())
+  if (!projectId) {
+    return null
+  }
+  let fallback: Worktree | null = null
+  for (const worktrees of Object.values(selectWorktreesByRepo(state) ?? {})) {
+    for (const wt of worktrees) {
+      if (wt.projectId !== projectId && wt.repoId !== projectId) {
+        continue
+      }
+      if (wt.isMainWorktree) {
+        return wt
+      }
+      fallback ??= wt
+    }
+  }
+  return fallback
+}
+
+/** The workspace key (also the tab store key) where this group's rooms open. */
+export function botGroupWorkspaceKey(group: BotGroup): string {
+  const worktree = resolveBotGroupProjectWorktree(useAppStore.getState(), group)
+  return worktree ? worktree.id : folderWorkspaceKey(group.folderWorkspaceId)
+}
+
+/** The tab of one room: in the bound Project's worktree first, else in the group's folder home. */
+function findRoomTab(
+  state: AppState,
+  group: BotGroup,
+  roomId: string
+): { tab: Tab; workspace: string } | null {
+  const worktree = resolveBotGroupProjectWorktree(state, group)
+  const workspaces = [worktree?.id, folderWorkspaceKey(group.folderWorkspaceId)].filter(
+    (workspace): workspace is string => Boolean(workspace)
   )
+  for (const workspace of workspaces) {
+    const tab = state.unifiedTabsByWorktree[workspace]?.find(
+      (candidate) => candidate.contentType === 'room' && candidate.entityId === roomId
+    )
+    if (tab) {
+      return { tab, workspace }
+    }
+  }
+  return null
 }
 
 function showRoomTab(workspace: string, tabId: string): void {
@@ -86,11 +138,17 @@ export async function openBotGroupRoom(
   if (current?.() === false || signal?.aborted) {
     return false
   }
-  // Group homes are not sidebar rows, so there is nothing to reveal.
-  const outcome = activateAndRevealFolderWorkspaceWithOutcome(group.folderWorkspaceId, {
-    executionHostId: group.hostId,
-    revealInSidebar: false
-  })
+  const initial = useAppStore.getState()
+  const projectWorktree = resolveBotGroupProjectWorktree(initial, group)
+  const outcome = projectWorktree
+    ? activateAndRevealWorktreeWithOutcome(projectWorktree.id, {
+        executionHostId: group.hostId,
+        providesInitialSurface: true
+      })
+    : activateAndRevealFolderWorkspaceWithOutcome(group.folderWorkspaceId, {
+        executionHostId: group.hostId,
+        revealInSidebar: false
+      })
   if ('refused' in outcome) {
     throw new BotGroupRoomUnavailableError(
       translate(
@@ -104,11 +162,13 @@ export async function openBotGroupRoom(
       outcome.refused.failureNotified
     )
   }
-  const workspace = folderWorkspaceKey(group.folderWorkspaceId)
+  const workspace = projectWorktree
+    ? projectWorktree.id
+    : folderWorkspaceKey(group.folderWorkspaceId)
   const state = useAppStore.getState()
-  const existing = roomTab(state, group, roomId)
+  const existing = findRoomTab(state, group, roomId)
   if (existing) {
-    showRoomTab(workspace, existing.id)
+    showRoomTab(existing.workspace, existing.tab.id)
     return true
   }
   const drawHere = (tabId?: string): string =>
@@ -148,11 +208,10 @@ export function selectActiveBotGroupRoomId(state: AppState): string | null {
 /** Deletes the group on its host, then closes its room tab. */
 export async function deleteBotGroup(group: BotGroup): Promise<void> {
   await callBotRpc(group, 'bots.groups.delete', { groupId: group.id })
-  const state = useAppStore.getState()
   for (const roomId of [group.id, ...(group.threads ?? []).map((thread) => thread.id)]) {
-    const room = roomTab(state, group, roomId)
+    const room = findRoomTab(useAppStore.getState(), group, roomId)
     if (room) {
-      state.closeUnifiedTab(room.id)
+      useAppStore.getState().closeUnifiedTab(room.tab.id)
     }
   }
   await refreshBotHostGroups(group.hostId)

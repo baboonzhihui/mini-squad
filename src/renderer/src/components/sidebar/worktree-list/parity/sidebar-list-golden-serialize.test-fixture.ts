@@ -139,6 +139,8 @@ export function serializeSidebarRow(
         field('depth', row.depth),
         field('groupDepth', row.groupDepth)
       ])
+    case 'project-bot-group':
+      return line('BOTGROUP', [field('key', row.key), field('group', row.group.id)])
   }
 }
 

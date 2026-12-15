@@ -1,6 +1,9 @@
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '@/components/ui/button'
-import { useBotForWorkspace, useBotGroupForWorkspace } from '@/components/bots/bot-workspace'
+import {
+  useActiveBotGroupForRightSidebar,
+  useBotForWorkspace
+} from '@/components/bots/bot-workspace'
 import { openBotItem } from '@/components/bots/items/bot-item-open'
 import { botItemQuestionLine } from '../../../../../shared/bots/bot-item-ask'
 import type { NativeChatBotAskedItem } from '../../../../../shared/native-chat/transcript/bot-chat/native-chat-bot-chat-rows'
@@ -16,7 +19,7 @@ export function NativeChatBotNeedsYouCards({
   const t = useTranslate()
   const worktreeId = useNativeChatVisualOwner()?.worktreeId ?? null
   const bot = useBotForWorkspace(worktreeId)
-  const group = useBotGroupForWorkspace(bot ? null : worktreeId)
+  const group = useActiveBotGroupForRightSidebar(worktreeId)
   const home = bot ?? group
   return (
     <div className="flex flex-col gap-1.5">

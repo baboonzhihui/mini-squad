@@ -35,6 +35,7 @@ import { useBotNeedsYouCount, useBotNow } from './use-bot-now'
 import { updateBotReporting } from './bot-update-reporting'
 import { useBotPictureSetting } from '../settings/bots/use-bot-picture-setting'
 import { BotChatsSkeleton } from './BotChatsSkeleton'
+import { BotProjectGroupsSection } from './BotProjectGroupsSection'
 import { BotChatsPersonFilter } from './BotChatsPersonFilter'
 import { botPersonPickName, useBotPeoplePick } from './BotPersonPickItems'
 import {
@@ -282,6 +283,7 @@ export function BotChatsTab({
             className="px-2 py-1 text-xs"
           />
         </fieldset>
+        <BotProjectGroupsSection bot={bot} />
       </div>
     </BotUsageLimitStopsContext.Provider>
   )

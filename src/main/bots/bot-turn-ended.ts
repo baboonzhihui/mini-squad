@@ -6,6 +6,8 @@ import type { BotTurnNoteRead } from './bot-active-work'
 import { isRegisteredLookOpening } from './bot-look-around-runtime'
 import { createBotTurnAudience } from './bot-turn-audience'
 import { createBotTurnNotes } from './bot-turn-notes'
+import { isBotGroupMemberSession } from '../../shared/bots/bot-group'
+import { botGroupProjectGroupsNote } from './bot-group-project-scope'
 import type { Bot } from '../../shared/bot-types'
 import { createBotLookupIndex } from '../../shared/bots/bot-lookup-index'
 import type { BotChatRow } from '../../shared/bots/bot-chat-row'
@@ -100,7 +102,9 @@ export function botSessionHooks(runtime: OrcaRuntimeService): BotSessionHooks {
         : undefined
     },
     isLookOpening: (botId, sessionId, clientMessageId) =>
-      isRegisteredLookOpening(runtime, botId, sessionId, clientMessageId)
+      isRegisteredLookOpening(runtime, botId, sessionId, clientMessageId),
+    projectGroups: async (botId, sessionId) =>
+      isBotGroupMemberSession(sessionId) ? null : botGroupProjectGroupsNote(runtime, botId)
   })
   return {
     turnEnded: (sessionId, turnId, ended) => botTurnEnded(runtime, sessionId, turnId, ended),

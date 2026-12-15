@@ -5,7 +5,12 @@ import {
   type LegacyBotGroup
 } from '../../../../../shared/bots/bot-group-schema'
 import type { BotGroup, BotGroupLatest } from '../../../../../shared/bots/bot-group'
-import { withoutClearedRoster } from '../../../../bots/bot-group-store-tables'
+import {
+  KEPT_FIELDS,
+  keepFieldTrigger,
+  withoutClearedRoster
+} from '../../../../bots/bot-group-store-tables'
+import { botGroupRecordJson } from '../../../../bots/bot-group-record-json'
 import type { OrchestrationDbConnection } from '../orchestration-db'
 import {
   appendBotGroupMessage,
@@ -40,23 +45,6 @@ import { botGroupReplyDbMethods, ensureBotGroupReplyTables } from './bot-group-p
 
 export type { PendingGroupTurn, UnreadBotGroupRoomMailRow } from './bot-group-messages-db'
 export type BotGroupLatestOrder = { post: number } | { after: number; reply: number; tie?: number }
-
-const KEPT_FIELDS = [
-  ['bot_groups', 'remoteMembers'],
-  ['bot_group_messages', 'images'],
-  ['bot_group_messages', 'remoteAsks'],
-  ['bot_group_messages', 'mailFollowUp']
-] as const
-
-function keepFieldTrigger(table: string, field: string): string {
-  const path = `'$.${field}'`
-  const scope = field === 'mailFollowUp' ? "substr(NEW.id, 1, 5) = 'mail:' AND " : ''
-  return `CREATE TRIGGER IF NOT EXISTS ${table}_keep_${field} AFTER UPDATE OF record ON ${table}
-    WHEN ${scope}json_type(NEW.record, ${path}) IS NULL AND json_type(OLD.record, ${path}) IS NOT NULL
-    BEGIN
-      UPDATE ${table} SET record = json_set(record, ${path}, OLD.record -> ${path}) WHERE rowid = NEW.rowid;
-    END;`
-}
 
 function indexRemoteAsks(conn: OrchestrationDbConnection): boolean {
   conn.db.exec('SAVEPOINT bot_group_remote_asks')
@@ -231,7 +219,7 @@ export function putBotGroup(this: OrchestrationDbConnection, group: BotGroup): v
     .prepare(
       'INSERT INTO bot_groups(id, record) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET record = excluded.record'
     )
-    .run(group.id, JSON.stringify({ ...group, remoteMembers: group.remoteMembers ?? [] }))
+    .run(group.id, botGroupRecordJson(group))
 }
 
 export function deleteBotGroup(this: OrchestrationDbConnection, groupId: string): void {

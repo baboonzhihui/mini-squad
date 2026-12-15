@@ -16,6 +16,8 @@ import {
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
 import { botOfHomeWorkspace } from '../../../../shared/bots/bot-homes'
+import { findBotGroupRoom } from '../../../../shared/bots/bot-group'
+import { selectActiveTabForWorktree } from '@/store/slices/tabs/active-tab-selection'
 import { getRuntimeTargetHostId } from '@/runtime/rpc/targets/runtime-client-target'
 import type { NativeChatVisualOwner } from '../native-chat/media/visuals/native-chat-visual-owner'
 import { isBotHomeTab, type HostlessChatsAreLocal } from '../../../../shared/bots/bot-home-tab'
@@ -135,6 +137,23 @@ export function useBotGroupForWorkspace(workspaceId: string | null): BotGroup | 
   const physical = workspaceId ? physicalWorkspaceOf(workspaceId) : null
   const groups = useBotGroups(botsEnabled && workspaceMayHaveAgent(workspaceId))
   return botOfHomeWorkspace(groups, physical)
+}
+
+/** The group whose room tab is in front in this workspace, else the folder workspace's group home. */
+export function useActiveBotGroupForRightSidebar(workspaceId: string | null): BotGroup | null {
+  const groups = useBotGroups(useBotsEnabled())
+  const roomGroupId = useAppStore((state) => {
+    if (!workspaceId) {
+      return null
+    }
+    const tab = selectActiveTabForWorktree(state, workspaceId)
+    if (tab?.contentType !== 'room') {
+      return null
+    }
+    return findBotGroupRoom(groups, tab.entityId)?.group.id ?? null
+  })
+  const home = useBotGroupForWorkspace(workspaceId)
+  return (roomGroupId ? groups.find((group) => group.id === roomGroupId) : null) ?? home
 }
 
 /** The bot's Chat, shown as its Home tab, which stays open for the life of the bot. */

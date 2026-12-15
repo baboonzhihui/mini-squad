@@ -50,6 +50,8 @@ import {
 import { useRailPageListFocusRelease } from '@/components/app-rail/rail-page-list-focus-loss'
 import { setWorkspaceListRegionPresent } from '@/components/app-rail/workspace-list-region-presence'
 import { SidebarModalHost } from './SidebarModalHost'
+import { SidebarUnboundProjectGroups } from './SidebarUnboundProjectGroups'
+import { NewProjectGroupDialogHost } from '@/components/bots/NewProjectGroupDialogHost'
 import { isWorkspaceBoardAvailable } from '../../../../shared/settings/workspace-board-availability'
 
 const SidebarBotsSection = lazyWithRetry(() =>
@@ -281,6 +283,7 @@ function Sidebar({
             </>
           )}
           <SidebarProjectsListSlot botsShown={botsShown} collapsed={projectsCollapsed}>
+            <SidebarUnboundProjectGroups />
             <WorktreeList
               scrollOffsetRef={worktreeScrollOffsetRef}
               scrollAnchorRef={worktreeScrollAnchorRef}
@@ -389,6 +392,7 @@ function Sidebar({
       </div>
 
       <SidebarModalHost activeModal={activeModal} />
+      <NewProjectGroupDialogHost />
       {sidebarOpen ? (
         <WorkspaceKanbanDrawer
           leftSidebarStyle={leftSidebarStyle}

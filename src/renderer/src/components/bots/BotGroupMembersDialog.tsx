@@ -19,7 +19,8 @@ import { useBots } from '@/lib/bot-catalog'
 import { openBotGroup } from '@/lib/bot-group-catalog'
 import { refreshBotGroups } from '@/lib/bot-group-list'
 import type { BotGroup } from '../../../../shared/bots/bot-group'
-import { sliceAtCodeUnitLimit } from '../../../../shared/text/surrogate-safe-text-slice'
+import { botGroupBoundProjectId } from '../../../../shared/bots/bot-group-project'
+import { BotGroupProjectField } from './BotGroupProjectField'
 import type { Bot } from '../../../../shared/bot-types'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import { BotGroupMemberHostGroup, BotGroupMemberRow } from './BotGroupMemberRow'
@@ -36,19 +37,21 @@ import {
 import {
   BOT_GROUP_NAME_MAX_LENGTH,
   botGroupMissing,
-  botGroupNameSuggestion,
   botGroupPickOrder,
   botGroupUnchanged
 } from '../../../../shared/bots/bot-group-pick'
+import { missingText, suggestGroupName } from './bot-group-members-dialog-text'
 import { useBotGroupDelete } from './use-bot-group-delete'
 import { toast } from 'sonner'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 
 export function BotGroupMembersDialog({
   group,
+  initialProjectId,
   onClose
 }: {
   group?: BotGroup
+  initialProjectId?: string
   onClose: () => void
 }): React.JSX.Element {
   const t = useTranslate()
@@ -67,6 +70,10 @@ export function BotGroupMembersDialog({
     [allBots]
   )
   const savedKeys = useMemo(() => (group ? groupMemberKeys(group) : []), [group])
+  const savedProjectId = group?.projectId ?? ''
+  const [projectId, setProjectId] = useState(() =>
+    group ? (botGroupBoundProjectId(group, allBots) ?? '') : (initialProjectId ?? '')
+  )
   const [name, setName] = useState(group?.name ?? '')
   // In pick order, by host-qualified key: the picture and the suggested name follow it.
   const [selected, setSelected] = useState<string[]>(savedKeys)
@@ -98,7 +105,9 @@ export function BotGroupMembersDialog({
     : missingText(botGroupMissing(order.length, name, group !== undefined))
   // Editing saves only a real change: a new name, or other members or order.
   const unchanged =
-    group !== undefined && botGroupUnchanged({ name: group.name, botIds: savedKeys }, name, order)
+    group !== undefined &&
+    botGroupUnchanged({ name: group.name, botIds: savedKeys }, name, order) &&
+    projectId === savedProjectId
   const shownBots = filterByName(allBots, query, (bot) => bot.name)
   // Keep the controls from moving mid-click after the user has interacted with search.
   const showFilter = allBots.length > FILTER_FROM || (!group && (query !== '' || filterUsed))
@@ -155,10 +164,18 @@ export function BotGroupMembersDialog({
         // Sent only where a room spans computers, so a same-computer room's call is as before.
         ...(spans && remoteBots ? { remoteBots } : {})
       }
+      const showProjectField = !group || group.hostId === LOCAL_EXECUTION_HOST_ID
       const { group: saved } = await callBotGroupRpc<{ group: BotGroup }>(
         host,
         group ? 'bots.groups.update' : 'bots.groups.create',
-        group ? { groupId: group.id, revision: group.revision, ...roster } : roster
+        group
+          ? {
+              groupId: group.id,
+              revision: group.revision,
+              ...roster,
+              ...(showProjectField ? { projectId: projectId || null } : {})
+            }
+          : { ...roster, ...(showProjectField && projectId ? { projectId } : {}) }
       )
       await refreshBotGroups()
       onClose()
@@ -253,6 +270,9 @@ export function BotGroupMembersDialog({
           </div>
           <BotNameSuggestion suggestion={suggestion} onTake={setName} compact={!group} />
         </div>
+        {!group || group.hostId === LOCAL_EXECUTION_HOST_ID ? (
+          <BotGroupProjectField value={projectId} onChange={setProjectId} disabled={saving} />
+        ) : null}
         {/* Size the picker in the dialog grid so a wrapped error still leaves room to scroll it. */}
         <div className={group ? undefined : 'contents'}>
           <div className={group ? undefined : '-mb-2 grid gap-1.5'}>
@@ -381,29 +401,4 @@ function openCreatedGroup(group: BotGroup): void {
       }
     )
   )
-}
-
-/** The shared suggestion, in this client's words. */
-export function suggestGroupName(names: readonly string[]): string | null {
-  const suggestion = botGroupNameSuggestion(names)
-  if (!suggestion) {
-    return null
-  }
-  const text =
-    suggestion.key === 'suggestTwo'
-      ? translate('bots.groups.suggestTwo', '{{a}} & {{b}}', suggestion.values)
-      : suggestion.key === 'suggestThree'
-        ? translate('bots.groups.suggestThree', '{{a}}, {{b}} & {{c}}', suggestion.values)
-        : translate('bots.groups.suggestMore', '{{a}}, {{b}} & {{count}} more', suggestion.values)
-  return sliceAtCodeUnitLimit(text, BOT_GROUP_NAME_MAX_LENGTH)
-}
-
-function missingText(missing: ReturnType<typeof botGroupMissing>): string | null {
-  return missing === 'pickTwo'
-    ? translate('bots.groups.pickTwo', 'Pick 2 or more bots')
-    : missing === 'pickOne'
-      ? translate('bots.groups.pickOne', 'Pick a bot')
-      : missing === 'nameIt'
-        ? translate('bots.groups.nameIt', 'Name the group')
-        : null
 }

@@ -8,7 +8,8 @@ import {
   // `Shapes` is lucide-react's own export name; exempted in config/oxlint-anti-slop.json.
   Shapes,
   SlidersHorizontal,
-  Trash2
+  Trash2,
+  Users
 } from 'lucide-react'
 import {
   DropdownMenuContent,
@@ -36,6 +37,8 @@ import {
 import { setProjectHidden } from '../../hidden-projects/set-project-hidden'
 import { stopRepoHeaderMenuEvent } from './header-event-guards'
 import type { RepoHeaderProjectActions } from './repo-header-project-actions'
+import { openNewProjectGroupDialog } from '@/components/bots/new-project-group-dialog'
+import { useProjectIdByRepoId } from '../listing/use-project-bot-group-rows'
 
 function getWorktreeVisibilityMenuLabel(
   repo: Repo,
@@ -72,6 +75,7 @@ export function RepoHeaderProjectActionsMenuContent({
   actions: RepoHeaderProjectActions
 }): React.JSX.Element {
   const t = useTranslate()
+  const projectIdByRepoId = useProjectIdByRepoId()
   return (
     <DropdownMenuContent
       align="end"
@@ -105,6 +109,12 @@ export function RepoHeaderProjectActionsMenuContent({
         {/* Not FolderPlus: that now means "Add project" in the sidebar header above. */}
         <FolderTree className="size-3.5" />
         {t('auto.components.sidebar.WorktreeList.cbfd565f83', 'New group from project')}
+      </DropdownMenuItem>
+      <DropdownMenuItem
+        onSelect={() => openNewProjectGroupDialog(projectIdByRepoId.get(repo.id) ?? repo.id)}
+      >
+        <Users className="size-3.5" />
+        {t('bots.groups.newProjectGroupFromRepo', 'New squad group…')}
       </DropdownMenuItem>
       {projectGroups.length > 0 ? (
         <DropdownMenuSub>

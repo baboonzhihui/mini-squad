@@ -17,6 +17,7 @@ import { updateBotReporting } from './bot-update-reporting'
 import { useBotPictureSetting } from '../settings/bots/use-bot-picture-setting'
 import { BotPanelHeader } from './BotPanelHeader'
 import { BotProjectContextChip } from './BotProjectContextChip'
+import { BotProjectGroupsSection } from './BotProjectGroupsSection'
 import { BOT_PANEL_STICKY_HEADER_CLEARANCE, BotPanelStickyHeader } from './BotPanelStickyHeader'
 import {
   botAutomationCardRows,
@@ -26,7 +27,7 @@ import {
 } from './bot-automation-card'
 import type { BotNeedsYouAsks } from './BotNeedsYouSection'
 import { BotUpcomingSection } from './BotUpcomingSection'
-import { useBotForWorkspace, useBotGroupForWorkspace } from './bot-workspace'
+import { useActiveBotGroupForRightSidebar, useBotForWorkspace } from './bot-workspace'
 import { BotGroupItemsPanel } from './BotGroupItemsPanel'
 import { setBotSettingsPlace, useBotSettingsPlace } from './settings-view/bot-settings-place'
 import { BotSettingsView } from './settings-view/BotSettingsView'
@@ -75,7 +76,7 @@ function focusGearAfterClose(panel: HTMLElement | null): void {
 export default function BotActivityPanel(): React.JSX.Element | null {
   const workspaceId = useAppStore((s) => s.activeWorktreeId)
   const bot = useBotForWorkspace(workspaceId)
-  const group = useBotGroupForWorkspace(bot ? null : workspaceId)
+  const group = useActiveBotGroupForRightSidebar(workspaceId)
   if (group) {
     return <BotGroupItemsPanel key={group.id} group={group} />
   }
@@ -340,6 +341,7 @@ function BotActivityTab({
           <BotUpNextSection key={bot.id} bot={bot} upNext={activity.upNext} />
         ) : null}
       </fieldset>
+      <BotProjectGroupsSection bot={bot} />
     </div>
   )
 }

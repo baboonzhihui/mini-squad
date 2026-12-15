@@ -29,7 +29,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import type { ActivityBarItem } from './activity-bar-buttons'
 import { activityItemStatus } from './activity-bar-item-names'
-import { useBotForWorkspace, useBotGroupForWorkspace } from '../../bots/bot-workspace'
+import { useActiveBotGroupForRightSidebar, useBotForWorkspace } from '../../bots/bot-workspace'
 import { useFocusedChatWorkers } from '@/lib/focused-chat-workers'
 import { useBotNeedsYouCount, useBotNow } from '../../bots/use-bot-now'
 import { usePublishedBotsNeedsYou } from '../../bots/bot-needs-you-published'
@@ -72,8 +72,10 @@ export function useRightSidebarActivityItems({
     isFolderWorkspace || (activeRepo ? isFolderRepo(activeRepo) && !hasMultiRepoGitMembers : false)
   const bot = useBotForWorkspace(isFolderWorkspace ? physicalActiveWorktreeId : null)
   const isBot = bot !== null
-  const group = useBotGroupForWorkspace(isFolderWorkspace ? physicalActiveWorktreeId : null)
-  const isGroupHome = group !== null
+  const group = useActiveBotGroupForRightSidebar(physicalActiveWorktreeId)
+  const isGroupHome = group !== null && isFolderWorkspace
+  const isProjectGroupRoom = group !== null && !isFolderWorkspace
+  const onGroupPage = group !== null
   const groupMembers = useBotGroupMembers(group)
   const now = useBotNow(bot)
   const { needs } = now
@@ -81,8 +83,8 @@ export function useRightSidebarActivityItems({
   // its members' as their own tabs do, published by its open panel.
   const botNeedsYou = useBotNeedsYouCount(bot, now)
   const groupNeedsYou = usePublishedBotsNeedsYou(groupMembers)
-  const needsYou = isGroupHome ? groupNeedsYou : botNeedsYou
-  const showsHomeTab = isBot || isGroupHome
+  const needsYou = onGroupPage ? groupNeedsYou : botNeedsYou
+  const showsHomeTab = isBot || onGroupPage
   const showsPeopleTab = useCanViewTeammates(bot)
   // The same read as Activity's count, so connector reads aren't repeated for the tab.
   const connectorsNeedingOwner = needs.filter((need) => need.kind === 'connector').length
@@ -166,6 +168,7 @@ export function useRightSidebarActivityItems({
           hasRemoteHost,
           isBot,
           isGroupHome,
+          isProjectGroupRoom,
           hasChatWorkers
         }),
         (item) => activityItemStatus(item, checksStatus)
@@ -177,6 +180,7 @@ export function useRightSidebarActivityItems({
       hasRemoteHost,
       isBot,
       isGroupHome,
+      isProjectGroupRoom,
       hasChatWorkers,
       checksStatus
     ]
