@@ -27,10 +27,10 @@ export type SquadProposal = {
 
 const ROLE_KEYWORDS: Record<string, readonly string[]> = {
   'squad-pm': ['pm', '产品', '项目经理', '统筹', '拆解'],
-  'squad-architect': ['架构', 'architect', '设计', '评审'],
   'squad-frontend': ['前端', 'frontend', 'ui', '页面', 'react', 'web'],
   'squad-backend': ['后端', 'backend', 'api', '接口', '服务', '数据库'],
-  'squad-tester': ['测试', 'tester', 'qa', '回归', 'e2e', '验收']
+  'squad-qa': ['测试', 'tester', 'qa', '回归', 'e2e', '验收'],
+  'squad-security': ['安全', '审计', 'security', 'audit', '权限', '鉴权', '评审']
 }
 
 export const SQUAD_QUICK_EXAMPLES = [
@@ -40,11 +40,11 @@ export const SQUAD_QUICK_EXAMPLES = [
   },
   {
     label: '示例：移动端性能优化（4 人小队）',
-    prompt: '新建一个移动端首页性能优化项目，配齐 PM、架构、前端、测试'
+    prompt: '新建一个移动端首页性能优化项目，配齐 PM、前端、后端、测试'
   },
   {
     label: '示例：全员标准特战队（5 人）',
-    prompt: '组建一支标准 5 人特战队，配齐 PM、架构、前端、后端、测试'
+    prompt: '组建一支标准 5 人特战队，配齐 PM、前端、后端、测试、安全审计'
   }
 ] as const
 
