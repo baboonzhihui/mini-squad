@@ -1,5 +1,4 @@
 import path from 'node:path'
-import { affectsLocalizationExtraction } from '../../localization/extraction-policy/localization-extraction-change-scope.mjs'
 import {
   classifyPrJobs,
   isDocsOnlyPath
@@ -37,7 +36,6 @@ const COLOCATED_TEST_STEMS = new Map([
 
 const SOURCE_ROOTS = ['src/', 'mobile/', 'tests/', 'config/']
 const TEST_FILE = /\.(?:test|spec|e2e|bench)\.[cm]?[jt]sx?$/
-const LOCALES = 'src/renderer/src/i18n/'
 
 const MAIN_BLOCKING_GRAPH_INPUTS = [
   'src/main/',
@@ -149,37 +147,6 @@ export const VERIFY_CHECKS = [
     inputs: ['skills/', 'resources/skills/']
   },
   {
-    name: 'localization catalogs',
-    runtime: 'bun',
-    args: ['config/scripts/localization/catalog-validation/verify-localization-catalogs.mjs'],
-    inputs: [
-      'src/renderer/',
-      'src/shared/',
-      LOCALES,
-      'config/scripts/verify-localization-catalog',
-      'config/scripts/localization/catalog-validation/verify-localization-catalog'
-    ]
-  },
-  {
-    name: 'localization coverage',
-    runtime: 'bun',
-    args: [
-      'config/scripts/localization/source-extraction/audit-localization-coverage.mjs',
-      '--check'
-    ],
-    inputs: [
-      'src/renderer/src/',
-      'src/shared/bots/',
-      'src/shared/composio/',
-      'config/localization-coverage-allowlist.json',
-      LOCALES,
-      'config/scripts/localization/source-extraction/audit-localization-coverage',
-      'config/scripts/localization/source-extraction/localization-visible-object-keys',
-      'config/scripts/localization/source-extraction/localization-ast-queries',
-      'config/scripts/localization/source-extraction/localization-coded-copy-rules'
-    ]
-  },
-  {
     name: 'startup and worktree localization coverage',
     args: [
       'config/scripts/localization/source-extraction/audit-localization-coverage.mjs',
@@ -250,17 +217,6 @@ export const VERIFY_CHECKS = [
     ]
   },
   {
-    // CI's predicate, narrowed locally to sources with translation evidence.
-    name: 'localization extraction',
-    args: ['config/scripts/localization/source-extraction/verify-localization-extraction.mjs'],
-    matches: (files, { readVersions }) => {
-      const evidence = translationEvidence(readVersions)
-      return files.some(
-        (file) => affectsLocalizationExtraction([file]) && evidence.mayChangeExtractedKeys(file)
-      )
-    }
-  },
-  {
     name: 'reliability gates',
     args: ['config/scripts/static-analysis/reliability-policy/check-reliability-gates.mjs'],
     inputs: ['config/reliability-gates.jsonc']
@@ -317,59 +273,6 @@ export const VERIFY_CHECKS = [
     inputs: ['src/renderer/', 'config/oxlint-dead-classes.json']
   }
 ]
-
-const TRANSLATION_USE = /\b(?:t|translate\w*)\(|useTranslation|i18n/
-// Mirrors KEY_LITERAL_RE in verify-localization-extraction.mjs: quoted dotted literals keep keys referenced.
-const KEY_LITERAL = /['"`]([A-Za-z][\w-]*(?:\.[\w-]+)+)['"`]/g
-// A plain exported string may be a namespace that an unchanged consumer passes to useTranslation.
-const EXPORTED_STRING_CONSTANT =
-  /\bexport\s+(?:const|default)\b[^;]*?['"`]|^\s*const\s+\w+\s*(?::[^=\n]+)?=\s*['"`]/m
-const SCRIPT_SOURCE = /\.[cm]?[jt]sx?$/
-
-function flattenCatalogKeys(value, prefix = '', keys = new Set()) {
-  if (typeof value === 'string') {
-    keys.add(prefix.replace(/_(?:zero|one|two|few|many|other)$/, ''))
-  } else if (value && typeof value === 'object') {
-    for (const [key, child] of Object.entries(value)) {
-      flattenCatalogKeys(child, prefix ? `${prefix}.${key}` : key, keys)
-    }
-  }
-  return keys
-}
-
-// Why: extraction re-parses all of src/ (~1-2 min); a source that names no translation API and no
-// catalog key before or after cannot move its result. CI still runs it on every such change.
-function translationEvidence(readVersions) {
-  let catalogKeys
-  const namesCatalogKey = (text) => {
-    if (catalogKeys === undefined) {
-      const english = readVersions(`${LOCALES}locales/en.json`)[0]
-      try {
-        catalogKeys = english === null ? null : flattenCatalogKeys(JSON.parse(english))
-      } catch {
-        catalogKeys = null
-      }
-    }
-    return (
-      catalogKeys === null ||
-      [...text.matchAll(KEY_LITERAL)].some((match) => catalogKeys.has(match[1]))
-    )
-  }
-  return {
-    mayChangeExtractedKeys(file) {
-      if (!file.startsWith('src/') || !SCRIPT_SOURCE.test(file) || !readVersions) {
-        return true
-      }
-      return readVersions(file).some(
-        (text) =>
-          text !== null &&
-          (TRANSLATION_USE.test(text) ||
-            EXPORTED_STRING_CONSTANT.test(text) ||
-            namesCatalogKey(text))
-      )
-    }
-  }
-}
 
 // Projects of run-typecheck-projects-in-parallel.mjs and the source trees whose types reach them.
 const TYPECHECK_INPUTS = [

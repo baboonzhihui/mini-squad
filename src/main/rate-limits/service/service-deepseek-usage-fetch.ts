@@ -36,7 +36,9 @@ export function fetchDeepSeekFromConfig(
   if (resolved.error) {
     return settleSiblingProviderFetch(Promise.resolve(makeDeepSeekCredentialError(resolved.error)))
   }
-  return settleSiblingProviderFetch(Promise.resolve(providerDisabledUsageSnapshot('deepseek')))
+  return settleSiblingProviderFetch(
+    Promise.resolve({ ...providerDisabledUsageSnapshot('deepseek'), updatedAt: Date.now() })
+  )
 }
 
 export function startDeepSeekUsageFetch(options: {

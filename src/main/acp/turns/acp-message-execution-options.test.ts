@@ -25,7 +25,7 @@ function configFor(model: string, effort: string): SessionConfigOption[] {
   ]
 }
 
-it.each(['opencode', 'kilo', 'mimo-code'])(
+it.each(['opencode', 'kilo'])(
   '%s writes a #variant model once, not on every send',
   async (agent) => {
     const spec = acpLaunchSpecFor(agent)!

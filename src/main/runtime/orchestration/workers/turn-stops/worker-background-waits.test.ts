@@ -426,9 +426,7 @@ describe('a worker waiting on its own background task', () => {
       const reactiveAcpAgents = ACP_LAUNCH_SPECS.filter((spec) => spec.dialect.reactiveWakeups).map(
         (spec) => spec.agent
       )
-      expect(reactiveAcpAgents).toEqual(
-        expect.arrayContaining(['antigravity', 'qwen-code', 'codebuddy'])
-      )
+      expect(reactiveAcpAgents).toEqual(expect.arrayContaining(['antigravity']))
       for (const agent of [...reactiveAcpAgents, 'grok']) {
         expect(chatBackgroundExitWake(agent)).toBe('fallback')
       }

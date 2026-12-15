@@ -212,7 +212,11 @@ export function startFullCycleProviderFetches(
   )
 
   const geminiResultPromise = settleSiblingProviderFetch(
-    Promise.resolve(providerDisabledUsageSnapshot('gemini'))
+    Promise.resolve(
+      args.geminiDisabled
+        ? providerDisabledUsageSnapshot('gemini')
+        : { ...providerDisabledUsageSnapshot('gemini'), updatedAt: Date.now() }
+    )
   )
 
   const resultsPromise = Promise.allSettled([

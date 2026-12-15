@@ -94,10 +94,6 @@ export default function BrowserPane({
     }
   }, [activeRuntimeEnvironmentId, browserPages, runtimeEnvironmentActive])
 
-  const localBrowserPageVisible =
-    isActive && activeBrowserPage !== null && !runtimeEnvironmentActive
-  void localBrowserPageVisible
-
   const reclaimActiveBrowserForDesktop = useCallback(async (): Promise<void> => {
     if (!activeBrowserPageId) {
       return

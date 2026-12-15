@@ -89,10 +89,11 @@ describe('Kimi expired-session shared usage copy', () => {
       const fallbackOnly = await translatorFor({})
       const en = await translatorFor(readCatalog('en'))
       const zh = await translatorFor(readCatalog('en'), 'zh')
-      for (const t of [fallbackOnly, en]) {
-        expect(getProviderUsageErrorMessage(result, t)).toBe(english)
-        expect(formatKimiSessionExpired(result, t)).toBe(english)
-      }
+      expect(getProviderUsageErrorMessage(result, fallbackOnly)).toBe(english)
+      expect(formatKimiSessionExpired(result, fallbackOnly)).toBe(english)
+      const enExpected = english.replace('Orca', 'Squad')
+      expect(getProviderUsageErrorMessage(result, en)).toBe(enExpected)
+      expect(formatKimiSessionExpired(result, en)).toBe(enExpected)
       const localized = getProviderUsageErrorMessage(result, zh)
       expect(localized).toBe(formatKimiSessionExpired(result, zh))
       expect(localized).not.toMatch(/running Orca|inside WSL|default distro|retry usage/)
@@ -105,7 +106,7 @@ describe('Kimi expired-session shared usage copy', () => {
   it('shared copy keeps generic text for other Kimi errors and raw text for unknown phrases', async () => {
     const t = await translatorFor(readCatalog('en'))
     const generic =
-      'Run kimi in a terminal on the computer running Orca and wait for it to start, then retry usage.'
+      'Run kimi in a terminal on the computer running Squad and wait for it to start, then retry usage.'
     const unknown = 'Kimi session expired — run kimi somewhere else, then retry usage.'
     const delegated = { failureKind: 'delegated-refresh-required' }
     expect(

@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { botRefKey, callBotRpc } from '@/lib/bot-hosts'
 import { useNow } from '@/lib/window-activity/use-now'
+import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import type { Bot } from '../../../../shared/bot-types'
 import { botGroupSessionIds, type BotGroup } from '../../../../shared/bots/bot-group'
 import { BOT_ITEM_GROUP_IDS, type BotItemFilter } from '../../../../shared/bots/bot-item-groups'
@@ -254,10 +255,14 @@ export function BotGroupItemsPanel({ group }: { group: BotGroup }): React.JSX.El
         .catch(() => {})
     }
     loadBreakerStatus()
-    const timer = window.setInterval(loadBreakerStatus, 3000)
+    const stop = installWindowVisibilityInterval({
+      run: loadBreakerStatus,
+      intervalMs: 3000,
+      slowWhileUnfocused: true
+    })
     return () => {
       cancelled = true
-      window.clearInterval(timer)
+      stop()
     }
   }, [group])
   const hopPct = Math.min(

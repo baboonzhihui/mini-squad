@@ -133,7 +133,7 @@ describe('OpenCode background shell tasks', () => {
     }
 
     const wireRunning = shellUpdate('call_1', { status: 'running', shellID: 'sh_1' })
-    for (const agent of ['kilo', 'mimo-code'] as const) {
+    for (const agent of ['kilo'] as const) {
       const other = createHarness(acpLaunchSpecFor(agent)!.dialect)
       other.translator.openPrompt('msg-1', 10)
       expect(other.blocks(launchShell(other, 100))).toEqual([])

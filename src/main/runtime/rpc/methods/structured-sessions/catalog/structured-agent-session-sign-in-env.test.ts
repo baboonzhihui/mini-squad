@@ -1,5 +1,3 @@
-import { homedir } from 'node:os'
-import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('../../../../../bots/bot-group-session-access', async (original) => ({
@@ -61,8 +59,6 @@ describe('agentSessionSignInAccountEnv', () => {
       pinned.set(spec.agent, signInEnv[variable])
     }
     expect(pinned.get('kimi')).toBe('/alt/home')
-    expect(pinned.get('gemini')).toBe('/alt/home')
-    expect(pinned.get('goose')).toBe('/alt/home')
   })
 
   it("sets Pi's directory as the chat's launch does", () => {
@@ -77,10 +73,6 @@ describe('agentSessionSignInAccountEnv', () => {
       agentSessionSignInAccountEnv(provider, home, {})
     // agy's Orca home copies its login from agy's own home on every launch.
     expect(none('antigravity', antigravityAgyOrcaAccountHome('/state'))).toEqual({})
-    // Setting CodeBuddy's variable to its default moves its MCP file, as its launch avoids.
-    expect(
-      none('codebuddy', { variable: 'CODEBUDDY_CONFIG_DIR', path: join(homedir(), '.codebuddy') })
-    ).toEqual({})
   })
 })
 

@@ -1,10 +1,7 @@
-import { execFile } from 'node:child_process'
+import { runProcess } from '@orca/process-host'
 import { mkdir, rm } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
-import { promisify } from 'node:util'
 import { sharedRepoWriteLockQueue, type RepoWriteLockQueue } from './write-lock-queue'
-
-const execFileAsync = promisify(execFile)
 
 export type TempWorktreeHandle = {
   repoPath: string
@@ -31,11 +28,17 @@ function sanitizeSegment(value: string): string {
 }
 
 async function git(cwd: string, args: string[]): Promise<string> {
-  const { stdout } = await execFileAsync('git', args, {
+  const result = await runProcess({
+    program: 'git',
+    args,
     cwd,
-    env: { ...process.env, GIT_TERMINAL_PROMPT: '0' }
+    env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
+    timeoutMs: 60_000
   })
-  return stdout.trim()
+  if (result.code !== 0 || result.timedOut || result.signal) {
+    throw new Error(result.stderr.trim() || result.stdout.trim() || 'git failed')
+  }
+  return result.stdout.trim()
 }
 
 /**

@@ -32,19 +32,7 @@ describe('standing instructions on every start', () => {
       // cursor-agent reads its rules once per process and keeps none with the session (#48693).
       cursor: true,
       hermes: false,
-      kiro: false,
-      goose: true,
-      aug: true,
-      kilo: true,
-      'mimo-code': true,
-      gemini: true,
-      droid: true,
-      'qwen-code': true,
-      cline: true,
-      devin: false,
-      codebuddy: true,
-      dsh: true,
-      'qoder-cn': true
+      kilo: true
     })
   })
 

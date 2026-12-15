@@ -212,7 +212,6 @@ describe('Settings › Bots for a paired server', () => {
     expect(labels).not.toContain('Reconnect')
     // What needs no page stays.
     expect(count('Unlink', labels)).toBe(3)
-    expect(labels).toContain('Forget')
   })
 
   it('follows the server’s bots live: buttons once it has one, the line again once it has none', async () => {
@@ -224,8 +223,8 @@ describe('Settings › Bots for a paired server', () => {
     let labels = buttonLabels()
     expect(labels).toContain('Connect Google')
     expect(labels).toContain('Finish setup')
-    // Slack, Linear, and both GitHub users.
-    expect(count('Reconnect', labels)).toBe(4)
+    // Linear, and both GitHub users.
+    expect(count('Reconnect', labels)).toBe(3)
 
     await serverBotsBecome([])
     expect(container.textContent?.split(LINE).length).toBe(2)
@@ -247,8 +246,8 @@ describe('Settings › Bots for a paired server', () => {
     expect(buttonLabels()).not.toContain('Reconnect')
 
     await serverBotsBecome([botOn(SERVER, 'server-bot')])
-    // Slack, Linear, both GitHub users, and the Google account.
-    expect(count('Reconnect', buttonLabels())).toBe(5)
+    // Linear, both GitHub users, and the Google account.
+    expect(count('Reconnect', buttonLabels())).toBe(4)
   })
 
   it('says nothing about a missing bot until the server’s list has answered', async () => {

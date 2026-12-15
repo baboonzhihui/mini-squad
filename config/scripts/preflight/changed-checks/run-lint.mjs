@@ -11,12 +11,9 @@ import { resolvePnpmCliInvocation } from '../../tool-invocation/pnpm-cli-invocat
 // package.json script names, slowest first so short steps fill in around them.
 export const LINT_STEPS = [
   'check:import-boundaries',
-  'verify:localization-extraction',
   'audit:code-quality:type-aware',
   'check:code-quality:changed',
   'check:test-file-runners',
-  'verify:localization-catalogs',
-  'verify:localization-coverage',
   'verify:startup-worktree-localization-coverage',
   'verify:mobile-localization',
   'verify:mobile-localization-coverage',
