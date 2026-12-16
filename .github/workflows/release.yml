@@ -216,7 +216,7 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: |
           set -euo pipefail
-          pnpm exec electron-builder --config config/electron-builder.config.cjs --mac --arm64 --publish never
+          pnpm exec electron-builder --config config/electron-builder.config.cjs --mac dmg zip --arm64 --publish never
 
       - name: Collect macOS release assets
         shell: bash
