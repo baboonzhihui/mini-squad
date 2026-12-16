@@ -123,7 +123,9 @@ jobs:
 
       - name: Run typecheck
         if: ${{ inputs.skip_checks != true }}
-        run: pnpm run typecheck
+        run: |
+          node config/scripts/workspace-package-build/build-workspace-packages.mjs
+          node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --compiler=bun --bun-concurrency=1 --bun-threads=2
 
   build-macos-arm64:
     needs: prepare
