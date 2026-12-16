@@ -1,0 +1,398 @@
+name: Build and Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      platforms:
+        description: Target platforms to package
+        required: true
+        type: choice
+        default: all
+        options:
+          - all
+          - mac-arm64
+          - win-x64
+      publish_mode:
+        description: How to handle GitHub Release output
+        required: true
+        type: choice
+        default: draft
+        options:
+          - draft
+          - release
+          - artifact-only
+      tag_override:
+        description: Release tag override when dispatching from a branch (e.g. v0.1.0)
+        required: false
+        default: ''
+        type: string
+      skip_checks:
+        description: Skip typecheck preflight
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+      version: ${{ steps.meta.outputs.version }}
+      prerelease: ${{ steps.meta.outputs.prerelease }}
+      publish_mode: ${{ steps.meta.outputs.publish_mode }}
+      run_mac: ${{ steps.meta.outputs.run_mac }}
+      run_win: ${{ steps.meta.outputs.run_win }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Resolve release metadata
+        id: meta
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          SHORT_SHA: ${{ github.sha }}
+          INPUT_PLATFORMS: ${{ inputs.platforms }}
+          INPUT_PUBLISH_MODE: ${{ inputs.publish_mode }}
+          INPUT_TAG_OVERRIDE: ${{ inputs.tag_override }}
+        run: |
+          set -euo pipefail
+          node <<'NODE' >> "$GITHUB_OUTPUT"
+          const { readFileSync } = require('node:fs')
+          const pkg = JSON.parse(readFileSync('package.json', 'utf8'))
+          const eventName = process.env.EVENT_NAME
+          const refName = process.env.REF_NAME || ''
+          const shortSha = (process.env.SHORT_SHA || '').slice(0, 7) || 'dev'
+          const platforms = process.env.INPUT_PLATFORMS || 'all'
+          const tagOverride = (process.env.INPUT_TAG_OVERRIDE || '').trim()
+
+          let publishMode = process.env.INPUT_PUBLISH_MODE || 'draft'
+          let runMac = 'true'
+          let runWin = 'true'
+          let tag = ''
+
+          if (eventName === 'push') {
+            tag = refName
+            publishMode = 'release'
+          } else {
+            runMac = platforms !== 'win-x64' ? 'true' : 'false'
+            runWin = platforms !== 'mac-arm64' ? 'true' : 'false'
+            if (tagOverride) {
+              tag = tagOverride
+            } else if (refName.startsWith('v')) {
+              tag = refName
+            } else {
+              tag = `v${pkg.version}-dev.${shortSha}`
+            }
+          }
+
+          if (!tag && publishMode !== 'artifact-only') {
+            throw new Error('Release tag is empty.')
+          }
+          const version = tag.replace(/^v/, '')
+          if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(version)) {
+            throw new Error(`Invalid release semver derived from tag "${tag}": "${version}"`)
+          }
+          const prerelease = version.includes('-') ? 'true' : 'false'
+
+          console.log(`tag=${tag}`)
+          console.log(`version=${version}`)
+          console.log(`prerelease=${prerelease}`)
+          console.log(`publish_mode=${publishMode}`)
+          console.log(`run_mac=${runMac}`)
+          console.log(`run_win=${runWin}`)
+          NODE
+
+      - name: Install dependencies for preflight
+        if: ${{ inputs.skip_checks != true }}
+        uses: ./.github/actions/install-node-dependencies
+        with:
+          native-runtime: none
+
+      - name: Run typecheck
+        if: ${{ inputs.skip_checks != true }}
+        run: pnpm run typecheck
+
+  build-macos-arm64:
+    needs: prepare
+    if: needs.prepare.outputs.run_mac == 'true'
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      ORCA_BACKGROUND_LAUNCH: '1'
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Install Node dependencies
+        uses: ./.github/actions/install-node-dependencies
+        with:
+          native-runtime: electron
+          cache-electron-package: 'true'
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            mobile/pnpm-lock.yaml
+
+      - name: Install mobile dependencies
+        uses: ./.github/actions/install-mobile-dependencies
+
+      - name: Locate pinned Node runtime cache
+        shell: bash
+        run: echo "ORCA_NODE_RUNTIME_CACHE_DIR=$HOME/Library/Caches/orca-node-runtime" >> "$GITHUB_ENV"
+
+      - name: Cache pinned Node runtime
+        uses: actions/cache@v5
+        with:
+          path: ~/Library/Caches/orca-node-runtime
+          key: orca-node-runtime-mac-${{ hashFiles('src/shared/node-runtime/node-runtime-pin.ts') }}
+
+      - name: Cache macOS native helpers
+        uses: actions/cache@v5
+        with:
+          path: |
+            native/computer-use-macos/.build/release
+            native/keyboard-layout-macos/.build/release
+            native/menu-bar-macos/.build/release
+            native/notification-status-macos/.build/release
+            native/process-footprint-macos/.build/release
+            native/socket-owner-macos/.build/release
+          key: macos-native-helpers-arm64-${{ hashFiles('native/*-macos/**', 'config/scripts/native-build/macos/**', 'resources/build/entitlements.computer-use.mac.plist', 'resources/build/icon.icns') }}
+
+      - name: Cache Rust builds for macOS helpers
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.cargo/registry
+            native/orca-terminal-host/target
+            native/provider-exec/target
+          key: macos-rust-arm64-${{ hashFiles('native/orca-terminal-host/**', 'native/provider-exec/**', 'config/scripts/native-build/**') }}
+
+      - name: Stamp release version
+        shell: bash
+        env:
+          BUILD_VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          node <<'NODE'
+          const { readFileSync, writeFileSync } = require('node:fs')
+          const pkg = JSON.parse(readFileSync('package.json', 'utf8'))
+          pkg.version = process.env.BUILD_VERSION
+          writeFileSync('package.json', `${JSON.stringify(pkg, null, 2)}\n`)
+          NODE
+
+      - name: Verify macOS entitlements
+        run: pnpm run verify:macos-entitlements
+
+      - name: Build native and desktop assets
+        run: |
+          pnpm run build:native
+          pnpm run build:desktop:assets
+          pnpm run ensure:electron-runtime
+
+      - name: Package macOS arm64 installer
+        shell: bash
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          set -euo pipefail
+          pnpm exec electron-builder --config config/electron-builder.config.cjs --mac --arm64 --publish never
+
+      - name: Collect macOS release assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -f dist/squad-macos-arm64.dmg ]; then
+            echo "::error::Missing dist/squad-macos-arm64.dmg"
+            ls -la dist || true
+            exit 1
+          fi
+          mkdir -p release-assets/mac-arm64
+          cp -f dist/squad-macos-arm64.dmg release-assets/mac-arm64/
+          for f in dist/*arm64*.zip dist/*arm64*.blockmap dist/latest-mac.yml; do
+            if [ -f "$f" ]; then
+              cp -f "$f" release-assets/mac-arm64/
+            fi
+          done
+          ls -lh release-assets/mac-arm64
+
+      - name: Upload macOS arm64 artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: squad-macos-arm64
+          path: release-assets/mac-arm64
+          if-no-files-found: error
+
+  build-windows-x64:
+    needs: prepare
+    if: needs.prepare.outputs.run_win == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      ORCA_BACKGROUND_LAUNCH: '1'
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Install Node dependencies
+        uses: ./.github/actions/install-node-dependencies
+        with:
+          native-runtime: electron
+          cache-electron-package: 'true'
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            mobile/pnpm-lock.yaml
+
+      - name: Install mobile dependencies
+        uses: ./.github/actions/install-mobile-dependencies
+
+      - name: Build Windows Rust helpers
+        uses: ./.github/actions/prepare-windows-package-rust
+
+      - name: Stamp release version
+        shell: bash
+        env:
+          BUILD_VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          node <<'NODE'
+          const { readFileSync, writeFileSync } = require('node:fs')
+          const pkg = JSON.parse(readFileSync('package.json', 'utf8'))
+          pkg.version = process.env.BUILD_VERSION
+          writeFileSync('package.json', `${JSON.stringify(pkg, null, 2)}\n`)
+          NODE
+
+      - name: Build desktop assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          pnpm run build:desktop:assets
+          pnpm run ensure:electron-runtime
+
+      - name: Package Windows x64 installer
+        shell: bash
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          set -euo pipefail
+          pnpm exec electron-builder --config config/electron-builder.config.cjs --win nsis --x64 --publish never -c.nsis.artifactName='squad-windows-x64-setup.${ext}'
+
+      - name: Collect Windows release assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -f dist/squad-windows-x64-setup.exe ]; then
+            echo "::error::Missing dist/squad-windows-x64-setup.exe"
+            ls -la dist || true
+            exit 1
+          fi
+          mkdir -p release-assets/win-x64
+          cp -f dist/squad-windows-x64-setup.exe release-assets/win-x64/
+          for f in dist/squad-windows-x64-setup.exe.blockmap dist/latest.yml; do
+            if [ -f "$f" ]; then
+              cp -f "$f" release-assets/win-x64/
+            fi
+          done
+          ls -lh release-assets/win-x64
+
+      - name: Upload Windows x64 artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: squad-windows-x64
+          path: release-assets/win-x64
+          if-no-files-found: error
+
+  publish-release:
+    needs:
+      - prepare
+      - build-macos-arm64
+      - build-windows-x64
+    if: >-
+      always() &&
+      needs.prepare.result == 'success' &&
+      needs.prepare.outputs.publish_mode != 'artifact-only' &&
+      (needs.build-macos-arm64.result == 'success' || needs.build-macos-arm64.result == 'skipped') &&
+      (needs.build-windows-x64.result == 'success' || needs.build-windows-x64.result == 'skipped') &&
+      (needs.build-macos-arm64.result == 'success' || needs.build-windows-x64.result == 'success')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v8
+        with:
+          pattern: squad-*
+          merge-multiple: true
+          path: release-assets
+
+      - name: Generate SHA-256 checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -f release-assets/SHA256SUMS.txt
+          (
+            cd release-assets
+            sha256sum * > SHA256SUMS.txt
+          )
+          cat release-assets/SHA256SUMS.txt
+
+      - name: Create or update GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+          PUBLISH_MODE: ${{ needs.prepare.outputs.publish_mode }}
+          PRERELEASE: ${{ needs.prepare.outputs.prerelease }}
+          MAC_RESULT: ${{ needs.build-macos-arm64.result }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-assets/* --clobber
+            exit 0
+          fi
+
+          notes_file="${RUNNER_TEMP}/release-notes.md"
+          : > "$notes_file"
+          if [ "$MAC_RESULT" = "success" ]; then
+            cat <<'EOF' >> "$notes_file"
+          > **macOS 安装提示（未配置 Apple 公证证书）**
+          > 若首次打开提示“已损坏”或“无法验证开发者”，请在将 `Squad.app` 拖入「应用程序」后执行：
+          > ```bash
+          > xattr -cr /Applications/Squad.app
+          > ```
+
+          EOF
+          fi
+
+          args=(
+            release create "$TAG" release-assets/*
+            --title "Squad $TAG"
+            --generate-notes
+          )
+          if [ -s "$notes_file" ]; then
+            args+=(--notes "$(cat "$notes_file")")
+          fi
+          if [ "$PUBLISH_MODE" = "draft" ]; then
+            args+=(--draft)
+          fi
+          if [ "$PRERELEASE" = "true" ]; then
+            args+=(--prerelease)
+          fi
+          gh "${args[@]}"
