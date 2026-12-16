@@ -198,9 +198,16 @@ jobs:
         run: pnpm run verify:macos-entitlements
 
       - name: Build native and desktop assets
+        shell: bash
         run: |
+          set -euo pipefail
           pnpm run build:native
-          pnpm run build:desktop:assets
+          pnpm run build:wsl-guest
+          pnpm run build:cli
+          pnpm run build:electron-vite
+          pnpm run verify:built-skills-cli
+          pnpm run build:web-from-renderer
+          node config/scripts/build/mobile-web-app/build-mobile-web-app-bundle.mjs
           pnpm run ensure:electron-runtime
 
       - name: Package macOS arm64 installer
@@ -279,7 +286,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          pnpm run build:desktop:assets
+          pnpm run build:wsl-guest
+          pnpm run build:cli
+          pnpm run build:electron-vite
+          pnpm run verify:built-skills-cli
+          pnpm run build:web-from-renderer
+          node config/scripts/build/mobile-web-app/build-mobile-web-app-bundle.mjs
           pnpm run ensure:electron-runtime
 
       - name: Package Windows x64 installer
