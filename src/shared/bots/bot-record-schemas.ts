@@ -286,6 +286,8 @@ export const BotSchema = lazyZodSchema(() =>
     sharedFrom: BotSharedFromSchema.optional().catch(undefined),
     /** The built-in template it was made from. */
     templateId: z.string().max(64).optional().catch(undefined),
+    /** System-owned bots (such as the Squad manager) stay out of the ordinary bot list and roster. */
+    systemRole: z.enum(['squad-manager']).optional().catch(undefined),
     createdAt: z.number(),
     updatedAt: z.number()
   })

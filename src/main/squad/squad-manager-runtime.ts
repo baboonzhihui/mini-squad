@@ -1,0 +1,235 @@
+// System-level Squad manager session: status, persistent transcript, reset and send orchestration.
+import { randomUUID } from 'node:crypto'
+import type { BotAgent } from '../../shared/bot-types'
+import type {
+  SquadManagerHistory,
+  SquadManagerHistoryMessage,
+  SquadManagerStatus,
+  SquadManagerStreamFrame
+} from '../../shared/bots/squad-manager'
+import { parseSquadProposal } from '../../shared/bots/squad-proposal'
+import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import { runtimeBotChats } from '../bots/bot-chat-session'
+import { requireStructuredHost } from '../bots/bot-structured-host'
+import { defaultSquadRoleLibrary, type SquadRoleLibrary } from './squad-role-library'
+import {
+  defaultSquadManagerHistoryStore,
+  type SquadManagerHistoryStore
+} from './squad-manager-history'
+import { buildSquadManagerSystemPrompt, formatSquadManagerUserTurn } from './squad-manager-prompt'
+import { collectSquadManagerPromptContext } from './squad-manager-context'
+import {
+  SQUAD_MANAGER_SYSTEM_ROLE,
+  ensureSquadManagerBot,
+  pickSquadManagerEngine,
+  resolveSquadManagerEngines,
+  squadManagerUnavailableMessage,
+  writeSquadManagerSoul
+} from './squad-manager-session'
+import { runSquadManagerTurn } from './squad-manager-stream'
+import type {
+  SquadManagerResetParams,
+  SquadManagerSendParams
+} from '../../shared/rpc-contract/squad-params'
+
+export type SquadManagerOptions = {
+  roleLibrary?: SquadRoleLibrary
+  historyStore?: SquadManagerHistoryStore
+}
+
+const managerQueues = new WeakMap<OrcaRuntimeService, Promise<void>>()
+
+function serializeForRuntime<T>(runtime: OrcaRuntimeService, work: () => Promise<T>): Promise<T> {
+  const previous = managerQueues.get(runtime) ?? Promise.resolve()
+  const run = previous.then(work, work)
+  managerQueues.set(
+    runtime,
+    run.then(
+      () => undefined,
+      () => undefined
+    )
+  )
+  return run
+}
+
+export async function readSquadManagerStatus(
+  runtime: OrcaRuntimeService
+): Promise<SquadManagerStatus> {
+  const botsEnabled = runtime.bots.enabled()
+  const engines = await resolveSquadManagerEngines(runtime).catch(() => ({
+    agents: [] as BotAgent[],
+    defaultAgent: null,
+    unavailable: {}
+  }))
+  const existing = runtime.bots.systemBot(SQUAD_MANAGER_SYSTEM_ROLE)
+  const available = botsEnabled && engines.agents.length > 0
+  const reason: SquadManagerStatus['reason'] = !botsEnabled
+    ? 'bots_disabled'
+    : engines.agents.length === 0
+      ? 'no_engine'
+      : null
+  const engine =
+    existing?.agent && engines.agents.includes(existing.agent)
+      ? existing.agent
+      : engines.defaultAgent
+  return {
+    available,
+    reason,
+    message: available ? null : squadManagerUnavailableMessage(reason, botsEnabled),
+    engine: engine ?? null,
+    agents: engines.agents,
+    defaultAgent: engines.defaultAgent,
+    unavailable: engines.unavailable,
+    sessionId: existing?.chatSessionId ?? null
+  }
+}
+
+export async function readSquadManagerHistory(
+  runtime: OrcaRuntimeService,
+  options: SquadManagerOptions = {}
+): Promise<SquadManagerHistory> {
+  const history = options.historyStore ?? defaultSquadManagerHistoryStore()
+  const existing = runtime.bots.systemBot(SQUAD_MANAGER_SYSTEM_ROLE)
+  return {
+    sessionId: existing?.chatSessionId ?? null,
+    agent: existing?.agent ?? null,
+    messages: await history.load()
+  }
+}
+
+export async function resetSquadManagerConversation(
+  runtime: OrcaRuntimeService,
+  params: SquadManagerResetParams = {},
+  options: SquadManagerOptions = {}
+): Promise<{ sessionId: string; agent: BotAgent; status: SquadManagerStatus }> {
+  return serializeForRuntime(runtime, async () => {
+    if (!runtime.bots.enabled()) {
+      throw new Error(squadManagerUnavailableMessage('bots_disabled', false))
+    }
+    let engines
+    try {
+      engines = await resolveSquadManagerEngines(runtime)
+    } catch (error) {
+      throw new Error(
+        `检测可用 AI 引擎失败：${error instanceof Error ? error.message : String(error)}`
+      )
+    }
+    if (engines.agents.length === 0) {
+      throw new Error(squadManagerUnavailableMessage('no_engine', true))
+    }
+    const existing = runtime.bots.systemBot(SQUAD_MANAGER_SYSTEM_ROLE)
+    const agent = pickSquadManagerEngine(engines, params?.agent, existing)
+    if (!agent) {
+      throw new Error(
+        `AI 引擎 ${params?.agent ?? ''} 当前不可用，可用引擎：${engines.agents.join(', ')}`
+      )
+    }
+    const bot = await ensureSquadManagerBot(runtime, agent, existing)
+    const context = await collectSquadManagerPromptContext(
+      runtime,
+      engines,
+      options.roleLibrary ?? defaultSquadRoleLibrary()
+    )
+    await writeSquadManagerSoul(bot, buildSquadManagerSystemPrompt(context))
+    const history = options.historyStore ?? defaultSquadManagerHistoryStore()
+    await history.clear()
+    const sessionId = await runtimeBotChats(runtime).reset(bot.id, 'owner')
+    return { sessionId, agent: bot.agent, status: await readSquadManagerStatus(runtime) }
+  })
+}
+
+export async function sendSquadManagerMessage(
+  runtime: OrcaRuntimeService,
+  params: SquadManagerSendParams,
+  emit: (frame: SquadManagerStreamFrame) => void,
+  signal?: AbortSignal,
+  options: SquadManagerOptions = {}
+): Promise<void> {
+  return serializeForRuntime(runtime, async () => {
+    if (!runtime.bots.enabled()) {
+      emit({
+        type: 'error',
+        code: 'bots_disabled',
+        message: squadManagerUnavailableMessage('bots_disabled', false)
+      })
+      return
+    }
+    let engines
+    try {
+      engines = await resolveSquadManagerEngines(runtime)
+    } catch (error) {
+      emit({
+        type: 'error',
+        code: 'no_engine',
+        message: `检测可用 AI 引擎失败：${error instanceof Error ? error.message : String(error)}`
+      })
+      return
+    }
+    if (engines.agents.length === 0) {
+      emit({
+        type: 'error',
+        code: 'no_engine',
+        message: squadManagerUnavailableMessage('no_engine', true)
+      })
+      return
+    }
+    const existing = runtime.bots.systemBot(SQUAD_MANAGER_SYSTEM_ROLE)
+    const agent = pickSquadManagerEngine(engines, params.agent, existing)
+    if (!agent) {
+      emit({
+        type: 'error',
+        code: 'no_engine',
+        message: `AI 引擎 ${params.agent ?? ''} 当前不可用，可用引擎：${engines.agents.join(', ')}`
+      })
+      return
+    }
+    const engineChanged = Boolean(existing && existing.agent !== agent)
+    const bot = await ensureSquadManagerBot(runtime, agent, existing)
+    const history = options.historyStore ?? defaultSquadManagerHistoryStore()
+    if (engineChanged) {
+      await history.clear()
+    }
+    const context = await collectSquadManagerPromptContext(
+      runtime,
+      engines,
+      options.roleLibrary ?? defaultSquadRoleLibrary()
+    )
+    await writeSquadManagerSoul(bot, buildSquadManagerSystemPrompt(context))
+    const chats = runtimeBotChats(runtime)
+    const sessionId = await chats.ensure(bot.id, 'owner')
+    emit({ type: 'start', sessionId, agent: bot.agent })
+    await history.append({
+      id: randomUUID(),
+      role: 'user',
+      text: params.text,
+      createdAt: Date.now()
+    })
+
+    const host = await requireStructuredHost(runtime)
+    const result = await runSquadManagerTurn({
+      host,
+      chats,
+      bot,
+      sessionId,
+      turnText: formatSquadManagerUserTurn(params.text, context),
+      emit,
+      signal
+    })
+    if (!result.ok) {
+      emit(result.frame)
+      return
+    }
+    const parsed = parseSquadProposal(result.replyText)
+    const assistantMessage: SquadManagerHistoryMessage = {
+      id: randomUUID(),
+      role: 'assistant',
+      text: result.replyText,
+      createdAt: Date.now(),
+      displayText: parsed.displayText,
+      ...(parsed.status === 'ok' ? { proposal: parsed.proposal } : {}),
+      ...(parsed.status === 'invalid' ? { proposalError: parsed.error } : {})
+    }
+    await history.append(assistantMessage)
+    emit({ type: 'done', sessionId, agent: bot.agent, message: assistantMessage })
+  })
+}

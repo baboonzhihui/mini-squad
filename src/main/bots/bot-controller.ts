@@ -41,7 +41,7 @@ import type { FolderWorkspace } from '../../shared/folder-workspaces/folder-work
 import type { BotHomeOf, BotHomePointer } from '../../shared/bots/bot-home-of'
 
 /** Where a new bot came from, kept on its record. */
-export type BotOrigin = Partial<Pick<Bot, 'sharedFrom' | 'templateId'>>
+export type BotOrigin = Partial<Pick<Bot, 'sharedFrom' | 'templateId' | 'systemRole'>>
 
 export type BotControllerDependencies = {
   getStore: () => RuntimeStore | null
@@ -95,8 +95,18 @@ export class BotController {
     assertHostBotsEnabled(this.deps.getStore()?.getSettings())
   }
 
+  /** Ordinary bots; system-owned bots such as the Squad manager stay out of lists and rosters. */
   list(): Bot[] {
+    return this.listAll().filter((bot) => !bot.systemRole)
+  }
+
+  /** Every stored bot, including hidden system bots, for internal session and chat lookup. */
+  listAll(): Bot[] {
     return this.deps.getStore()?.getBots?.() ?? []
+  }
+
+  systemBot(role: NonNullable<Bot['systemRole']>): Bot | null {
+    return this.listAll().find((bot) => bot.systemRole === role) ?? null
   }
 
   /** A fresh Generate can recover a lost profile save. A concurrent catalog change keeps its original guard. */
@@ -127,7 +137,6 @@ export class BotController {
     })
   }
 
-  /** The list with what a client needs to draw it as this host's own sidebar does. */
   listing(): { bots: Bot[]; botsEnabled: boolean; hideBotCreatedWorkspaces: boolean } {
     return {
       bots: this.list(),

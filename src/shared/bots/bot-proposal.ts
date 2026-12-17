@@ -194,9 +194,13 @@ const SQUAD_COLLAB_RULES = [
 ].join('\n')
 
 /** SOUL.md for a bot made from a proposal: the purpose first, then how it works; it starts read-only. */
-export function proposalSoul(name: string, seed: BotProposalSeed): string {
+export function proposalSoul(
+  name: string,
+  seed: BotProposalSeed,
+  options: { squad?: boolean } = {}
+): string {
   const template = botTemplate(seed.templateId)
-  const isSquadTemplate = Boolean(seed.templateId?.startsWith('squad-'))
+  const isSquadTemplate = options.squad === true || Boolean(seed.templateId?.startsWith('squad-'))
   const how = [
     seed.watches ? `- Watches: ${oneLine(seed.watches)}` : null,
     seed.does ? `- Does: ${oneLine(seed.does)}` : null,

@@ -1,0 +1,383 @@
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { installFakeAppEnvironment } from '../../../config/scripts/test-runtime/environment/vitest-host-ports-setup'
+import { makeTestBot } from '../../shared/bots/bot.test-fixture'
+import { formatSquadProposalBlock, type SquadProposal } from '../../shared/bots/squad-proposal'
+import type { SquadManagerStreamFrame } from '../../shared/bots/squad-manager'
+import type { Bot } from '../../shared/bot-types'
+import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import { botHomeFolder, botsRootFolder } from '../bots/bot-home'
+import { SquadManagerHistoryStore } from './squad-manager-history'
+import { buildSquadManagerSystemPrompt, formatSquadManagerUserTurn } from './squad-manager-prompt'
+import {
+  readSquadManagerHistory,
+  readSquadManagerStatus,
+  sendSquadManagerMessage
+} from './squad-manager-runtime'
+import { SquadRoleLibrary } from './squad-role-library'
+
+const mock = vi.hoisted(() => ({
+  choices: {
+    agents: ['claude'],
+    defaultAgent: 'claude' as string | null,
+    newChatAgents: [{ agent: 'claude' }] as { agent: string; unavailable?: string }[],
+    unavailable: {} as Record<string, string>
+  },
+  sentTexts: [] as string[],
+  resetCalls: 0,
+  disposed: 0,
+  emit: null as null | ((event: unknown) => void),
+  unsubscribed: 0,
+  reply: '',
+  turns: 0
+}))
+
+vi.mock('../runtime/rpc/methods/bots-agent-choices', () => ({
+  hostBotAgentChoices: async () => mock.choices
+}))
+
+vi.mock('../bots/bot-chat-session', () => ({
+  runtimeBotChats: () => ({
+    ensure: async () => 'manager-session',
+    reset: async () => {
+      mock.resetCalls += 1
+      return 'manager-session-new'
+    },
+    sendToChat: async (_botId: string, _of: unknown, text: string) => {
+      mock.sentTexts.push(text)
+      const emit = mock.emit
+      emit?.({
+        type: 'batch',
+        sessionId: 'manager-session',
+        batch: {
+          cursor: { epoch: 'epoch-1', sequence: 1 },
+          items: [
+            {
+              itemId: 'assistant-1',
+              revision: 1,
+              sequence: 1,
+              observedAt: Date.now(),
+              body: {
+                kind: 'message',
+                role: 'assistant',
+                blocks: [{ type: 'text', text: '我先整理' }]
+              }
+            }
+          ],
+          removedItemIds: [],
+          submissions: []
+        }
+      })
+      emit?.({
+        type: 'batch',
+        sessionId: 'manager-session',
+        batch: {
+          cursor: { epoch: 'epoch-1', sequence: 2 },
+          items: [
+            {
+              itemId: 'assistant-1',
+              revision: 2,
+              sequence: 1,
+              observedAt: Date.now(),
+              body: {
+                kind: 'message',
+                role: 'assistant',
+                blocks: [{ type: 'text', text: mock.reply }]
+              }
+            }
+          ],
+          removedItemIds: [],
+          submissions: []
+        }
+      })
+      return {
+        sessionId: 'manager-session',
+        fingerprint: 'fp',
+        outcome: { kind: 'sent', clientMessageId: 'client-1', commandFingerprint: 'cmd' }
+      }
+    }
+  })
+}))
+
+vi.mock('../bots/bot-structured-host', () => ({
+  requireStructuredHost: async () => ({
+    subscribe: async ({ emit }: { emit: (event: unknown) => void }) => {
+      mock.emit = emit
+      emit({
+        type: 'snapshot',
+        sessionId: 'manager-session',
+        page: { epoch: 'epoch-1', items: [], removedItemIds: [], submissions: [] },
+        fence: 1
+      })
+      return () => {
+        mock.unsubscribed += 1
+      }
+    }
+  })
+}))
+
+vi.mock('../bots/bot-run-turn-watch', () => ({
+  watchBotTurnEnds: () => ({
+    next: async () => {
+      mock.turns += 1
+      return { outcome: 'success', message: mock.reply }
+    },
+    dispose: () => {
+      mock.disposed += 1
+    }
+  })
+}))
+
+let root = ''
+
+beforeEach(() => {
+  root = mkdtempSync(join(tmpdir(), 'squad-manager-'))
+  installFakeAppEnvironment({ getPath: () => root })
+  mock.sentTexts = []
+  mock.resetCalls = 0
+  mock.disposed = 0
+  mock.unsubscribed = 0
+  mock.turns = 0
+  mock.emit = null
+  mock.reply = ''
+  mock.choices = {
+    agents: ['claude'],
+    defaultAgent: 'claude',
+    newChatAgents: [{ agent: 'claude' }],
+    unavailable: {}
+  }
+})
+
+afterEach(() => {
+  rmSync(root, { recursive: true, force: true })
+})
+
+function managerBot(overrides: Partial<Bot> = {}): Bot {
+  return makeTestBot({
+    id: 'manager-bot',
+    name: 'Orca 管理员',
+    folder: 'manager',
+    folderWorkspaceId: 'ws-manager',
+    agent: 'claude',
+    chatSessionId: 'manager-session',
+    systemRole: 'squad-manager',
+    ...overrides
+  })
+}
+
+function proposalFixture(): SquadProposal {
+  return {
+    version: 1,
+    proposalId: 'team_manager_001',
+    groupName: '结账页改版项目群',
+    projectId: 'project-checkout',
+    members: [
+      {
+        key: 'pm',
+        roleId: 'squad-pm',
+        name: '产品经理',
+        handle: 'PM',
+        purpose: '拆解需求并维护验收标准',
+        skills: ['spec-format'],
+        agent: 'claude',
+        selected: true,
+        staffing: { mode: 'new' }
+      },
+      {
+        key: 'backend',
+        roleId: 'squad-backend',
+        name: '后端',
+        handle: '后端',
+        purpose: '实现接口与数据一致性',
+        skills: ['pr-review-checklist'],
+        agent: 'codex',
+        selected: true,
+        staffing: { mode: 'new' }
+      }
+    ]
+  }
+}
+
+function fakeRuntime(bot: Bot | null = managerBot()): OrcaRuntimeService {
+  const bots = {
+    enabled: () => true,
+    assertEnabled: () => {},
+    systemBot: (role: string) => (bot && bot.systemRole === role ? bot : null),
+    list: () => [],
+    roster: async () => [
+      {
+        id: 'bot-1',
+        name: 'Existing Backend',
+        agent: 'codex',
+        paused: false,
+        specialty: '负责接口与数据一致性',
+        linked: []
+      }
+    ],
+    update: vi.fn(async (_id: string, updates: { agent: Bot['agent'] }) =>
+      bot ? { ...bot, ...updates } : bot
+    ),
+    create: vi.fn(),
+    endFirstRun: vi.fn(async () => {})
+  }
+  return {
+    bots,
+    listRepos: () => [{ id: 'repo-checkout', displayName: 'checkout', path: '/repo/checkout' }],
+    listProjects: () => [
+      {
+        id: 'project-checkout',
+        displayName: 'Checkout',
+        badgeColor: '#000000',
+        sourceRepoIds: ['repo-checkout'],
+        createdAt: 1,
+        updatedAt: 1
+      }
+    ],
+    listManagedWorktrees: async () => ({
+      worktrees: [{ isMainWorktree: true, branch: 'refs/heads/main' }],
+      totalCount: 1,
+      truncated: false
+    }),
+    notifyMcpServersChanged: () => {}
+  } as unknown as OrcaRuntimeService
+}
+
+describe('squad manager runtime', () => {
+  it('reports an explicit no-engine status so the UI can degrade without crashing', async () => {
+    mock.choices = {
+      agents: [],
+      defaultAgent: null,
+      newChatAgents: [{ agent: 'claude', unavailable: 'not-installed' }],
+      unavailable: { claude: 'not-installed' }
+    }
+    const runtime = fakeRuntime()
+    const status = await readSquadManagerStatus(runtime)
+    expect(status).toMatchObject({
+      available: false,
+      reason: 'no_engine',
+      agents: [],
+      defaultAgent: null
+    })
+    expect(status.message).toContain('关键词降级')
+
+    const frames: SquadManagerStreamFrame[] = []
+    await sendSquadManagerMessage(runtime, { text: '帮我组一个团队' }, (frame) =>
+      frames.push(frame)
+    )
+    expect(frames).toEqual([expect.objectContaining({ type: 'error', code: 'no_engine' })])
+    expect(mock.sentTexts).toEqual([])
+  })
+
+  it('streams progress, parses the proposal, persists history and injects live context', async () => {
+    const runtime = fakeRuntime()
+    const historyStore = new SquadManagerHistoryStore(join(root, 'manager-history.json'))
+    const roleLibrary = new SquadRoleLibrary(join(root, 'roles'))
+    const proposal = proposalFixture()
+    mock.reply = `方案如下，请确认：\n\n${formatSquadProposalBlock(proposal)}`
+    const frames: SquadManagerStreamFrame[] = []
+
+    await sendSquadManagerMessage(
+      runtime,
+      { text: '做一个结账页改版，需要 PM 和后端' },
+      (frame) => frames.push(frame),
+      undefined,
+      { historyStore, roleLibrary }
+    )
+
+    expect(frames.map((frame) => frame.type)).toEqual(['start', 'progress', 'progress', 'done'])
+    const done = frames.at(-1)
+    expect(done).toMatchObject({
+      type: 'done',
+      sessionId: 'manager-session',
+      agent: 'claude',
+      message: {
+        role: 'assistant',
+        displayText: '方案如下，请确认：',
+        proposal: { proposalId: 'team_manager_001' }
+      }
+    })
+    expect(mock.turns).toBe(1)
+    expect(mock.disposed).toBe(1)
+    expect(mock.unsubscribed).toBe(1)
+
+    const sent = mock.sentTexts[0] ?? ''
+    expect(sent).toContain('[系统提供的实时上下文')
+    expect(sent).toContain('projectId=project-checkout')
+    expect(sent).toContain('当前分支=main')
+    expect(sent).toContain('botId=bot-1')
+    expect(sent).toContain('做一个结账页改版，需要 PM 和后端')
+
+    const soul = readFileSync(
+      join(botHomeFolder(managerBot(), botsRootFolder()), 'SOUL.md'),
+      'utf8'
+    )
+    expect(soul).toContain('迷你特战队系统管理员')
+    expect(soul).toContain('projectId=project-checkout')
+    expect(soul).toContain('当前分支=main')
+    expect(soul).toContain('botId=bot-1')
+    expect(soul).toContain('squad-pm')
+
+    const history = await readSquadManagerHistory(runtime, { historyStore })
+    expect(history.sessionId).toBe('manager-session')
+    expect(history.agent).toBe('claude')
+    expect(history.messages.map((message) => message.role)).toEqual(['user', 'assistant'])
+    expect(history.messages[1]?.proposal).toEqual(proposal)
+  })
+
+  it('builds prompt and turn context with projects, bots, roles and groups', () => {
+    const context = {
+      projects: [
+        {
+          id: 'project-checkout',
+          name: 'Checkout',
+          path: '/repo/checkout',
+          branch: 'main'
+        }
+      ],
+      bots: [
+        {
+          id: 'bot-1',
+          name: 'Existing Backend',
+          role: '负责接口',
+          projectId: 'project-checkout',
+          agent: 'codex' as const
+        }
+      ],
+      roles: [
+        {
+          id: 'squad-pm',
+          source: 'builtin' as const,
+          name: '产品经理',
+          handle: 'PM',
+          purpose: '拆解需求',
+          skills: ['spec-format'],
+          defaultAgent: 'claude' as const
+        }
+      ],
+      groups: [
+        {
+          id: 'group-1',
+          name: '旧项目群',
+          projectId: 'project-checkout',
+          botIds: ['bot-1'],
+          replyBotId: 'bot-1'
+        }
+      ],
+      engines: ['claude' as const],
+      defaultEngine: 'claude' as const
+    }
+    const system = buildSquadManagerSystemPrompt(context)
+    expect(system).toContain('绝不能直接创建')
+    expect(system).toContain('squad-proposal')
+    expect(system).toContain('projectId=project-checkout')
+    expect(system).toContain('botId=bot-1')
+    expect(system).toContain('groupId=group-1')
+    expect(system).toContain('id=squad-pm')
+    const turn = formatSquadManagerUserTurn('你好', context)
+    expect(turn).toContain('[系统提供的实时上下文')
+    expect(turn).toContain('projectId=project-checkout')
+    expect(turn.endsWith('[用户消息]\n你好')).toBe(true)
+  })
+})

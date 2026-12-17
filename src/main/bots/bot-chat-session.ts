@@ -57,7 +57,7 @@ export type BotChatHost = StructuredAgentTurnHost &
   BotSessionTabHost
 
 export type BotChatDependencies = {
-  bots: Pick<BotController, 'list' | 'setHome'>
+  bots: Pick<BotController, 'list' | 'setHome'> & { listAll?: () => Bot[] }
   /** Installs the native-chat host on first use. */
   host: () => Promise<BotChatHost>
   /** Creates `sessionId` at rest, with its tab, in the agent's home, acting for the Home's person; its
@@ -98,7 +98,7 @@ const sessionLockKey = (botId: string, root: string) => `${botId}:session:${root
 
 export function botChatSessions(deps: BotChatDependencies) {
   const requireBot = (botId: string): Bot => {
-    const bot = deps.bots.list().find((entry) => entry.id === botId)
+    const bot = (deps.bots.listAll?.() ?? deps.bots.list()).find((entry) => entry.id === botId)
     if (!bot) {
       throw new Error('bot_not_found')
     }
