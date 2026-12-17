@@ -255,6 +255,7 @@ describe('SquadManagerPage', () => {
     expect(applied.members[0]!.name).toBe('新前端')
     expect(applied.members[1]!.name).toBe('新后端')
     expect(applied.members.at(-1)?.customRole?.id).toBe(customRole.id)
+    expect(applied.members.every((member) => member.saveRoleToLibrary === false)).toBe(true)
     expect(applied).not.toHaveProperty('proposal')
     expect(mocks.refreshBotGroups).toHaveBeenCalled()
     await waitFor(() => expect(mocks.openBotGroup).toHaveBeenCalledWith(groupFixture))
@@ -263,6 +264,73 @@ describe('SquadManagerPage', () => {
       .find((message) => message.includes('新建 2'))
     expect(successText).toContain('复用 1')
     await waitFor(() => expect(screen.queryByText('可编辑建队方案')).toBeNull())
+
+    cleanup()
+    render(<SquadManagerPage />)
+    expect(await screen.findByText('方案如下：')).toBeTruthy()
+    expect(screen.queryByText('可编辑建队方案')).toBeNull()
+    expect(screen.getByText(/该建队方案已应用/)).toBeTruthy()
+  })
+
+  it('never reuses an existing library role id and ignores AI saveRoleToLibrary flags', async () => {
+    const existingLibraryRole: SquadRoleProfile = {
+      id: customRole.id,
+      source: 'custom',
+      name: '已有角色',
+      handle: '已有角色',
+      purpose: '已有定位',
+      skills: ['status-brief'],
+      defaultAgent: 'claude',
+      mascot: 'A1'
+    }
+    mocks.listSquadRoles.mockResolvedValue([...builtins, existingLibraryRole])
+    const proposal = baseProposal()
+    const flagged: SquadProposal = {
+      ...proposal,
+      members: proposal.members.map((member) =>
+        member.customRole ? { ...member, saveRoleToLibrary: true } : member
+      )
+    }
+    mocks.fetchSquadManagerHistory.mockResolvedValue({
+      sessionId: 'session-1',
+      agent: 'claude',
+      messages: [
+        {
+          id: 'a-collision',
+          role: 'assistant',
+          text: `方案如下：\n\n${formatSquadProposalBlock(flagged)}`,
+          createdAt: 1001
+        }
+      ]
+    })
+    render(<SquadManagerPage />)
+    expect(await screen.findByText('方案如下：')).toBeTruthy()
+    expect(screen.getByText('可编辑建队方案')).toBeTruthy()
+    expect(screen.getByRole('button', { name: /另存为角色模板/ })).toBeTruthy()
+    expect(screen.getByText(/角色库已有同 id 角色，将另存为新模板/)).toBeTruthy()
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /另存为角色模板/ }))
+    })
+    await waitFor(() => expect(mocks.saveSquadRole).toHaveBeenCalledTimes(1))
+    const savedProfile = mocks.saveSquadRole.mock.calls[0]![0] as SquadRoleProfile
+    expect(savedProfile.id).not.toBe(customRole.id)
+    expect(savedProfile.name).toBe(customRole.name)
+    await waitFor(() => {
+      const savedButton = screen.getByRole('button', { name: /已保存为模板/ }) as HTMLButtonElement
+      expect(savedButton.disabled).toBe(true)
+    })
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /确认创建并自动拉群/ }))
+    })
+    await waitFor(() => expect(mocks.applySquadProposal).toHaveBeenCalledTimes(1))
+    const applied = mocks.applySquadProposal.mock.calls[0]![0] as SquadProposal
+    const appliedCustom = applied.members.at(-1)
+    expect(appliedCustom?.customRole?.id).toBe(savedProfile.id)
+    expect(appliedCustom?.roleId).toBe(savedProfile.id)
+    expect(appliedCustom?.saveRoleToLibrary).toBe(false)
+    expect(applied.members.every((member) => member.saveRoleToLibrary === false)).toBe(true)
   })
 
   it('falls back to keyword mode when no AI engine is available and keeps fallback history', async () => {

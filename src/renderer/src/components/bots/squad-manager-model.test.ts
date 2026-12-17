@@ -14,6 +14,8 @@ import {
   addInlineCustomMember,
   addMemberFromRole,
   buildFallbackSquadProposal,
+  isValidCustomSquadRoleId,
+  memberRoleProfileMatches,
   memberToCustomRoleProfile,
   normalizeIncomingProposal,
   prepareProposalForApply,
@@ -26,8 +28,10 @@ import {
   interpretBootstrap,
   resolveSendFailure
 } from './squad-manager-chat-helpers'
+import { sanitizeSquadMessage } from './squad-manager-errors'
 import {
   clearFallbackMessages,
+  markSquadProposalApplied,
   readFallbackMessages,
   uiMessageFromHistory,
   writeFallbackMessages
@@ -59,6 +63,7 @@ const customRole: SquadRoleProfile = {
 
 afterEach(() => {
   clearFallbackMessages()
+  localStorage.removeItem('mini-squad:squad-manager:applied-proposals:v1')
 })
 
 describe('fallback proposal', () => {
@@ -201,14 +206,16 @@ describe('proposal editing and validation', () => {
       watches: '  ',
       skills: ['status-brief']
     })
-    const prepared = prepareProposalForApply(
-      { ...edited, projectId: 'invented', groupName: ' 我的小队 ' },
-      new Set(['squad-pm'])
-    )
+    const prepared = prepareProposalForApply({
+      ...edited,
+      projectId: 'invented',
+      groupName: ' 我的小队 '
+    })
     expect(SquadProposalSchema.safeParse(prepared).success).toBe(true)
     expect(prepared.members.at(-1)?.name).toBe('数据专家')
     expect(prepared.members.at(-1)?.customRole?.name).toBe('数据专家')
     expect(prepared.members.at(-1)?.customRole?.id).toBe(prepared.members.at(-1)?.roleId)
+    expect(prepared.members.every((member) => member.saveRoleToLibrary === false)).toBe(true)
 
     const normalized = normalizeIncomingProposal(
       { ...base, projectId: 'invented' },
@@ -225,18 +232,17 @@ describe('proposal editing and validation', () => {
     expect(empty.notice).toContain('暂无可用项目')
   })
 
-  it('builds a custom role profile from current member edits', () => {
+  it('builds a custom role profile from current member edits without reusing an existing id', () => {
     const base = buildFallbackSquadProposal({
       prompt: '需要 PM 和后端',
       defaultProjectId: 'proj-1'
     })
     const withCustom = addInlineCustomMember(base, customRole)
     const member = withCustom.members.at(-1)!
-    const profile = memberToCustomRoleProfile(
-      { ...member, name: '数据专家', purpose: '更新后的定位' },
-      new Set()
-    )
-    expect(profile).toMatchObject({
+    const editedMember = { ...member, name: '数据专家', purpose: '更新后的定位' }
+
+    const fresh = memberToCustomRoleProfile(editedMember, new Set())
+    expect(fresh).toMatchObject({
       id: customRole.id,
       source: 'custom',
       name: '数据专家',
@@ -245,6 +251,56 @@ describe('proposal editing and validation', () => {
       defaultAgent: customRole.defaultAgent,
       mascot: customRole.mascot
     })
+
+    const collided = memberToCustomRoleProfile(editedMember, new Set([customRole.id]))
+    expect(collided.id).not.toBe(customRole.id)
+    expect(isValidCustomSquadRoleId(collided.id)).toBe(true)
+    expect(collided.name).toBe('数据专家')
+
+    const builtinIdTaken = memberToCustomRoleProfile(
+      { ...editedMember, customRole: { ...customRole, id: 'squad-pm' }, roleId: 'squad-pm' },
+      new Set()
+    )
+    expect(builtinIdTaken.id).not.toBe('squad-pm')
+    expect(isValidCustomSquadRoleId(builtinIdTaken.id)).toBe(true)
+  })
+
+  it('matches a saved library role by content instead of id alone', () => {
+    const base = buildFallbackSquadProposal({
+      prompt: '需要 PM 和后端',
+      defaultProjectId: 'proj-1'
+    })
+    const member = addInlineCustomMember(base, customRole).members.at(-1)!
+    const savedRole: SquadRoleProfile = {
+      ...customRole,
+      watches: customRole.watches!.trim(),
+      does: customRole.does!.trim(),
+      reports: customRole.reports!.trim()
+    }
+    expect(memberRoleProfileMatches(member, savedRole)).toBe(true)
+    expect(memberRoleProfileMatches({ ...member, purpose: '不同的定位' }, savedRole)).toBe(false)
+    expect(memberRoleProfileMatches(member, { ...savedRole, source: 'builtin' })).toBe(false)
+  })
+
+  it('ignores AI saveRoleToLibrary flags on normalize and apply', () => {
+    const base = buildFallbackSquadProposal({
+      prompt: '需要 PM 和后端',
+      defaultProjectId: 'proj-1'
+    })
+    const withCustom = addInlineCustomMember(base, customRole)
+    const flagged: SquadProposal = {
+      ...withCustom,
+      members: withCustom.members.map((member) => ({ ...member, saveRoleToLibrary: true }))
+    }
+    const normalized = normalizeIncomingProposal(flagged, {
+      projectIds: PROJECT_IDS,
+      defaultProjectId: 'proj-1'
+    })
+    expect(normalized.proposal.members.every((member) => member.saveRoleToLibrary === false)).toBe(
+      true
+    )
+    const prepared = prepareProposalForApply(flagged)
+    expect(prepared.members.every((member) => member.saveRoleToLibrary === false)).toBe(true)
   })
 })
 
@@ -293,6 +349,50 @@ describe('reply parsing and history messages', () => {
     })
     expect(message.proposal?.proposalId).toBe(validProposal.proposalId)
     expect(message.proposalError).toBeUndefined()
+  })
+
+  it('marks an applied proposal as applied in history and fallback storage', () => {
+    const reply = `方案已生成：\n\n${formatSquadProposalBlock(validProposal)}`
+    markSquadProposalApplied(validProposal.proposalId)
+    const historyMessage = uiMessageFromHistory({
+      id: 'a-applied',
+      role: 'assistant',
+      text: reply,
+      createdAt: 110
+    })
+    expect(historyMessage.proposal).toBeUndefined()
+    expect(historyMessage.proposalApplied).toBe(true)
+    expect(historyMessage.displayText).toBe('方案已生成：')
+
+    const turn = buildFallbackTurn({ text: '需要 PM 和后端', proposal: validProposal })
+    writeFallbackMessages([turn.userMessage, turn.assistantMessage])
+    const restored = readFallbackMessages()
+    expect(restored[1]?.proposal).toBeUndefined()
+    expect(restored[1]?.proposalApplied).toBe(true)
+  })
+
+  it('strips engine paths, UNC paths, control characters and caps error text', () => {
+    const windows = sanitizeSquadMessage('ENOENT: C:/Users/me/.orca/roles/a.md failed')
+    expect(windows).not.toContain('C:/Users')
+    expect(windows).toContain('<path>')
+
+    const unc = sanitizeSquadMessage('failed \\\\fileserver\\share\\roles\\x.md')
+    expect(unc).not.toContain('fileserver')
+    expect(unc).toContain('<path>')
+
+    const posix = sanitizeSquadMessage('open /opt/service/data/secret.txt failed')
+    expect(posix).not.toContain('/opt/service')
+    expect(posix).toContain('<path>')
+
+    const fileUrl = sanitizeSquadMessage('see file:///C:/secret/key.txt')
+    expect(fileUrl).not.toContain('secret')
+
+    const controlled = sanitizeSquadMessage('line1\nline2\t\u0007end')
+    expect(controlled).toBe('line1 line2 end')
+
+    const long = sanitizeSquadMessage('x'.repeat(600))
+    expect(long.length).toBeLessThanOrEqual(400)
+    expect(long.endsWith('…')).toBe(true)
   })
 
   it('persists fallback messages and drops malformed stored entries', () => {

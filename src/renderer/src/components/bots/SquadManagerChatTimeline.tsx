@@ -88,6 +88,11 @@ export function SquadManagerChatTimeline({
                     已生成建队方案，请检查并确认：
                   </div>
                 ) : null}
+                {message.proposalApplied ? (
+                  <div className="ml-0.5 text-[11px] text-muted-foreground">
+                    该建队方案已应用，不会再次作为待确认方案提交。
+                  </div>
+                ) : null}
                 {message.proposalError ? (
                   <div
                     role="alert"

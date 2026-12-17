@@ -79,16 +79,8 @@ export function squadHandleError(handle: string): string | null {
   return null
 }
 
-/** The custom role profile to send to squad.roles.save from current member edits. */
-export function memberToCustomRoleProfile(
-  member: SquadProposalMember,
-  existingIds: ReadonlySet<string>
-): SquadRoleProfile {
+function roleProfileFromMember(member: SquadProposalMember, id: string): SquadRoleProfile {
   const base = member.customRole
-  const id =
-    base && isValidCustomSquadRoleId(base.id)
-      ? base.id
-      : makeCustomSquadRoleId(base?.id ?? member.roleId ?? member.name, existingIds)
   return {
     id,
     source: 'custom',
@@ -104,4 +96,45 @@ export function memberToCustomRoleProfile(
     ...(base?.summary ? { summary: base.summary } : {}),
     ...(base?.body ? { body: base.body } : {})
   }
+}
+
+/**
+ * The custom role profile to send to squad.roles.save from current member edits.
+ * Never reuses an id that already exists in the library, so saving a template cannot overwrite it.
+ */
+export function memberToCustomRoleProfile(
+  member: SquadProposalMember,
+  existingIds: ReadonlySet<string>
+): SquadRoleProfile {
+  const base = member.customRole
+  const id =
+    base && isValidCustomSquadRoleId(base.id) && !existingIds.has(base.id)
+      ? base.id
+      : makeCustomSquadRoleId(base?.id ?? member.roleId ?? member.name, existingIds)
+  return roleProfileFromMember(member, id)
+}
+
+/** Whether the library role's content is identical to what the member currently defines. */
+export function memberRoleProfileMatches(
+  member: SquadProposalMember,
+  role: SquadRoleProfile
+): boolean {
+  if (role.source !== 'custom') {
+    return false
+  }
+  const profile = roleProfileFromMember(member, role.id)
+  return (
+    role.name === profile.name &&
+    role.handle === profile.handle &&
+    role.purpose === profile.purpose &&
+    (role.watches ?? '') === (profile.watches ?? '') &&
+    (role.does ?? '') === (profile.does ?? '') &&
+    (role.reports ?? '') === (profile.reports ?? '') &&
+    role.skills.length === profile.skills.length &&
+    role.skills.every((skill, index) => skill === profile.skills[index]) &&
+    role.defaultAgent === profile.defaultAgent &&
+    (role.mascot ?? '') === (profile.mascot ?? '') &&
+    (role.summary ?? '') === (profile.summary ?? '') &&
+    (role.body ?? '') === (profile.body ?? '')
+  )
 }

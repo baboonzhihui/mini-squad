@@ -25,6 +25,7 @@ export function SquadProposalMemberRow({
   isBuiltinRole,
   canSaveAsTemplate,
   templateSaved,
+  templateConflict,
   savingTemplate,
   onPatch,
   onRemove,
@@ -37,6 +38,7 @@ export function SquadProposalMemberRow({
   isBuiltinRole: boolean
   canSaveAsTemplate: boolean
   templateSaved: boolean
+  templateConflict: boolean
   savingTemplate: boolean
   onPatch: (patch: Partial<SquadProposalMember>) => void
   onRemove: () => void
@@ -199,16 +201,27 @@ export function SquadProposalMemberRow({
             : '新建 Bot'}
         </span>
         {canSaveAsTemplate ? (
-          <Button
-            type="button"
-            variant="outline"
-            size="xs"
-            disabled={disabled || savingTemplate}
-            onClick={onSaveTemplate}
-          >
-            {savingTemplate ? <Loader2 className="animate-spin" /> : <BookmarkPlus />}
-            {templateSaved ? '已保存为模板' : '保存为角色模板'}
-          </Button>
+          <>
+            <Button
+              type="button"
+              variant="outline"
+              size="xs"
+              disabled={disabled || savingTemplate || templateSaved}
+              onClick={onSaveTemplate}
+            >
+              {savingTemplate ? <Loader2 className="animate-spin" /> : <BookmarkPlus />}
+              {templateSaved
+                ? '已保存为模板'
+                : templateConflict
+                  ? '另存为角色模板'
+                  : '保存为角色模板'}
+            </Button>
+            {templateConflict ? (
+              <span className="text-[11px] text-status-warning-foreground">
+                角色库已有同 id 角色，将另存为新模板，不覆盖原角色
+              </span>
+            ) : null}
+          </>
         ) : null}
       </div>
 
