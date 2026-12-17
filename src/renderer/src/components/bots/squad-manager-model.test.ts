@@ -20,6 +20,7 @@ import {
   normalizeIncomingProposal,
   prepareProposalForApply,
   removeProposalMember,
+  squadBotMatchesReuseRule,
   updateProposalMember,
   validateSquadProposal
 } from './squad-manager-model'
@@ -190,6 +191,78 @@ describe('proposal editing and validation', () => {
     expect(badReuseResult.errors.some((error) => error.includes('项目不存在'))).toBe(true)
     expect(
       Object.values(badReuseResult.memberErrors).some((entry) => entry.staffing?.includes('不存在'))
+    ).toBe(true)
+  })
+
+  it('matches reuse bots by template or name/handle and rejects mismatched local bots', () => {
+    const base = buildFallbackSquadProposal({
+      prompt: '需要 PM 和后端',
+      defaultProjectId: 'proj-1'
+    })
+    const frontend = base.members.find((member) => member.roleId === 'squad-frontend')!
+    const templateBot = {
+      id: 'bot-front',
+      name: '任意名字',
+      hostId: 'local',
+      templateId: 'squad-frontend',
+      agent: 'claude'
+    } as unknown as Bot
+    const handleBot = {
+      id: 'bot-handle',
+      name: '前端',
+      hostId: 'local',
+      agent: 'claude'
+    } as unknown as Bot
+    const otherBot = {
+      id: 'bot-other',
+      name: '其他成员',
+      hostId: 'local',
+      templateId: 'other-template',
+      agent: 'claude'
+    } as unknown as Bot
+    const remoteBot = {
+      id: 'bot-remote',
+      name: '前端',
+      hostId: 'runtime:remote',
+      templateId: 'squad-frontend',
+      agent: 'claude'
+    } as unknown as Bot
+
+    expect(squadBotMatchesReuseRule(frontend, templateBot)).toBe(true)
+    expect(squadBotMatchesReuseRule(frontend, handleBot)).toBe(true)
+    expect(squadBotMatchesReuseRule(frontend, otherBot)).toBe(false)
+    expect(squadBotMatchesReuseRule(frontend, remoteBot)).toBe(false)
+
+    const mismatched: SquadProposal = {
+      ...base,
+      members: base.members.map((member) =>
+        member.roleId === 'squad-frontend'
+          ? { ...member, selected: true, staffing: { mode: 'reuse' as const, botId: 'bot-other' } }
+          : member
+      )
+    }
+    const result = validateSquadProposal(mismatched, {
+      existingBots: [localBot, templateBot, handleBot, otherBot],
+      projectIds: PROJECT_IDS
+    })
+    expect(result.valid).toBe(false)
+    expect(
+      Object.values(result.memberErrors).some((entry) => entry.staffing?.includes('不匹配'))
+    ).toBe(true)
+
+    const matched: SquadProposal = {
+      ...base,
+      members: base.members.map((member) =>
+        member.roleId === 'squad-frontend'
+          ? { ...member, selected: true, staffing: { mode: 'reuse' as const, botId: 'bot-front' } }
+          : member
+      )
+    }
+    expect(
+      validateSquadProposal(matched, {
+        existingBots: [localBot, templateBot, handleBot, otherBot],
+        projectIds: PROJECT_IDS
+      }).valid
     ).toBe(true)
   })
 

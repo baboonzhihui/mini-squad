@@ -12,6 +12,7 @@ import {
   SQUAD_WATCHES_MAX_LENGTH
 } from './squad-manager-role-helpers'
 import { SQUAD_MAX_MEMBERS } from './squad-manager-proposal-edit'
+import { squadBotMatchesReuseRule } from './squad-manager-reuse'
 
 const CONTROL_CHARS = /\p{Cc}/u
 
@@ -43,10 +44,10 @@ export function validateSquadProposal(
   const errors: string[] = []
   const memberErrors: Record<string, ProposalMemberErrors> = {}
   const selected = proposal.members.filter((member) => member.selected)
-  const localBotIds = new Set(
+  const localBotsById = new Map(
     options.existingBots
       .filter((bot) => bot.hostId === LOCAL_EXECUTION_HOST_ID)
-      .map((bot) => bot.id)
+      .map((bot) => [bot.id, bot] as const)
   )
 
   const patchMemberError = (key: string, patch: ProposalMemberErrors): void => {
@@ -127,9 +128,14 @@ export function validateSquadProposal(
     }
 
     if (member.staffing.mode === 'reuse') {
-      if (!member.staffing.botId || !localBotIds.has(member.staffing.botId)) {
+      const target = member.staffing.botId ? localBotsById.get(member.staffing.botId) : undefined
+      if (!target) {
         patchMemberError(member.key, {
           staffing: '复用的 Bot 不存在，请重新选择或切换为新建'
+        })
+      } else if (!squadBotMatchesReuseRule(member, target)) {
+        patchMemberError(member.key, {
+          staffing: '复用的 Bot 与角色模板或成员名称不匹配，请重新选择或切换为新建'
         })
       } else {
         const ids = reuseCounts.get(member.staffing.botId) ?? []
@@ -173,6 +179,14 @@ export function validateSquadProposal(
         patchMemberError(key, { staffing: '同一个已有 Bot 不能被多名成员重复复用' })
       }
       errors.push('同一个已有 Bot 不能被多名成员重复复用')
+    }
+  }
+
+  for (const entry of Object.values(memberErrors)) {
+    for (const message of Object.values(entry)) {
+      if (message) {
+        errors.push(message)
+      }
     }
   }
 

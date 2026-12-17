@@ -9,6 +9,7 @@ import {
 
 export * from './squad-manager-role-helpers'
 export * from './squad-manager-proposal-edit'
+export * from './squad-manager-reuse'
 export * from './squad-manager-validation'
 
 export const SQUAD_QUICK_EXAMPLES = [
