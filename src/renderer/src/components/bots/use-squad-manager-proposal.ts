@@ -20,6 +20,7 @@ import {
   SQUAD_MAX_MEMBERS,
   validateSquadProposal
 } from './squad-manager-model'
+import { isSquadProposalApplied, markSquadProposalApplied } from './squad-manager-messages'
 
 export function useSquadManagerProposal({
   existingBots,
@@ -40,7 +41,6 @@ export function useSquadManagerProposal({
   const [applyProgress, setApplyProgress] = useState<string | null>(null)
   const [applyError, setApplyError] = useState<string | null>(null)
   const [savingTemplateKeys, setSavingTemplateKeys] = useState<ReadonlySet<string>>(new Set())
-  const [savedTemplateKeys, setSavedTemplateKeys] = useState<ReadonlySet<string>>(new Set())
 
   const existingBotsRef = useRef(existingBots)
   const projectIdsRef = useRef(projectIds)
@@ -62,7 +62,6 @@ export function useSquadManagerProposal({
     setApplyError(null)
     setApplyProgress(null)
     setSavingTemplateKeys(new Set())
-    setSavedTemplateKeys(new Set())
   }
 
   const applyIncomingProposal = (incoming: SquadProposal): void => {
@@ -70,7 +69,10 @@ export function useSquadManagerProposal({
       projectIds: projectIdsRef.current,
       defaultProjectId: defaultProjectIdRef.current
     })
-    setProposal(normalized.proposal)
+    const proposalId = isSquadProposalApplied(normalized.proposal.proposalId)
+      ? newSquadProposalId()
+      : normalized.proposal.proposalId
+    setProposal({ ...normalized.proposal, proposalId })
     setProposalNotice(normalized.notice)
     setApplyError(null)
     setApplyProgress(null)
@@ -98,10 +100,7 @@ export function useSquadManagerProposal({
       toast.error(currentValidation.summary ?? '方案校验未通过，请检查后再提交')
       return
     }
-    const cleaned = prepareProposalForApply(
-      proposal,
-      new Set(rolesRef.current.map((role) => role.id))
-    )
+    const cleaned = prepareProposalForApply(proposal)
     applyingRef.current = true
     setApplying(true)
     setApplyError(null)
@@ -113,6 +112,7 @@ export function useSquadManagerProposal({
       } catch {
         // The group exists even if refreshing the sidebar list failed.
       }
+      markSquadProposalApplied(proposal.proposalId)
       toast.success(
         translate(
           'bots.manager.groupCreated',
@@ -152,7 +152,6 @@ export function useSquadManagerProposal({
         throw new Error(`${label}: ${issue?.message ?? '角色模板格式无效'}`)
       }
       const saved = await saveRoleRef.current(checked.data)
-      setSavedTemplateKeys((prev) => new Set(prev).add(memberKey))
       setProposal((prev) =>
         prev
           ? {
@@ -222,7 +221,6 @@ export function useSquadManagerProposal({
     applyProgress,
     applyError,
     savingTemplateKeys,
-    savedTemplateKeys,
     applyIncomingProposal,
     resetProposal,
     handleChange,

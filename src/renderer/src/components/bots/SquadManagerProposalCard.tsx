@@ -17,6 +17,7 @@ import {
 import {
   addInlineCustomMember,
   addMemberFromRole,
+  memberRoleProfileMatches,
   removeProposalMember,
   SQUAD_MAX_MEMBERS,
   updateProposalMember,
@@ -36,7 +37,6 @@ export function SquadManagerProposalCard({
   fallbackMode,
   sending,
   savingTemplateKeys,
-  savedTemplateKeys,
   onChange,
   onApply,
   onCancel,
@@ -54,7 +54,6 @@ export function SquadManagerProposalCard({
   fallbackMode: boolean
   sending: boolean
   savingTemplateKeys: ReadonlySet<string>
-  savedTemplateKeys: ReadonlySet<string>
   onChange: (updater: (prev: SquadProposal) => SquadProposal) => void
   onApply: () => void
   onCancel: () => void
@@ -208,6 +207,9 @@ export function SquadManagerProposalCard({
                 成员数量已达上限（{SQUAD_MAX_MEMBERS} 名）。
               </p>
             ) : null}
+            <p className="text-[10px] text-muted-foreground">
+              行内自定义角色不会随方案自动写入全局角色库；如需复用，请在成员行点击「保存为角色模板」。
+            </p>
           </div>
         ) : null}
 
@@ -222,9 +224,14 @@ export function SquadManagerProposalCard({
           const isBuiltinRole = isBuiltinSquadRoleId(member.roleId) || role?.source === 'builtin'
           const inLibrary = role !== undefined
           const isInlineCustom = Boolean(member.customRole) || (!isBuiltinRole && !inLibrary)
+          const existingSavedRole = member.customRole
+            ? (roleById.get(member.customRole.id) ?? roleById.get(member.roleId) ?? null)
+            : null
           const templateSaved =
-            savedTemplateKeys.has(member.key) ||
-            (member.customRole ? roles.some((entry) => entry.id === member.customRole?.id) : false)
+            isInlineCustom && existingSavedRole !== null
+              ? memberRoleProfileMatches(member, existingSavedRole)
+              : false
+          const templateConflict = isInlineCustom && existingSavedRole !== null && !templateSaved
           return (
             <SquadProposalMemberRow
               key={`${proposal.proposalId}:${member.key}`}
@@ -235,6 +242,7 @@ export function SquadManagerProposalCard({
               isBuiltinRole={isBuiltinRole}
               canSaveAsTemplate={isInlineCustom}
               templateSaved={templateSaved}
+              templateConflict={templateConflict}
               savingTemplate={savingTemplateKeys.has(member.key)}
               onPatch={(patch) => onChange((prev) => updateProposalMember(prev, member.key, patch))}
               onRemove={() => onChange((prev) => removeProposalMember(prev, member.key))}

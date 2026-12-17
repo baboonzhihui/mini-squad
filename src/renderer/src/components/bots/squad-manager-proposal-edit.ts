@@ -138,7 +138,6 @@ export function normalizeIncomingProposal(
       : 'AI 引用的项目不存在，且本机暂无可用项目，请先选择或添加真实项目。'
   }
   const seenKeys = new Set<string>()
-  let changed = false
   const members = next.members.map((member, index) => {
     let key = member.key
     if (!key || seenKeys.has(key)) {
@@ -146,22 +145,17 @@ export function normalizeIncomingProposal(
       while (seenKeys.has(key)) {
         key = `${key}-${index}`
       }
-      changed = true
     }
     seenKeys.add(key)
-    return key === member.key ? member : { ...member, key }
+    // AI output never writes to the global role library; only the owner's explicit button does.
+    return { ...member, key, saveRoleToLibrary: false }
   })
-  if (changed) {
-    next = { ...next, members }
-  }
+  next = { ...next, members }
   return { proposal: next, notice }
 }
 
 /** Trims fields and keeps inline custom role profiles in sync with member edits before apply. */
-export function prepareProposalForApply(
-  proposal: SquadProposal,
-  roleIds: ReadonlySet<string>
-): SquadProposal {
+export function prepareProposalForApply(proposal: SquadProposal): SquadProposal {
   return {
     ...proposal,
     groupName: proposal.groupName.trim(),
@@ -183,14 +177,12 @@ export function prepareProposalForApply(
           member.staffing.mode === 'reuse'
             ? { mode: 'reuse', botId: member.staffing.botId }
             : { mode: 'new' },
-        ...(member.saveRoleToLibrary !== undefined
-          ? { saveRoleToLibrary: member.saveRoleToLibrary }
-          : {})
+        saveRoleToLibrary: false
       }
       if (!member.customRole) {
         return base
       }
-      const synced = memberToCustomRoleProfile(member, roleIds)
+      const synced = memberToCustomRoleProfile(member, new Set())
       return { ...base, customRole: { ...synced, id: member.roleId, source: 'custom' } }
     })
   }

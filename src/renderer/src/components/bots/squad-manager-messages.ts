@@ -15,10 +15,47 @@ export type SquadUiMessage = {
   createdAt: number
   proposal?: SquadProposal
   proposalError?: string
+  /** Set when this reply's proposal was already applied; never restored as a pending card. */
+  proposalApplied?: boolean
 }
 
 const FALLBACK_STORAGE_KEY = 'mini-squad:squad-manager:fallback:v1'
+const APPLIED_PROPOSALS_KEY = 'mini-squad:squad-manager:applied-proposals:v1'
 const FALLBACK_HISTORY_LIMIT = 60
+const APPLIED_PROPOSALS_LIMIT = 200
+
+export function readAppliedProposalIds(): Set<string> {
+  try {
+    const raw = localStorage.getItem(APPLIED_PROPOSALS_KEY)
+    if (!raw) {
+      return new Set()
+    }
+    const parsed: unknown = JSON.parse(raw)
+    if (!Array.isArray(parsed)) {
+      return new Set()
+    }
+    return new Set(parsed.filter((id): id is string => typeof id === 'string'))
+  } catch {
+    return new Set()
+  }
+}
+
+export function isSquadProposalApplied(proposalId: string): boolean {
+  return readAppliedProposalIds().has(proposalId)
+}
+
+export function markSquadProposalApplied(proposalId: string): void {
+  try {
+    const ids = readAppliedProposalIds()
+    ids.add(proposalId)
+    localStorage.setItem(
+      APPLIED_PROPOSALS_KEY,
+      JSON.stringify([...ids].slice(-APPLIED_PROPOSALS_LIMIT))
+    )
+  } catch {
+    // Storage can be unavailable; the backend proposalId stays idempotent regardless.
+  }
+}
 
 export function createWelcomeMessage(fallback: boolean): SquadUiMessage {
   return {
@@ -49,6 +86,16 @@ export function uiMessageFromHistory(message: SquadManagerHistoryMessage): Squad
   }
   const parsed = parseSquadProposal(message.text)
   if (parsed.status === 'ok') {
+    if (isSquadProposalApplied(parsed.proposal.proposalId)) {
+      return {
+        id: message.id,
+        role: 'assistant',
+        text: message.text,
+        displayText: parsed.displayText,
+        createdAt,
+        proposalApplied: true
+      }
+    }
     return {
       id: message.id,
       role: 'assistant',
@@ -68,13 +115,24 @@ export function uiMessageFromHistory(message: SquadManagerHistoryMessage): Squad
       proposalError: parsed.error
     }
   }
+  const backendProposal = message.proposal
+  if (backendProposal && isSquadProposalApplied(backendProposal.proposalId)) {
+    return {
+      id: message.id,
+      role: 'assistant',
+      text: message.text,
+      displayText: message.displayText ?? parsed.displayText,
+      createdAt,
+      proposalApplied: true
+    }
+  }
   return {
     id: message.id,
     role: 'assistant',
     text: message.text,
     displayText: message.displayText ?? parsed.displayText,
     createdAt,
-    ...(message.proposal ? { proposal: message.proposal } : {}),
+    ...(backendProposal ? { proposal: backendProposal } : {}),
     ...(message.proposalError ? { proposalError: message.proposalError } : {})
   }
 }
@@ -115,13 +173,17 @@ export function readFallbackMessages(): SquadUiMessage[] {
       }
       const proposalResult =
         record.proposal === undefined ? null : SquadProposalSchema.safeParse(record.proposal)
+      const applied =
+        record.proposalApplied === true ||
+        (proposalResult?.success === true && isSquadProposalApplied(proposalResult.data.proposalId))
       messages.push({
         id: record.id,
         role: record.role,
         text: typeof record.text === 'string' ? record.text : record.displayText,
         displayText: record.displayText,
         createdAt: record.createdAt,
-        ...(proposalResult?.success ? { proposal: proposalResult.data } : {}),
+        ...(proposalResult?.success && !applied ? { proposal: proposalResult.data } : {}),
+        ...(applied ? { proposalApplied: true } : {}),
         ...(typeof record.proposalError === 'string' ? { proposalError: record.proposalError } : {})
       })
     }

@@ -166,7 +166,6 @@ export default function SquadManagerPage(): React.JSX.Element {
               fallbackMode={chat.fallbackReason !== null}
               sending={chat.sending}
               savingTemplateKeys={proposalState.savingTemplateKeys}
-              savedTemplateKeys={proposalState.savedTemplateKeys}
               onChange={proposalState.handleChange}
               onApply={() => {
                 if (!chat.sending) {
