@@ -74,7 +74,11 @@ export const SquadRoleMascotSchema = z
 
 export const SquadRoleBodySchema = z
   .string()
-  .max(SQUAD_ROLE_LIMITS.body)
+  .transform((value) => value.replace(/\r\n?/g, '\n').trim())
+  .refine(
+    (value) => value.length <= SQUAD_ROLE_LIMITS.body,
+    `职责补充不能超过 ${SQUAD_ROLE_LIMITS.body} 字符`
+  )
   .refine((value) => !value.includes('\0'), '职责补充不能包含空字符')
 
 export const SquadRoleProfileSchema = z
