@@ -46,12 +46,16 @@ export class SquadManagerHistoryStore {
   }
 
   async save(messages: readonly SquadManagerHistoryMessage[]): Promise<void> {
-    await mkdir(dirname(this.file), { recursive: true })
-    await writeFileDurable(
-      durableWriteTempPath(this.file),
-      this.file,
-      `${JSON.stringify({ version: 1, messages }, null, 2)}\n`
-    )
+    try {
+      await mkdir(dirname(this.file), { recursive: true })
+      await writeFileDurable(
+        durableWriteTempPath(this.file),
+        this.file,
+        `${JSON.stringify({ version: 1, messages }, null, 2)}\n`
+      )
+    } catch {
+      throw new Error('保存管理员会话历史失败，请检查磁盘权限后重试')
+    }
   }
 
   async append(message: SquadManagerHistoryMessage): Promise<SquadManagerHistoryMessage[]> {

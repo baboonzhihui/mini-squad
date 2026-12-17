@@ -67,13 +67,17 @@ export class SquadProposalStore {
     if (!path) {
       throw new Error('非法方案 id，无法记录执行结果')
     }
-    await mkdir(this.root, { recursive: true })
     const validated = ProposalApplyRecordSchema.parse(record)
-    await writeFileDurable(
-      durableWriteTempPath(path),
-      path,
-      `${JSON.stringify(validated, null, 2)}\n`
-    )
+    try {
+      await mkdir(this.root, { recursive: true })
+      await writeFileDurable(
+        durableWriteTempPath(path),
+        path,
+        `${JSON.stringify(validated, null, 2)}\n`
+      )
+    } catch {
+      throw new Error('保存方案执行记录失败，请检查磁盘权限后重试')
+    }
   }
 }
 

@@ -63,21 +63,25 @@ export const SquadRolesListParams = lazyZodSchema(emptyParams)
 /** Accepts `{ role }` (recommended) or a bare custom role profile; the host stores it as custom. */
 export const SquadRolesSaveParams = lazyZodSchema(() =>
   z.union([
-    z.object({ role: SquadRoleProfileInputSchema }),
+    z.object({ role: SquadRoleProfileInputSchema }).strict(),
     SquadRoleProfileInputSchema.transform((role) => ({ role }))
   ])
 )
 
 export const SquadRolesDeleteParams = lazyZodSchema(() =>
-  z.object({
-    id: SquadRoleIdSchema
-  })
+  z
+    .object({
+      id: SquadRoleIdSchema
+    })
+    .strict()
 )
 
 export const SquadProposalApplyParams = lazyZodSchema(() =>
-  z.object({
-    proposal: SquadProposalSchema
-  })
+  z
+    .object({
+      proposal: SquadProposalSchema
+    })
+    .strict()
 )
 
 export const SquadManagerStatusParams = lazyZodSchema(emptyParams)
@@ -88,14 +92,17 @@ export const SquadManagerResetParams = lazyZodSchema(() =>
     .object({
       agent: z.enum(BOT_AGENTS).optional()
     })
+    .strict()
     .optional()
 )
 
 export const SquadManagerSendParams = lazyZodSchema(() =>
-  z.object({
-    text: z.string().trim().min(1).max(8000),
-    agent: z.enum(BOT_AGENTS).optional()
-  })
+  z
+    .object({
+      text: z.string().trim().min(1).max(8000),
+      agent: z.enum(BOT_AGENTS).optional()
+    })
+    .strict()
 )
 
 export type SquadRolesSaveParams = z.infer<typeof SquadRolesSaveParams>

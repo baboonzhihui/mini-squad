@@ -44,6 +44,7 @@ import {
   appendBotBoundProjectInstructions,
   getBotMcpWorkspaceKey
 } from './bot-project-session-context'
+import { botReadOnlySessionMode } from './bot-session-readonly-mode'
 
 /** The agents that reload a watched skills folder mid-chat (checked on Claude 2.1.319, Codex 0.163). */
 const LIVE_SKILLS_PROVIDERS = new Set(['claude', 'codex'])
@@ -318,13 +319,9 @@ export function botStructuredSessionWiring(deps: {
       },
       turnReplied: deps.turnReplied
     },
-    // A look reads through its allow-list; a tidy-up only replies, its new memory in its reply.
+    // A look reads through its allow-list; a tidy-up and the Squad manager only reply, with no tools.
     readOnlySession: (sessionId) =>
-      deps.lookAround.botOfLook(sessionId) !== null
-        ? 'look-around'
-        : deps.lookAround.botOfTidyUp(sessionId) !== null
-          ? 'reply-only'
-          : null,
+      botReadOnlySessionMode(sessionId, deps.lookAround, lookup.byHome),
     quietTurnEnd: (sessionId, outcome, usageLimited) =>
       deps.lookAround.lookTurnIsQuiet(sessionId, outcome, usageLimited === true),
     isBotHome: (workspaceId) => lookup.byHome(workspaceId) !== null

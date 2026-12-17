@@ -175,11 +175,14 @@ describe('applySquadProposal', () => {
 
   it('creates a custom-role bot with SOUL.md and skills, reuses an existing bot, binds the project, and is idempotent', async () => {
     const { runtime, bots, library, proposals } = makeRuntime()
-    const existing = await bots.create({
-      name: 'Existing PM',
-      agent: 'claude',
-      projectId: 'project-checkout'
-    })
+    const existing = await bots.create(
+      {
+        name: 'Existing PM',
+        agent: 'claude',
+        projectId: 'project-checkout'
+      },
+      { templateId: 'squad-pm' }
+    )
     const proposal = proposalFixture()
     proposal.members[0] = {
       ...proposal.members[0]!,
@@ -286,5 +289,20 @@ describe('applySquadProposal', () => {
       '引用的角色不存在：ghost-role'
     )
     expect(bots.list()).toHaveLength(0)
+
+    const unrelated = await bots.create({ name: 'Unrelated Bot', agent: 'claude' })
+    const mismatchedReuse = {
+      ...proposal,
+      proposalId: 'mismatched_reuse_1',
+      members: proposal.members.map((member, index) =>
+        index === 0
+          ? { ...member, staffing: { mode: 'reuse' as const, botId: unrelated.id } }
+          : { ...member, customRole: undefined, roleId: 'squad-pm' }
+      )
+    }
+    await expect(applySquadProposal(runtime, mismatchedReuse, options)).rejects.toThrow(
+      /要复用的机器人不存在|与角色\/名称不匹配/
+    )
+    expect(bots.list()).toHaveLength(1)
   })
 })

@@ -1,8 +1,7 @@
 // Global squad role library: built-in roles are read-only; custom roles live in
 // `<userData>/mini-squad/ROLES/<id>.md` with YAML frontmatter and a Markdown responsibilities body.
-import { mkdir, readdir, readFile, unlink } from 'node:fs/promises'
-import { join, relative, resolve } from 'node:path'
-import { parseDocument, stringify } from 'yaml'
+import { lstat, mkdir, readdir, readFile, unlink } from 'node:fs/promises'
+import { join, resolve } from 'node:path'
 import {
   SQUAD_BUILTIN_ROLE_PROFILES,
   builtinSquadRoleProfile,
@@ -12,125 +11,67 @@ import {
   SquadRoleProfileSchema,
   type SquadRoleProfile
 } from '../../shared/bots/squad-role-profile'
+import { runKeyedSerializedOperation } from '../../shared/concurrency/keyed-serialized-operations'
 import { durableWriteTempPath, writeFileDurable } from '../filesystem/durable-file-write'
 import { getProfileUserDataPath } from '../orca-profiles/profile-storage-paths'
+import {
+  SQUAD_ROLE_FILE_MAX_BYTES,
+  isSafeSquadRoleId,
+  parseSquadRoleMarkdown,
+  serializeSquadRoleMarkdown,
+  squadRoleFilePath
+} from './squad-role-markdown'
+
+export {
+  SQUAD_ROLE_FILE_MAX_BYTES,
+  isSafeSquadRoleId,
+  parseSquadRoleMarkdown,
+  serializeSquadRoleMarkdown,
+  squadRoleFilePath
+} from './squad-role-markdown'
 
 export const SQUAD_ROLES_FOLDER = 'mini-squad/ROLES'
-export const SQUAD_ROLE_FILE_MAX_BYTES = 64 * 1024
 export const SQUAD_ROLE_CUSTOM_MAX = 256
+export const SQUAD_ROLE_LIBRARY_MAX_TOTAL_BYTES = 2 * 1024 * 1024
+
+const roleWrites = new Map<string, Promise<void>>()
 
 export function defaultSquadRolesRoot(): string {
   return join(getProfileUserDataPath(), 'mini-squad', 'ROLES')
 }
 
-export function isSafeSquadRoleId(id: string): boolean {
-  return SquadRoleIdSchema.safeParse(id).success
+function errnoCode(error: unknown): string | undefined {
+  return error && typeof error === 'object' && 'code' in error
+    ? ((error as { code?: unknown }).code as string | undefined)
+    : undefined
 }
 
-/** Resolves `<root>/<id>.md` only when id is valid and the target stays a direct child of root. */
-export function squadRoleFilePath(root: string, id: string): string | null {
-  if (!isSafeSquadRoleId(id)) {
-    return null
-  }
-  const rootPath = resolve(root)
-  const target = resolve(rootPath, `${id}.md`)
-  const rel = relative(rootPath, target)
-  if (rel !== `${id}.md` || rel.includes('..') || rel.includes('/') || rel.includes('\\')) {
-    return null
-  }
-  return target
-}
-
-function splitRoleFrontmatter(text: string): { yamlText: string; body: string } | null {
-  const normalized = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
-  if (!normalized.startsWith('---\n')) {
-    return null
-  }
-  const lines = normalized.split('\n')
-  const end = lines.findIndex((line, index) => index > 0 && line.trim() === '---')
-  if (end === -1) {
-    return null
-  }
-  return {
-    yamlText: lines.slice(1, end).join('\n'),
-    body: lines
-      .slice(end + 1)
-      .join('\n')
-      .trim()
-  }
-}
-
-function parseYamlRecord(yamlText: string): Record<string, unknown> | null {
+async function lstatOrNull(path: string): Promise<Awaited<ReturnType<typeof lstat>> | null> {
   try {
-    const document = parseDocument(yamlText, {
-      keepSourceTokens: false,
-      merge: false,
-      logLevel: 'silent',
-      prettyErrors: false,
-      uniqueKeys: true
-    })
-    if (document.errors.length > 0) {
+    return await lstat(path)
+  } catch (error) {
+    if (errnoCode(error) === 'ENOENT') {
       return null
     }
-    const value: unknown = document.toJS({ maxAliasCount: 0 })
-    return value !== null && typeof value === 'object' && !Array.isArray(value)
-      ? (value as Record<string, unknown>)
-      : null
-  } catch {
-    return null
+    throw new Error('无法访问角色库，请检查目录权限后重试')
   }
 }
 
-/** Parses a role Markdown file; returns null for malformed, oversized or path-mismatched files. */
-export function parseSquadRoleMarkdown(text: string, expectedId?: string): SquadRoleProfile | null {
-  if (Buffer.byteLength(text, 'utf8') > SQUAD_ROLE_FILE_MAX_BYTES) {
-    return null
+async function assertRealDirectory(root: string): Promise<boolean> {
+  const info = await lstatOrNull(resolve(root))
+  if (!info) {
+    return false
   }
-  const parts = splitRoleFrontmatter(text)
-  if (!parts) {
-    return null
+  if (info.isSymbolicLink()) {
+    throw new Error('角色库目录不能是符号链接')
   }
-  const record = parseYamlRecord(parts.yamlText)
-  if (!record) {
-    return null
+  if (!info.isDirectory()) {
+    throw new Error('角色库路径不是目录')
   }
-  const parsed = SquadRoleProfileSchema.safeParse({
-    ...record,
-    source: 'custom',
-    ...(parts.body ? { body: parts.body } : {})
-  })
-  if (!parsed.success) {
-    return null
-  }
-  if (expectedId !== undefined && parsed.data.id !== expectedId) {
-    return null
-  }
-  if (isBuiltinSquadRoleId(parsed.data.id)) {
-    return null
-  }
-  return parsed.data
+  return true
 }
 
-/** Serializes a role to frontmatter + body. YAML escaping keeps every field out of frontmatter syntax. */
-export function serializeSquadRoleMarkdown(role: SquadRoleProfile): string {
-  const data: Record<string, unknown> = {
-    id: role.id,
-    source: 'custom',
-    name: role.name,
-    handle: role.handle,
-    purpose: role.purpose,
-    ...(role.watches ? { watches: role.watches } : {}),
-    ...(role.does ? { does: role.does } : {}),
-    ...(role.reports ? { reports: role.reports } : {}),
-    skills: role.skills,
-    defaultAgent: role.defaultAgent,
-    ...(role.mascot ? { mascot: role.mascot } : {}),
-    ...(role.summary ? { summary: role.summary } : {})
-  }
-  const yamlText = stringify(data, { lineWidth: 0 }).trimEnd()
-  const body = role.body?.trim()
-  return `---\n${yamlText}\n---\n${body ? `\n${body}\n` : ''}`
-}
+type RoleFile = { role: SquadRoleProfile; bytes: number }
 
 export class SquadRoleLibrary {
   constructor(private readonly root: string = defaultSquadRolesRoot()) {}
@@ -148,66 +89,97 @@ export class SquadRoleLibrary {
     if (!path) {
       return null
     }
-    return this.readRoleFile(path, id)
+    return (await this.readRoleFile(path, id))?.role ?? null
   }
 
-  async save(input: unknown): Promise<SquadRoleProfile> {
-    const parsed = SquadRoleProfileInputSchema.safeParse(input)
-    if (!parsed.success) {
-      const first = parsed.error.issues[0]
-      const path = first?.path.length ? `${first.path.join('.')}: ` : ''
-      throw new Error(`角色定义无效：${path}${first?.message ?? '格式不正确'}`)
-    }
-    const id = parsed.data.id
-    if (isBuiltinSquadRoleId(id)) {
-      throw new Error(`内置角色只读，不能修改：${id}`)
-    }
-    const path = squadRoleFilePath(this.root, id)
-    if (!path) {
-      throw new Error('非法角色 id')
-    }
-    const existing = await this.listCustom()
-    if (!existing.some((role) => role.id === id) && existing.length >= SQUAD_ROLE_CUSTOM_MAX) {
-      throw new Error(`自定义角色数量已达上限（${SQUAD_ROLE_CUSTOM_MAX}）`)
-    }
-    const role: SquadRoleProfile = { ...parsed.data, source: 'custom' }
-    const validated = SquadRoleProfileSchema.parse(role)
-    const markdown = serializeSquadRoleMarkdown(validated)
-    if (Buffer.byteLength(markdown, 'utf8') > SQUAD_ROLE_FILE_MAX_BYTES) {
-      throw new Error('角色内容过长')
-    }
-    await mkdir(this.root, { recursive: true })
-    await writeFileDurable(durableWriteTempPath(path), path, markdown)
-    return validated
-  }
-
-  async delete(id: string): Promise<{ ok: true }> {
-    const parsedId = SquadRoleIdSchema.safeParse(id)
-    if (!parsedId.success) {
-      throw new Error('非法角色 id')
-    }
-    if (isBuiltinSquadRoleId(id)) {
-      throw new Error(`内置角色只读，不能删除：${id}`)
-    }
-    const path = squadRoleFilePath(this.root, id)
-    if (!path) {
-      throw new Error('非法角色 id')
-    }
-    try {
-      await unlink(path)
-    } catch (error) {
-      const code =
-        error && typeof error === 'object' && 'code' in error
-          ? (error as { code?: unknown }).code
-          : undefined
-      if (code !== 'ENOENT') {
-        throw error
+  save(input: unknown): Promise<SquadRoleProfile> {
+    return runKeyedSerializedOperation(roleWrites, resolve(this.root), async () => {
+      const parsed = SquadRoleProfileInputSchema.safeParse(input)
+      if (!parsed.success) {
+        const first = parsed.error.issues[0]
+        const path = first?.path.length ? `${first.path.join('.')}: ` : ''
+        throw new Error(`角色定义无效：${path}${first?.message ?? '格式不正确'}`)
       }
-    }
-    return { ok: true }
+      const id = parsed.data.id
+      if (isBuiltinSquadRoleId(id)) {
+        throw new Error(`内置角色只读，不能修改：${id}`)
+      }
+      const path = squadRoleFilePath(this.root, id)
+      if (!path) {
+        throw new Error('非法角色 id')
+      }
+      await assertRealDirectory(this.root)
+      const existing = await lstatOrNull(path)
+      if (existing && (existing.isSymbolicLink() || !existing.isFile())) {
+        throw new Error('角色文件不能是符号链接或目录')
+      }
+      const custom = await this.listCustom()
+      if (!custom.some((role) => role.id === id) && custom.length >= SQUAD_ROLE_CUSTOM_MAX) {
+        throw new Error(`自定义角色数量已达上限（${SQUAD_ROLE_CUSTOM_MAX}）`)
+      }
+      const role: SquadRoleProfile = { ...parsed.data, source: 'custom' }
+      const validated = SquadRoleProfileSchema.parse(role)
+      const markdown = serializeSquadRoleMarkdown(validated)
+      const bytes = Buffer.byteLength(markdown, 'utf8')
+      if (bytes > SQUAD_ROLE_FILE_MAX_BYTES) {
+        throw new Error('角色内容过长')
+      }
+      const othersBytes = await this.customFileBytes(id)
+      if (othersBytes + bytes > SQUAD_ROLE_LIBRARY_MAX_TOTAL_BYTES) {
+        throw new Error('角色库总大小已达上限')
+      }
+      try {
+        await mkdir(this.root, { recursive: true })
+        await assertRealDirectory(this.root)
+        await writeFileDurable(durableWriteTempPath(path), path, markdown)
+      } catch (error) {
+        if (
+          error instanceof Error &&
+          (error.message === '角色库目录不能是符号链接' || error.message === '角色库路径不是目录')
+        ) {
+          throw error
+        }
+        throw new Error('写入角色库失败，请检查磁盘权限后重试')
+      }
+      return validated
+    })
+  }
+
+  delete(id: string): Promise<{ ok: true }> {
+    return runKeyedSerializedOperation(roleWrites, resolve(this.root), async () => {
+      const parsedId = SquadRoleIdSchema.safeParse(id)
+      if (!parsedId.success) {
+        throw new Error('非法角色 id')
+      }
+      if (isBuiltinSquadRoleId(id)) {
+        throw new Error(`内置角色只读，不能删除：${id}`)
+      }
+      const path = squadRoleFilePath(this.root, id)
+      if (!path) {
+        throw new Error('非法角色 id')
+      }
+      const info = await lstatOrNull(path)
+      if (!info) {
+        return { ok: true }
+      }
+      if (info.isSymbolicLink() || !info.isFile()) {
+        throw new Error('只能删除角色库中的普通角色文件')
+      }
+      try {
+        await unlink(path)
+      } catch (error) {
+        if (errnoCode(error) !== 'ENOENT') {
+          throw new Error('删除角色失败，请检查磁盘权限后重试')
+        }
+      }
+      return { ok: true }
+    })
   }
 
   private async listCustom(): Promise<SquadRoleProfile[]> {
+    if (!(await assertRealDirectory(this.root))) {
+      return []
+    }
     let names: string[]
     try {
       const entries = await readdir(this.root, { withFileTypes: true })
@@ -220,35 +192,71 @@ export class SquadRoleLibrary {
         })
         .sort((a, b) => a.localeCompare(b))
         .slice(0, SQUAD_ROLE_CUSTOM_MAX)
-    } catch (error) {
-      const code =
-        error && typeof error === 'object' && 'code' in error
-          ? (error as { code?: unknown }).code
-          : undefined
-      if (code === 'ENOENT') {
-        return []
-      }
-      throw error
+    } catch {
+      throw new Error('读取角色库失败，请检查目录权限后重试')
     }
     const roles: SquadRoleProfile[] = []
+    let totalBytes = 0
     for (const name of names) {
       const id = name.slice(0, -3)
       const path = squadRoleFilePath(this.root, id)
       if (!path) {
         continue
       }
-      const role = await this.readRoleFile(path, id)
-      if (role) {
-        roles.push(role)
+      const entry = await this.readRoleFile(path, id)
+      if (!entry) {
+        continue
       }
+      if (totalBytes + entry.bytes > SQUAD_ROLE_LIBRARY_MAX_TOTAL_BYTES) {
+        break
+      }
+      totalBytes += entry.bytes
+      roles.push(entry.role)
     }
     return roles
   }
 
-  private async readRoleFile(path: string, id: string): Promise<SquadRoleProfile | null> {
+  private async customFileBytes(excludeId: string): Promise<number> {
+    let entries
     try {
+      entries = await readdir(this.root, { withFileTypes: true })
+    } catch (error) {
+      if (errnoCode(error) === 'ENOENT') {
+        return 0
+      }
+      throw new Error('读取角色库失败，请检查目录权限后重试')
+    }
+    let total = 0
+    for (const entry of entries) {
+      if (!entry.isFile() || !entry.name.endsWith('.md')) {
+        continue
+      }
+      const id = entry.name.slice(0, -3)
+      if (id === excludeId || !isSafeSquadRoleId(id) || isBuiltinSquadRoleId(id)) {
+        continue
+      }
+      const info = await lstatOrNull(join(this.root, entry.name))
+      if (info?.isFile() && !info.isSymbolicLink()) {
+        total += Number(info.size)
+      }
+    }
+    return total
+  }
+
+  private async readRoleFile(path: string, id: string): Promise<RoleFile | null> {
+    try {
+      const info = await lstatOrNull(path)
+      if (
+        !info ||
+        info.isSymbolicLink() ||
+        !info.isFile() ||
+        info.size > SQUAD_ROLE_FILE_MAX_BYTES
+      ) {
+        return null
+      }
       const text = await readFile(path, 'utf8')
-      return parseSquadRoleMarkdown(text, id)
+      const role = parseSquadRoleMarkdown(text, id)
+      return role ? { role, bytes: Buffer.byteLength(text, 'utf8') } : null
     } catch {
       return null
     }

@@ -1,6 +1,8 @@
 // Applies a validated squad proposal: reuse/create selected bots with their SOUL.md and skills,
 // then create the project-bound group through the existing bots group runtime. Retries are idempotent.
 import type { Bot } from '../../shared/bot-types'
+import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host/execution-host'
+import type { SquadProposalMember } from '../../shared/bots/squad-proposal'
 import type { BotGroup } from '../../shared/bots/bot-group-schema'
 import type { SquadProposal } from '../../shared/bots/squad-proposal'
 import { SquadProposalSchema, formatZodError } from '../../shared/bots/squad-proposal'
@@ -16,6 +18,7 @@ import {
   type SquadProposalStore
 } from './squad-proposal-store'
 import { createSquadMemberBot } from './squad-role-bot-create'
+import { publicSquadErrorText } from './squad-public-error'
 
 export { squadRoleSkillMarkdown, squadRoleSkillSeeds } from './squad-role-bot-create'
 
@@ -40,7 +43,23 @@ function serializeApply<T>(runtime: OrcaRuntimeService, work: () => Promise<T>):
 }
 
 function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
+  return publicSquadErrorText(error)
+}
+
+/** Reuse is server-resolved: only an ordinary local bot matching the member's built-in template or name/handle. */
+function isEligibleReuseBot(bot: Bot, member: SquadProposalMember): boolean {
+  if (bot.hostId !== LOCAL_EXECUTION_HOST_ID || bot.systemRole) {
+    return false
+  }
+  if (isBuiltinSquadRoleId(member.roleId) && bot.templateId === member.roleId) {
+    return true
+  }
+  const names = new Set(
+    [member.name, member.handle]
+      .map((name) => name.trim().toLowerCase())
+      .filter((name) => name.length > 0)
+  )
+  return names.has(bot.name.trim().toLowerCase())
 }
 
 function sameBotIds(left: readonly string[], right: readonly string[]): boolean {
@@ -106,7 +125,8 @@ function validateStaffing(
   proposal: SquadProposal,
   record: SquadProposalApplyRecord,
   botById: ReadonlyMap<string, Bot>
-): void {
+): Map<string, string> {
+  const reuseByKey = new Map<string, string>()
   const plannedReuseIds = new Set<string>()
   for (const member of proposal.members.filter((entry) => entry.selected)) {
     const recorded = record.members.find((entry) => entry.key === member.key)
@@ -122,11 +142,18 @@ function validateStaffing(
         `成员“${member.name}”要复用的机器人不存在：${member.staffing.botId}（请从现有花名册重新选择）`
       )
     }
+    if (!isEligibleReuseBot(target, member)) {
+      throw new Error(
+        `成员“${member.name}”要复用的机器人与角色/名称不匹配：${target.name}（只能复用同名或同内置模板的本地机器人）`
+      )
+    }
     if (plannedReuseIds.has(target.id)) {
       throw new Error(`多个成员不能复用同一个机器人：${target.name}`)
     }
     plannedReuseIds.add(target.id)
+    reuseByKey.set(member.key, target.id)
   }
+  return reuseByKey
 }
 
 async function ensureCustomRolesSaved(
@@ -219,7 +246,7 @@ async function applyInner(
     updatedAt: Date.now()
   }
   const botById = new Map(runtime.bots.list().map((bot) => [bot.id, bot]))
-  validateStaffing(proposal, record, botById)
+  const reuseByKey = validateStaffing(proposal, record, botById)
   await ensureCustomRolesSaved(library, proposal)
 
   const deps = botShareCreateDeps(runtime)
@@ -236,7 +263,11 @@ async function applyInner(
       continue
     }
     if (member.staffing.mode === 'reuse') {
-      const target = botById.get(member.staffing.botId)!
+      const targetId = reuseByKey.get(member.key) ?? member.staffing.botId
+      const target = botById.get(targetId)
+      if (!target) {
+        throw new Error(`成员“${member.name}”要复用的机器人不存在：${targetId}`)
+      }
       botIds.push(target.id)
       reused += 1
       record = await upsertRecordMember(store, record, member.key, target.id)
