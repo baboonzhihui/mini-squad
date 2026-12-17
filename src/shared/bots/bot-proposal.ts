@@ -156,7 +156,10 @@ export function proposalCreateParams(
   }
 }
 
-const oneLine = (text: string): string => text.replace(/\s+/g, ' ').trim()
+const oneLine = (text: string, max = 1000): string => {
+  const compact = text.replace(/[\p{Cc}\s]+/gu, ' ').trim()
+  return compact.length > max ? `${compact.slice(0, max - 1)}…` : compact
+}
 
 // Names that keep their capital mid-sentence ("Watches Linear projects", "Watches your Orca workspaces").
 const PROPER_NAMES = new Set([...Object.values(BOT_CONNECTOR_NAMES), 'Orca'])
@@ -202,17 +205,19 @@ export function proposalSoul(
   const template = botTemplate(seed.templateId)
   const isSquadTemplate = options.squad === true || Boolean(seed.templateId?.startsWith('squad-'))
   const how = [
-    seed.watches ? `- Watches: ${oneLine(seed.watches)}` : null,
-    seed.does ? `- Does: ${oneLine(seed.does)}` : null,
-    seed.reports ? `- Reports: ${oneLine(seed.reports)}` : null,
+    seed.watches ? `- Watches: ${oneLine(seed.watches, 300)}` : null,
+    seed.does ? `- Does: ${oneLine(seed.does, 500)}` : null,
+    seed.reports ? `- Reports: ${oneLine(seed.reports, 200)}` : null,
     seed.automations?.length
-      ? `- Automations to set up once my owner agrees: ${seed.automations.map(oneLine).join('; ')}`
+      ? `- Automations to set up once my owner agrees: ${seed.automations
+          .map((entry) => oneLine(entry, 200))
+          .join('; ')}`
       : null,
     template ? `- Started from the ${template.name} template.` : null
   ].filter((entry): entry is string => entry !== null)
   return `${[
-    `# ${name}`,
-    oneLine(seed.purpose),
+    `# ${oneLine(name, 64)}`,
+    oneLine(seed.purpose, 1000),
     ...(how.length ? [`## How I work\n\n${how.join('\n')}`] : []),
     ...(isSquadTemplate ? [`## 迷你特战队协作规范\n\n${SQUAD_COLLAB_RULES}`] : []),
     `## Never\n\n${READ_ONLY_START}`

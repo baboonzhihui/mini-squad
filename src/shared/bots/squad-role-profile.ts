@@ -77,29 +77,31 @@ export const SquadRoleBodySchema = z
   .max(SQUAD_ROLE_LIMITS.body)
   .refine((value) => !value.includes('\0'), '职责补充不能包含空字符')
 
-export const SquadRoleProfileSchema = z.object({
-  id: SquadRoleIdSchema,
-  source: z.enum(['builtin', 'custom']),
-  name: SquadRoleNameSchema,
-  handle: SquadRoleHandleSchema,
-  purpose: SquadRolePurposeSchema,
-  watches: optionalLine(SQUAD_ROLE_LIMITS.watches),
-  does: optionalLine(SQUAD_ROLE_LIMITS.does),
-  reports: optionalLine(SQUAD_ROLE_LIMITS.reports),
-  skills: SquadRoleSkillsSchema,
-  defaultAgent: z.enum(BOT_AGENTS),
-  mascot: SquadRoleMascotSchema.optional(),
-  summary: optionalLine(SQUAD_ROLE_LIMITS.summary),
-  /** Markdown 职责补充，写入角色 Markdown 的正文。 */
-  body: SquadRoleBodySchema.optional()
-})
+export const SquadRoleProfileSchema = z
+  .object({
+    id: SquadRoleIdSchema,
+    source: z.enum(['builtin', 'custom']),
+    name: SquadRoleNameSchema,
+    handle: SquadRoleHandleSchema,
+    purpose: SquadRolePurposeSchema,
+    watches: optionalLine(SQUAD_ROLE_LIMITS.watches),
+    does: optionalLine(SQUAD_ROLE_LIMITS.does),
+    reports: optionalLine(SQUAD_ROLE_LIMITS.reports),
+    skills: SquadRoleSkillsSchema,
+    defaultAgent: z.enum(BOT_AGENTS),
+    mascot: SquadRoleMascotSchema.optional(),
+    summary: optionalLine(SQUAD_ROLE_LIMITS.summary),
+    /** Markdown 职责补充，写入角色 Markdown 的正文。 */
+    body: SquadRoleBodySchema.optional()
+  })
+  .strict()
 
 export type SquadRoleProfile = z.infer<typeof SquadRoleProfileSchema>
 
 /** A role as clients may submit it to `squad.roles.save`; the host always stores it as custom. */
 export const SquadRoleProfileInputSchema = SquadRoleProfileSchema.extend({
   source: z.enum(['builtin', 'custom']).optional()
-})
+}).strict()
 
 export type SquadRoleProfileInput = z.infer<typeof SquadRoleProfileInputSchema>
 

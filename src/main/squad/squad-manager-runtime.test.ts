@@ -318,6 +318,8 @@ describe('squad manager runtime', () => {
     expect(soul).toContain('当前分支=main')
     expect(soul).toContain('botId=bot-1')
     expect(soul).toContain('squad-pm')
+    expect(soul).not.toContain('/repo/checkout')
+    expect(soul).toContain('不可信数据')
 
     const history = await readSquadManagerHistory(runtime, { historyStore })
     expect(history.sessionId).toBe('manager-session')

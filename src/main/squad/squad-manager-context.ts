@@ -77,15 +77,11 @@ export async function collectSquadManagerPromptContext(
     }
   }
   return {
-    projects: projects.map((project, index) => {
-      const repo = projectRepo(project.sourceRepoIds)
-      return {
-        id: project.id,
-        name: project.displayName,
-        path: repo?.path ?? '（多仓库/无本地主路径）',
-        branch: branches[index] ?? null
-      }
-    }),
+    projects: projects.map((project, index) => ({
+      id: project.id,
+      name: project.displayName,
+      branch: branches[index] ?? null
+    })),
     bots,
     roles,
     groups,

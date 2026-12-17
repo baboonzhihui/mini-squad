@@ -27,6 +27,7 @@ import {
   writeSquadManagerSoul
 } from './squad-manager-session'
 import { runSquadManagerTurn } from './squad-manager-stream'
+import { publicSquadErrorText } from './squad-public-error'
 import type {
   SquadManagerResetParams,
   SquadManagerSendParams
@@ -109,10 +110,8 @@ export async function resetSquadManagerConversation(
     let engines
     try {
       engines = await resolveSquadManagerEngines(runtime)
-    } catch (error) {
-      throw new Error(
-        `检测可用 AI 引擎失败：${error instanceof Error ? error.message : String(error)}`
-      )
+    } catch {
+      throw new Error('检测可用 AI 引擎失败，请稍后重试')
     }
     if (engines.agents.length === 0) {
       throw new Error(squadManagerUnavailableMessage('no_engine', true))
@@ -124,7 +123,12 @@ export async function resetSquadManagerConversation(
         `AI 引擎 ${params?.agent ?? ''} 当前不可用，可用引擎：${engines.agents.join(', ')}`
       )
     }
-    const bot = await ensureSquadManagerBot(runtime, agent, existing)
+    let bot
+    try {
+      bot = await ensureSquadManagerBot(runtime, agent, existing)
+    } catch (error) {
+      throw new Error(`初始化管理员会话失败：${publicSquadErrorText(error)}`)
+    }
     const context = await collectSquadManagerPromptContext(
       runtime,
       engines,
@@ -133,7 +137,12 @@ export async function resetSquadManagerConversation(
     await writeSquadManagerSoul(bot, buildSquadManagerSystemPrompt(context))
     const history = options.historyStore ?? defaultSquadManagerHistoryStore()
     await history.clear()
-    const sessionId = await runtimeBotChats(runtime).reset(bot.id, 'owner')
+    let sessionId: string
+    try {
+      sessionId = await runtimeBotChats(runtime).reset(bot.id, 'owner')
+    } catch (error) {
+      throw new Error(`开启管理员新会话失败：${publicSquadErrorText(error)}`)
+    }
     return { sessionId, agent: bot.agent, status: await readSquadManagerStatus(runtime) }
   })
 }
@@ -157,11 +166,11 @@ export async function sendSquadManagerMessage(
     let engines
     try {
       engines = await resolveSquadManagerEngines(runtime)
-    } catch (error) {
+    } catch {
       emit({
         type: 'error',
         code: 'no_engine',
-        message: `检测可用 AI 引擎失败：${error instanceof Error ? error.message : String(error)}`
+        message: '检测可用 AI 引擎失败，请稍后重试'
       })
       return
     }
@@ -184,7 +193,17 @@ export async function sendSquadManagerMessage(
       return
     }
     const engineChanged = Boolean(existing && existing.agent !== agent)
-    const bot = await ensureSquadManagerBot(runtime, agent, existing)
+    let bot
+    try {
+      bot = await ensureSquadManagerBot(runtime, agent, existing)
+    } catch (error) {
+      emit({
+        type: 'error',
+        code: 'send_failed',
+        message: `初始化管理员会话失败：${publicSquadErrorText(error)}`
+      })
+      return
+    }
     const history = options.historyStore ?? defaultSquadManagerHistoryStore()
     if (engineChanged) {
       await history.clear()
@@ -196,7 +215,17 @@ export async function sendSquadManagerMessage(
     )
     await writeSquadManagerSoul(bot, buildSquadManagerSystemPrompt(context))
     const chats = runtimeBotChats(runtime)
-    const sessionId = await chats.ensure(bot.id, 'owner')
+    let sessionId: string
+    try {
+      sessionId = await chats.ensure(bot.id, 'owner')
+    } catch (error) {
+      emit({
+        type: 'error',
+        code: 'send_failed',
+        message: `初始化管理员会话失败：${publicSquadErrorText(error)}`
+      })
+      return
+    }
     emit({ type: 'start', sessionId, agent: bot.agent })
     await history.append({
       id: randomUUID(),

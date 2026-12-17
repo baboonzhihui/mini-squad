@@ -43,6 +43,29 @@ describe('squad RPC methods', () => {
         Promise.resolve(handler(params, { caller: { kind: 'local-cli' } }, () => {})),
         name
       ).rejects.toThrow('Only the owner')
+      await expect(
+        Promise.resolve(
+          handler(
+            params,
+            { caller: { kind: 'paired-device', deviceId: 'device-1', agent: true } },
+            () => {}
+          )
+        ),
+        `${name} paired agent`
+      ).rejects.toThrow('Only the owner')
+      await expect(
+        Promise.resolve(
+          handler(
+            params,
+            {
+              caller: { kind: 'desktop' },
+              callerScope: { kind: 'bot-share', botId: 'b1', accountId: 'teammate' }
+            },
+            () => {}
+          )
+        ),
+        `${name} teammate scope`
+      ).rejects.toThrow('Only the owner')
     }
   })
 
@@ -53,7 +76,11 @@ describe('squad RPC methods', () => {
       false
     )
     expect(SquadProposalApplyParams.safeParse({ proposal: null }).success).toBe(false)
+    expect(SquadProposalApplyParams.safeParse({ proposal: null, extra: true }).success).toBe(false)
     expect(SquadManagerSendParams.safeParse({ text: '   ' }).success).toBe(false)
     expect(SquadManagerSendParams.safeParse({ text: '组队', agent: 'codex' }).success).toBe(true)
+    expect(SquadManagerSendParams.safeParse({ text: '组队', sessionId: 'forged' }).success).toBe(
+      false
+    )
   })
 })

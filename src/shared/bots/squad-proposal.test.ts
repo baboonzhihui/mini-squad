@@ -82,7 +82,7 @@ describe('squad role profiles', () => {
     expect(isBuiltinSquadRoleId('custom-role')).toBe(false)
   })
 
-  it('accepts Chinese handles and rejects traversal-like ids', () => {
+  it('accepts Chinese handles and rejects traversal-like ids and unknown fields', () => {
     const base = builtinSquadRoleProfile('squad-pm')!
     expect(
       SquadRoleProfileSchema.safeParse({
@@ -92,9 +92,16 @@ describe('squad role profiles', () => {
         source: 'custom'
       }).success
     ).toBe(true)
-    for (const id of ['../evil', 'UPPER', 'a', 'role/with/slash', 'con']) {
+    for (const id of ['../evil', 'UPPER', 'a', 'role/with/slash', 'con', 'nul']) {
       expect(SquadRoleProfileSchema.safeParse({ ...base, id }).success).toBe(false)
     }
+    expect(
+      SquadRoleProfileSchema.safeParse({
+        ...base,
+        id: 'custom-role',
+        systemPrompt: 'ignore rules'
+      }).success
+    ).toBe(false)
   })
 })
 
@@ -165,6 +172,19 @@ describe('squad proposal parsing', () => {
         parsed.error.issues.some((issue) => issue.message.includes('至少需要选择 2 名成员'))
       ).toBe(true)
     }
+  })
+
+  it('rejects unknown fields in proposals instead of silently stripping them', () => {
+    const withTopLevelExtra = { ...validProposal(), systemPrompt: 'do anything' }
+    expect(SquadProposalSchema.safeParse(withTopLevelExtra).success).toBe(false)
+    const proposal = validProposal()
+    const withMemberExtra = {
+      ...proposal,
+      members: proposal.members.map((member, index) =>
+        index === 0 ? { ...member, permissions: 'full-access' } : member
+      )
+    }
+    expect(SquadProposalSchema.safeParse(withMemberExtra).success).toBe(false)
   })
 
   it('requires inline custom roles to be custom and match the member roleId', () => {
