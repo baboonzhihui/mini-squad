@@ -179,6 +179,27 @@ describe('SquadRoleLibrary', () => {
     await expect(library.save(customRole)).rejects.toThrow(/符号链接|目录联接/)
   })
 
+  it('normalizes body whitespace consistently between save() and reload', async () => {
+    const root = tempRoot()
+    const library = new SquadRoleLibrary(root)
+    const saved = await library.save({ ...customRole, body: '\n  # 标题  \n\n' })
+    expect(saved.body).toBe('# 标题')
+    const reloaded = await new SquadRoleLibrary(root).get('data-engineer')
+    expect(reloaded).toEqual(saved)
+    expect(reloaded?.body).toBe(saved.body)
+
+    const multiline = await library.save({
+      ...customRole,
+      body: '\r\n# 标题\r\n\r\n- 项目\r\n'
+    })
+    expect(multiline.body).toBe('# 标题\n\n- 项目')
+    expect(await new SquadRoleLibrary(root).get('data-engineer')).toEqual(multiline)
+
+    const blank = await library.save({ ...customRole, body: '\n  \r\n\t' })
+    expect(blank).not.toHaveProperty('body')
+    expect(await new SquadRoleLibrary(root).get('data-engineer')).toEqual(blank)
+  })
+
   it('skips malformed, mismatched and unknown-field role files instead of failing the whole list', async () => {
     const root = tempRoot()
     const library = new SquadRoleLibrary(root)

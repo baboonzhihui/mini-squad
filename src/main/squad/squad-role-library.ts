@@ -137,7 +137,12 @@ export class SquadRoleLibrary {
     if (isBuiltinSquadRoleId(parsed.data.id)) {
       throw new Error(`内置角色只读，不能修改：${parsed.data.id}`)
     }
-    return SquadRoleProfileSchema.parse({ ...parsed.data, source: 'custom' })
+    const validated = SquadRoleProfileSchema.parse({ ...parsed.data, source: 'custom' })
+    if (!validated.body) {
+      const { body: _empty, ...withoutBody } = validated
+      return withoutBody
+    }
+    return validated
   }
 
   private async writeRole(role: SquadRoleProfile): Promise<SquadRoleProfile> {

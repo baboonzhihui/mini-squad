@@ -10,7 +10,7 @@ import type { BotOwnSkillSeed } from '../../shared/rpc-contract/bots-lifecycle-p
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import type { BotTemplateCreateDeps } from '../bots/bot-template-create'
 import { createBotFromTemplate } from '../bots/bot-template-create'
-import { applyBotOwnSkills } from '../bots/bot-own-skill-package'
+import { applyBotOwnSkillFiles, applyBotOwnSkills } from '../bots/bot-own-skill-package'
 import { BOT_TEMPLATE_SKILL_TEXT } from '../bots/bot-template-skill-text'
 
 function compactLine(value: string, max: number): string {
@@ -83,10 +83,16 @@ export async function createSquadMemberBot(
   }
   const template = role.source === 'builtin' ? botTemplate(role.id) : null
   if (template) {
-    return createBotFromTemplate(deps, {
+    const created = await createBotFromTemplate(deps, {
       ...base,
       fromTemplate: { id: template.id, skills: [...member.skills] }
     })
+    const templateSkills = new Set<string>(template.skills)
+    const extraSkills = squadRoleSkillSeeds(
+      role,
+      member.skills.filter((skill) => !templateSkills.has(skill))
+    )
+    return applyBotOwnSkillFiles(deps, created, extraSkills)
   }
   const created = await runtime.bots.create(base)
   const skills = squadRoleSkillSeeds(role, member.skills)
