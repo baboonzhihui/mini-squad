@@ -99,7 +99,12 @@ export const SquadProposalSchema = z
   .object({
     version: z.literal(SQUAD_PROPOSAL_VERSION),
     proposalId: SquadProposalIdSchema,
-    groupName: z.string().trim().min(1).max(BOT_GROUP_NAME_MAX_LENGTH),
+    groupName: z
+      .string()
+      .trim()
+      .min(1)
+      .max(BOT_GROUP_NAME_MAX_LENGTH)
+      .refine((value) => !/\p{Cc}/u.test(value), '群组名称不能包含控制字符或换行'),
     projectId: z.string().trim().min(1).max(256),
     groupDescription: z.string().trim().max(1000).optional(),
     managerSummary: z.string().trim().max(2000).optional(),
