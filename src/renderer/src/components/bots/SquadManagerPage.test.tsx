@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Bot } from '../../../../shared/bot-types'
 import type { BotGroup } from '../../../../shared/bots/bot-group'
@@ -453,5 +453,182 @@ describe('SquadManagerPage', () => {
     const second = mocks.applySquadProposal.mock.calls[1]![0] as SquadProposal
     expect(second.proposalId).toBe(first.proposalId)
     await waitFor(() => expect(mocks.openBotGroup).toHaveBeenCalledWith(groupFixture))
+  })
+  it('edits every member field, toggles selection and staffing, adds/removes members and validates before apply', async () => {
+    const proposal = baseProposal()
+    mocks.fetchSquadManagerHistory.mockResolvedValue({
+      sessionId: 'session-1',
+      agent: 'claude',
+      messages: [
+        {
+          id: 'a1',
+          role: 'assistant',
+          text: `方案如下：\n\n${formatSquadProposalBlock(proposal)}`,
+          createdAt: 1001
+        }
+      ]
+    })
+    render(<SquadManagerPage />)
+    await screen.findByText('方案如下：')
+    const rowOf = (name: string): HTMLElement =>
+      screen.getByLabelText(`选中成员 ${name}`).closest('div.rounded-xl') as HTMLElement
+    const confirm = (): HTMLButtonElement =>
+      screen.getByRole('button', { name: /确认创建并自动拉群/ }) as HTMLButtonElement
+
+    const pmRow = rowOf('产品经理')
+    fireEvent.click(within(pmRow).getByText('职责与协作（does / watches / reports / skills）'))
+    fireEvent.change(within(pmRow).getByLabelText('角色定位 purpose'), {
+      target: { value: '  编辑后的定位  ' }
+    })
+    fireEvent.change(within(pmRow).getByLabelText('成员 handle'), { target: { value: '@lead' } })
+    fireEvent.change(within(pmRow).getByLabelText('成员引擎'), { target: { value: 'codex' } })
+    fireEvent.change(within(pmRow).getByLabelText('职责 does'), {
+      target: { value: '编辑后的职责' }
+    })
+    fireEvent.change(within(pmRow).getByLabelText('关注 watches'), {
+      target: { value: '编辑后的关注' }
+    })
+    fireEvent.change(within(pmRow).getByLabelText('汇报 reports'), {
+      target: { value: '编辑后的汇报' }
+    })
+    fireEvent.change(within(pmRow).getByLabelText('技能 skills'), {
+      target: { value: 'spec-format, incident-timeline' }
+    })
+
+    // pm starts reusing bot-pm; switching to new and back keeps it valid.
+    expect((within(pmRow).getByLabelText('成员复用或新建') as HTMLSelectElement).value).toBe(
+      'reuse:bot-pm'
+    )
+    expect(within(pmRow).getByText(/复用对象：@产品经理/)).toBeTruthy()
+    fireEvent.change(within(pmRow).getByLabelText('成员复用或新建'), { target: { value: 'new' } })
+    expect((within(pmRow).getByLabelText('成员复用或新建') as HTMLSelectElement).value).toBe('new')
+    expect(pmRow.textContent).toContain('新建 Bot')
+    fireEvent.change(within(pmRow).getByLabelText('成员复用或新建'), {
+      target: { value: 'reuse:bot-pm' }
+    })
+
+    // A second 产品经理 member may only reuse the same bot-pm, which is rejected as duplicate.
+    fireEvent.click(screen.getByRole('button', { name: '添加成员' }))
+    const addLabel = screen.getByText('从角色库 / 内置模板选择')
+    const addSection = addLabel.parentElement?.parentElement as HTMLElement
+    const pmRoleButton = Array.from(addSection.querySelectorAll('button')).find(
+      (button) => button.textContent?.includes('@PM') && button.textContent.includes('产品经理')
+    )
+    expect(pmRoleButton).toBeTruthy()
+    fireEvent.click(pmRoleButton!)
+    const secondPmRow = rowOf('产品经理 2')
+    const secondPmSelect = within(secondPmRow).getByLabelText('成员复用或新建') as HTMLSelectElement
+    expect(Array.from(secondPmSelect.options).map((option) => option.value)).toContain(
+      'reuse:bot-pm'
+    )
+    fireEvent.change(secondPmSelect, { target: { value: 'reuse:bot-pm' } })
+    expect(screen.getAllByText(/同一个已有 Bot 不能被多名成员重复复用/).length).toBeGreaterThan(0)
+    expect(confirm().disabled).toBe(true)
+    fireEvent.click(within(secondPmRow).getByRole('button', { name: '删除成员 产品经理 2' }))
+    await waitFor(() => expect(confirm().disabled).toBe(false))
+    fireEvent.click(screen.getByRole('button', { name: '收起添加成员' }))
+
+    // Unselecting down to one selected member blocks submit with a readable error.
+    fireEvent.click(screen.getByLabelText('选中成员 后端'))
+    fireEvent.click(screen.getByLabelText('选中成员 数据分析师'))
+    expect(confirm().disabled).toBe(true)
+    expect(screen.getByText(/至少需要 2 名选中成员才能提交/)).toBeTruthy()
+    fireEvent.click(screen.getByLabelText('选中成员 后端'))
+
+    // Control characters in a group name are rejected.
+    const groupInput = screen.getByLabelText('群组名称')
+    fireEvent.change(groupInput, { target: { value: '边界群\u0001第二行' } })
+    expect(screen.getByText(/群组名称不能包含控制字符/)).toBeTruthy()
+    expect(confirm().disabled).toBe(true)
+    fireEvent.change(groupInput, { target: { value: ' 边界验收群 ' } })
+    await waitFor(() => expect(confirm().disabled).toBe(false))
+
+    // Delete an unselected member and add a role back from the library.
+    fireEvent.click(within(rowOf('测试')).getByRole('button', { name: '删除成员 测试' }))
+    expect(screen.queryByLabelText('选中成员 测试')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /添加成员/ }))
+    const qaLabel = screen.getByText('从角色库 / 内置模板选择')
+    const qaSection = qaLabel.parentElement?.parentElement as HTMLElement
+    const qaButton = Array.from(qaSection.querySelectorAll('button')).find(
+      (button) => button.textContent?.includes('@测试') && button.textContent.includes('测试')
+    )
+    expect(qaButton).toBeTruthy()
+    fireEvent.click(qaButton!)
+    expect(screen.getByLabelText('选中成员 测试')).toBeTruthy()
+
+    await act(async () => {
+      fireEvent.click(confirm())
+    })
+    await waitFor(() => expect(mocks.applySquadProposal).toHaveBeenCalledTimes(1))
+    const applied = mocks.applySquadProposal.mock.calls[0]![0] as SquadProposal
+    expect(applied.groupName).toBe('边界验收群')
+    const appliedPm = applied.members.find((member) => member.name === '产品经理')!
+    expect(appliedPm).toMatchObject({
+      handle: 'lead',
+      purpose: '编辑后的定位',
+      does: '编辑后的职责',
+      watches: '编辑后的关注',
+      reports: '编辑后的汇报',
+      skills: ['spec-format', 'incident-timeline'],
+      agent: 'codex',
+      staffing: { mode: 'reuse', botId: 'bot-pm' }
+    })
+    expect(applied.members.find((member) => member.name === '后端')?.staffing).toEqual({
+      mode: 'new'
+    })
+    expect(applied.members.some((member) => member.name === '前端')).toBe(true)
+    expect(applied.members.find((member) => member.name === '测试')?.selected).toBe(true)
+    expect(applied.members.filter((member) => member.name === '测试')).toHaveLength(1)
+  })
+
+  it('lists only available engines, sends with the chosen engine and renders hostile text without executing it', async () => {
+    const proposal = baseProposal()
+    const hostile =
+      '回复 <img src=x onerror="globalThis.__xss=1"> [点我](javascript:alert(1)) <script>globalThis.__xss=2</script>'
+    proposal.members[0] = {
+      ...proposal.members[0]!,
+      purpose: '<img src=x onerror="globalThis.__xss=3"><script>globalThis.__xss=4</script>'
+    }
+    mocks.fetchSquadManagerHistory.mockResolvedValue({
+      sessionId: 'session-1',
+      agent: 'claude',
+      messages: [
+        {
+          id: 'u1',
+          role: 'user',
+          text: '帮我组个队 <img src=x onerror="globalThis.__xss=5">',
+          createdAt: 1000
+        },
+        {
+          id: 'a1',
+          role: 'assistant',
+          text: `${hostile}\n\n${formatSquadProposalBlock(proposal)}`,
+          createdAt: 1001
+        }
+      ]
+    })
+    const { container } = render(<SquadManagerPage />)
+    await waitFor(() => expect(container.textContent).toContain(hostile))
+    expect(container.querySelector('img')).toBeNull()
+    expect(container.querySelector('script')).toBeNull()
+    expect(container.querySelector('a[href^="javascript:"]')).toBeNull()
+    expect(container.querySelector('a')).toBeNull()
+    expect((globalThis as { __xss?: number }).__xss).toBeUndefined()
+    expect(container.textContent).toContain('<img src=x onerror="globalThis.__xss=1">')
+
+    const engineSelect = screen.getByLabelText('管理员引擎') as HTMLSelectElement
+    expect(Array.from(engineSelect.options).map((option) => option.value)).toEqual([
+      'claude',
+      'codex'
+    ])
+    fireEvent.change(engineSelect, { target: { value: 'codex' } })
+    const textarea = screen.getByPlaceholderText(/告诉管理员/) as HTMLTextAreaElement
+    fireEvent.change(textarea, { target: { value: '测试引擎切换' } })
+    fireEvent.click(screen.getByRole('button', { name: '发送建队需求' }))
+    await waitFor(() => expect(mocks.subscribeSquadManagerSend).toHaveBeenCalledTimes(1))
+    expect(mocks.subscribeSquadManagerSend.mock.calls[0]![0]).toEqual({
+      text: '测试引擎切换',
+      agent: 'codex'
+    })
   })
 })
