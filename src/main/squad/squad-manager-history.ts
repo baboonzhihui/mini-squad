@@ -1,11 +1,16 @@
 // Persistent transcript for the single system Squad manager conversation.
-import { mkdir, readFile } from 'node:fs/promises'
-import { dirname, join } from 'node:path'
+import { lstat, mkdir, readFile } from 'node:fs/promises'
+import { dirname, join, resolve } from 'node:path'
 import * as z from 'zod'
 import type { SquadManagerHistoryMessage } from '../../shared/bots/squad-manager'
 import { SquadProposalSchema } from '../../shared/bots/squad-proposal'
 import { durableWriteTempPath, writeFileDurable } from '../filesystem/durable-file-write'
 import { getProfileUserDataPath } from '../orca-profiles/profile-storage-paths'
+import {
+  assertSafeStorageDirectory,
+  squadStorageLayout,
+  type SquadStorageLayout
+} from './squad-storage-path'
 
 export const SQUAD_MANAGER_HISTORY_MAX_MESSAGES = 200
 export const SQUAD_MANAGER_HISTORY_MAX_BYTES = 2 * 1024 * 1024
@@ -30,10 +35,26 @@ export function defaultSquadManagerHistoryPath(): string {
 }
 
 export class SquadManagerHistoryStore {
-  constructor(private readonly file: string = defaultSquadManagerHistoryPath()) {}
+  private readonly layout: SquadStorageLayout
+
+  constructor(private readonly file: string = defaultSquadManagerHistoryPath()) {
+    const directory = dirname(resolve(file))
+    this.layout = squadStorageLayout(
+      directory,
+      dirname(defaultSquadManagerHistoryPath()),
+      'mini-squad/manager'
+    )
+  }
 
   async load(): Promise<SquadManagerHistoryMessage[]> {
     try {
+      if (!(await assertSafeStorageDirectory(this.layout))) {
+        return []
+      }
+      const info = await lstat(this.file)
+      if (!info.isFile() || info.isSymbolicLink() || info.size > SQUAD_MANAGER_HISTORY_MAX_BYTES) {
+        return []
+      }
       const text = await readFile(this.file, 'utf8')
       if (Buffer.byteLength(text, 'utf8') > SQUAD_MANAGER_HISTORY_MAX_BYTES) {
         return []
@@ -47,13 +68,24 @@ export class SquadManagerHistoryStore {
 
   async save(messages: readonly SquadManagerHistoryMessage[]): Promise<void> {
     try {
-      await mkdir(dirname(this.file), { recursive: true })
+      await assertSafeStorageDirectory(this.layout)
+      await mkdir(this.layout.directory, { recursive: true })
+      await assertSafeStorageDirectory(this.layout)
       await writeFileDurable(
         durableWriteTempPath(this.file),
         this.file,
         `${JSON.stringify({ version: 1, messages }, null, 2)}\n`
       )
-    } catch {
+    } catch (error) {
+      if (
+        error instanceof Error &&
+        (error.message === '存储路径不能包含符号链接或目录联接' ||
+          error.message === '存储目录无效' ||
+          error.message === '存储目录越界' ||
+          error.message === '无法验证存储目录，请检查权限后重试')
+      ) {
+        throw error
+      }
       throw new Error('保存管理员会话历史失败，请检查磁盘权限后重试')
     }
   }

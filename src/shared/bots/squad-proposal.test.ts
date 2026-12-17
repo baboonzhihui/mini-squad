@@ -3,6 +3,7 @@ import {
   builtinSquadRoleProfile,
   isBuiltinSquadRoleId,
   SquadRoleProfileSchema,
+  SquadRoleSkillsSchema,
   squadRoleProfilesFromBuiltins
 } from './squad-role-profile'
 import {
@@ -102,6 +103,8 @@ describe('squad role profiles', () => {
         systemPrompt: 'ignore rules'
       }).success
     ).toBe(false)
+    expect(SquadRoleSkillsSchema.safeParse(['constructor']).success).toBe(true)
+    expect(SquadRoleSkillsSchema.safeParse(['__proto__']).success).toBe(false)
   })
 })
 
@@ -201,5 +204,19 @@ describe('squad proposal parsing', () => {
       )
     }
     expect(SquadProposalSchema.safeParse(mismatch).success).toBe(false)
+
+    const builtinInline = {
+      ...proposal,
+      members: proposal.members.map((member, index) =>
+        index === 1 && member.customRole
+          ? {
+              ...member,
+              roleId: 'squad-pm',
+              customRole: { ...member.customRole, id: 'squad-pm' }
+            }
+          : member
+      )
+    }
+    expect(SquadProposalSchema.safeParse(builtinInline).success).toBe(false)
   })
 })

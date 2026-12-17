@@ -121,4 +121,24 @@ export function serializeSquadRoleMarkdown(role: SquadRoleProfile): string {
   return `---\n${yamlText}\n---\n${body ? `\n${body}\n` : ''}`
 }
 
+/** Canonical content equality used before an inline role may be persisted by proposal apply. */
+export function sameSquadRoleContent(left: SquadRoleProfile, right: SquadRoleProfile): boolean {
+  const normalize = (role: SquadRoleProfile) => ({
+    id: role.id,
+    source: 'custom',
+    name: role.name,
+    handle: role.handle,
+    purpose: role.purpose,
+    watches: role.watches ?? null,
+    does: role.does ?? null,
+    reports: role.reports ?? null,
+    skills: [...role.skills],
+    defaultAgent: role.defaultAgent,
+    mascot: role.mascot ?? null,
+    summary: role.summary ?? null,
+    body: role.body?.replace(/\r\n?/g, '\n').trim() || null
+  })
+  return JSON.stringify(normalize(left)) === JSON.stringify(normalize(right))
+}
+
 export { builtinSquadRoleProfile }
