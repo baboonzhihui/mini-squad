@@ -19,6 +19,7 @@ import {
 } from './squad-proposal-store'
 import { createSquadMemberBot } from './squad-role-bot-create'
 import { publicSquadErrorText } from './squad-public-error'
+import { squadProposalFingerprint } from './squad-proposal-fingerprint'
 
 export { squadRoleSkillMarkdown, squadRoleSkillSeeds } from './squad-role-bot-create'
 
@@ -109,8 +110,8 @@ function validateProposalTargets(
       if (member.customRole.id !== member.roleId) {
         throw new Error(`成员“${member.name}”的 customRole.id 与 roleId 不一致`)
       }
-      if (member.saveRoleToLibrary && isBuiltinSquadRoleId(member.customRole.id)) {
-        throw new Error(`不能把自定义角色保存为内置角色 id：${member.customRole.id}`)
+      if (isBuiltinSquadRoleId(member.customRole.id)) {
+        throw new Error(`行内自定义角色不能使用内置角色 id：${member.customRole.id}`)
       }
       continue
     }
@@ -165,7 +166,7 @@ async function ensureCustomRolesSaved(
       continue
     }
     try {
-      await library.save(member.customRole)
+      await library.saveForApply(member.customRole)
     } catch (error) {
       throw new Error(`保存自定义角色“${member.customRole.name}”失败：${errorText(error)}`)
     }
@@ -227,18 +228,36 @@ async function applyInner(
   const library = options.roleLibrary ?? defaultSquadRoleLibrary()
   const roles = await library.list().catch(() => [] as SquadRoleProfile[])
   const roleById = validateProposalTargets(runtime, proposal, roles)
+  const fingerprint = squadProposalFingerprint(proposal)
 
   let record = await store.load(proposal.proposalId)
+  if (record && record.fingerprint !== fingerprint) {
+    throw new Error(
+      `方案冲突：proposalId“${proposal.proposalId}”已被另一份不同方案使用，请生成新的 proposalId 后重试。`
+    )
+  }
   const groups = runtimeBotGroups(runtime)
   if (record?.groupId) {
     const existingGroup = groups.store.list().find((group) => group.id === record?.groupId)
     if (existingGroup) {
-      const botIds = record.members.map((entry) => entry.botId)
-      return applyResult(existingGroup, 0, botIds.length, botIds)
+      const recordedBotIds = record.members.map((entry) => entry.botId)
+      const groupMatches =
+        existingGroup.name === record.groupName &&
+        (existingGroup.projectId ?? null) === record.projectId &&
+        sameBotIds(
+          existingGroup.members.map((member) => member.botId),
+          recordedBotIds
+        )
+      if (!groupMatches) {
+        throw new Error('方案执行记录与现有群组不一致，请使用新的 proposalId 重新生成方案。')
+      }
+      return applyResult(existingGroup, 0, recordedBotIds.length, recordedBotIds)
     }
   }
   record = {
     version: 1,
+    ownerScope: store.ownerScope,
+    fingerprint,
     proposalId: proposal.proposalId,
     groupName: proposal.groupName,
     projectId: proposal.projectId,

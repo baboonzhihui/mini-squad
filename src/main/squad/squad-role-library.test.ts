@@ -1,9 +1,20 @@
-import { mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
+import { installFakeAppEnvironment } from '../../../config/scripts/test-runtime/environment/vitest-host-ports-setup'
 import { SQUAD_BUILTIN_ROLE_PROFILES } from '../../shared/bots/squad-role-profile'
+import { initOrcaProfilePaths } from '../orca-profiles/profile-storage-paths'
 import {
+  defaultSquadRolesRoot,
   parseSquadRoleMarkdown,
   serializeSquadRoleMarkdown,
   squadRoleFilePath,
@@ -138,6 +149,34 @@ describe('SquadRoleLibrary', () => {
     )
     await expect(library.save(customRole)).rejects.toThrow('符号链接')
     await expect(library.delete('data-engineer')).rejects.toThrow('符号链接')
+  })
+
+  it('rejects a symlinked or junctioned mini-squad storage directory', async () => {
+    const root = tempRoot()
+    const outside = tempRoot()
+    installFakeAppEnvironment({ getPath: () => root })
+    initOrcaProfilePaths()
+    mkdirSync(join(outside, 'ROLES'), { recursive: true })
+    try {
+      symlinkSync(
+        outside,
+        join(root, 'mini-squad'),
+        process.platform === 'win32' ? 'junction' : 'dir'
+      )
+    } catch (error) {
+      const code =
+        error && typeof error === 'object' && 'code' in error
+          ? String((error as { code?: unknown }).code)
+          : ''
+      if (code === 'EPERM' || code === 'EACCES' || code === 'UNKNOWN') {
+        return
+      }
+      throw error
+    }
+    expect(defaultSquadRolesRoot()).toBe(join(root, 'mini-squad', 'ROLES'))
+    const library = new SquadRoleLibrary()
+    await expect(library.list()).rejects.toThrow(/符号链接|目录联接/)
+    await expect(library.save(customRole)).rejects.toThrow(/符号链接|目录联接/)
   })
 
   it('skips malformed, mismatched and unknown-field role files instead of failing the whole list', async () => {

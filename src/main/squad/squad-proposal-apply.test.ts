@@ -12,7 +12,7 @@ import type * as BotGroupRuntimeModule from '../bots/bot-group-runtime'
 import { Store } from '../persistence/loading-store/store'
 import { closeTestStores, createSqliteTestStore } from '../persistence/persistence-test-harness'
 import { OrcaRuntimeService } from '../runtime/orca-runtime'
-import { applySquadProposal } from './squad-proposal-apply'
+import { applySquadProposal, squadRoleSkillMarkdown } from './squad-proposal-apply'
 import { SquadProposalStore } from './squad-proposal-store'
 import { SquadRoleLibrary } from './squad-role-library'
 
@@ -223,7 +223,10 @@ describe('applySquadProposal', () => {
     expect(skill).toContain('name: data-quality')
     expect(skill).toContain('维护指标字典并检查每日数据质量')
 
-    const second = await applySquadProposal(runtime, proposal, options)
+    const second = await applySquadProposal(runtime, proposal, {
+      roleLibrary: library,
+      proposalStore: new SquadProposalStore(join(root, 'proposals'))
+    })
     expect(second.created).toBe(0)
     expect(second.reused).toBe(2)
     expect(second.group.id).toBe(first.group.id)
@@ -304,5 +307,74 @@ describe('applySquadProposal', () => {
       /要复用的机器人不存在|与角色\/名称不匹配/
     )
     expect(bots.list()).toHaveLength(1)
+  })
+
+  it('rejects a different proposal that reuses an existing proposalId instead of returning the old group', async () => {
+    const { runtime, bots, library, proposals } = makeRuntime()
+    const options = { roleLibrary: library, proposalStore: proposals }
+    const original = proposalFixture()
+    original.members[0] = { ...original.members[0]!, staffing: { mode: 'new' } }
+    const first = await applySquadProposal(runtime, original, options)
+    expect(first.created).toBe(2)
+    expect(bots.list()).toHaveLength(2)
+
+    const changed = { ...original, groupName: '另一个项目群' }
+    await expect(applySquadProposal(runtime, changed, options)).rejects.toThrow(/方案冲突/)
+    expect(bots.list()).toHaveLength(2)
+    const groups = (
+      runtimeBotGroups(runtime) as unknown as {
+        store: { list: () => { id: string; name: string }[] }
+      }
+    ).store.list()
+    expect(groups).toHaveLength(1)
+    expect(groups[0]).toMatchObject({ id: first.group.id, name: '结账页改版项目群' })
+  })
+
+  it('refuses to silently overwrite an existing custom library role from proposal apply', async () => {
+    const { runtime, bots, library, proposals } = makeRuntime()
+    const options = { roleLibrary: library, proposalStore: proposals }
+    const existingRole = {
+      id: 'data-engineer',
+      source: 'custom' as const,
+      name: '数据工程师',
+      handle: '数据',
+      purpose: '角色库中已有的人工维护角色',
+      skills: ['data-quality'],
+      defaultAgent: 'codex' as const
+    }
+    await library.save(existingRole)
+    const proposal = proposalFixture()
+    proposal.members[0] = { ...proposal.members[0]!, staffing: { mode: 'new' } }
+    proposal.members[1] = {
+      ...proposal.members[1]!,
+      purpose: '被 AI 改写的新职责',
+      customRole: {
+        ...proposal.members[1]!.customRole!,
+        purpose: '被 AI 改写的新职责'
+      },
+      saveRoleToLibrary: true
+    }
+
+    await expect(applySquadProposal(runtime, proposal, options)).rejects.toThrow('已存在且内容不同')
+    expect(bots.list()).toHaveLength(0)
+    expect(await library.get('data-engineer')).toMatchObject({
+      purpose: '角色库中已有的人工维护角色'
+    })
+  })
+
+  it('treats Object.prototype names as ordinary generated skills', () => {
+    const role = {
+      id: 'custom-role',
+      source: 'custom' as const,
+      name: '自定义角色',
+      handle: '自定义',
+      purpose: '负责自定义任务',
+      skills: ['constructor'],
+      defaultAgent: 'codex' as const
+    }
+    const markdown = squadRoleSkillMarkdown(role, 'constructor')
+    expect(typeof markdown).toBe('string')
+    expect(markdown).toContain('name: constructor')
+    expect(markdown).toContain('负责自定义任务')
   })
 })

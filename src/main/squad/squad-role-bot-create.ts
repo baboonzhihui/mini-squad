@@ -20,8 +20,10 @@ function compactLine(value: string, max: number): string {
 
 /** SKILL.md for a role skill: built-in template skills keep their authored text, others are generated. */
 export function squadRoleSkillMarkdown(role: SquadRoleProfile, skill: string): string {
-  const known = (BOT_TEMPLATE_SKILL_TEXT as Record<string, string>)[skill]
-  if (known) {
+  const known = Object.hasOwn(BOT_TEMPLATE_SKILL_TEXT, skill)
+    ? (BOT_TEMPLATE_SKILL_TEXT as Record<string, unknown>)[skill]
+    : undefined
+  if (typeof known === 'string') {
     return known
   }
   const description = compactLine(role.does ?? role.summary ?? role.purpose, 200)

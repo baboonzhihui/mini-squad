@@ -9,7 +9,8 @@ import {
   SquadRoleIdSchema,
   SquadRoleMascotSchema,
   SquadRoleProfileSchema,
-  SquadRoleSkillsSchema
+  SquadRoleSkillsSchema,
+  isBuiltinSquadRoleId
 } from './squad-role-profile'
 
 export const SQUAD_PROPOSAL_FENCE = 'squad-proposal'
@@ -91,6 +92,13 @@ export const SquadProposalMemberSchema = z
         code: 'custom',
         path: ['customRole', 'id'],
         message: 'customRole.id 必须与成员的 roleId 一致'
+      })
+    }
+    if (isBuiltinSquadRoleId(member.customRole.id)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['customRole', 'id'],
+        message: '行内自定义角色不能使用内置角色 id'
       })
     }
   })
