@@ -1,67 +1,302 @@
-import React from 'react'
-import { botTemplate, SQUAD_ROLE_PRESETS } from '../../../../shared/bots/bot-templates'
+import React, { useMemo, useState } from 'react'
+import { Copy, Loader2, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react'
+import { toast } from 'sonner'
+import { Button } from '@/components/ui/button'
 import { botAgentLabel } from './bot-presentation'
+import { squadManagerErrorMessage } from './squad-manager-errors'
+import type { SquadRoleProfile } from './squad-manager-contract'
+import { SquadRoleEditorDialog, type SquadRoleEditorMode } from './SquadRoleEditorDialog'
+
+type EditorState = {
+  key: number
+  mode: SquadRoleEditorMode
+  role?: SquadRoleProfile
+}
 
 export function SquadRoleLibraryPanel({
-  selectedRoleDetailId,
-  onSelectRoleDetail
+  roles,
+  loading,
+  error,
+  onRetry,
+  onSaveRole,
+  onDeleteRole,
+  onUseRole
 }: {
-  selectedRoleDetailId: string
-  onSelectRoleDetail: (templateId: string) => void
+  roles: readonly SquadRoleProfile[]
+  loading: boolean
+  error: string | null
+  onRetry: () => void
+  onSaveRole: (role: SquadRoleProfile) => Promise<void>
+  onDeleteRole: (id: string) => Promise<void>
+  onUseRole?: (role: SquadRoleProfile) => void
 }): React.JSX.Element {
-  const activeTemplate = botTemplate(selectedRoleDetailId)
-  const defaultAgent =
-    SQUAD_ROLE_PRESETS.find((preset) => preset.templateId === activeTemplate?.id)?.defaultAgent ??
-    'claude'
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [editor, setEditor] = useState<EditorState | null>(null)
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
+  const [deletingId, setDeletingId] = useState<string | null>(null)
+  const existingIds = useMemo(() => roles.map((role) => role.id), [roles])
+  const activeRole = roles.find((role) => role.id === selectedId) ?? roles[0] ?? null
+
+  const openEditor = (mode: SquadRoleEditorMode, role?: SquadRoleProfile): void => {
+    setEditor({ key: Date.now(), mode, role })
+  }
+
+  const handleSave = async (role: SquadRoleProfile): Promise<void> => {
+    await onSaveRole(role)
+    setSelectedId(role.id)
+    setEditor(null)
+    toast.success('角色模板已保存到全局角色库')
+  }
+
+  const handleDelete = async (role: SquadRoleProfile): Promise<void> => {
+    if (role.source !== 'custom' || deletingId) {
+      return
+    }
+    setDeletingId(role.id)
+    try {
+      await onDeleteRole(role.id)
+      if (selectedId === role.id) {
+        setSelectedId(null)
+      }
+      setConfirmDeleteId(null)
+      toast.success(`已删除自定义角色「${role.name}」`)
+    } catch (err) {
+      toast.error(squadManagerErrorMessage(err))
+    } finally {
+      setDeletingId(null)
+    }
+  }
 
   return (
     <aside className="hidden w-80 shrink-0 flex-col border-l border-border bg-worktree-sidebar lg:flex xl:w-[340px]">
-      <div className="flex h-12 shrink-0 items-center justify-between border-b border-border px-4">
-        <span className="text-xs font-semibold text-foreground">全局角色模板库</span>
-        <span className="font-mono text-[10px] text-muted-foreground">.mini-squad/ROLES/</span>
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border px-4 py-2.5">
+        <div className="min-w-0">
+          <div className="text-xs font-semibold text-foreground">全局角色模板库</div>
+          <div className="truncate text-[10px] text-muted-foreground">
+            内置模板 + 自定义角色 · 全局保存，重启后仍在
+          </div>
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          size="xs"
+          disabled={Boolean(editor)}
+          onClick={() => openEditor('create')}
+        >
+          <Plus />
+          新建
+        </Button>
       </div>
+
       <div className="scrollbar-sleek flex-1 space-y-2.5 overflow-y-auto p-4">
-        {SQUAD_ROLE_PRESETS.map((preset) => {
-          const tpl = botTemplate(preset.templateId)
-          const active = selectedRoleDetailId === preset.templateId
+        {loading && roles.length === 0 ? (
+          <div className="flex items-center gap-2 rounded-xl border border-border bg-card p-3 text-xs text-muted-foreground">
+            <Loader2 className="size-3.5 animate-spin" />
+            正在加载全局角色库…
+          </div>
+        ) : null}
+
+        {error ? (
+          <div className="space-y-2 rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive">
+            <p className="break-words">角色库加载失败：{error}</p>
+            <Button type="button" variant="outline" size="xs" onClick={onRetry}>
+              <RefreshCw />
+              重试
+            </Button>
+          </div>
+        ) : null}
+
+        {!loading && !error && roles.length === 0 ? (
+          <p className="rounded-xl border border-border bg-card p-3 text-xs text-muted-foreground">
+            角色库为空，点击右上角「新建」创建第一个角色模板。
+          </p>
+        ) : null}
+
+        {roles.map((role) => {
+          const active = activeRole?.id === role.id
+          const isBuiltin = role.source === 'builtin'
+          const summary = role.summary?.trim() || role.purpose
           return (
-            <button
-              key={preset.templateId}
-              type="button"
-              onClick={() => onSelectRoleDetail(preset.templateId)}
-              className={`w-full rounded-xl border p-3 text-left transition-colors ${
+            <div
+              key={role.id}
+              className={`rounded-xl border transition-colors ${
                 active
                   ? 'border-primary/45 bg-primary/10'
                   : 'border-border bg-card hover:bg-secondary/60'
               }`}
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-foreground">
-                  @{preset.defaultName} · {tpl?.name ?? preset.defaultName}
-                </span>
-                <span className="font-mono text-[10px] text-muted-foreground">
-                  {preset.templateId.replace('squad-', '')}.md
-                </span>
-              </div>
-              <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-                {preset.summary}
-              </p>
-            </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedId(role.id)
+                  setConfirmDeleteId(null)
+                }}
+                className="w-full rounded-t-xl p-3 text-left"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="min-w-0 truncate text-xs font-semibold text-foreground">
+                    {role.name}{' '}
+                    <span className="font-mono text-[10px] text-muted-foreground">
+                      @{role.handle}
+                    </span>
+                  </span>
+                  <span
+                    className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-medium ${
+                      isBuiltin
+                        ? 'bg-secondary text-muted-foreground'
+                        : 'bg-primary/15 text-primary'
+                    }`}
+                  >
+                    {isBuiltin ? '内置' : '自定义'}
+                  </span>
+                </div>
+                <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-muted-foreground">
+                  {summary}
+                </p>
+                <div className="mt-1.5 font-mono text-[10px] text-muted-foreground">
+                  默认引擎：{botAgentLabel(role.defaultAgent)}
+                  {role.skills.length > 0 ? ` · 技能 ${role.skills.length}` : ''}
+                </div>
+              </button>
+
+              {active ? (
+                <div className="space-y-2 border-t border-border/70 px-3 py-2">
+                  <div className="space-y-1 text-[11px] leading-relaxed text-muted-foreground">
+                    <p>
+                      <span className="font-medium text-foreground">定位：</span>
+                      {role.purpose}
+                    </p>
+                    {role.does ? (
+                      <p>
+                        <span className="font-medium text-foreground">职责：</span>
+                        {role.does}
+                      </p>
+                    ) : null}
+                    {role.watches ? (
+                      <p>
+                        <span className="font-medium text-foreground">关注：</span>
+                        {role.watches}
+                      </p>
+                    ) : null}
+                    {role.reports ? (
+                      <p>
+                        <span className="font-medium text-foreground">汇报：</span>
+                        {role.reports}
+                      </p>
+                    ) : null}
+                    {role.skills.length > 0 ? (
+                      <div className="flex flex-wrap gap-1 pt-0.5">
+                        {role.skills.map((skill) => (
+                          <span
+                            key={skill}
+                            className="rounded bg-secondary px-1.5 py-0.5 font-mono text-[10px] text-foreground"
+                          >
+                            {skill}
+                          </span>
+                        ))}
+                      </div>
+                    ) : null}
+                  </div>
+
+                  {confirmDeleteId === role.id ? (
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-destructive/40 bg-destructive/10 px-2 py-1.5 text-[11px] text-destructive">
+                      <span>确认删除自定义角色「{role.name}」？</span>
+                      <div className="flex items-center gap-1">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="xs"
+                          disabled={deletingId === role.id}
+                          onClick={() => setConfirmDeleteId(null)}
+                        >
+                          取消
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="destructive"
+                          size="xs"
+                          disabled={deletingId === role.id}
+                          onClick={() => void handleDelete(role)}
+                        >
+                          {deletingId === role.id ? <Loader2 className="animate-spin" /> : null}
+                          删除
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {onUseRole ? (
+                        <Button
+                          type="button"
+                          size="xs"
+                          variant="secondary"
+                          onClick={() => onUseRole(role)}
+                        >
+                          <Plus />
+                          加入方案
+                        </Button>
+                      ) : null}
+                      {isBuiltin ? (
+                        <Button
+                          type="button"
+                          size="xs"
+                          variant="outline"
+                          onClick={() => openEditor('copy', role)}
+                        >
+                          <Copy />
+                          复制为自定义
+                        </Button>
+                      ) : (
+                        <>
+                          <Button
+                            type="button"
+                            size="xs"
+                            variant="outline"
+                            onClick={() => openEditor('edit', role)}
+                          >
+                            <Pencil />
+                            编辑
+                          </Button>
+                          <Button
+                            type="button"
+                            size="xs"
+                            variant="outline"
+                            onClick={() => openEditor('copy', role)}
+                          >
+                            <Copy />
+                            复制
+                          </Button>
+                          <Button
+                            type="button"
+                            size="xs"
+                            variant="ghost-destructive"
+                            disabled={deletingId !== null}
+                            onClick={() => setConfirmDeleteId(role.id)}
+                          >
+                            <Trash2 />
+                            删除
+                          </Button>
+                        </>
+                      )}
+                    </div>
+                  )}
+                </div>
+              ) : null}
+            </div>
           )
         })}
-
-        {activeTemplate ? (
-          <div className="mt-3 space-y-1.5 rounded-xl border border-border bg-secondary/50 p-3 text-[11px]">
-            <div className="font-semibold text-foreground">
-              角色职责摘要 · {activeTemplate.name}
-            </div>
-            <p className="leading-relaxed text-muted-foreground">{activeTemplate.does}</p>
-            <div className="pt-1 font-mono text-[10px] text-primary">
-              默认引擎：{botAgentLabel(defaultAgent)}
-            </div>
-          </div>
-        ) : null}
       </div>
+
+      {editor ? (
+        <SquadRoleEditorDialog
+          key={editor.key}
+          mode={editor.mode}
+          initialRole={editor.role}
+          existingIds={existingIds}
+          onSubmit={handleSave}
+          onClose={() => setEditor(null)}
+        />
+      ) : null}
     </aside>
   )
 }
