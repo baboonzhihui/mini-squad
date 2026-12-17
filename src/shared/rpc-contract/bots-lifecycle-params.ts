@@ -48,6 +48,19 @@ const HandedWorkspaces = lazyZodSchema(() =>
   z.array(HandedWorkspaceSchema).min(1).max(HANDED_WORKSPACES_MAX)
 )
 
+/** One custom SKILL.md seeded into the new bot's own `skills/<name>/` folder. */
+export const BotOwnSkillSeedSchema = z.object({
+  name: z
+    .string()
+    .regex(/^[a-z0-9][a-z0-9-]{0,63}$/, 'Use lowercase letters, digits and dashes')
+    .refine(
+      (name) => !/^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(name),
+      'Reserved skill name'
+    ),
+  content: z.string().min(1).max(20_000)
+})
+export type BotOwnSkillSeed = z.infer<typeof BotOwnSkillSeedSchema>
+
 export const BotCreate = lazyZodSchema(() =>
   z.object({
     name: NewBotNameSchema,
@@ -72,6 +85,10 @@ export const BotCreate = lazyZodSchema(() =>
     skipKickoff: z.literal(true).optional(),
     /** What the new bot is for, from a template or a proposal: seeded into its SOUL.md before its first turn. */
     seed: BotProposalSeedSchema.optional(),
+    /** Custom role skills: SKILL.md files written into the new bot's own skills/ folder. */
+    skills: z.array(BotOwnSkillSeedSchema).max(16).optional(),
+    /** Squad member creation: seed the Squad collaboration rules into its SOUL.md. */
+    squad: z.literal(true).optional(),
     /** The bot-create card the owner accepted: the proposing bot and that card's id. */
     fromOffer: z.object({ botId: z.string().min(1), offerId: z.string().min(1) }).optional(),
     /** A built-in template the owner reviewed: the host applies its own catalog's package, keeping only the

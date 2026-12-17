@@ -7,6 +7,7 @@ import { runtimeBotChats } from '../../../bots/bot-chat-session'
 import { ownerOnly } from './bots-caller-gates'
 import { createBotFromShare } from '../../../bots/sharing/bot-share-create'
 import { botTemplateCreation, createBotFromTemplate } from '../../../bots/bot-template-create'
+import { applyBotOwnSkills } from '../../../bots/bot-own-skill-package'
 import { botShareCreateDeps } from './bots-share-create-deps'
 import { defineMethod, InvalidArgumentError } from '../core'
 
@@ -16,7 +17,7 @@ export const BOT_CREATE_METHOD = defineMethod({
   share: 'not-shared',
   params: BotCreate,
   handler: async (
-    { handOff, takingOver, skipKickoff, fromOffer, fromShare, fromTemplate, ...params },
+    { handOff, takingOver, skipKickoff, fromOffer, fromShare, fromTemplate, skills, ...params },
     context
   ) => {
     const { runtime } = context
@@ -54,7 +55,9 @@ export const BOT_CREATE_METHOD = defineMethod({
     } else if (fromTemplate) {
       bot = await createBotFromTemplate(botShareCreateDeps(runtime), { ...params, fromTemplate })
     } else {
-      bot = await runtime.bots.create(params)
+      const created = await runtime.bots.create(params)
+      const deps = botShareCreateDeps(runtime)
+      bot = skills?.length ? await applyBotOwnSkills(deps, created, skills) : created
     }
     if (bot.projectId) {
       runtime.notifyMcpServersChanged?.()

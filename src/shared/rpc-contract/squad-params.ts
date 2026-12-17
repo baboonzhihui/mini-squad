@@ -1,5 +1,12 @@
 import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
+import { BOT_AGENTS } from '../bot-types'
+import {
+  SquadRoleIdSchema,
+  SquadRoleProfileInputSchema,
+  SquadRoleProfileSchema
+} from '../bots/squad-role-profile'
+import { SquadProposalSchema } from '../bots/squad-proposal'
 
 export const SquadWriteLockStatusParams = lazyZodSchema(() =>
   z.object({
@@ -48,3 +55,52 @@ export const SquadHandoffStatusParams = lazyZodSchema(() =>
     groupId: z.string().trim().min(1)
   })
 )
+
+const emptyParams = () => z.object({}).optional()
+
+export const SquadRolesListParams = lazyZodSchema(emptyParams)
+
+/** Accepts `{ role }` (recommended) or a bare custom role profile; the host stores it as custom. */
+export const SquadRolesSaveParams = lazyZodSchema(() =>
+  z.union([
+    z.object({ role: SquadRoleProfileInputSchema }),
+    SquadRoleProfileInputSchema.transform((role) => ({ role }))
+  ])
+)
+
+export const SquadRolesDeleteParams = lazyZodSchema(() =>
+  z.object({
+    id: SquadRoleIdSchema
+  })
+)
+
+export const SquadProposalApplyParams = lazyZodSchema(() =>
+  z.object({
+    proposal: SquadProposalSchema
+  })
+)
+
+export const SquadManagerStatusParams = lazyZodSchema(emptyParams)
+export const SquadManagerHistoryParams = lazyZodSchema(emptyParams)
+
+export const SquadManagerResetParams = lazyZodSchema(() =>
+  z
+    .object({
+      agent: z.enum(BOT_AGENTS).optional()
+    })
+    .optional()
+)
+
+export const SquadManagerSendParams = lazyZodSchema(() =>
+  z.object({
+    text: z.string().trim().min(1).max(8000),
+    agent: z.enum(BOT_AGENTS).optional()
+  })
+)
+
+export type SquadRolesSaveParams = z.infer<typeof SquadRolesSaveParams>
+export type SquadProposalApplyParams = z.infer<typeof SquadProposalApplyParams>
+export type SquadManagerSendParams = z.infer<typeof SquadManagerSendParams>
+export type SquadManagerResetParams = z.infer<typeof SquadManagerResetParams>
+
+export { SquadRoleProfileSchema, SquadRoleProfileInputSchema, SquadRoleIdSchema }

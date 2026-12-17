@@ -1,0 +1,133 @@
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterEach, describe, expect, it } from 'vitest'
+import { SQUAD_BUILTIN_ROLE_PROFILES } from '../../shared/bots/squad-role-profile'
+import {
+  parseSquadRoleMarkdown,
+  serializeSquadRoleMarkdown,
+  squadRoleFilePath,
+  SquadRoleLibrary
+} from './squad-role-library'
+
+const roots: string[] = []
+
+function tempRoot(): string {
+  const root = mkdtempSync(join(tmpdir(), 'squad-roles-'))
+  roots.push(root)
+  return root
+}
+
+afterEach(() => {
+  for (const root of roots.splice(0)) {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+const customRole = {
+  id: 'data-engineer',
+  source: 'custom' as const,
+  name: '数据工程师',
+  handle: '数据',
+  purpose: '负责数据管道、指标口径与数据质量',
+  watches: '数据同步任务与指标异动',
+  does: '设计并维护数据同步与校验任务',
+  reports: '在项目群汇报数据质量与阻塞项',
+  skills: ['data-quality', 'status-brief'],
+  defaultAgent: 'codex' as const,
+  mascot: 'M1' as const,
+  summary: '数据管道与指标口径负责人',
+  body: '# 职责补充\n\n- 维护指标字典\n- 检查每日数据质量'
+}
+
+describe('SquadRoleLibrary', () => {
+  it('lists builtin + custom roles and persists custom roles across restart', async () => {
+    const root = tempRoot()
+    const library = new SquadRoleLibrary(root)
+    expect((await library.list()).map((role) => role.id)).toEqual(
+      SQUAD_BUILTIN_ROLE_PROFILES.map((role) => role.id)
+    )
+
+    const saved = await library.save(customRole)
+    expect(saved).toEqual(customRole)
+    const files = readdirSync(root)
+    expect(files).toEqual(['data-engineer.md'])
+    const markdown = readFileSync(join(root, 'data-engineer.md'), 'utf8')
+    expect(markdown.startsWith('---\n')).toBe(true)
+    expect(markdown).toContain('name: 数据工程师')
+
+    const restarted = new SquadRoleLibrary(root)
+    const listed = await restarted.list()
+    expect(listed.map((role) => role.id)).toEqual([
+      ...SQUAD_BUILTIN_ROLE_PROFILES.map((role) => role.id),
+      'data-engineer'
+    ])
+    expect(listed.at(-1)).toEqual(customRole)
+    expect(await restarted.get('data-engineer')).toEqual(customRole)
+    expect(await restarted.get('squad-pm')).toMatchObject({ source: 'builtin', name: '产品经理' })
+
+    await restarted.save({ ...customRole, name: '数据平台工程师', purpose: '更新后的职责' })
+    expect(await new SquadRoleLibrary(root).get('data-engineer')).toMatchObject({
+      name: '数据平台工程师',
+      purpose: '更新后的职责'
+    })
+
+    await restarted.delete('data-engineer')
+    expect(await new SquadRoleLibrary(root).list()).toHaveLength(SQUAD_BUILTIN_ROLE_PROFILES.length)
+  })
+
+  it('keeps builtin roles read-only and rejects deleting them', async () => {
+    const library = new SquadRoleLibrary(tempRoot())
+    await expect(library.save({ ...customRole, id: 'squad-pm' })).rejects.toThrow('内置角色只读')
+    await expect(library.delete('squad-pm')).rejects.toThrow('内置角色只读')
+    expect(await library.get('squad-pm')).toMatchObject({ source: 'builtin' })
+  })
+
+  it('rejects illegal ids and path traversal without touching the filesystem', async () => {
+    const root = tempRoot()
+    const library = new SquadRoleLibrary(root)
+    for (const id of ['../evil', '..\\evil', 'EVIL', 'a', 'role/name', 'con']) {
+      expect(squadRoleFilePath(root, id)).toBeNull()
+      await expect(library.save({ ...customRole, id })).rejects.toThrow('角色定义无效')
+      await expect(library.delete(id)).rejects.toThrow('非法角色 id')
+    }
+    expect(readdirSync(root)).toEqual([])
+  })
+
+  it('escapes YAML values and rejects frontmatter injection through profile fields', async () => {
+    const root = tempRoot()
+    const library = new SquadRoleLibrary(root)
+    const tricky = {
+      ...customRole,
+      name: '数据: "工程师" #1',
+      summary: '包含 --- 与冒号: 的摘要'
+    }
+    const saved = await library.save(tricky)
+    const restarted = new SquadRoleLibrary(root)
+    expect(await restarted.get(saved.id)).toEqual(tricky)
+
+    await expect(
+      library.save({ ...customRole, summary: '合法\n---\nid: injected' })
+    ).rejects.toThrow('角色定义无效')
+    expect(
+      parseSquadRoleMarkdown(serializeSquadRoleMarkdown({ ...customRole, name: 'a\n---\nid: x' }))
+    ).toBeNull()
+  })
+
+  it('skips malformed custom role files instead of failing the whole list', async () => {
+    const root = tempRoot()
+    const library = new SquadRoleLibrary(root)
+    await library.save(customRole)
+    writeFileSync(join(root, 'broken-role.md'), '---\nid: broken-role\nname: [oops\n---\n', 'utf8')
+    writeFileSync(
+      join(root, 'wrong-file.md'),
+      serializeSquadRoleMarkdown({ ...customRole, id: 'other-role' }),
+      'utf8'
+    )
+    const listed = await library.list()
+    expect(listed.map((role) => role.id)).toEqual([
+      ...SQUAD_BUILTIN_ROLE_PROFILES.map((role) => role.id),
+      'data-engineer'
+    ])
+  })
+})
