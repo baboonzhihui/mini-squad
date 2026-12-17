@@ -9,6 +9,7 @@ import { botAgentLabel } from './bot-presentation'
 import type { SquadProposalMember } from './squad-manager-contract'
 import {
   parseSquadSkillsText,
+  squadBotMatchesReuseRule,
   SQUAD_DOES_MAX_LENGTH,
   SQUAD_HANDLE_MAX_LENGTH,
   SQUAD_PURPOSE_MAX_LENGTH,
@@ -48,9 +49,17 @@ export function SquadProposalMemberRow({
   const localBots = existingBots.filter((bot) => bot.hostId === LOCAL_EXECUTION_HOST_ID)
   const reuseBotId = member.staffing.mode === 'reuse' ? member.staffing.botId : null
   const reuseBot = reuseBotId ? (localBots.find((bot) => bot.id === reuseBotId) ?? null) : null
+  const reusableBots = localBots.filter((bot) => squadBotMatchesReuseRule(member, bot))
   const reuseValue = reuseBotId !== null ? `reuse:${reuseBotId}` : 'new'
-  const reuseInvalid =
-    reuseBotId !== null && (reuseBotId === '' || !localBots.some((bot) => bot.id === reuseBotId))
+  const reuseInvalid = reuseBotId !== null && !reusableBots.some((bot) => bot.id === reuseBotId)
+  const reuseStatusText =
+    reuseBotId === null
+      ? '新建 Bot'
+      : reuseInvalid
+        ? reuseBot
+          ? `复用对象：@${reuseBot.name}（与角色模板或成员名称不匹配，请重选）`
+          : `复用对象：@${reuseBotId || '未知'}（不存在）`
+        : `复用对象：@${reuseBot?.name ?? reuseBotId}`
 
   const errorLines = [
     memberError?.name,
@@ -155,9 +164,9 @@ export function SquadProposalMemberRow({
             className="h-8 min-w-0 rounded-lg border border-border bg-background px-2 text-[11px] text-foreground outline-none"
           >
             <option value="new">新建 Bot</option>
-            {localBots.length > 0 ? (
-              <optgroup label="复用已有 Bot">
-                {localBots.map((bot) => (
+            {reusableBots.length > 0 ? (
+              <optgroup label="复用已有 Bot（模板/名称匹配）">
+                {reusableBots.map((bot) => (
                   <option key={bot.id} value={`reuse:${bot.id}`}>
                     复用 @{bot.name} · {botAgentLabel(bot.agent)}
                   </option>
@@ -166,7 +175,7 @@ export function SquadProposalMemberRow({
             ) : null}
             {reuseInvalid && member.staffing.mode === 'reuse' ? (
               <option value={`reuse:${member.staffing.botId}`}>
-                复用 @{member.staffing.botId || '未知 Bot'}（不存在，请重选）
+                复用 @{member.staffing.botId || '未知 Bot'}（不匹配或不存在，请重选）
               </option>
             ) : null}
           </select>
@@ -195,11 +204,7 @@ export function SquadProposalMemberRow({
         >
           {roleBadge}
         </span>
-        <span className="text-[11px] text-muted-foreground">
-          {member.staffing.mode === 'reuse'
-            ? `复用对象：@${reuseBot?.name ?? member.staffing.botId ?? '未知'}${reuseBot ? '' : '（不存在）'}`
-            : '新建 Bot'}
-        </span>
+        <span className="text-[11px] text-muted-foreground">{reuseStatusText}</span>
         {canSaveAsTemplate ? (
           <>
             <Button
