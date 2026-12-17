@@ -7,6 +7,7 @@ import type { AgentSessionSubscribeEvent } from '../../shared/agent-session/agen
 import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-host'
 import type { Delivered } from '../bots/bot-chat-delivery'
 import { watchBotTurnEnds, type BotTurnEnd } from '../bots/bot-run-turn-watch'
+import { publicSquadErrorText } from './squad-public-error'
 
 export const SQUAD_MANAGER_SEND_TIMEOUT_MS = 10 * 60 * 1000
 const SNAPSHOT_WAIT_MS = 1_500
@@ -199,7 +200,7 @@ export async function runSquadManagerTurn(
         frame: {
           type: 'error',
           code: 'send_failed',
-          message: `发送给管理员 AI 失败：${error instanceof Error ? error.message : String(error)}`
+          message: `发送给管理员 AI 失败：${publicSquadErrorText(error)}`
         }
       }
     }
@@ -246,10 +247,13 @@ export async function runSquadManagerTurn(
       }
     }
     if (outcome.kind === 'watch-error') {
-      const reason = outcome.error instanceof Error ? outcome.error.message : String(outcome.error)
       return {
         ok: false,
-        frame: { type: 'error', code: 'turn_failed', message: `等待 AI 回复失败：${reason}` }
+        frame: {
+          type: 'error',
+          code: 'turn_failed',
+          message: `等待 AI 回复失败：${publicSquadErrorText(outcome.error)}`
+        }
       }
     }
     const end = outcome.end
@@ -269,7 +273,7 @@ export async function runSquadManagerTurn(
         frame: {
           type: 'error',
           code: 'turn_failed',
-          message: end.error || end.message || 'AI 回复失败，请重试。'
+          message: publicSquadErrorText(end.error || end.message, 'AI 回复失败，请重试。')
         }
       }
     }

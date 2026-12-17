@@ -42,13 +42,17 @@ const OptionalLine = (max: number) =>
     .optional()
 
 export const SquadProposalStaffingSchema = z.discriminatedUnion('mode', [
-  z.object({
-    mode: z.literal('reuse'),
-    botId: z.string().trim().min(1).max(128)
-  }),
-  z.object({
-    mode: z.literal('new')
-  })
+  z
+    .object({
+      mode: z.literal('reuse'),
+      botId: z.string().trim().min(1).max(128)
+    })
+    .strict(),
+  z
+    .object({
+      mode: z.literal('new')
+    })
+    .strict()
 ])
 
 export const SquadProposalMemberSchema = z
@@ -70,6 +74,7 @@ export const SquadProposalMemberSchema = z
     customRole: SquadRoleProfileSchema.optional(),
     saveRoleToLibrary: z.boolean().optional()
   })
+  .strict()
   .superRefine((member, ctx) => {
     if (!member.customRole) {
       return
@@ -103,6 +108,7 @@ export const SquadProposalSchema = z
       .min(SQUAD_PROPOSAL_MIN_MEMBERS)
       .max(SQUAD_PROPOSAL_MAX_MEMBERS)
   })
+  .strict()
   .superRefine((proposal, ctx) => {
     const keys = new Set<string>()
     const handles = new Set<string>()

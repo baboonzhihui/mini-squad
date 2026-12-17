@@ -25,7 +25,7 @@ import {
   resetSquadManagerConversation,
   sendSquadManagerMessage
 } from '../../../squad/squad-manager-runtime'
-import { ownerOnly } from './bots-caller-gates'
+import { defineMethod, defineStreamingMethod, InvalidArgumentError, type RpcContext } from '../core'
 import {
   getGroupHandoffCircuitBreakerStatus,
   resetGroupHandoffCircuitBreaker
@@ -35,9 +35,18 @@ import {
   sharedTempWorktreeManager,
   type TempWorktreeHandle
 } from '../../../squad/temp-worktree-manager'
-import { defineMethod, defineStreamingMethod } from '../core'
-
 const activeTempWorktrees = new Map<string, TempWorktreeHandle>()
+
+/** Only the owner's desktop or a human paired device; agents, CLI and mobile/teammate views are refused. */
+function assertSquadOwner(context: Pick<RpcContext, 'caller' | 'callerScope'>): void {
+  const caller = context.caller
+  const humanOwner =
+    caller?.kind === 'desktop' || (caller?.kind === 'paired-device' && caller.agent !== true)
+  const scope = context.callerScope?.kind
+  if (!humanOwner || scope === 'bot-share' || scope === 'mobile') {
+    throw new InvalidArgumentError('Only the owner can use squad manager and role library RPCs.')
+  }
+}
 
 export const SQUAD_METHODS = [
   defineMethod({
@@ -137,7 +146,7 @@ export const SQUAD_METHODS = [
     share: 'not-shared',
     params: SquadRolesListParams,
     handler: async (_params, context) => {
-      ownerOnly(context, 'Only the owner can read the squad role library.')
+      assertSquadOwner(context)
       return { roles: await defaultSquadRoleLibrary().list() }
     }
   }),
@@ -147,7 +156,7 @@ export const SQUAD_METHODS = [
     share: 'not-shared',
     params: SquadRolesSaveParams,
     handler: async (params, context) => {
-      ownerOnly(context, 'Only the owner can edit the squad role library.')
+      assertSquadOwner(context)
       const role = await defaultSquadRoleLibrary().save(params.role)
       return { role }
     }
@@ -158,7 +167,7 @@ export const SQUAD_METHODS = [
     share: 'not-shared',
     params: SquadRolesDeleteParams,
     handler: async (params, context) => {
-      ownerOnly(context, 'Only the owner can edit the squad role library.')
+      assertSquadOwner(context)
       return defaultSquadRoleLibrary().delete(params.id)
     }
   }),
@@ -168,7 +177,7 @@ export const SQUAD_METHODS = [
     share: 'not-shared',
     params: SquadProposalApplyParams,
     handler: async (params, context) => {
-      ownerOnly(context, 'Only the owner can apply a squad proposal.')
+      assertSquadOwner(context)
       return applySquadProposal(context.runtime, params.proposal)
     }
   }),
@@ -178,7 +187,7 @@ export const SQUAD_METHODS = [
     share: 'not-shared',
     params: SquadManagerStatusParams,
     handler: async (_params, context) => {
-      ownerOnly(context, 'Only the owner can use the squad manager.')
+      assertSquadOwner(context)
       return readSquadManagerStatus(context.runtime)
     }
   }),
@@ -188,7 +197,7 @@ export const SQUAD_METHODS = [
     share: 'not-shared',
     params: SquadManagerHistoryParams,
     handler: async (_params, context) => {
-      ownerOnly(context, 'Only the owner can read the squad manager conversation.')
+      assertSquadOwner(context)
       return readSquadManagerHistory(context.runtime)
     }
   }),
@@ -198,7 +207,7 @@ export const SQUAD_METHODS = [
     share: 'not-shared',
     params: SquadManagerResetParams,
     handler: async (params, context) => {
-      ownerOnly(context, 'Only the owner can start a new squad manager conversation.')
+      assertSquadOwner(context)
       return resetSquadManagerConversation(context.runtime, params)
     }
   }),
@@ -208,7 +217,7 @@ export const SQUAD_METHODS = [
     share: 'not-shared',
     params: SquadManagerSendParams,
     handler: async (params, context, emitFrame) => {
-      ownerOnly(context, 'Only the owner can talk to the squad manager.')
+      assertSquadOwner(context)
       await sendSquadManagerMessage(
         context.runtime,
         params,
