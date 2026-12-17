@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -360,6 +360,41 @@ describe('applySquadProposal', () => {
     expect(await library.get('data-engineer')).toMatchObject({
       purpose: '角色库中已有的人工维护角色'
     })
+  })
+
+  it('keeps built-in template skills and writes non-template extra skills for a template member', async () => {
+    const { runtime, bots, library, proposals } = makeRuntime()
+    const options = { roleLibrary: library, proposalStore: proposals }
+    const proposal = proposalFixture()
+    proposal.proposalId = 'builtin_extra_skill_1'
+    proposal.members[0] = {
+      key: 'backend',
+      roleId: 'squad-backend',
+      name: '后端',
+      handle: '后端',
+      purpose: '实现接口与数据一致性',
+      skills: ['pr-review-checklist', 'extra-skill'],
+      agent: 'codex',
+      selected: true,
+      staffing: { mode: 'new' }
+    }
+    proposal.members[1] = { ...proposal.members[1]!, staffing: { mode: 'new' } }
+
+    const result = await applySquadProposal(runtime, proposal, options)
+    expect(result.created).toBe(2)
+    const backend = bots.list().find((bot) => bot.id === result.botIds[0])
+    expect(backend).toBeDefined()
+    const home = botHomeFolder(backend!, botsRootFolder())
+    expect(existsSync(join(home, 'skills', 'pr-review-checklist', 'SKILL.md'))).toBe(true)
+    expect(existsSync(join(home, 'skills', 'extra-skill', 'SKILL.md'))).toBe(true)
+    const extra = readFileSync(join(home, 'skills', 'extra-skill', 'SKILL.md'), 'utf8')
+    expect(extra).toContain('name: extra-skill')
+    expect(extra).toContain('专注接口设计、核心业务逻辑、数据一致性与并发安全')
+    const templateSkill = readFileSync(
+      join(home, 'skills', 'pr-review-checklist', 'SKILL.md'),
+      'utf8'
+    )
+    expect(templateSkill).toContain('name: pr-review-checklist')
   })
 
   it('treats Object.prototype names as ordinary generated skills', () => {
