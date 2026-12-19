@@ -18,13 +18,23 @@ import { setDesktopReportUpdateStatus } from '../orca-profiles/cloud-auth/deskto
 import { registerUpdaterService } from './updater-service-slot'
 
 const updater = new UpdaterSetup()
+const isAutoUpdateSupported = (): boolean => process.platform === 'win32'
 setDesktopReportUpdateStatus(() => updater.getUpdateStatus())
 registerUpdaterService({
   getUpdateStatus: () => updater.getUpdateStatus(),
-  isQuittingForUpdate: () => updater.isQuittingForUpdate(),
-  isNativeUpdateInstallUnderWay: () => updater.isNativeUpdateInstallUnderWay(),
-  applyTeamPolicyBeforeQuit: () => updater.applyTeamPolicyBeforeQuit(),
-  applyAutomaticUpdatesSetting: () => updater.applyAutomaticUpdatesSetting()
+  isQuittingForUpdate: () => (isAutoUpdateSupported() ? updater.isQuittingForUpdate() : false),
+  isNativeUpdateInstallUnderWay: () =>
+    isAutoUpdateSupported() ? updater.isNativeUpdateInstallUnderWay() : false,
+  applyTeamPolicyBeforeQuit: () => {
+    if (isAutoUpdateSupported()) {
+      updater.applyTeamPolicyBeforeQuit()
+    }
+  },
+  applyAutomaticUpdatesSetting: () => {
+    if (isAutoUpdateSupported()) {
+      updater.applyAutomaticUpdatesSetting()
+    }
+  }
 })
 
 export function resolveUpdateInstallMode(isServeMode: boolean): UpdateInstallMode {
@@ -62,39 +72,51 @@ export function installRemoteServerUpdate(
 }
 
 export function checkForUpdates(): void {
-  // Disabled in Squad (DR-10): never poll upstream Orca releases.
+  if (isAutoUpdateSupported()) {
+    updater.checkForUpdates()
+  }
 }
 
-export function checkForUpdatesFromMenu(_options?: UpdateCheckOptions): void {
-  // Disabled in Squad (DR-10).
+export function checkForUpdatesFromMenu(options?: UpdateCheckOptions): void {
+  if (isAutoUpdateSupported()) {
+    updater.checkForUpdatesFromMenu(options)
+  }
 }
 
 export function applyAutomaticUpdatesSetting(): void {
-  // Disabled in Squad (DR-10).
+  if (isAutoUpdateSupported()) {
+    updater.applyAutomaticUpdatesSetting()
+  }
 }
 
 export function downloadUpdate(): void {
-  // Disabled in Squad (DR-10).
+  if (isAutoUpdateSupported()) {
+    updater.downloadUpdate()
+  }
 }
 
 export function quitAndInstall(): void {
-  // Disabled in Squad (DR-10).
+  if (isAutoUpdateSupported()) {
+    updater.quitAndInstall('manual')
+  }
 }
 
 export function snoozeRequiredUpdate(): Promise<void> {
-  return Promise.resolve()
+  return isAutoUpdateSupported() ? updater.snoozeRequiredUpdate() : Promise.resolve()
 }
 
 export function isQuittingForUpdate(): boolean {
-  return false
+  return isAutoUpdateSupported() ? updater.isQuittingForUpdate() : false
 }
 
 export function isNativeUpdateInstallUnderWay(): boolean {
-  return false
+  return isAutoUpdateSupported() ? updater.isNativeUpdateInstallUnderWay() : false
 }
 
 export function applyTeamPolicyBeforeQuit(): void {
-  // Disabled in Squad (DR-10).
+  if (isAutoUpdateSupported()) {
+    updater.applyTeamPolicyBeforeQuit()
+  }
 }
 
 export async function getLinuxPackageInstallInstructions(): Promise<LinuxPackageInstallInstructions> {
@@ -106,10 +128,10 @@ export async function showLinuxPackage(): Promise<void> {
 }
 
 export async function listAvailableReleaseBuilds(
-  _channel: ReleaseChannel,
-  _options?: ReleaseBuildListOptions
+  channel: ReleaseChannel,
+  options?: ReleaseBuildListOptions
 ): Promise<ReleaseBuild[]> {
-  return []
+  return isAutoUpdateSupported() ? updater.listAvailableReleaseBuilds(channel, options) : []
 }
 
 export function dismissNudge(): void {
@@ -121,8 +143,10 @@ export function dismissAvailableUpdate(): void {
 }
 
 export function setupAutoUpdater(
-  _mainWindow: BrowserWindow | null,
-  _opts?: UpdaterSetupOptions
+  mainWindow: BrowserWindow | null,
+  opts?: UpdaterSetupOptions
 ): void {
-  // Disabled in Squad (DR-10): no upstream auto-updater initialization.
+  if (isAutoUpdateSupported()) {
+    updater.setupAutoUpdater(mainWindow, opts)
+  }
 }

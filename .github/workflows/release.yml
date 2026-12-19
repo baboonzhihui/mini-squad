@@ -19,10 +19,10 @@ on:
         description: How to handle GitHub Release output
         required: true
         type: choice
-        default: draft
+        default: release
         options:
-          - draft
           - release
+          - draft
           - artifact-only
       tag_override:
         description: Release tag override when dispatching from a branch (e.g. v0.1.0)

@@ -1,11 +1,11 @@
 import { app } from 'electron'
 import type { BrowserWindow } from 'electron'
 import type { ReleaseBuild, ReleaseChannel } from '../../../shared/updater/release-channel'
+import { MAIN_RELEASE_REPO } from '../../../shared/updater/release-channel'
 import type { AutomaticUpdateMode } from '../../../shared/updater/automatic-update-mode'
 import type { ReleaseBuildListOptions } from '../releases/updater-release-build-cache'
 import {
   managesUpdates,
-  requiredMinimumVersion,
   sameTeamUpdatePolicy,
   type TeamUpdatePolicy
 } from '../releases/updater-release-policy'
@@ -227,7 +227,9 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
     // Security: never re-add a verifyUpdateCodeSignature override — a no-op disables electron-updater's built-in Authenticode check and accepts any installer.
     if (this.activeUpdateSource === 'release') {
       autoUpdater.setFeedURL(
-        getGenericUpdateFeedOptions('https://github.com/stablyai/orca/releases/latest/download')
+        getGenericUpdateFeedOptions(
+          `https://github.com/${MAIN_RELEASE_REPO}/releases/latest/download`
+        )
       )
     }
     if (this.autoUpdaterInitialized) {
@@ -320,9 +322,7 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
 
     this.startAutomaticUpdateMonitors({
       lastUpdateCheckAt: opts?.getLastUpdateCheckAt?.() ?? null,
-      forceImmediate: Boolean(
-        previousPolicy?.forceUpdates || requiredMinimumVersion(previousPolicy, app.getVersion())
-      )
+      forceImmediate: true
     })
   }
 }

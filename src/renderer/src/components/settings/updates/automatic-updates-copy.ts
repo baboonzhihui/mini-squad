@@ -7,7 +7,7 @@ export function getAutomaticUpdatesSettingCopy(t: Translate = translate) {
     title: t('settings.automaticUpdates.title', 'Update behavior'),
     description: t(
       'settings.automaticUpdates.description',
-      'Choose whether Orca stays off, checks in the background, or installs eligible updates automatically.'
+      'Choose whether Squad stays off, checks in the background, or downloads updates automatically.'
     )
   }
 }
@@ -22,7 +22,7 @@ export function getAutomaticUpdateModeLabel(
     case 'notify':
       return t('settings.automaticUpdates.modeNotify', 'Check')
     case 'auto':
-      return t('settings.automaticUpdates.modeAuto', 'Install')
+      return t('settings.automaticUpdates.modeAuto', 'Auto')
   }
 }
 
@@ -44,7 +44,7 @@ export function getAutomaticUpdateModeDescription(
     case 'auto':
       return t(
         'settings.automaticUpdates.modeAutoDescription',
-        'Downloads eligible updates and restarts to install them automatically.'
+        'Downloads updates automatically and asks you to restart; closing Squad normally also installs them.'
       )
   }
 }

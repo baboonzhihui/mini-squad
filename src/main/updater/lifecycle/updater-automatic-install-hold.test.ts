@@ -3,21 +3,19 @@ import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 import type * as PrereleaseFeed from '../releases/updater-prerelease-feed'
 import { UpdaterSetup } from './updater-setup'
 
-const { autoUpdater, nativeUpdater, hasAutomaticInstallBlockingWork } = await vi.hoisted(
-  async () => {
-    const { EventEmitter } = await import('node:events')
-    return {
-      autoUpdater: Object.assign(new EventEmitter(), {
-        setFeedURL: vi.fn(),
-        checkForUpdates: vi.fn<() => Promise<unknown>>(),
-        downloadUpdate: vi.fn(async () => []),
-        quitAndInstall: vi.fn()
-      }),
-      nativeUpdater: new EventEmitter(),
-      hasAutomaticInstallBlockingWork: vi.fn<() => boolean>()
-    }
+const { autoUpdater, nativeUpdater } = await vi.hoisted(async () => {
+  const { EventEmitter } = await import('node:events')
+  return {
+    autoUpdater: Object.assign(new EventEmitter(), {
+      setFeedURL: vi.fn(),
+      checkForUpdates: vi.fn<() => Promise<unknown>>(),
+      downloadUpdate: vi.fn(async () => []),
+      quitAndInstall: vi.fn(),
+      autoInstallOnAppQuit: false
+    }),
+    nativeUpdater: new EventEmitter()
   }
-)
+})
 
 vi.mock('electron', () => ({
   app: Object.assign(new EventEmitter(), { isPackaged: true, getVersion: () => '1.0.0' }),
@@ -36,7 +34,6 @@ vi.mock('../releases/updater-prerelease-feed', async (original) => ({
   ...(await original<typeof PrereleaseFeed>()),
   fetchNewerReleaseTagsWithReadiness: async () => ({ state: 'ready', tags: ['v1.1.0'] })
 }))
-vi.mock('./automatic-install-blocking-work', () => ({ hasAutomaticInstallBlockingWork }))
 vi.mock('../releases/updater-changelog', () => ({ fetchChangelog: async () => null }))
 vi.mock('../../window/renderer-relays/native-unload-coordinator', () => ({
   prepareRendererForUpdate: async () => () => {}
@@ -50,7 +47,7 @@ vi.mock('../../cli/appimage/appimage-copy-pre-extraction', () => ({
   preExtractDownloadedAppImageUpdate: async () => false
 }))
 
-describe('automatic install held for live sessions', () => {
+describe('automatic download', () => {
   beforeEach(() => {
     vi.useFakeTimers()
     // The reported platform; macOS adds a Squirrel staging step this harness does not emulate.
@@ -58,7 +55,7 @@ describe('automatic install held for live sessions', () => {
     autoUpdater.removeAllListeners()
     nativeUpdater.removeAllListeners()
     autoUpdater.quitAndInstall.mockClear()
-    hasAutomaticInstallBlockingWork.mockReset().mockReturnValue(true)
+    autoUpdater.downloadUpdate.mockClear()
     autoUpdater.checkForUpdates.mockImplementation(async () => {
       autoUpdater.emit('checking-for-update')
       autoUpdater.emit('update-available', { version: '1.1.0' })
@@ -70,7 +67,7 @@ describe('automatic install held for live sessions', () => {
     vi.useRealTimers()
   })
 
-  it('keeps a held update ready, then installs it on a later check once sessions end', async () => {
+  it('downloads automatically and waits for an explicit restart', async () => {
     const updater = new UpdaterSetup()
     updater.setupAutoUpdater(null, {
       getAutomaticUpdateMode: () => 'auto',
@@ -78,18 +75,16 @@ describe('automatic install held for live sessions', () => {
     })
 
     await downloadAutomatically(updater)
+    expect(autoUpdater.downloadUpdate).toHaveBeenCalledTimes(1)
     expect(autoUpdater.quitAndInstall).not.toHaveBeenCalled()
-    const held = updater.getUpdateStatus()
-    expect(held).toMatchObject({
+    const status = updater.getUpdateStatus()
+    expect(status).toMatchObject({
       state: 'downloaded',
       version: '1.1.0',
-      automaticInstallHeld: true
+      automaticDownload: true
     })
-    expect(held).not.toHaveProperty('installing')
-
-    hasAutomaticInstallBlockingWork.mockReturnValue(false)
-    await downloadAutomatically(updater)
-    expect(autoUpdater.quitAndInstall).toHaveBeenCalledTimes(1)
+    expect(status).not.toHaveProperty('installing')
+    expect(autoUpdater.autoInstallOnAppQuit).toBe(true)
   })
 })
 

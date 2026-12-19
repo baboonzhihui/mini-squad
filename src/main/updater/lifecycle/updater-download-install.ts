@@ -152,11 +152,9 @@ export abstract class UpdaterDownloadInstall extends UpdaterRequiredRestart {
     if (this.pendingQuitAndInstallTimer || this.quitAndInstallInProgress) {
       return
     }
-    const automatic = this.isAutomaticDownloadAndInstallEnabled()
-    this.sendStatus(automatic ? { ...status, installing: true } : status, { force: true })
-    if (automatic) {
-      this.quitAndInstall('automatic')
-    }
+    // Keep auto-downloaded updates ready: prompt for restart or install on the next normal quit.
+    this.applyTeamPolicyBeforeQuit()
+    this.sendStatus(status, { force: true })
   }
 
   protected downloadAvailableUpdateAutomatically(): void {
