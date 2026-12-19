@@ -146,6 +146,7 @@ export type ProjectBotGroupRow = {
   group: BotGroup
   home: FolderWorkspace
   members: readonly Bot[]
+  groupDepth?: number
 }
 
 export type Row =

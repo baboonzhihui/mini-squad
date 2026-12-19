@@ -1,6 +1,8 @@
 // System-level Squad manager session: status, persistent transcript, reset and send orchestration.
 import { randomUUID } from 'node:crypto'
 import type { BotAgent } from '../../shared/bot-types'
+import type { BotLaunch } from '../../shared/bots/bot-launch'
+import { sameBotAgentSetup } from '../../shared/bots/bot-agent-setup'
 import type {
   SquadManagerHistory,
   SquadManagerHistoryMessage,
@@ -10,6 +12,7 @@ import type {
 import { parseSquadProposal } from '../../shared/bots/squad-proposal'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { runtimeBotChats } from '../bots/bot-chat-session'
+import { syncBotLaunchOptions } from '../bots/bot-launch-sync'
 import { requireStructuredHost } from '../bots/bot-structured-host'
 import { defaultSquadRoleLibrary, type SquadRoleLibrary } from './squad-role-library'
 import {
@@ -78,10 +81,12 @@ export async function readSquadManagerStatus(
     reason,
     message: available ? null : squadManagerUnavailableMessage(reason, botsEnabled),
     engine: engine ?? null,
+    ...(existing?.agent === engine && existing.launch ? { launch: existing.launch } : {}),
     agents: engines.agents,
     defaultAgent: engines.defaultAgent,
     unavailable: engines.unavailable,
-    sessionId: existing?.chatSessionId ?? null
+    sessionId: existing?.chatSessionId ?? null,
+    folderWorkspaceId: existing?.folderWorkspaceId ?? null
   }
 }
 
@@ -94,6 +99,7 @@ export async function readSquadManagerHistory(
   return {
     sessionId: existing?.chatSessionId ?? null,
     agent: existing?.agent ?? null,
+    ...(existing?.launch ? { launch: existing.launch } : {}),
     messages: await history.load()
   }
 }
@@ -102,7 +108,12 @@ export async function resetSquadManagerConversation(
   runtime: OrcaRuntimeService,
   params: SquadManagerResetParams = {},
   options: SquadManagerOptions = {}
-): Promise<{ sessionId: string; agent: BotAgent; status: SquadManagerStatus }> {
+): Promise<{
+  sessionId: string
+  agent: BotAgent
+  launch?: BotLaunch
+  status: SquadManagerStatus
+}> {
   return serializeForRuntime(runtime, async () => {
     if (!runtime.bots.enabled()) {
       throw new Error(squadManagerUnavailableMessage('bots_disabled', false))
@@ -125,7 +136,7 @@ export async function resetSquadManagerConversation(
     }
     let bot
     try {
-      bot = await ensureSquadManagerBot(runtime, agent, existing)
+      bot = await ensureSquadManagerBot(runtime, agent, existing, params?.launch)
     } catch (error) {
       throw new Error(`初始化管理员会话失败：${publicSquadErrorText(error)}`)
     }
@@ -143,7 +154,12 @@ export async function resetSquadManagerConversation(
     } catch (error) {
       throw new Error(`开启管理员新会话失败：${publicSquadErrorText(error)}`)
     }
-    return { sessionId, agent: bot.agent, status: await readSquadManagerStatus(runtime) }
+    return {
+      sessionId,
+      agent: bot.agent,
+      ...(bot.launch ? { launch: bot.launch } : {}),
+      status: await readSquadManagerStatus(runtime)
+    }
   })
 }
 
@@ -193,9 +209,12 @@ export async function sendSquadManagerMessage(
       return
     }
     const engineChanged = Boolean(existing && existing.agent !== agent)
+    const priorSetup = existing
+      ? { agent: existing.agent, ...(existing.launch ? { launch: existing.launch } : {}) }
+      : null
     let bot
     try {
-      bot = await ensureSquadManagerBot(runtime, agent, existing)
+      bot = await ensureSquadManagerBot(runtime, agent, existing, params.launch)
     } catch (error) {
       emit({
         type: 'error',
@@ -203,6 +222,16 @@ export async function sendSquadManagerMessage(
         message: `初始化管理员会话失败：${publicSquadErrorText(error)}`
       })
       return
+    }
+    if (
+      priorSetup &&
+      !engineChanged &&
+      !sameBotAgentSetup(priorSetup, {
+        agent: bot.agent,
+        ...(bot.launch ? { launch: bot.launch } : {})
+      })
+    ) {
+      await syncBotLaunchOptions(runtime, bot.id, bot.agent, priorSetup)
     }
     const history = options.historyStore ?? defaultSquadManagerHistoryStore()
     if (engineChanged) {

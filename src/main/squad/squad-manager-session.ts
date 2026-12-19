@@ -2,6 +2,8 @@
 import { join } from 'node:path'
 import type { Bot, BotAgent } from '../../shared/bot-types'
 import { BOT_AGENTS } from '../../shared/bot-types'
+import type { BotLaunch } from '../../shared/bots/bot-launch'
+import { sameBotAgentSetup } from '../../shared/bots/bot-agent-setup'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { botHomeFolder, botsRootFolder, localBotHomeFilesystem } from '../bots/bot-home'
 import { hostBotAgentChoices } from '../runtime/rpc/methods/bots-agent-choices'
@@ -87,15 +89,34 @@ export async function writeSquadManagerSoul(bot: Bot, prompt: string): Promise<v
 export async function ensureSquadManagerBot(
   runtime: OrcaRuntimeService,
   agent: BotAgent,
-  existing: Bot | null
+  existing: Bot | null,
+  launch?: BotLaunch | null
 ): Promise<Bot> {
   if (existing) {
-    return existing.agent === agent ? existing : runtime.bots.update(existing.id, { agent })
+    const nextLaunch =
+      launch === undefined
+        ? existing.agent === agent
+          ? existing.launch
+          : undefined
+        : (launch ?? undefined)
+    if (
+      sameBotAgentSetup(
+        { agent: existing.agent, ...(existing.launch ? { launch: existing.launch } : {}) },
+        { agent, ...(nextLaunch ? { launch: nextLaunch } : {}) }
+      )
+    ) {
+      return existing
+    }
+    return runtime.bots.update(existing.id, {
+      agent,
+      ...(launch !== undefined ? { launch } : {})
+    })
   }
   const created = await runtime.bots.create(
     {
       name: SQUAD_MANAGER_BOT_NAME,
       agent,
+      ...(launch ? { launch } : {}),
       skipKickoff: true,
       seed: {
         purpose:

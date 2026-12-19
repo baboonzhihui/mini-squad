@@ -18,12 +18,16 @@ import { formatClipboardFilePath } from '@/lib/clipboard/clipboard-file-path'
 import { getWorktreeRowLocalPathOpenOwner } from '@/lib/workspace/ownership/worktree-row-open-in-owner'
 import {
   canCreateChildWorktree,
-  planWorkspaceStatusAssignment,
   preserveDeleteSiblingPosition
 } from './worktree-context-menu-policy'
+import {
+  archiveWorkspaceTargetFromWorktree,
+  setWorkspacesArchived
+} from '../../archived-workspaces/set-workspace-archived'
+import { getIndexedRepoMap } from '@/store/repos/repository-catalog-index'
 import type { useAppStore } from '@/store/index'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
-import type { WorkspaceStatusDefinition, Worktree } from '../../../../../../shared/worktree/types'
+import type { Worktree } from '../../../../../../shared/worktree/types'
 import type { WorktreeDeleteIdentity } from '../deletion/worktree-delete-request'
 
 export type OpenedWorktreeDeleteTarget = {
@@ -50,7 +54,6 @@ export function useWorktreeContextMenuCommands(args: {
   getState: () => ReturnType<typeof useAppStore.getState>
   isMultiContext: boolean
   moveProjectToGroup: ReturnType<typeof useAppStore.getState>['moveProjectToGroup']
-  onAssignWorkspaceStatus?: (worktreeIds: readonly string[], status: string) => void
   openedDeleteTarget: OpenedWorktreeDeleteTarget | null
   openModal: ReturnType<typeof useAppStore.getState>['openModal']
   repo: Repo | null | undefined
@@ -64,10 +67,8 @@ export function useWorktreeContextMenuCommands(args: {
   showsUnread: boolean
   sleepableWorktrees: readonly Worktree[]
   subtreeSleepableWorktrees: readonly Worktree[]
-  updateWorktreeMeta: ReturnType<typeof useAppStore.getState>['updateWorktreeMeta']
   validParent: Worktree | null
   worktree: Worktree
-  statusesForWorktree: (worktree: Worktree) => readonly WorkspaceStatusDefinition[]
 }) {
   const handleCopyPath = useCallback(() => {
     const owner = getWorktreeRowLocalPathOpenOwner(
@@ -146,34 +147,16 @@ export function useWorktreeContextMenuCommands(args: {
       void args.moveProjectToGroup(args.repo, null)
     }
   }, [args])
-  const handleAssignWorkspaceStatus = useCallback(
-    (status: string) => {
-      args.setMenuOpenState(false)
-      const plan = planWorkspaceStatusAssignment(
-        args.activeContextWorktrees,
-        status,
-        args.statusesForWorktree,
-        Boolean(args.onAssignWorkspaceStatus)
-      )
-      if (plan.kind === 'board-sync') {
-        args.onAssignWorkspaceStatus?.(plan.worktreeIds, status)
-        return
-      }
-      const localWriteIds = new Set(plan.localWriteIds)
-      void Promise.all(
-        args.activeContextWorktrees
-          .filter((worktree) => localWriteIds.has(worktree.id))
-          .map((worktree) =>
-            args.updateWorktreeMeta(
-              worktree.id,
-              { workspaceStatus: status },
-              { executionHostId: worktree.hostId ?? 'local' }
-            )
-          )
-      )
-    },
-    [args]
-  )
+  const handleArchive = useCallback(() => {
+    args.setMenuOpenState(false)
+    const repoMap = getIndexedRepoMap(args.getState().repos)
+    void setWorkspacesArchived(
+      args.activeContextWorktrees.map((item) =>
+        archiveWorkspaceTargetFromWorktree(item, repoMap.get(item.repoId))
+      ),
+      true
+    )
+  }, [args])
   const handleRename = useCallback(() => {
     args.openModal('edit-meta', {
       worktreeId: args.worktree.id,
@@ -257,7 +240,7 @@ export function useWorktreeContextMenuCommands(args: {
       ...args,
       repo: resolveChildWorktreeRepository(args.getState().repos, args.worktree)
     }),
-    handleAssignWorkspaceStatus,
+    handleArchive,
     handleCloseTerminals,
     handleCopyName,
     handleCopyRenameError,

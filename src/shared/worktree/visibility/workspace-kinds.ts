@@ -27,11 +27,11 @@ export function isDefaultBranchWorkspace(
   if (!worktree.isMainWorktree || worktree.ephemeralVmCheckoutMode === 'provisioned-root') {
     return false
   }
-  // Folder roots have no default branch; a detached main is still the main checkout, a blank offline row is not.
-  return (
-    (worktree.branch.trim() !== '' || isDetachedHeadWorkspace(worktree)) &&
-    (repo === undefined || !isFolderRepo(repo))
-  )
+  if (repo !== undefined && isFolderRepo(repo)) {
+    return true
+  }
+  // A detached main is still the main checkout, a blank offline row is not.
+  return worktree.branch.trim() !== '' || isDetachedHeadWorkspace(worktree)
 }
 
 export function isAutomationGeneratedWorkspace(

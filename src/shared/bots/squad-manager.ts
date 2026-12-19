@@ -1,5 +1,6 @@
 // Shared wire types for the system Squad manager conversation and proposal apply.
 import type { BotAgent } from '../bot-types'
+import type { BotLaunch } from './bot-launch'
 import type { BotGroup } from './bot-group-schema'
 import type { SquadProposal } from './squad-proposal'
 
@@ -11,12 +12,14 @@ export type SquadManagerStatus = {
   message: string | null
   /** Engine the manager conversation currently runs on, once one is chosen. */
   engine: BotAgent | null
+  launch?: BotLaunch
   /** Engines that can start a chat on this host right now. */
   agents: BotAgent[]
   defaultAgent: BotAgent | null
   /** Every known bot engine that cannot start here, and why. */
   unavailable: Partial<Record<BotAgent, string>>
   sessionId: string | null
+  folderWorkspaceId?: string | null
 }
 
 export type SquadManagerHistoryMessage = {
@@ -33,6 +36,7 @@ export type SquadManagerHistoryMessage = {
 export type SquadManagerHistory = {
   sessionId: string | null
   agent: BotAgent | null
+  launch?: BotLaunch
   messages: SquadManagerHistoryMessage[]
 }
 

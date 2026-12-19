@@ -22,7 +22,16 @@ const mocks = vi.hoisted(() => ({
   openBotGroup: vi.fn(),
   refreshBotGroups: vi.fn(),
   toastSuccess: vi.fn(),
-  toastError: vi.fn()
+  toastError: vi.fn(),
+  pickerProps: null as null | {
+    variant?: string
+    inline?: boolean
+    align?: string
+    choices: string[]
+    value: { agent: string; launch?: unknown }
+    worktreeId?: string
+    onChange: (setup: { agent: string; launch?: unknown }) => void
+  }
 }))
 
 vi.mock('sonner', () => ({
@@ -65,6 +74,42 @@ vi.mock('./BotProjectPicker', () => ({
     handleOpenAddProject: vi.fn(),
     addProjectMounted: false
   })
+}))
+
+vi.mock('./use-bot-agent-choices', () => ({
+  useBotAgentMenu: () => ({
+    model: { state: 'settled', rows: [] },
+    choices: ['claude', 'codex'],
+    defaultAgent: 'claude'
+  })
+}))
+
+vi.mock('./BotAgentLaunchPicker', () => ({
+  BotAgentLaunchPicker: (props: NonNullable<typeof mocks.pickerProps>) => {
+    mocks.pickerProps = props
+    return (
+      <div
+        data-testid="bot-agent-launch-picker"
+        data-variant={props.variant}
+        data-inline={String(Boolean(props.inline))}
+        data-align={props.align}
+        data-choices={props.choices.join(',')}
+        data-value={JSON.stringify(props.value)}
+      >
+        <button
+          type="button"
+          onClick={() =>
+            props.onChange({
+              agent: 'codex',
+              launch: { model: 'gpt-5.4', options: { effort: 'high' } }
+            })
+          }
+        >
+          切换Codex高推理
+        </button>
+      </div>
+    )
+  }
 }))
 
 vi.mock('@/i18n/i18n', async (importOriginal) => {
@@ -162,6 +207,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   localStorage.clear()
   sendHandlers = null
+  mocks.pickerProps = null
   mocks.listSquadRoles.mockResolvedValue(builtins)
   mocks.saveSquadRole.mockImplementation(async (role: SquadRoleProfile) => ({
     ...role,
@@ -616,19 +662,20 @@ describe('SquadManagerPage', () => {
     expect((globalThis as { __xss?: number }).__xss).toBeUndefined()
     expect(container.textContent).toContain('<img src=x onerror="globalThis.__xss=1">')
 
-    const engineSelect = screen.getByLabelText('管理员引擎') as HTMLSelectElement
-    expect(Array.from(engineSelect.options).map((option) => option.value)).toEqual([
-      'claude',
-      'codex'
-    ])
-    fireEvent.change(engineSelect, { target: { value: 'codex' } })
+    const picker = screen.getByTestId('bot-agent-launch-picker')
+    expect(picker.getAttribute('data-variant')).toBe('switcher')
+    expect(picker.getAttribute('data-inline')).toBe('true')
+    expect(picker.getAttribute('data-align')).toBe('end')
+    expect(picker.getAttribute('data-choices')).toBe('claude,codex')
+    fireEvent.click(screen.getByRole('button', { name: '切换Codex高推理' }))
     const textarea = screen.getByPlaceholderText(/告诉管理员/) as HTMLTextAreaElement
     fireEvent.change(textarea, { target: { value: '测试引擎切换' } })
     fireEvent.click(screen.getByRole('button', { name: '发送建队需求' }))
     await waitFor(() => expect(mocks.subscribeSquadManagerSend).toHaveBeenCalledTimes(1))
     expect(mocks.subscribeSquadManagerSend.mock.calls[0]![0]).toEqual({
       text: '测试引擎切换',
-      agent: 'codex'
+      agent: 'codex',
+      launch: { model: 'gpt-5.4', options: { effort: 'high' } }
     })
   })
 })

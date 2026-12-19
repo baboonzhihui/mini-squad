@@ -45,7 +45,7 @@ import {
   ProjectGroupHeaderMenu
 } from './project-group-header-actions'
 import {
-  RepoHeaderCreateWorkspaceButton,
+  RepoHeaderCreateProjectGroupButton,
   RepoHeaderProjectActionsMenu
 } from './repo-header-project-actions'
 import { shouldIgnoreRepoHeaderToggle, toggleSectionHeaderCollapse } from './header-event-guards'
@@ -165,7 +165,7 @@ export function renderWorktreeSectionHeaderRow(
     toggleSectionHeaderCollapse(event, { collapseKey, canToggle }, ctx)
   // Why: repo/project/status/pinned share compact section chrome; flat "All" stays a simple label.
   const showHeaderCollapseAffordance =
-    row.count > 0 &&
+    (row.count > 0 || canToggle) &&
     (isRepoHeader || isProjectGroupHeader || headerWorkspaceStatus !== null || isPinnedHeader)
   const collapseAffordance = showHeaderCollapseAffordance ? (
     <SectionHeaderCollapseAffordance
@@ -393,19 +393,14 @@ export function renderWorktreeSectionHeaderRow(
                   hostRepos={row.hostRepos}
                   label={label}
                   projectGroups={ctx.projectGroups}
+                  pinHost={isSingleHostProjectHeader(row)}
+                  hostLocalized={row.hostId !== undefined}
                   actions={ctx.projectActions}
                 />
               ) : null}
 
               {row.repo && ctx.groupBy === 'repo' ? (
-                <RepoHeaderCreateWorkspaceButton
-                  key={`${row.repo.executionHostId ?? 'local'}:${row.repo.connectionId ?? ''}`}
-                  repo={row.repo}
-                  label={label}
-                  pinHost={isSingleHostProjectHeader(row)}
-                  hostLocalized={row.hostId !== undefined}
-                  onCreateForRepo={ctx.projectActions.onCreateForRepo}
-                />
+                <RepoHeaderCreateProjectGroupButton repo={row.repo} label={label} />
               ) : null}
             </ProjectHeaderActions>
           )}

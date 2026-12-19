@@ -4,6 +4,7 @@ import {
   withoutHiddenFilterRepoIds,
   type HiddenProjects
 } from '../../project/catalog/hidden-projects'
+import { isDefaultBranchWorkspace } from '../../worktree/visibility/workspace-kinds'
 import type { Worktree } from '../../worktree/types'
 import type { WorktreeGroupBy } from '../row-types'
 
@@ -17,6 +18,8 @@ export function getEmptyProjectPlaceholderRepoIds(args: {
   hiddenProjects: HiddenProjects
   /** Repos whose checkout a VM create in progress has not adopted; its pending row stands for them. */
   pendingVmRepoIds?: ReadonlySet<string>
+  /** Repos that have at least one renderable project-bound bot group. */
+  botGroupRepoIds?: ReadonlySet<string>
 }): Set<string> {
   if (args.groupBy !== 'repo') {
     return new Set()
@@ -25,6 +28,15 @@ export function getEmptyProjectPlaceholderRepoIds(args: {
   const listedFilterIds = withoutHiddenFilterRepoIds(args.filterRepoIds, args.hiddenProjects)
   const filterSet = listedFilterIds.length > 0 ? new Set(listedFilterIds) : null
   let visibleRepoIds: Set<string> | undefined
+  const hasVisibleWorktree = (repoId: string): boolean => {
+    if (!visibleRepoIds) {
+      visibleRepoIds = new Set<string>()
+      for (let j = 0; j < args.visibleWorktrees.length; j += 1) {
+        visibleRepoIds.add(args.visibleWorktrees[j].repoId)
+      }
+    }
+    return visibleRepoIds.has(repoId)
+  }
   const placeholderRepoIds = new Set<string>()
   for (let i = 0; i < args.repos.length; i += 1) {
     const repo = args.repos[i]
@@ -35,22 +47,20 @@ export function getEmptyProjectPlaceholderRepoIds(args: {
     ) {
       continue
     }
-    const hasNoWorktrees = (args.worktreesByRepo[repo.id]?.length ?? 0) === 0
-    if (hasNoWorktrees) {
+    const repoWorktrees = args.worktreesByRepo[repo.id]
+    const hasNoActiveCustomWorktrees =
+      !repoWorktrees ||
+      repoWorktrees.every(
+        (worktree) => worktree.isArchived || isDefaultBranchWorkspace(worktree, repo)
+      )
+    // Keep empty projects, persisted group members (#8865), and bot-group owners visible when hidden.
+    if (
+      (hasNoActiveCustomWorktrees ||
+        repo.projectGroupId != null ||
+        args.botGroupRepoIds?.has(repo.id)) &&
+      !hasVisibleWorktree(repo.id)
+    ) {
       placeholderRepoIds.add(repo.id)
-      continue
-    }
-    // Workspace filters must not change persisted Project Group membership (#8865).
-    if (repo.projectGroupId != null) {
-      if (!visibleRepoIds) {
-        visibleRepoIds = new Set<string>()
-        for (let j = 0; j < args.visibleWorktrees.length; j += 1) {
-          visibleRepoIds.add(args.visibleWorktrees[j].repoId)
-        }
-      }
-      if (!visibleRepoIds.has(repo.id)) {
-        placeholderRepoIds.add(repo.id)
-      }
     }
   }
   return placeholderRepoIds

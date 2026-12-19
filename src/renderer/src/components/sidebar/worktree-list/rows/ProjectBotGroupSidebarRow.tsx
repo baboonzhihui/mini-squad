@@ -9,6 +9,7 @@ import { BotGroupRow } from '@/components/bots/BotGroupRow'
 import { LazyBotGroupMembersDialog } from '@/components/bots/lazy-bot-dialogs'
 import { useBotGroupDelete } from '@/components/bots/use-bot-group-delete'
 import { getWorktreeVirtualRowTransform } from '../viewport/virtual-rows'
+import { getWorktreeCardSurfaceInsetDirect } from './indentation'
 
 /** A project group's room as a virtual row under its bound project header in the sidebar. */
 export function ProjectBotGroupSidebarRow({
@@ -27,6 +28,7 @@ export function ProjectBotGroupSidebarRow({
     return tab?.contentType === 'room' ? tab.entityId : null
   })
   const isActive = activeRoomId !== null && findBotGroupRoom([row.group], activeRoomId) !== null
+  const surfaceInset = getWorktreeCardSurfaceInsetDirect(true, row.groupDepth ?? 0)
   return (
     <div
       key={vItem.key}
@@ -39,7 +41,10 @@ export function ProjectBotGroupSidebarRow({
       className={cn('absolute left-0 right-0 top-0')}
       style={{ transform: getWorktreeVirtualRowTransform(vItem.start, 0) }}
     >
-      <div className="py-0.5 pr-1 pl-2">
+      <div
+        className="py-0.5"
+        style={surfaceInset > 0 ? { paddingLeft: `${surfaceInset}px` } : undefined}
+      >
         <BotGroupRow
           group={row.group}
           home={row.home}

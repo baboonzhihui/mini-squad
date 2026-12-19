@@ -290,6 +290,23 @@
       "existingWhy": "{{distro}} already runs as a host, so Git, files and terminals run natively in Linux instead of across the Windows file share.",
       "existingAccept": "Add on host"
     },
+    "archivedWorkspaces": {
+      "archive": "Archive",
+      "archiveCount": "Archive {{count}} Workspaces",
+      "archived": "{{name}} archived",
+      "archivedMany": "{{count}} workspaces archived",
+      "archivedDescription": "Restore it from Archived below the list.",
+      "archivedManyDescription": "Restore them from Archived below the list.",
+      "archiveFailed": "Couldn't archive {{name}}.",
+      "archiveManyFailed": "Couldn't archive some workspaces.",
+      "restore": "Restore",
+      "restoreAriaLabel": "Restore {{name}}",
+      "restoreOnHostAriaLabel": "Restore {{name}} on {{host}}",
+      "restoreFailed": "Couldn't restore {{name}}.",
+      "sectionTitle": "Archived ({{count}})",
+      "listLabel": "Archived workspaces",
+      "undo": "Undo"
+    },
     "hiddenProjects": {
       "hidden": "{{name}} hidden",
       "hiddenDescription": "Its terminals and agents keep running. Show it again from Hidden projects below the list.",
@@ -9690,7 +9707,9 @@
         },
         "repoHeaderProjectActions": {
           "hideNonOrcaWorktrees": "Hide non-Squad worktrees",
-          "showHiddenWorktrees": "Show hidden worktrees"
+          "showHiddenWorktrees": "Show hidden worktrees",
+          "newWorktree": "New worktree",
+          "newWorkspace": "New workspace"
         },
         "useWorktreeCardLinkedDetails": {
           "issueUnavailable": "Issue details unavailable",
@@ -30984,6 +31003,7 @@
       "loadingGroup": "Loading group…",
       "manageMembers": "Manage members",
       "newGroup": "New group",
+      "newProjectGroupForRepo": "New project group for {{value0}}",
       "name": "Name",
       "cancel": "Cancel",
       "saving": "Saving…",

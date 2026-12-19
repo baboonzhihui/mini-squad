@@ -5,11 +5,11 @@ import {
   EyeOff,
   FolderInput,
   FolderTree,
+  GitBranchPlus,
   // `Shapes` is lucide-react's own export name; exempted in config/oxlint-anti-slop.json.
   Shapes,
   SlidersHorizontal,
-  Trash2,
-  Users
+  Trash2
 } from 'lucide-react'
 import {
   DropdownMenuContent,
@@ -35,10 +35,10 @@ import {
   isLegacyRepoForExternalWorktreeVisibility
 } from '../../../../../../shared/worktree/visibility/external-worktree-visibility'
 import { setProjectHidden } from '../../hidden-projects/set-project-hidden'
+import { useRepoSshGate } from '@/lib/workspace/catalog/use-repo-ssh-gate'
 import { stopRepoHeaderMenuEvent } from './header-event-guards'
+import { getRepoHeaderCreateState } from './repo-header-create-state'
 import type { RepoHeaderProjectActions } from './repo-header-project-actions'
-import { openNewProjectGroupDialog } from '@/components/bots/new-project-group-dialog'
-import { useProjectIdByRepoId } from '../listing/use-project-bot-group-rows'
 
 function getWorktreeVisibilityMenuLabel(
   repo: Repo,
@@ -66,16 +66,21 @@ export function RepoHeaderProjectActionsMenuContent({
   hostRepos,
   label,
   projectGroups,
+  pinHost = false,
+  hostLocalized = false,
   actions
 }: {
   repo: Repo
   hostRepos?: ReadonlyMap<string, Repo>
   label: string
   projectGroups: readonly ProjectGroup[]
+  pinHost?: boolean
+  hostLocalized?: boolean
   actions: RepoHeaderProjectActions
 }): React.JSX.Element {
   const t = useTranslate()
-  const projectIdByRepoId = useProjectIdByRepoId()
+  const sshGate = useRepoSshGate(repo)
+  const createState = getRepoHeaderCreateState({ repo, label, sshGate }, t)
   return (
     <DropdownMenuContent
       align="end"
@@ -89,6 +94,17 @@ export function RepoHeaderProjectActionsMenuContent({
       onClick={stopRepoHeaderMenuEvent}
       onKeyDown={stopRepoHeaderMenuEvent}
     >
+      <DropdownMenuItem
+        disabled={createState.disabled}
+        title={createState.disabled ? createState.tooltip : undefined}
+        onSelect={() => actions.onCreateForRepo(repo, { pinHost, hostLocalized })}
+      >
+        <GitBranchPlus className="size-3.5" />
+        {isGitRepoKind(repo)
+          ? t('auto.components.sidebar.repoHeaderProjectActions.newWorktree', 'New worktree')
+          : t('auto.components.sidebar.repoHeaderProjectActions.newWorkspace', 'New workspace')}
+      </DropdownMenuItem>
+      <DropdownMenuSeparator />
       <DropdownMenuItem onSelect={() => actions.onOpenRepoSettings(repo.id)}>
         <SlidersHorizontal className="size-3.5" />
         {t('auto.components.sidebar.WorktreeList.2cdffbc728', 'Project Settings')}
@@ -109,12 +125,6 @@ export function RepoHeaderProjectActionsMenuContent({
         {/* Not FolderPlus: that now means "Add project" in the sidebar header above. */}
         <FolderTree className="size-3.5" />
         {t('auto.components.sidebar.WorktreeList.cbfd565f83', 'New group from project')}
-      </DropdownMenuItem>
-      <DropdownMenuItem
-        onSelect={() => openNewProjectGroupDialog(projectIdByRepoId.get(repo.id) ?? repo.id)}
-      >
-        <Users className="size-3.5" />
-        {t('bots.groups.newProjectGroupFromRepo', 'New squad group…')}
       </DropdownMenuItem>
       {projectGroups.length > 0 ? (
         <DropdownMenuSub>

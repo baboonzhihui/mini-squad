@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next'
 import React, { useState } from 'react'
-import { useRepoSshGate } from '@/lib/workspace/catalog/use-repo-ssh-gate'
 import { Ellipsis, Plus } from 'lucide-react'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import { useLatchedOpen } from '@/app-shell/root-surfaces/use-latched-open'
@@ -8,13 +7,14 @@ import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { DropdownMenu, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
+import { openNewProjectGroupDialog } from '@/components/bots/new-project-group-dialog'
 import type { ProjectGroup } from '../../../../../../shared/project/groups/project-group-types'
 import type {
   Repo,
   WorktreeVisibilityDefaults
 } from '../../../../../../shared/repository/repo-types'
+import { useProjectIdByRepoId } from '../listing/use-project-bot-group-rows'
 import { REPO_HEADER_ACTION_BUTTON_CLASS } from './repo-header-action-button-class'
-import { getRepoHeaderCreateState } from './repo-header-create-state'
 import {
   handleRepoHeaderActionPointerDown,
   stopRepoHeaderKeyboardToggle
@@ -46,6 +46,8 @@ export const RepoHeaderProjectActionsMenu = React.memo(function RepoHeaderProjec
   hostRepos,
   label,
   projectGroups,
+  pinHost = false,
+  hostLocalized = false,
   actions
 }: {
   repo: Repo
@@ -53,6 +55,8 @@ export const RepoHeaderProjectActionsMenu = React.memo(function RepoHeaderProjec
   hostRepos?: ReadonlyMap<string, Repo>
   label: string
   projectGroups: readonly ProjectGroup[]
+  pinHost?: boolean
+  hostLocalized?: boolean
   actions: RepoHeaderProjectActions
 }): React.JSX.Element {
   const t = useTranslate()
@@ -91,10 +95,13 @@ export const RepoHeaderProjectActionsMenu = React.memo(function RepoHeaderProjec
       {hasOpened ? (
         <React.Suspense fallback={null}>
           <LazyRepoHeaderProjectActionsMenuContent
+            key={`${repo.executionHostId ?? 'local'}:${repo.connectionId ?? ''}`}
             repo={repo}
             hostRepos={hostRepos}
             label={label}
             projectGroups={projectGroups}
+            pinHost={pinHost}
+            hostLocalized={hostLocalized}
             actions={actions}
           />
         </React.Suspense>
@@ -103,76 +110,48 @@ export const RepoHeaderProjectActionsMenu = React.memo(function RepoHeaderProjec
   )
 })
 
-export const RepoHeaderCreateWorkspaceButton = React.memo(function RepoHeaderCreateWorkspaceButton({
-  repo,
-  label,
-  pinHost = false,
-  hostLocalized = false,
-  onCreateForRepo
-}: {
-  repo: Repo
-  label: string
-  pinHost?: boolean
-  hostLocalized?: boolean
-  onCreateForRepo: RepoHeaderProjectActions['onCreateForRepo']
-}): React.JSX.Element {
-  const t = useTranslate()
-  // Memoized: subscribe so a language change still repaints its labels.
-  useTranslation()
-  const sshGate = useRepoSshGate(repo)
-  const createState = getRepoHeaderCreateState({ repo, label, sshGate }, t)
-  const fallbackLabel = t(
-    'auto.components.sidebar.WorktreeList.bb85cd86ba',
-    'Create workspace for {{value0}}',
-    { value0: label }
-  )
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        {createState?.disabled ? (
-          <span
-            className="inline-flex size-5 shrink-0 cursor-not-allowed"
-            data-repo-header-action=""
-            tabIndex={0}
-            aria-label={createState.ariaLabel}
-            onKeyDown={stopRepoHeaderKeyboardToggle}
-            onClick={(event) => event.stopPropagation()}
-            onPointerDown={handleRepoHeaderActionPointerDown}
-          >
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-xs"
-              className="pointer-events-none size-5 shrink-0 rounded-md text-muted-foreground transition-opacity opacity-60"
-              aria-label={createState.ariaLabel}
-              disabled
-            >
-              <Plus className="size-3" />
-            </Button>
-          </span>
-        ) : (
+export const RepoHeaderCreateProjectGroupButton = React.memo(
+  function RepoHeaderCreateProjectGroupButton({
+    repo,
+    label
+  }: {
+    repo: Repo
+    label: string
+  }): React.JSX.Element {
+    const t = useTranslate()
+    // Memoized: subscribe so a language change still repaints its labels.
+    useTranslation()
+    const projectIdByRepoId = useProjectIdByRepoId()
+    const createLabel = t(
+      'bots.groups.newProjectGroupForRepo',
+      'New project group for {{value0}}',
+      { value0: label }
+    )
+    return (
+      <Tooltip>
+        <TooltipTrigger asChild>
           <Button
             type="button"
             variant="ghost"
             size="icon-xs"
             className={REPO_HEADER_ACTION_BUTTON_CLASS}
             data-repo-header-action=""
-            aria-label={createState?.ariaLabel ?? fallbackLabel}
+            aria-label={createLabel}
             onKeyDown={stopRepoHeaderKeyboardToggle}
             onPointerDown={handleRepoHeaderActionPointerDown}
             onClick={(event) => {
               event.preventDefault()
               event.stopPropagation()
-              onCreateForRepo(repo, { pinHost, hostLocalized })
+              openNewProjectGroupDialog(projectIdByRepoId.get(repo.id) ?? repo.id)
             }}
           >
             <Plus className="size-3" />
           </Button>
-        )}
-      </TooltipTrigger>
-      <TooltipContent side="bottom" sideOffset={6}>
-        {createState?.tooltip ?? fallbackLabel}
-      </TooltipContent>
-    </Tooltip>
-  )
-})
+        </TooltipTrigger>
+        <TooltipContent side="bottom" sideOffset={6}>
+          {createLabel}
+        </TooltipContent>
+      </Tooltip>
+    )
+  }
+)

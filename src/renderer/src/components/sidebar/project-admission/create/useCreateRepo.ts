@@ -2,7 +2,6 @@ import { useCallback, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useAppStore } from '@/store/index'
 import { useMountedRef } from '@/hooks/useMountedRef'
-import { activateAndRevealWorktree } from '@/lib/workspace/activation/worktree-activation'
 import { markOnboardingProjectAdded } from '@/components/onboarding/onboarding-project-checklist'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { isGitRepoKind } from '../../../../../../shared/repository/repo-kind'
@@ -11,8 +10,8 @@ import type { RepoCreateFailure } from '../../../../../../shared/repository/crea
 import { repoCreateErrorText } from './repo-create-error-copy'
 import { translate } from '@/i18n/i18n'
 import { extractIpcErrorMessage } from '@/runtime/errors/ipc-error'
+import { finalizeImportedRepoAfterSkip } from '../completion/add-repo-skip-finalization'
 import { upsertAddedRepoWithProjectHostSetup } from '../completion/add-repo-store-upsert'
-import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import {
   resolveAddRepoRuntimeTarget,
   worktreeRefreshOptions
@@ -177,19 +176,7 @@ export function useCreateRepo(
         if (!isCurrent()) {
           return
         }
-        const folderWorktree = selectWorktreesByRepo(useAppStore.getState())[repo.id]?.find(
-          (worktree) =>
-            ownerOptions.executionHostId === undefined ||
-            worktree.hostId === ownerOptions.executionHostId
-        )
-        if (folderWorktree) {
-          activateAndRevealWorktree(folderWorktree.id, {
-            sidebarRevealBehavior: 'auto',
-            ...(ownerOptions.executionHostId
-              ? { executionHostId: ownerOptions.executionHostId }
-              : {})
-          })
-        }
+        finalizeImportedRepoAfterSkip(useAppStore.getState(), repo.id)
         await markOnboardingProjectAdded('addedFolder')
         closeModal()
       }

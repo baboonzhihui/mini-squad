@@ -84,7 +84,7 @@ export type PersistedUIState = {
   showSleepingWorkspaces?: boolean
   /** Deprecated legacy name used by a short-lived build. Ignored on hydration. */
   showInactiveWorkspaces?: boolean
-  /** Hide the repo's checked-out branch from workspace nav (sidebar, Cmd+J); folder-mode repos are unaffected (empty-branch worktrees excluded). */
+  /** Hide the repo's checked-out branch and synthetic folder root from workspace nav (sidebar, Cmd+J). */
   hideDefaultBranchWorkspace: boolean
   /** Hide workspaces created by automation new-per-run dispatches. */
   hideAutomationGeneratedWorkspaces?: boolean
@@ -186,6 +186,8 @@ export type PersistedUIState = {
   _gitBlameStatusBarDefaultAdded?: boolean
   /** One-shot migration flag moving existing Orca profiles to the Squad single-sidebar shell layout. */
   _squadShellV1Migrated?: boolean
+  /** One-shot migration flag hiding default branch and synthetic folder roots on existing profiles. */
+  _squadEmptyProjectDefaultV1Migrated?: boolean
   statusBarItems: StatusBarItem[]
   statusBarVisible: boolean
   /** Why: this is client-side presentation, not a provider/account or execution-host setting. */

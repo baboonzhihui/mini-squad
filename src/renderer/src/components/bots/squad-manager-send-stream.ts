@@ -1,6 +1,7 @@
 import type { BotAgent } from '../../../../shared/bot-types'
 import {
   subscribeSquadManagerSend,
+  type BotLaunch,
   type SquadManagerHistoryMessage
 } from './squad-manager-contract'
 import { squadManagerErrorCode, squadManagerErrorMessage } from './squad-manager-errors'
@@ -9,6 +10,7 @@ import { squadManagerErrorCode, squadManagerErrorMessage } from './squad-manager
 export async function streamSquadManagerSend({
   text,
   agent,
+  launch,
   isCurrent,
   onAgent,
   onProgress,
@@ -18,6 +20,7 @@ export async function streamSquadManagerSend({
 }: {
   text: string
   agent: BotAgent | null
+  launch?: BotLaunch | null
   isCurrent: () => boolean
   onAgent: (agent: BotAgent) => void
   onProgress: (text: string) => void
@@ -35,7 +38,11 @@ export async function streamSquadManagerSend({
   }
   try {
     return await subscribeSquadManagerSend(
-      { text, ...(agent ? { agent } : {}) },
+      {
+        text,
+        ...(agent ? { agent } : {}),
+        ...(launch !== undefined ? { launch } : {})
+      },
       {
         onFrame: (frame) => {
           if (!isCurrent()) {
@@ -84,4 +91,74 @@ export async function streamSquadManagerSend({
     }
     return null
   }
+}
+
+export async function connectSquadManagerStream({
+  text,
+  agent,
+  launch,
+  token,
+  streamTokenRef,
+  activeStreamRef,
+  sendingRef,
+  mountedRef,
+  onAgent,
+  onProgress,
+  onFinish,
+  onDone,
+  onError,
+  onClose
+}: {
+  text: string
+  agent: BotAgent | null
+  launch?: BotLaunch | null
+  token: number
+  streamTokenRef: { current: number }
+  activeStreamRef: { current: { unsubscribe: () => void } | null }
+  sendingRef: { current: boolean }
+  mountedRef: { current: boolean }
+  onAgent: (agent: BotAgent) => void
+  onProgress: (text: string) => void
+  onFinish: () => void
+  onDone: (message: SquadManagerHistoryMessage) => void
+  onError: (code: string | null, message: string) => void
+  onClose: () => void
+}): Promise<void> {
+  let closed = false
+  const finish = (): void => {
+    closed = true
+    activeStreamRef.current = null
+    if (token === streamTokenRef.current) {
+      sendingRef.current = false
+      onFinish()
+    }
+  }
+  const subscription = await streamSquadManagerSend({
+    text,
+    agent,
+    launch,
+    isCurrent: () => mountedRef.current && token === streamTokenRef.current,
+    onAgent,
+    onProgress,
+    onDone: (message) => {
+      finish()
+      onDone(message)
+    },
+    onError: (code, message) => {
+      finish()
+      onError(code, message)
+    },
+    onClose: () => {
+      finish()
+      onClose()
+    }
+  })
+  if (!subscription) {
+    return
+  }
+  if (closed || !mountedRef.current || token !== streamTokenRef.current) {
+    subscription.unsubscribe()
+    return
+  }
+  activeStreamRef.current = subscription
 }

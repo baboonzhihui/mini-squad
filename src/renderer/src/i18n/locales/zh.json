@@ -8080,7 +8080,9 @@
         },
         "repoHeaderProjectActions": {
           "hideNonOrcaWorktrees": "隐藏非 Squad 工作树",
-          "showHiddenWorktrees": "显示隐藏的工作树"
+          "showHiddenWorktrees": "显示隐藏的工作树",
+          "newWorktree": "新建工作树",
+          "newWorkspace": "新建工作区"
         },
         "useWorktreeCardLinkedDetails": {
           "issueUnavailable": "议题详情不可用",
@@ -24747,6 +24749,23 @@
       "existingWhy": "{{distro}} 已作为主机运行，因此 Git、文件和终端将在 Linux 中原生运行，而不是通过 Windows 文件共享",
       "existingAccept": "添加到主机"
     },
+    "archivedWorkspaces": {
+      "archive": "归档",
+      "archiveCount": "归档 {{count}} 个工作区",
+      "archived": "已归档 {{name}}",
+      "archivedMany": "已归档 {{count}} 个工作区",
+      "archivedDescription": "可在列表下方的“已归档”中恢复",
+      "archivedManyDescription": "可在列表下方的“已归档”中恢复",
+      "archiveFailed": "无法归档 {{name}}",
+      "archiveManyFailed": "无法归档部分工作区",
+      "restore": "恢复",
+      "restoreAriaLabel": "恢复 {{name}}",
+      "restoreOnHostAriaLabel": "恢复 {{host}} 上的 {{name}}",
+      "restoreFailed": "无法恢复 {{name}}",
+      "sectionTitle": "已归档 ({{count}})",
+      "listLabel": "已归档的工作区",
+      "undo": "撤销"
+    },
     "hiddenProjects": {
       "hidden": "已隐藏 {{name}}",
       "hiddenDescription": "其终端和智能体会继续运行，可在列表下方的“已隐藏的项目”中重新显示",
@@ -30262,6 +30281,7 @@
       "loadingGroup": "正在加载群组…",
       "manageMembers": "管理成员",
       "newGroup": "新建群组",
+      "newProjectGroupForRepo": "为 {{value0}} 新建项目群组",
       "name": "名称",
       "cancel": "取消",
       "saving": "正在保存…",

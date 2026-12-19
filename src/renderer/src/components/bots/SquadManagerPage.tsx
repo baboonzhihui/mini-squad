@@ -5,7 +5,9 @@ import { useBots } from '@/lib/bot-catalog'
 import { useAppStore } from '@/store'
 import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
+import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import { useBotHostProjects } from './BotProjectPicker'
+import { useBotAgentMenu } from './use-bot-agent-choices'
 import { SquadManagerChatTimeline } from './SquadManagerChatTimeline'
 import { SquadManagerComposer } from './SquadManagerComposer'
 import { SquadManagerProposalCard } from './SquadManagerProposalCard'
@@ -67,11 +69,18 @@ export default function SquadManagerPage(): React.JSX.Element {
     proposalState.proposal?.proposalId
   ])
 
+  const agentMenu = useBotAgentMenu(
+    LOCAL_EXECUTION_HOST_ID,
+    chat.fallbackReason === null,
+    chat.engine ?? undefined
+  )
+  const managerWorktreeId = chat.status?.folderWorkspaceId
+    ? folderWorkspaceKey(chat.status.folderWorkspaceId)
+    : undefined
   const availableAgents = chat.status?.agents ?? []
+  const baseAgents = availableAgents.length > 0 ? availableAgents : agentMenu.choices
   const agentOptions =
-    chat.engine && !availableAgents.includes(chat.engine)
-      ? [...availableAgents, chat.engine]
-      : availableAgents
+    chat.engine && !baseAgents.includes(chat.engine) ? [...baseAgents, chat.engine] : baseAgents
   const selectedProjectBranch =
     (proposalState.proposal?.projectId
       ? projectBranches.get(proposalState.proposal.projectId)
@@ -183,6 +192,9 @@ export default function SquadManagerPage(): React.JSX.Element {
           sending={chat.sending}
           fallbackMode={chat.fallbackReason !== null}
           engine={chat.engine}
+          launch={chat.launch}
+          worktreeId={managerWorktreeId}
+          agentMenuModel={agentMenu.model}
           agentOptions={agentOptions}
           onSend={(text) => {
             if (proposalState.applying) {
@@ -191,7 +203,7 @@ export default function SquadManagerPage(): React.JSX.Element {
             return chat.sendText(text)
           }}
           onCancel={chat.cancelSending}
-          onChangeEngine={chat.setEngine}
+          onChangeAgentSetup={chat.setAgentSetup}
         />
       </div>
 

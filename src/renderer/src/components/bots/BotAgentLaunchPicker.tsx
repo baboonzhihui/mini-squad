@@ -202,6 +202,8 @@ type BotAgentLaunchPickerProps = {
   choices: readonly BotAgent[]
   value: BotAgentSetup
   variant?: AgentPickerRailVariant
+  inline?: boolean
+  align?: 'start' | 'end'
   /** The bot's folder workspace, where agents such as OMP list their models; none before the bot exists. */
   worktreeId?: string
   defaultModelHint?: { model?: { id: string; label: string }; observeModel: (id: string) => void }
@@ -267,6 +269,8 @@ function BotAgentLaunchPickerInner({
   choices,
   value,
   variant,
+  inline,
+  align,
   worktreeId,
   defaultModelHint,
   withPermission,
@@ -345,7 +349,7 @@ function BotAgentLaunchPickerInner({
   )
   const resetLabel = t('bots.new.useChatDefaults', 'Use chat defaults')
   const defaults =
-    !chatDefault && !inherit ? botAgentSetupOnDefaults(value, withPermission) : undefined
+    !inline && !chatDefault && !inherit ? botAgentSetupOnDefaults(value, withPermission) : undefined
   const chatDefaultLabel = t('bots.new.chatDefault', 'Chat default')
   const chatDefaultChosen = Boolean(chatDefault?.chosen)
   const chatDefaultChoice = chatDefault
@@ -367,10 +371,12 @@ function BotAgentLaunchPickerInner({
       }
     : undefined
   return (
-    <div className="flex min-w-0 flex-col gap-1">
+    <div className={inline ? 'min-w-0 max-w-full' : 'flex min-w-0 flex-col gap-1'}>
       <AgentLaunchPicker
         model={model}
         variant={variant}
+        inline={inline}
+        align={align}
         entries={entries}
         defaultModelLabel={hintedModel?.label}
         agent={inherit?.chosen ? (inherit.agent ?? null) : value.agent}

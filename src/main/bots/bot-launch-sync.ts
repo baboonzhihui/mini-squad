@@ -52,7 +52,9 @@ export function syncBotLaunchOptions(
   return runKeyedSerializedOperation(launchSyncQueues, botId, async () => {
     try {
       const host = await requireStructuredHost(runtime).catch(() => null)
-      const bot = host ? runtime.bots.list().find((entry) => entry.id === botId) : null
+      const bot = host
+        ? (runtime.bots.listAll?.() ?? runtime.bots.list()).find((entry) => entry.id === botId)
+        : null
       if (!host || !bot || bot.agent !== expectedAgent) {
         return
       }

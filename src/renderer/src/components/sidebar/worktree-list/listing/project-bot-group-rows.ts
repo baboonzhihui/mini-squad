@@ -8,6 +8,8 @@ import type { RenderRow } from './render-row'
 
 export type { ProjectBotGroupRow }
 
+const EMPTY_COLLAPSED_GROUPS: ReadonlySet<string> = new Set()
+
 export function projectBotGroupRowKey(group: Pick<BotGroup, 'hostId' | 'id'>): string {
   return `bot-group:${group.hostId}:${group.id}`
 }
@@ -21,7 +23,8 @@ export function insertProjectBotGroupRows(
   groups: readonly BotGroup[],
   bots: readonly Bot[],
   homes: readonly FolderWorkspace[],
-  projectIdOfRepoId: ReadonlyMap<string, string>
+  projectIdOfRepoId: ReadonlyMap<string, string>,
+  collapsedGroups: ReadonlySet<string> = EMPTY_COLLAPSED_GROUPS
 ): RenderRow[] {
   if (groups.length === 0) {
     return [...rows]
@@ -58,7 +61,12 @@ export function insertProjectBotGroupRows(
     const projectId = projectIdOfRepoId.get(row.repo.id) ?? row.repo.id
     const matched = rowsByProjectId.get(projectId)
     if (matched) {
-      result.push(...matched)
+      if (!collapsedGroups.has(row.collapseKey ?? row.key)) {
+        const groupDepth = row.projectGroupDepth ?? 0
+        result.push(
+          ...(groupDepth > 0 ? matched.map((entry) => ({ ...entry, groupDepth })) : matched)
+        )
+      }
       rowsByProjectId.delete(projectId)
     }
   }

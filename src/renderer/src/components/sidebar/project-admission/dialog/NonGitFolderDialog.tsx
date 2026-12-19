@@ -10,20 +10,16 @@ import {
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { useAppStore } from '@/store/index'
-import {
-  resolveDismissedOnboardingFolderAgentLaunch,
-  revealOnboardingFolderWithAgentLaunch
-} from '@/components/onboarding/onboarding-folder-agent-launch'
 import { markOnboardingProjectAdded } from '@/components/onboarding/onboarding-project-checklist'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { reportNonGitFolderAdd } from './non-git-folder-confirmation'
+import { finalizeImportedRepoAfterSkip } from '../completion/add-repo-skip-finalization'
 import { upsertAddedRepoWithProjectHostSetup } from '../completion/add-repo-store-upsert'
 import { worktreeRefreshOptions } from '../host-selection/add-repo-runtime-owner'
 import { addRuntimeSshRepo } from '@/runtime/hosts/ssh/runtime-ssh-target-management'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
-import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 
 // Only the paired server can add folder projects on its own SSH host.
 async function addSshFolderProject(args: {
@@ -94,7 +90,6 @@ const NonGitFolderDialog = React.memo(function NonGitFolderDialog() {
     if (connectionId && folderPath) {
       void (async () => {
         try {
-          const stateBeforeAdd = useAppStore.getState()
           const { repo, ownerOptions } = await addSshFolderProject({
             connectionId,
             runtimeEnvironmentId: runtimeEnvironmentId || null,
@@ -102,28 +97,9 @@ const NonGitFolderDialog = React.memo(function NonGitFolderDialog() {
             displayName
           })
           const state = useAppStore.getState()
-          const hadProjectBeforeAdd = stateBeforeAdd.repos.length > 0
-          const onboardingBeforeAdd = await markOnboardingProjectAdded('addedFolder')
+          await markOnboardingProjectAdded('addedFolder')
           await state.fetchWorktrees(repo.id, ownerOptions)
-          // Reveal the synthetic folder workspace so successful adds show a visible result, matching local folders.
-          const folderWorktree = selectWorktreesByRepo(useAppStore.getState())[repo.id]?.find(
-            (worktree) => worktree.hostId === ownerOptions.executionHostId
-          )
-          if (folderWorktree) {
-            // SSH adds can bypass addNonGitFolder after onboarding dismissal; resolve the default agent here too.
-            const launch = await resolveDismissedOnboardingFolderAgentLaunch({
-              worktreeId: folderWorktree.id,
-              store: useAppStore.getState(),
-              onboarding: onboardingBeforeAdd,
-              hasExistingProject: hadProjectBeforeAdd,
-              executionHostId: ownerOptions.executionHostId ?? connectionId
-            })
-            await revealOnboardingFolderWithAgentLaunch({
-              worktreeId: folderWorktree.id,
-              executionHostId: ownerOptions.executionHostId,
-              launch
-            })
-          }
+          finalizeImportedRepoAfterSkip(useAppStore.getState(), repo.id)
         } catch (err) {
           // Direct server calls bypass store error toasts; surface failures here.
           toast.error(

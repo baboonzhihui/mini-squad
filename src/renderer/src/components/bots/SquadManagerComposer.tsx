@@ -2,8 +2,10 @@ import React, { useState } from 'react'
 import { ArrowUp, Folder, GitBranch, Square } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type { BotAgent } from '../../../../shared/bot-types'
+import type { BotLaunch } from '../../../../shared/bots/bot-launch'
 import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
-import { botAgentLabel } from './bot-presentation'
+import type { NewTabAgentMenuModel } from '@/components/agent/launch-menu/new-tab-agent-menu-model'
+import { BotAgentLaunchPicker, type BotAgentSetup } from './BotAgentLaunchPicker'
 import { SQUAD_QUICK_EXAMPLES } from './squad-manager-model'
 
 export function SquadManagerComposer({
@@ -11,19 +13,25 @@ export function SquadManagerComposer({
   sending,
   fallbackMode,
   engine,
+  launch,
+  worktreeId,
+  agentMenuModel,
   agentOptions,
   onSend,
   onCancel,
-  onChangeEngine
+  onChangeAgentSetup
 }: {
   disabled: boolean
   sending: boolean
   fallbackMode: boolean
   engine: BotAgent | null
+  launch?: BotLaunch
+  worktreeId?: string
+  agentMenuModel: NewTabAgentMenuModel
   agentOptions: readonly BotAgent[]
   onSend: (text: string) => boolean
   onCancel: () => void
-  onChangeEngine: (agent: BotAgent) => void
+  onChangeAgentSetup: (setup: BotAgentSetup) => void
 }): React.JSX.Element {
   const [input, setInput] = useState('')
   const blocked = disabled || sending
@@ -84,60 +92,53 @@ export function SquadManagerComposer({
               </span>
               {fallbackMode ? (
                 <span className="text-status-warning-foreground">关键词降级模式</span>
-              ) : (
-                <label className="inline-flex items-center gap-1">
-                  <span>引擎</span>
-                  <select
-                    aria-label="管理员引擎"
-                    disabled={sending || disabled || agentOptions.length === 0}
-                    value={engine ?? ''}
-                    onChange={(event) => {
-                      const next = agentOptions.find((agent) => agent === event.target.value)
-                      if (next) {
-                        onChangeEngine(next)
-                      }
-                    }}
-                    className="h-6 rounded-md border border-border bg-background px-1.5 text-[11px] text-foreground outline-none disabled:opacity-50"
-                  >
-                    {agentOptions.length === 0 ? (
-                      <option value="">无可用引擎</option>
-                    ) : (
-                      agentOptions.map((agent) => (
-                        <option key={agent} value={agent}>
-                          {botAgentLabel(agent)}
-                        </option>
-                      ))
-                    )}
-                  </select>
-                </label>
-              )}
+              ) : null}
               <span className="inline-flex items-center gap-1">
                 <GitBranch className="size-3" />
                 会话自动保存
               </span>
             </div>
-            {sending ? (
-              <Button
-                type="button"
-                variant="composer-primary"
-                size="icon-sm"
-                onClick={onCancel}
-                aria-label="停止生成"
-              >
-                <Square />
-              </Button>
-            ) : (
-              <Button
-                type="button"
-                variant="composer-primary"
-                size="icon-sm"
-                disabled={!canSend}
-                onClick={submit}
-                aria-label="发送建队需求"
-              >
-                <ArrowUp />
-              </Button>
-            )}
+            <div className="flex min-w-0 items-center gap-1.5">
+              {!fallbackMode && engine ? (
+                <div className="min-w-0 max-w-72">
+                  <BotAgentLaunchPicker
+                    model={agentMenuModel}
+                    choices={agentOptions.length > 0 ? agentOptions : [engine]}
+                    value={{ agent: engine, ...(launch ? { launch } : {}) }}
+                    worktreeId={worktreeId}
+                    withPermission={false}
+                    showChatDefaultHint={false}
+                    variant="switcher"
+                    inline
+                    align="end"
+                    disabled={sending || disabled || agentOptions.length === 0}
+                    onChange={(setup) => onChangeAgentSetup(setup)}
+                  />
+                </div>
+              ) : null}
+              {sending ? (
+                <Button
+                  type="button"
+                  variant="composer-primary"
+                  size="icon-sm"
+                  onClick={onCancel}
+                  aria-label="停止生成"
+                >
+                  <Square />
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  variant="composer-primary"
+                  size="icon-sm"
+                  disabled={!canSend}
+                  onClick={submit}
+                  aria-label="发送建队需求"
+                >
+                  <ArrowUp />
+                </Button>
+              )}
+            </div>
           </div>
         </div>
       </div>

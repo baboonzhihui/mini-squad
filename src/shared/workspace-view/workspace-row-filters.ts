@@ -40,7 +40,7 @@ export const WORKSPACE_ROW_FILTER_KEYS = Object.keys(
 export const NO_WORKSPACE_ROW_FILTERS: WorkspaceRowFilters = {
   hideSleepingWorkspaces: false,
   alwaysShowDefaultBranchWorkspace: true,
-  hideDefaultBranchWorkspace: false,
+  hideDefaultBranchWorkspace: true,
   hideAutomationGeneratedWorkspaces: false,
   hideCliCreatedWorkspaces: false,
   hideDetachedHeadWorkspaces: false,
@@ -208,7 +208,8 @@ export function summarizeActiveWorkspaceFilters(
     (key) =>
       key !== 'filterRepoIds' &&
       // Disabling the exemption narrows only an active sleeping sweep.
-      (key !== 'alwaysShowDefaultBranchWorkspace' || filters.hideSleepingWorkspaces)
+      (key !== 'alwaysShowDefaultBranchWorkspace' || filters.hideSleepingWorkspaces) &&
+      (key !== 'hideDefaultBranchWorkspace' || filters.hideDefaultBranchWorkspace)
   )
   const selectedRepoCount = knownRepoIds.filter((id) => filters.filterRepoIds.includes(id)).length
   const projectFilterCount =

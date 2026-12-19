@@ -38,6 +38,30 @@ export function migrateSquadShellLayoutV1(
   }
 }
 
+/** Hides default branch and synthetic folder root rows once for existing profiles while preserving later overrides. */
+export function migrateSquadEmptyProjectDefaultV1(
+  state: PersistedState,
+  savedProfile: unknown,
+  runtime: Pick<StoreRuntimeState, 'loadNeedsSave'>
+): PersistedState {
+  if (
+    isRecord(savedProfile) &&
+    isRecord(savedProfile.ui) &&
+    savedProfile.ui._squadEmptyProjectDefaultV1Migrated === true
+  ) {
+    return state
+  }
+  runtime.loadNeedsSave = true
+  return {
+    ...state,
+    ui: {
+      ...state.ui,
+      hideDefaultBranchWorkspace: true,
+      _squadEmptyProjectDefaultV1Migrated: true
+    }
+  }
+}
+
 export function applyLoadedProfileCohortMigrations(params: {
   cohorts: LoadedCohortMigrationOperations
   runtime: Pick<StoreRuntimeState, 'loadNeedsSave'>
@@ -82,8 +106,12 @@ export function applyLoadedProfileCohortMigrations(params: {
     parsed,
     audience
   )
-  return migrateSquadShellLayoutV1(
-    { ...carried, chatUiLaunchTipAudience: audience },
+  return migrateSquadEmptyProjectDefaultV1(
+    migrateSquadShellLayoutV1(
+      { ...carried, chatUiLaunchTipAudience: audience },
+      rawSavedProfile,
+      runtime
+    ),
     rawSavedProfile,
     runtime
   )

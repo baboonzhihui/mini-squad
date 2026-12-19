@@ -866,4 +866,19 @@ describe('existing-profile default cohorts', () => {
     })
     expect(isOrcaChatHistoryNoticeEligible(existingOn.getSettings())).toBe(false)
   })
+
+  it('migrates legacy profiles to hideDefaultBranchWorkspace once, then keeps overrides', async () => {
+    const flag = { _squadEmptyProjectDefaultV1Migrated: true }
+    writeDataFile(legacyProfile({}, { hideDefaultBranchWorkspace: false }))
+    const existing = createStore()
+    expect(existing.getUI()).toMatchObject({ hideDefaultBranchWorkspace: true, ...flag })
+    await existing.flushAsync()
+    await closeTestStores()
+    const reopened = createStore()
+    expect(reopened.getUI().hideDefaultBranchWorkspace).toBe(true)
+    reopened.updateUI({ hideDefaultBranchWorkspace: false })
+    await reopened.flushAsync()
+    await closeTestStores()
+    expect(createStore().getUI()).toMatchObject({ hideDefaultBranchWorkspace: false, ...flag })
+  })
 })

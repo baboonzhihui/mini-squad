@@ -1,6 +1,7 @@
 import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { BOT_AGENTS } from '../bot-types'
+import { BotLaunchSchema } from '../bots/bot-launch'
 import {
   SquadRoleIdSchema,
   SquadRoleProfileInputSchema,
@@ -90,7 +91,8 @@ export const SquadManagerHistoryParams = lazyZodSchema(emptyParams)
 export const SquadManagerResetParams = lazyZodSchema(() =>
   z
     .object({
-      agent: z.enum(BOT_AGENTS).optional()
+      agent: z.enum(BOT_AGENTS).optional(),
+      launch: BotLaunchSchema.nullable().optional()
     })
     .strict()
     .optional()
@@ -100,7 +102,8 @@ export const SquadManagerSendParams = lazyZodSchema(() =>
   z
     .object({
       text: z.string().trim().min(1).max(8000),
-      agent: z.enum(BOT_AGENTS).optional()
+      agent: z.enum(BOT_AGENTS).optional(),
+      launch: BotLaunchSchema.nullable().optional()
     })
     .strict()
 )

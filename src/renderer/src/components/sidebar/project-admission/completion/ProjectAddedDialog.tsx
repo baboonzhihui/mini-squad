@@ -1,9 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { useAppStore } from '@/store/index'
-import { activateAndRevealWorktree } from '@/lib/workspace/activation/worktree-activation'
 import { isFolderRepo } from '../../../../../../shared/repository/repo-kind'
+import { finalizeImportedRepoAfterSkip } from './add-repo-skip-finalization'
 import { finishProjectAddWithDefaultCheckout } from './project-added-default-checkout'
-import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 
 type ProjectAddedModalData = {
   repoId?: string
@@ -78,10 +77,7 @@ export default function ProjectAddedDialog(): null {
         if (cancelled) {
           return
         }
-        const folderWorktree = selectWorktreesByRepo(useAppStore.getState())[repoId]?.[0]
-        if (folderWorktree) {
-          activateAndRevealWorktree(folderWorktree.id, { sidebarRevealBehavior: 'auto' })
-        }
+        finalizeImportedRepoAfterSkip(useAppStore.getState(), repoId)
         closeModal()
       })()
       return () => {

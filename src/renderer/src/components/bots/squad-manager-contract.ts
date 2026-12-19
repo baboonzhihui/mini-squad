@@ -1,5 +1,6 @@
 // Thin adapter between the squad manager UI and the shared backend contract.
 import type { BotAgent } from '../../../../shared/bot-types'
+import type { BotLaunch } from '../../../../shared/bots/bot-launch'
 import { callBotRpc, ownBotHost } from '@/lib/bot-hosts'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import { subscribeRuntimeRpc } from '@/runtime/rpc/subscriptions/runtime-rpc-subscribe'
@@ -15,6 +16,7 @@ import type {
   SquadRoleProfileInput
 } from '../../../../shared/bots/squad-role-profile'
 
+export type { BotLaunch } from '../../../../shared/bots/bot-launch'
 export type {
   SquadManagerHistory,
   SquadManagerHistoryMessage,
@@ -100,12 +102,19 @@ export async function fetchSquadManagerHistory(): Promise<SquadManagerHistory> {
   return callBotRpc<SquadManagerHistory>(localSquadManagerHost, 'squad.manager.history', {})
 }
 
-export async function resetSquadManagerSession(agent?: BotAgent): Promise<{
+export async function resetSquadManagerSession(
+  agent?: BotAgent,
+  launch?: BotLaunch | null
+): Promise<{
   sessionId: string
   agent: BotAgent | null
+  launch?: BotLaunch
   status: SquadManagerStatus
 }> {
-  return callBotRpc(localSquadManagerHost, 'squad.manager.reset', agent ? { agent } : {})
+  return callBotRpc(localSquadManagerHost, 'squad.manager.reset', {
+    ...(agent ? { agent } : {}),
+    ...(launch !== undefined ? { launch } : {})
+  })
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -160,7 +169,7 @@ export function readSquadManagerStreamFrame(value: unknown): SquadManagerStreamF
 }
 
 export async function subscribeSquadManagerSend(
-  params: { text: string; agent?: BotAgent },
+  params: { text: string; agent?: BotAgent; launch?: BotLaunch | null },
   handlers: {
     onFrame: (frame: SquadManagerStreamFrame) => void
     onError: (error: unknown) => void
@@ -172,7 +181,8 @@ export async function subscribeSquadManagerSend(
     'squad.manager.send',
     {
       text: params.text,
-      ...(params.agent ? { agent: params.agent } : {})
+      ...(params.agent ? { agent: params.agent } : {}),
+      ...(params.launch !== undefined ? { launch: params.launch } : {})
     },
     {
       onEvent: (result) => {

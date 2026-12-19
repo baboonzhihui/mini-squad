@@ -6,7 +6,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { Bell, BellOff, Pencil, Pin, PinOff, Unlink } from 'lucide-react'
+import { Archive, Bell, BellOff, Pencil, Pin, PinOff, Unlink } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { WorktreeRowOpenInSubMenu } from '../open/WorktreeRowOpenInSubMenu'
 import { WorktreeDeveloperMenu } from '../open/WorktreeDeveloperMenu'
@@ -14,7 +14,6 @@ import { WorkspaceSleepMenuItems } from '../sleep/WorkspaceSleepMenuItems'
 import { WorkspaceVmLifecycleMenuItems } from '../sleep/WorkspaceVmLifecycleMenuItems'
 import { useTranslate } from '@/i18n/use-translate'
 import type { WorktreeContextMenuModel } from './use-worktree-context-menu-model'
-import { WorktreeStatusMenuItems } from '../../workspace-status/presentation/WorktreeStatusMenuItems'
 import { WorktreeWslHostStartMenuItem } from '../../workspace-card/host/WorktreeWslHostStartMenuItem'
 import { WorktreeContextMenuOverlays } from './WorktreeContextMenuOverlays'
 import { WorktreeNotificationMuteMenuItem } from './WorktreeNotificationMuteMenuItem'
@@ -43,16 +42,16 @@ export function WorktreeContextMenuPopup({
   openedFromAgentRow: boolean
 }): React.JSX.Element {
   const {
+    activeContextWorktrees,
     batchDeleteWorktrees,
     contentClassName,
     contextDeletePending,
     contextMenuOpenedAtRef,
-    contextWorkspaceStatus,
     deletingContext,
     deletingSubtree,
     developerMenuRevealed,
     folderWorkspaceId,
-    handleAssignWorkspaceStatus,
+    handleArchive,
     handleCloseAutoFocus,
     handleCloseTerminals,
     handleDelete,
@@ -75,8 +74,7 @@ export function WorktreeContextMenuPopup({
     sleepableWorktrees,
     subtreeSleepableWorktrees,
     suppressOpeningPointerEvent,
-    worktree,
-    workspaceStatuses
+    worktree
   } = model
   const t = useTranslate()
   useWorktreeContextMenuDeleteShortcut({
@@ -186,13 +184,14 @@ export function WorktreeContextMenuPopup({
               </DropdownMenuItem>
             </>
           )}
-          <WorktreeStatusMenuItems
-            contextWorkspaceStatus={contextWorkspaceStatus}
-            deletingContext={deletingContext}
-            isMultiContext={isMultiContext}
-            onAssignWorkspaceStatus={handleAssignWorkspaceStatus}
-            workspaceStatuses={workspaceStatuses}
-          />
+          <DropdownMenuItem onSelect={handleArchive} disabled={deletingContext}>
+            <Archive className="size-3.5" />
+            {isMultiContext
+              ? t('sidebar.archivedWorkspaces.archiveCount', 'Archive {{count}} Workspaces', {
+                  count: activeContextWorktrees.length
+                })
+              : t('sidebar.archivedWorkspaces.archive', 'Archive')}
+          </DropdownMenuItem>
           {!isMultiContext && (
             <WorktreeHandToBotMenuItem worktree={worktree} disabled={isDeleting} />
           )}

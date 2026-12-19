@@ -49,7 +49,10 @@ export function useSidebarHostVisibleScope(args: {
   )
   const visibleFolderWorkspacesForRows = useMemo(() => {
     const hostVisibleWorkspaces = filterFolderWorkspacesForVisibleHosts(
-      withoutBotListedFolderWorkspaces(folderWorkspaces, args.botListedWorktreeIdentities),
+      withoutBotListedFolderWorkspaces(
+        folderWorkspaces.filter((workspace) => !workspace.isArchived),
+        args.botListedWorktreeIdentities
+      ),
       projectGroups,
       visibleHostIdSet,
       defaultHostId

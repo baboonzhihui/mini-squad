@@ -48,7 +48,8 @@ export const ONE_SHOT_MIGRATION_MARKERS = {
     _expandedWorktreeCardPropertiesDefaulted: true,
     _jiraIssueWorktreeCardPropertyDefaulted: true,
     _hostWorktreeCardPropertyDefaulted: true,
-    _squadShellV1Migrated: true
+    _squadShellV1Migrated: true,
+    _squadEmptyProjectDefaultV1Migrated: true
   }
 } as const satisfies { settings: Partial<GlobalSettings>; ui: Partial<PersistedState['ui']> }
 

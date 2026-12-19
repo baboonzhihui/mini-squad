@@ -2,6 +2,8 @@ import { useMemo } from 'react'
 import { useAppStore } from '@/store'
 import { useBots, useBotHomeWorkspaces } from '@/lib/bot-catalog'
 import { useBotGroups } from '@/lib/bot-group-list'
+import { botGroupBoundProjectId } from '../../../../../../shared/bots/bot-group-project'
+import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { HostSectionRow } from '../../../../../../shared/sidebar-list/hosts/host-section-rows'
 import type { RenderRow } from './render-row'
 import { insertProjectBotGroupRows } from './project-bot-group-rows'
@@ -29,14 +31,49 @@ export function useProjectIdByRepoId(): ReadonlyMap<string, string> {
   }, [projects, setups])
 }
 
+/** Repo IDs with at least one renderable project-bound bot group. */
+export function useProjectBotGroupRepoIds(repos: readonly Repo[]): ReadonlySet<string> {
+  const bots = useBots()
+  const groups = useBotGroups()
+  const homes = useBotHomeWorkspaces(bots, groups)
+  const projectIdByRepoId = useProjectIdByRepoId()
+  return useMemo(() => {
+    const repoIds = new Set<string>()
+    if (groups.length === 0 || repos.length === 0) {
+      return repoIds
+    }
+    const homeIds = new Set(homes.map((home) => home.id))
+    const boundProjectIds = new Set<string>()
+    for (const group of groups) {
+      const projectId = botGroupBoundProjectId(group, bots)
+      if (projectId && homeIds.has(group.folderWorkspaceId)) {
+        boundProjectIds.add(projectId)
+      }
+    }
+    if (boundProjectIds.size === 0) {
+      return repoIds
+    }
+    for (const repo of repos) {
+      const projectId = projectIdByRepoId.get(repo.id) ?? repo.id
+      if (boundProjectIds.has(projectId)) {
+        repoIds.add(repo.id)
+      }
+    }
+    return repoIds
+  }, [bots, groups, homes, projectIdByRepoId, repos])
+}
+
 /** The sidebar's section rows with project-bound bot groups inserted under their project headers. */
-export function useProjectBotGroupRows(rows: readonly HostSectionRow[]): RenderRow[] {
+export function useProjectBotGroupRows(
+  rows: readonly HostSectionRow[],
+  collapsedGroups?: ReadonlySet<string>
+): RenderRow[] {
   const bots = useBots()
   const groups = useBotGroups()
   const homes = useBotHomeWorkspaces(bots, groups)
   const projectIdByRepoId = useProjectIdByRepoId()
   return useMemo(
-    () => insertProjectBotGroupRows(rows, groups, bots, homes, projectIdByRepoId),
-    [rows, groups, bots, homes, projectIdByRepoId]
+    () => insertProjectBotGroupRows(rows, groups, bots, homes, projectIdByRepoId, collapsedGroups),
+    [rows, groups, bots, homes, projectIdByRepoId, collapsedGroups]
   )
 }

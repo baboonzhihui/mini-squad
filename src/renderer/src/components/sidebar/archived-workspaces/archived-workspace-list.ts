@@ -1,0 +1,146 @@
+import {
+  LOCAL_EXECUTION_HOST_ID,
+  type ExecutionHostId
+} from '../../../../../shared/execution-host/execution-host'
+import { getFolderWorkspaceHostId } from '../../../../../shared/folder-workspaces/folder-workspace-host-id'
+import type { FolderWorkspace } from '../../../../../shared/folder-workspaces/folder-workspace-types'
+import { isRepoHiddenFromProjects } from '../../../../../shared/project/catalog/hidden-projects'
+import type { ProjectGroup } from '../../../../../shared/project/groups/project-group-types'
+import type { Repo } from '../../../../../shared/repository/repo-types'
+import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
+import { getWorktreeHostIdentity } from '../../../../../shared/worktree/host-qualified-identity'
+import { isWorktreeRetiredByRemoval } from '../../../../../shared/worktree/removal/removal-visibility'
+import type { Worktree } from '../../../../../shared/worktree/types'
+import { isDefaultBranchWorkspace } from '../../../../../shared/worktree/visibility/workspace-kinds'
+import { resolveWorktreeDisplayName } from '@/lib/workspace/display/worktree-default-display-name'
+import { repoMatchesHostIdentity } from '@/store/repos/repo-host-identity'
+
+export type ArchivedWorkspaceItem = {
+  key: string
+  workspaceId: string
+  hostId: ExecutionHostId
+  name: string
+  containerLabel: string | null
+  repo: Repo | null
+  repoId: string | null
+  isDefaultBranch: boolean
+  lastActivityAt: number
+}
+
+type ArchivedWorkspaceInput = {
+  repos: readonly Repo[]
+  worktreesByRepo: Readonly<Record<string, readonly Worktree[] | undefined>>
+  folderWorkspaces: readonly FolderWorkspace[]
+  projectGroups: readonly ProjectGroup[]
+}
+
+function findWorktreeRepo(
+  repos: readonly Repo[],
+  repoId: string,
+  hostId: ExecutionHostId
+): Repo | undefined {
+  return (
+    repos.find((repo) => repoMatchesHostIdentity(repo, repoId, hostId)) ??
+    repos.find((repo) => repo.id === repoId)
+  )
+}
+
+function isEligibleArchivedWorktree(
+  worktree: Worktree,
+  repos: readonly Repo[]
+): { repo: Repo; hostId: ExecutionHostId } | null {
+  if (!worktree.isArchived || isWorktreeRetiredByRemoval(worktree) || worktree.botOwner) {
+    return null
+  }
+  const hostId = worktree.hostId ?? LOCAL_EXECUTION_HOST_ID
+  const repo = findWorktreeRepo(repos, worktree.repoId, hostId)
+  if (!repo || isRepoHiddenFromProjects(repo)) {
+    return null
+  }
+  return { repo, hostId }
+}
+
+function findEligibleFolderGroup(
+  folder: FolderWorkspace,
+  projectGroupsById: ReadonlyMap<string, ProjectGroup>
+): ProjectGroup | null {
+  if (!folder.isArchived || folder.botOwner) {
+    return null
+  }
+  return projectGroupsById.get(folder.projectGroupId) ?? null
+}
+
+/** Fast check for whether the sidebar should load the Archived directory surface. */
+export function hasAnyArchivedWorkspace(input: ArchivedWorkspaceInput): boolean {
+  for (const worktrees of Object.values(input.worktreesByRepo)) {
+    if (!worktrees) {
+      continue
+    }
+    for (const worktree of worktrees) {
+      if (isEligibleArchivedWorktree(worktree, input.repos)) {
+        return true
+      }
+    }
+  }
+  if (input.folderWorkspaces.length === 0 || input.projectGroups.length === 0) {
+    return false
+  }
+  const projectGroupsById = new Map(input.projectGroups.map((group) => [group.id, group]))
+  for (const folder of input.folderWorkspaces) {
+    if (findEligibleFolderGroup(folder, projectGroupsById)) {
+      return true
+    }
+  }
+  return false
+}
+
+/** Builds the sorted list of archived Git worktrees and folder workspaces shown under the sidebar. */
+export function selectArchivedWorkspaceItems(
+  input: ArchivedWorkspaceInput
+): ArchivedWorkspaceItem[] {
+  const items: ArchivedWorkspaceItem[] = []
+  for (const worktrees of Object.values(input.worktreesByRepo)) {
+    if (!worktrees) {
+      continue
+    }
+    for (const worktree of worktrees) {
+      const eligible = isEligibleArchivedWorktree(worktree, input.repos)
+      if (!eligible) {
+        continue
+      }
+      items.push({
+        key: getWorktreeHostIdentity(worktree),
+        workspaceId: worktree.id,
+        hostId: eligible.hostId,
+        name: resolveWorktreeDisplayName(worktree),
+        containerLabel: eligible.repo.displayName,
+        repo: eligible.repo,
+        repoId: worktree.repoId,
+        isDefaultBranch: isDefaultBranchWorkspace(worktree, eligible.repo),
+        lastActivityAt: worktree.lastActivityAt
+      })
+    }
+  }
+  if (input.folderWorkspaces.length > 0 && input.projectGroups.length > 0) {
+    const projectGroupsById = new Map(input.projectGroups.map((group) => [group.id, group]))
+    for (const folder of input.folderWorkspaces) {
+      const projectGroup = findEligibleFolderGroup(folder, projectGroupsById)
+      if (!projectGroup) {
+        continue
+      }
+      const hostId = getFolderWorkspaceHostId(folder, input.projectGroups)
+      items.push({
+        key: `folder:${hostId}:${folder.id}`,
+        workspaceId: folderWorkspaceKey(folder.id),
+        hostId,
+        name: folder.name,
+        containerLabel: projectGroup.name,
+        repo: null,
+        repoId: null,
+        isDefaultBranch: false,
+        lastActivityAt: folder.lastActivityAt
+      })
+    }
+  }
+  return items.sort((a, b) => b.lastActivityAt - a.lastActivityAt || a.name.localeCompare(b.name))
+}

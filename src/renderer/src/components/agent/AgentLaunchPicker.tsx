@@ -64,6 +64,7 @@ export const AgentLaunchPicker = memo(
     triggerIcon,
     defaultModelLabel,
     inline,
+    align,
     draftScope,
     worktreeId,
     value,
@@ -98,6 +99,7 @@ export const AgentLaunchPicker = memo(
     /** Model already resolved by the owning settings page, for the trigger summary only. */
     defaultModelLabel?: string
     inline?: boolean
+    align?: 'start' | 'end'
     draftScope?: object
     worktreeId?: string
     value?: AgentPickerDraft
@@ -238,14 +240,11 @@ export const AgentLaunchPicker = memo(
       const [, parsed]: [unknown, AgentPickerDraft] = JSON.parse(summaryKey)
       return agentLaunchSetupSummary(entry, parsed, pickedModel, defaultModelLabel).join(' · ')
     }, [entry, summaryKey, pickedModel, defaultModelLabel])
-    const surface =
-      entry && !setupDisabled && !selectAgentOnTab && !entry.textGeneration
-        ? cli
-          ? 'terminal'
-          : (draft?.surface ?? entry.defaultSurface)
-        : cli
-          ? 'terminal'
-          : undefined
+    const surface = cli
+      ? 'terminal'
+      : entry && !setupDisabled && !selectAgentOnTab && !entry.textGeneration
+        ? (draft?.surface ?? entry.defaultSurface)
+        : undefined
     const selectLabel = t('agentPicker.select', 'Select agent')
     // A form field shows the surface at its right edge, so the agent name stays plain.
     const surfaceAside = inline || triggerLabel !== undefined || !agent ? undefined : surface
@@ -321,7 +320,7 @@ export const AgentLaunchPicker = memo(
           />
           <DropdownMenuContent
             portalContainer={portalContainer}
-            align={inline && !isSwitcher ? 'end' : 'start'}
+            align={align ?? (inline && !isSwitcher ? 'end' : 'start')}
             collisionBoundary={placement?.boundary}
             sideOffset={AGENT_LAUNCH_PICKER_SIDE_OFFSET}
             collisionPadding={tabbed ? AGENT_LAUNCH_PICKER_COLLISION_PADDING : undefined}

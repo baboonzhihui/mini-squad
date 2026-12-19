@@ -4,14 +4,21 @@ import { cleanup, fireEvent, render } from '@testing-library/react'
 import type { VirtualItem } from '@tanstack/react-virtual'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import { DropdownMenu } from '@/components/ui/dropdown-menu'
+import {
+  closeNewProjectGroupDialog,
+  useNewProjectGroupDialog
+} from '@/components/bots/new-project-group-dialog'
 import { PINNED_GROUP_KEY } from '../../../../../../shared/sidebar-list/sections/group-keys'
 import type { GroupHeaderRow } from '../../../../../../shared/sidebar-list/row-types'
 import { renderWorktreeSectionHeaderRow } from './SectionHeader'
+import { RepoHeaderProjectActionsMenuContent } from './RepoHeaderProjectActionsMenuContent'
 import { useAppStore } from '@/store'
 import type { SectionHeaderRowContext } from './section-header-row-context'
 
 afterEach(() => {
   cleanup()
+  closeNewProjectGroupDialog()
   useAppStore.setState(useAppStore.getInitialState(), true)
 })
 
@@ -315,5 +322,123 @@ describe('renderWorktreeSectionHeaderRow', () => {
     expect(header?.getAttribute('role')).toBe('group')
     expect(header?.getAttribute('aria-label')).toBe('empty-repo — Build box')
     expect(header?.getAttribute('tabindex')).toBeNull()
+  })
+
+  it('opens the new project group dialog from the repo header + button without calling onCreateForRepo or collapsing', () => {
+    function DialogProbe() {
+      const state = useNewProjectGroupDialog()
+      return <div data-testid="dialog-state">{state.open ? state.projectId : 'closed'}</div>
+    }
+    const onCreateForRepo = vi.fn()
+    const toggleGroupWithScrollAnchor = vi.fn()
+    const repo = {
+      id: 'r1',
+      path: '/repos/mini-squad',
+      displayName: 'mini-squad',
+      badgeColor: '#6366f1',
+      addedAt: 0
+    }
+    useAppStore.setState({
+      projects: [
+        {
+          id: 'proj-1',
+          displayName: 'mini-squad',
+          badgeColor: '#6366f1',
+          sourceRepoIds: ['r1'],
+          members: [],
+          createdAt: 0,
+          updatedAt: 0
+        }
+      ]
+    })
+    const row: GroupHeaderRow = {
+      type: 'header',
+      key: 'repo:r1',
+      label: 'mini-squad',
+      count: 1,
+      icon: { kind: 'project' },
+      repo
+    }
+    const ctx = makeCtx({
+      toggleGroupWithScrollAnchor,
+      projectActions: { ...makeCtx().projectActions, onCreateForRepo }
+    })
+    const { container, getByTestId } = render(
+      <TooltipProvider>
+        <DialogProbe />
+        {renderWorktreeSectionHeaderRow({
+          ctx,
+          row,
+          vItem,
+          isActiveStickyHeader: false,
+          hasStickyHost: false,
+          stickyPush: null,
+          hasHeaderTopSpacing: false,
+          collapsibleHeaderKeys: new Set([row.key]),
+          measureVirtualRowElement: vi.fn()
+        })}
+      </TooltipProvider>
+    )
+
+    const plusButton = container.querySelector('[aria-label="New project group for mini-squad"]')
+    expect(plusButton).not.toBeNull()
+    fireEvent.click(plusButton!)
+
+    expect(getByTestId('dialog-state').textContent).toBe('proj-1')
+    expect(onCreateForRepo).not.toHaveBeenCalled()
+    expect(toggleGroupWithScrollAnchor).not.toHaveBeenCalled()
+  })
+
+  it('moves New worktree into the project actions menu and disables it when SSH requires reconnect', () => {
+    const onCreateForRepo = vi.fn()
+    const actions = { ...makeCtx().projectActions, onCreateForRepo }
+    const connectedRepo = {
+      id: 'r1',
+      path: '/repos/mini-squad',
+      displayName: 'mini-squad',
+      badgeColor: '#6366f1',
+      kind: 'git' as const,
+      addedAt: 0
+    }
+    const { getByText, unmount } = render(
+      <TooltipProvider>
+        <DropdownMenu open>
+          <RepoHeaderProjectActionsMenuContent
+            repo={connectedRepo}
+            label="mini-squad"
+            projectGroups={[]}
+            pinHost
+            hostLocalized
+            actions={actions}
+          />
+        </DropdownMenu>
+      </TooltipProvider>
+    )
+
+    fireEvent.click(getByText('New worktree'))
+    expect(onCreateForRepo).toHaveBeenCalledTimes(1)
+    expect(onCreateForRepo).toHaveBeenCalledWith(connectedRepo, {
+      pinHost: true,
+      hostLocalized: true
+    })
+    unmount()
+
+    const disconnectedSshRepo = { ...connectedRepo, connectionId: 'ssh-box' }
+    const sshRender = render(
+      <TooltipProvider>
+        <DropdownMenu open>
+          <RepoHeaderProjectActionsMenuContent
+            repo={disconnectedSshRepo}
+            label="mini-squad"
+            projectGroups={[]}
+            actions={actions}
+          />
+        </DropdownMenu>
+      </TooltipProvider>
+    )
+    const sshItem = sshRender.getByText('New worktree').closest('[role="menuitem"]')
+    expect(sshItem?.getAttribute('data-disabled')).not.toBeNull()
+    fireEvent.click(sshItem!)
+    expect(onCreateForRepo).toHaveBeenCalledTimes(1)
   })
 })

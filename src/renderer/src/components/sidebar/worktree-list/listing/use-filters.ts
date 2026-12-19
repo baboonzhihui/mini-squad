@@ -135,6 +135,9 @@ export function useSidebarWorktreeFilters() {
     for (const key of activeWorkspaceRowFilterKeys(sidebarWorkspaceRowFilters(state))) {
       REVEAL_WORKSPACE[key](context)
     }
+    if (state.hideDefaultBranchWorkspace) {
+      REVEAL_WORKSPACE.hideDefaultBranchWorkspace(context)
+    }
   }, [])
 
   return {

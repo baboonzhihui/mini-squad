@@ -17,6 +17,7 @@ import { setSidebarLiveWidth } from './chrome/sidebar-live-width'
 import SetupScriptPromptCard from './setup-script-prompts/SetupScriptPromptCard'
 import WorktreeList from './worktree-list/listing/WorktreeList'
 import WslMovedProjectsSection from '../wsl-move/WslMovedProjectsSection'
+import ArchivedWorkspacesSection from './archived-workspaces/ArchivedWorkspacesSection'
 import HiddenProjectsSection from './hidden-projects/HiddenProjectsSection'
 import SidebarToolbar from './chrome/SidebarToolbar'
 import WorkspaceKanbanDrawer from './workspace-board/surface/WorkspaceKanbanDrawer'
@@ -301,6 +302,7 @@ function Sidebar({
             />
           </SidebarProjectsListSlot>
           {projectsCollapsed ? null : <WslMovedProjectsSection />}
+          {projectsCollapsed ? null : <ArchivedWorkspacesSection />}
           {projectsCollapsed ? null : <HiddenProjectsSection />}
         </>
       )}

@@ -1,5 +1,7 @@
 import { toast } from 'sonner'
-import type { BotAgent } from '../../../../shared/bot-types'
+import { isBotAgent, type Bot, type BotAgent } from '../../../../shared/bot-types'
+import { buildFallbackSquadProposal } from './squad-manager-model'
+import { BotLaunchSchema, type BotLaunch } from '../../../../shared/bots/bot-launch'
 import {
   fetchSquadManagerHistory,
   fetchSquadManagerStatus,
@@ -29,11 +31,106 @@ export function nextUiMessageId(prefix: string): string {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`
 }
 
+export function createUserUiMessage(text: string): SquadUiMessage {
+  return {
+    id: nextUiMessageId('u'),
+    role: 'user',
+    text,
+    displayText: text,
+    createdAt: Date.now()
+  }
+}
+
 export function fallbackBannerText(detail: string | null | undefined): string {
   const cleaned = detail ? sanitizeSquadMessage(detail) : ''
   return cleaned
     ? `当前无法使用 AI 管理员（${cleaned}）。已降级为关键词匹配模式，生成的是示例方案，仍需你确认后才会创建。`
     : '当前无可用 AI 引擎或未登录。已降级为关键词匹配模式，生成的是示例方案，仍需你确认后才会创建。'
+}
+
+const MANAGER_AGENT_SETUP_STORAGE_KEY = 'mini-squad:manager-agent-setup:v1'
+
+export type ManagerAgentSetup = {
+  agent: BotAgent
+  launch?: BotLaunch
+}
+
+export function resolveManagerLaunchParam(
+  serverSetup: { agent: BotAgent | null; launch?: BotLaunch },
+  agent: BotAgent | null,
+  currentLaunch: BotLaunch | undefined
+): BotLaunch | null | undefined {
+  if (currentLaunch !== undefined) {
+    return currentLaunch
+  }
+  return agent !== null && serverSetup.agent === agent && serverSetup.launch !== undefined
+    ? null
+    : undefined
+}
+
+export function pickInitialManagerSetup(
+  agents: readonly BotAgent[],
+  fallbackEngine: BotAgent | null,
+  fallbackLaunch: BotLaunch | undefined
+): { engine: BotAgent | null; launch: BotLaunch | undefined } {
+  const draft = readManagerAgentSetupDraft()
+  if (draft && agents.includes(draft.agent)) {
+    return { engine: draft.agent, launch: draft.launch }
+  }
+  return { engine: fallbackEngine, launch: fallbackLaunch }
+}
+
+export function readManagerAgentSetupDraft(): ManagerAgentSetup | null {
+  try {
+    const raw = localStorage.getItem(MANAGER_AGENT_SETUP_STORAGE_KEY)
+    if (!raw) {
+      return null
+    }
+    const parsed: unknown = JSON.parse(raw)
+    if (!parsed || typeof parsed !== 'object') {
+      return null
+    }
+    const record = parsed as Record<string, unknown>
+    if (typeof record.agent !== 'string' || !isBotAgent(record.agent)) {
+      return null
+    }
+    const launch =
+      record.launch !== undefined ? BotLaunchSchema.safeParse(record.launch) : undefined
+    return launch?.success ? { agent: record.agent, launch: launch.data } : { agent: record.agent }
+  } catch {
+    return null
+  }
+}
+
+export function writeManagerAgentSetupDraft(setup: ManagerAgentSetup): void {
+  try {
+    localStorage.setItem(
+      MANAGER_AGENT_SETUP_STORAGE_KEY,
+      JSON.stringify({ agent: setup.agent, ...(setup.launch ? { launch: setup.launch } : {}) })
+    )
+  } catch {
+    // Ignore storage quota/access errors.
+  }
+}
+
+export function applyFallbackPrompt(args: {
+  prompt: string
+  defaultProjectId: string
+  existingBots: readonly Bot[]
+  appendUser: boolean
+  setMessages: (updater: (previous: SquadUiMessage[]) => SquadUiMessage[]) => void
+  onProposal: (proposal: SquadProposal) => void
+  clearError: () => void
+}): void {
+  const proposal = buildFallbackSquadProposal({
+    prompt: args.prompt,
+    defaultProjectId: args.defaultProjectId,
+    existingBots: args.existingBots
+  })
+  const turn = buildFallbackTurn({ text: args.prompt, proposal })
+  args.setMessages((prev) => appendFallbackTurn(prev, turn, args.appendUser))
+  args.onProposal(turn.proposal)
+  args.clearError()
 }
 
 export function interpretBootstrap(
@@ -43,16 +140,22 @@ export function interpretBootstrap(
   available: boolean
   fallbackReason: string | null
   engine: BotAgent | null
+  launch: BotLaunch | undefined
   messages: SquadUiMessage[]
   lastProposal: SquadProposal | null
 } {
   const agents = status.agents ?? []
   const engine = status.engine ?? status.defaultAgent ?? agents[0] ?? null
+  const launch =
+    engine !== null && status.engine === engine
+      ? (status.launch ?? (history.agent === engine ? history.launch : undefined))
+      : undefined
   if (!status.available) {
     return {
       available: false,
       fallbackReason: fallbackBannerText(status.message),
       engine,
+      launch,
       messages: [],
       lastProposal: null
     }
@@ -63,6 +166,7 @@ export function interpretBootstrap(
     available: true,
     fallbackReason: null,
     engine,
+    launch,
     messages,
     lastProposal: lastProposalOf(messages)
   }
@@ -145,12 +249,14 @@ export type NewSquadManagerSessionResult =
   | {
       kind: 'session'
       agent: BotAgent | null
+      launch: BotLaunch | undefined
       status: SquadManagerStatus
       fallbackReason: string | null
     }
 
 export async function requestNewSquadManagerSession(options: {
   engine: BotAgent | null
+  launch?: BotLaunch | null
   fallbackReason: string | null
   sending: boolean
   cancelSending: () => void
@@ -163,11 +269,12 @@ export async function requestNewSquadManagerSession(options: {
     return { kind: 'fallback' }
   }
   try {
-    const result = await resetSquadManagerSession(options.engine ?? undefined)
+    const result = await resetSquadManagerSession(options.engine ?? undefined, options.launch)
     const boot = interpretBootstrap(result.status, { sessionId: null, agent: null, messages: [] })
     return {
       kind: 'session',
       agent: result.agent ?? result.status.engine ?? options.engine,
+      launch: result.launch ?? result.status.launch,
       status: result.status,
       fallbackReason: result.status.available ? null : (boot.fallbackReason ?? '')
     }

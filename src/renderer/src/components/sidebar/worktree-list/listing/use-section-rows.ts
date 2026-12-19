@@ -288,7 +288,7 @@ export function useSidebarSectionRows(args: SectionRowsArgs) {
     rowPlan.getProjectGroupHostIds,
     rows
   ])
-  const sectionRows = useProjectBotGroupRows(baseSectionRows)
+  const sectionRows = useProjectBotGroupRows(baseSectionRows, effectiveCollapsedGroups)
   const headerHostOptions: readonly ExecutionHostRegistryEntry[] = hostOptions
   return {
     occurrencePlan: rowPlan.occurrencePlan,

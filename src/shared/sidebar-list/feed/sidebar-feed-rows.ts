@@ -182,7 +182,10 @@ export function planSidebarFeedRows(
   )
   const visibleRepos = filterReposForVisibleHosts(repos, visibleHostIdSet, defaultHostId)
   const hostVisibleFolderWorkspaces = filterFolderWorkspacesForVisibleHosts(
-    withoutBotListedFolderWorkspaces(folderWorkspaces, extras.botListedWorktreeIdentities),
+    withoutBotListedFolderWorkspaces(
+      folderWorkspaces.filter((workspace) => !workspace.isArchived),
+      extras.botListedWorktreeIdentities
+    ),
     projectGroups,
     visibleHostIdSet,
     defaultHostId

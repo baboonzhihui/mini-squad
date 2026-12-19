@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useAppStore } from '@/store/index'
 import { useRepoById } from '@/store/repos/use-repository-catalog'
 import type { Worktree } from '../../../../../../shared/worktree/types'
-import { useContextWorkspaceStatuses } from '../../workspace-status/presentation/use-workspace-board-statuses'
 import { useMenuScopedWorktreeCatalog } from './use-menu-scoped-worktree-catalog'
 import { useMenuLineageParent } from './use-menu-lineage-parent'
 import {
@@ -21,7 +20,6 @@ import {
   EMPTY_UNIFIED_TABS_BY_WORKTREE,
   EMPTY_WORKSPACE_LINEAGE_BY_CHILD_KEY,
   EMPTY_WORKTREE_LINEAGE_BY_ID,
-  getSharedWorkspaceStatus,
   isContextWorktreeDeletable,
   selectMenuScopedMap,
   shouldRemoveProjectFromContextMenu
@@ -57,14 +55,12 @@ export function useWorktreeContextMenuModel({
   contentClassName,
   selectedWorktrees,
   onContextMenuSelect,
-  onAssignWorkspaceStatus,
   onOpenChange,
   onLifecycleComplete
 }: WorktreeContextMenuProps) {
   const t = useTranslate()
   const defaultSelectedWorktrees = useMemo(() => [worktree], [worktree])
   const effectiveSelectedWorktrees = selectedWorktrees ?? defaultSelectedWorktrees
-  const updateWorktreeMeta = useAppStore((s) => s.updateWorktreeMeta)
   const setWorkspaceUnreadByUser = useAppStore((s) => s.setWorkspaceUnreadByUser)
   const setWorktreesPinnedAndReveal = useAppStore((s) => s.setWorktreesPinnedAndReveal)
   const openModal = useAppStore((s) => s.openModal)
@@ -136,8 +132,6 @@ export function useWorktreeContextMenuModel({
   const scopeRef = useRef<HTMLDivElement>(null)
   const contextMenuOpenedAtRef = useRef<number | null>(null)
   const activeContextWorktrees = menuOpen ? contextWorktrees : effectiveSelectedWorktrees
-  const { workspaceStatuses, statusesForWorktree } =
-    useContextWorkspaceStatuses(activeContextWorktrees)
   const isMultiContext = activeContextWorktrees.length > 1
   const workspaceScope = parseWorkspaceKey(worktree.id)
   const folderWorkspaceId =
@@ -187,10 +181,6 @@ export function useWorktreeContextMenuModel({
     (item) => getDeleteStateForWorktreeHost(item, deleteStateByWorktreeId)?.isDeleting
   )
   const contextDeletePending = isMultiContext ? deletingContext : deletingSubtree
-  const contextWorkspaceStatus = useMemo(
-    () => getSharedWorkspaceStatus(activeContextWorktrees, statusesForWorktree),
-    [activeContextWorktrees, statusesForWorktree]
-  )
   const batchDeleteWorktrees = useMemo(
     () =>
       activeContextWorktrees.filter((item) => {
@@ -303,7 +293,6 @@ export function useWorktreeContextMenuModel({
     folderWorkspaceId,
     isMultiContext,
     moveProjectToGroup,
-    onAssignWorkspaceStatus,
     openedDeleteTarget,
     openModal,
     repo,
@@ -315,8 +304,6 @@ export function useWorktreeContextMenuModel({
     showsUnread,
     sleepableWorktrees,
     subtreeSleepableWorktrees,
-    statusesForWorktree,
-    updateWorktreeMeta,
     validParent,
     worktree
   })
@@ -370,7 +357,6 @@ export function useWorktreeContextMenuModel({
     contentClassName,
     contextDeletePending,
     contextMenuOpenedAtRef,
-    contextWorkspaceStatus,
     createGroupDialogOpen,
     cyclicLineageIds,
     deleteLabel,
@@ -409,8 +395,7 @@ export function useWorktreeContextMenuModel({
     suppressOpeningPointerEvent,
     tabsByWorktree,
     validParentWorktreeId,
-    worktree,
-    workspaceStatuses
+    worktree
   }
 }
 
