@@ -1,6 +1,7 @@
 import type { UISlice } from '@/store/slices/ui/ui-slice-contract'
 import type { AppState } from '@/store/types'
 import { selectActivityInboxEnabled } from '@/lib/activity-center-enabled'
+import { isWorkspaceBoardAvailable } from '../../../../shared/settings/workspace-board-availability'
 import { selectWorkspaceListOpen } from './app-rail-layout'
 
 // Why one numeric selector: the rail re-reads it on every store write, and a primitive bit set replaces the separate
@@ -41,11 +42,14 @@ export function decodeRailListState(bits: number): RailListState {
 }
 
 /**
- * Whether the rail shows Reveal current: the Workspaces list is in front. Store-side twin of the rail's
- * `workspacesActive && listVisible` (Workspaces is the terminal view, where the shell always shows the list column).
+ * Whether the rail shows the Workspace board toggle: the Workspaces list is in front and the board is enabled.
  */
-export function selectRevealCurrentShown(
+export function selectWorkspaceBoardSlotShown(
   state: Parameters<typeof selectRailListState>[0] & Parameters<typeof selectWorkspaceListOpen>[0]
 ): boolean {
-  return (selectRailListState(state) & WORKSPACES_ACTIVE) !== 0 && selectWorkspaceListOpen(state)
+  return (
+    (selectRailListState(state) & WORKSPACES_ACTIVE) !== 0 &&
+    selectWorkspaceListOpen(state) &&
+    isWorkspaceBoardAvailable(state.settings)
+  )
 }

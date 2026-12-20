@@ -2605,17 +2605,14 @@ html.native-shell .app-layout {
   height: calc(var(--browser-page-viewport-height) / var(--ui-zoom-factor, 1));
 }
 
-/* Custom titlebars hide native app identity; invert the white SVG in light mode for contrast. */
+/* Custom titlebars hide native app identity; keep the full-color Squad app icon crisp in both themes. */
 .titlebar-logo {
-  height: 16px;
+  width: 20px;
+  height: 20px;
   flex-shrink: 0;
   margin: 0 4px 0 10px;
-  opacity: 0.75;
-}
-
-/* .dark lives on the root; descendant :not(.dark) would also match dark mode. */
-:root:not(.dark) .titlebar-logo {
-  filter: invert(1);
+  object-fit: contain;
+  user-select: none;
 }
 
 /* Fixed window controls replace hidden native chrome in every layout mode. */

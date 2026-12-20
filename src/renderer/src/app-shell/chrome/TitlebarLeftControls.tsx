@@ -2,7 +2,7 @@ import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, MoreHorizontal } from 'lucide-react'
 import { SidebarToggleIcon } from '@/components/icons/SidebarToggleIcon'
 import { SquadBrandCrest } from '@/components/ui/SquadBrandCrest'
-import logo from '../../../../../resources/logo.svg'
+import squadIconUrl from '../../../../../resources/icon.png?url'
 import { useTranslate } from '@/i18n/use-translate'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { keepPaneFocusPressProps } from '@/lib/overlay-interaction/focus-keeping-press'
@@ -149,7 +149,13 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
         ) : hasCustomTitleBar ? (
           /* Replace native Windows/Linux chrome with logo and application-menu access. */
           <>
-            <img src={logo} alt="" aria-hidden className="titlebar-logo" />
+            <img
+              src={squadIconUrl}
+              alt=""
+              aria-hidden
+              draggable={false}
+              className="titlebar-logo"
+            />
             <Tooltip>
               <TooltipTrigger asChild>
                 <button
@@ -172,12 +178,12 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
           // controls stay aligned with rail pages and the open sidebar.
           <div className="pl-2" />
         )}
-        {showSidebar && showTitlebarAppName && (
+        {showSidebar && !hasCustomTitleBar && showTitlebarAppName && (
           <ContextMenu onOpenChange={setAppNameMenuOpen}>
             <ContextMenuTrigger asChild>
-              <div className="flex items-center gap-2 pr-2 select-none" aria-label="mini-squad">
+              <div className="flex items-center gap-2 pr-2 select-none" aria-label="squad">
                 <SquadBrandCrest size="sm" />
-                {!hasCustomTitleBar && <span className="titlebar-app-name-main">mini-squad</span>}
+                <span className="titlebar-app-name-main">squad</span>
               </div>
             </ContextMenuTrigger>
             {hasOpenedAppNameMenu ? (

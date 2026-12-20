@@ -50,43 +50,40 @@ afterEach(() => {
 })
 
 describe('SquadRoleLibraryPanel', () => {
-  it('lists builtin and custom roles with source badges, engine and global-storage copy', () => {
+  it('lists builtin and custom roles collapsed by default without a create button', () => {
     renderPanel()
     expect(screen.getByText('全局角色模板库')).toBeTruthy()
-    expect(screen.getByText(/内置模板 \+ 自定义角色/)).toBeTruthy()
+    expect(screen.getByText(/由 AI 维护，全局保存/)).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /新建/ })).toBeNull()
     expect(screen.getByText(/产品经理/)).toBeTruthy()
-    expect(screen.getByRole('button', { name: /数据分析师/ })).toBeTruthy()
+    const pmToggle = screen.getByRole('button', { name: /产品经理/ })
+    const customToggle = screen.getByRole('button', { name: /数据分析师/ })
+    expect(pmToggle.getAttribute('aria-expanded')).toBe('false')
+    expect(customToggle.getAttribute('aria-expanded')).toBe('false')
+    expect(screen.queryByText(/定位：/)).toBeNull()
+    expect(screen.queryByRole('button', { name: /复制为自定义/ })).toBeNull()
     expect(screen.getAllByText('内置').length).toBeGreaterThan(0)
     expect(screen.getByText('自定义')).toBeTruthy()
     expect(screen.getAllByText(/默认引擎：Claude Code/).length).toBeGreaterThan(0)
+
+    fireEvent.click(pmToggle)
+    expect(pmToggle.getAttribute('aria-expanded')).toBe('true')
+    expect(screen.getByText(/定位：/)).toBeTruthy()
+    expect(screen.getByRole('button', { name: /复制为自定义/ })).toBeTruthy()
+
+    fireEvent.click(pmToggle)
+    expect(pmToggle.getAttribute('aria-expanded')).toBe('false')
+    expect(screen.queryByText(/定位：/)).toBeNull()
   })
 
-  it('copies a builtin template into a new custom role through the editor', async () => {
+  it('copies a builtin template into a new custom role through the editor and rejects invalid skills inline', async () => {
     const { onSaveRole } = renderPanel()
+    fireEvent.click(screen.getByRole('button', { name: /产品经理/ }))
     fireEvent.click(screen.getByRole('button', { name: /复制为自定义/ }))
     expect(screen.getByText('复制内置角色模板')).toBeTruthy()
     const nameInput = screen.getByLabelText('角色名称') as HTMLInputElement
     expect(nameInput.value).toContain('副本')
     fireEvent.change(nameInput, { target: { value: '我的 PM' } })
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: '保存到角色库' }))
-    })
-    await waitFor(() => expect(onSaveRole).toHaveBeenCalledTimes(1))
-    const saved = (onSaveRole as ReturnType<typeof vi.fn>).mock.calls[0]![0] as SquadRoleProfile
-    expect(saved.source).toBe('custom')
-    expect(saved.id).toMatch(/^custom-/)
-    expect(saved.name).toBe('我的 PM')
-    expect(saved.handle.length).toBeLessThanOrEqual(32)
-    expect(screen.queryByText('复制内置角色模板')).toBeNull()
-  })
-
-  it('creates a new custom role and rejects invalid skills inline', async () => {
-    const { onSaveRole } = renderPanel()
-    fireEvent.click(screen.getByRole('button', { name: /新建/ }))
-    expect(screen.getByText('新建自定义角色')).toBeTruthy()
-    fireEvent.change(screen.getByLabelText('角色名称'), { target: { value: '数据科学家' } })
-    fireEvent.change(screen.getByLabelText(/Handle/), { target: { value: '数据科学' } })
-    fireEvent.change(screen.getByLabelText('角色定位 purpose'), { target: { value: '分析数据' } })
     fireEvent.change(screen.getByLabelText('技能 skills'), { target: { value: 'Bad Skill' } })
     fireEvent.click(screen.getByRole('button', { name: '保存到角色库' }))
     expect(screen.getByRole('alert').textContent).toContain('技能名只能使用')
@@ -100,15 +97,12 @@ describe('SquadRoleLibraryPanel', () => {
     })
     await waitFor(() => expect(onSaveRole).toHaveBeenCalledTimes(1))
     const saved = (onSaveRole as ReturnType<typeof vi.fn>).mock.calls[0]![0] as SquadRoleProfile
-    expect(saved).toMatchObject({
-      source: 'custom',
-      name: '数据科学家',
-      handle: '数据科学',
-      purpose: '分析数据',
-      skills: ['status-brief', 'incident-timeline'],
-      defaultAgent: 'claude'
-    })
-    expect(saved.id).toMatch(/^custom-[a-z0-9-]+$/)
+    expect(saved.source).toBe('custom')
+    expect(saved.id).toMatch(/^custom-/)
+    expect(saved.name).toBe('我的 PM')
+    expect(saved.skills).toEqual(['status-brief', 'incident-timeline'])
+    expect(saved.handle.length).toBeLessThanOrEqual(32)
+    expect(screen.queryByText('复制内置角色模板')).toBeNull()
   })
 
   it('edits and deletes a custom role while keeping builtin roles read-only', async () => {

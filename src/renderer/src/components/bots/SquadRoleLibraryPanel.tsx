@@ -1,5 +1,14 @@
 import React, { useMemo, useState } from 'react'
-import { Copy, Loader2, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react'
+import {
+  ChevronDown,
+  ChevronRight,
+  Copy,
+  Loader2,
+  Pencil,
+  Plus,
+  RefreshCw,
+  Trash2
+} from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { botAgentLabel } from './bot-presentation'
@@ -30,12 +39,12 @@ export function SquadRoleLibraryPanel({
   onDeleteRole: (id: string) => Promise<void>
   onUseRole?: (role: SquadRoleProfile) => void
 }): React.JSX.Element {
-  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [expandedId, setExpandedId] = useState<string | null>(null)
   const [editor, setEditor] = useState<EditorState | null>(null)
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
   const [deletingId, setDeletingId] = useState<string | null>(null)
   const existingIds = useMemo(() => roles.map((role) => role.id), [roles])
-  const activeRole = roles.find((role) => role.id === selectedId) ?? roles[0] ?? null
+  const activeRole = expandedId ? (roles.find((role) => role.id === expandedId) ?? null) : null
 
   const openEditor = (mode: SquadRoleEditorMode, role?: SquadRoleProfile): void => {
     setEditor({ key: Date.now(), mode, role })
@@ -43,7 +52,7 @@ export function SquadRoleLibraryPanel({
 
   const handleSave = async (role: SquadRoleProfile): Promise<void> => {
     await onSaveRole(role)
-    setSelectedId(role.id)
+    setExpandedId(role.id)
     setEditor(null)
     toast.success('角色模板已保存到全局角色库')
   }
@@ -55,8 +64,8 @@ export function SquadRoleLibraryPanel({
     setDeletingId(role.id)
     try {
       await onDeleteRole(role.id)
-      if (selectedId === role.id) {
-        setSelectedId(null)
+      if (expandedId === role.id) {
+        setExpandedId(null)
       }
       setConfirmDeleteId(null)
       toast.success(`已删除自定义角色「${role.name}」`)
@@ -73,19 +82,9 @@ export function SquadRoleLibraryPanel({
         <div className="min-w-0">
           <div className="text-xs font-semibold text-foreground">全局角色模板库</div>
           <div className="truncate text-[10px] text-muted-foreground">
-            内置模板 + 自定义角色 · 全局保存，重启后仍在
+            内置模板 + 自定义角色 · 由 AI 维护，全局保存
           </div>
         </div>
-        <Button
-          type="button"
-          variant="outline"
-          size="xs"
-          disabled={Boolean(editor)}
-          onClick={() => openEditor('create')}
-        >
-          <Plus />
-          新建
-        </Button>
       </div>
 
       <div className="scrollbar-sleek flex-1 space-y-2.5 overflow-y-auto p-4">
@@ -108,7 +107,7 @@ export function SquadRoleLibraryPanel({
 
         {!loading && !error && roles.length === 0 ? (
           <p className="rounded-xl border border-border bg-card p-3 text-xs text-muted-foreground">
-            角色库为空，点击右上角「新建」创建第一个角色模板。
+            角色库为空，可通过左侧管理员 AI 对话维护角色模板。
           </p>
         ) : null}
 
@@ -127,11 +126,12 @@ export function SquadRoleLibraryPanel({
             >
               <button
                 type="button"
+                aria-expanded={active}
                 onClick={() => {
-                  setSelectedId(role.id)
+                  setExpandedId((current) => (current === role.id ? null : role.id))
                   setConfirmDeleteId(null)
                 }}
-                className="w-full rounded-t-xl p-3 text-left"
+                className={`w-full p-3 text-left ${active ? 'rounded-t-xl' : 'rounded-xl'}`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="min-w-0 truncate text-xs font-semibold text-foreground">
@@ -140,15 +140,22 @@ export function SquadRoleLibraryPanel({
                       @{role.handle}
                     </span>
                   </span>
-                  <span
-                    className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-medium ${
-                      isBuiltin
-                        ? 'bg-secondary text-muted-foreground'
-                        : 'bg-primary/15 text-primary'
-                    }`}
-                  >
-                    {isBuiltin ? '内置' : '自定义'}
-                  </span>
+                  <div className="flex shrink-0 items-center gap-1">
+                    <span
+                      className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-medium ${
+                        isBuiltin
+                          ? 'bg-secondary text-muted-foreground'
+                          : 'bg-primary/15 text-primary'
+                      }`}
+                    >
+                      {isBuiltin ? '内置' : '自定义'}
+                    </span>
+                    {active ? (
+                      <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" />
+                    ) : (
+                      <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" />
+                    )}
+                  </div>
                 </div>
                 <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-muted-foreground">
                   {summary}

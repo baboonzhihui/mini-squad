@@ -20,6 +20,7 @@ import { removeBotGroupHome } from './bot-home-workspace'
 import { patchBotGroupProjectId } from './bot-group-project-patch'
 import { requireGroupBots } from './bot-group-require-bots'
 
+export { deleteBotGroup } from './bot-group-deletion'
 export { requireGroupBots } from './bot-group-require-bots'
 
 export async function createBotGroup(
@@ -172,19 +173,6 @@ export function createBotGroupThread(
     }
     groups.changed()
     return { group, threadId }
-  })
-}
-
-/** Removes the room's rows first, so no queued turn is admitted while its sessions close. */
-export function deleteBotGroup(groups: BotGroupRuntime, groupId: string): Promise<void> {
-  return runKeyedSerializedOperation(groups.queues, groupId, async () => {
-    const group = groups.store.get(groupId)
-    groups.store.deleteGroup(groupId)
-    groups.untrackHomeFolderId?.(group.folderWorkspaceId)
-    publishMembershipRevocation(botGroupRoomMembers(group).flat())
-    groups.changed()
-    await closeSessions(groups, botGroupRoomMembers(group).flat())
-    await removeBotGroupHome(groups.runtime, group)
   })
 }
 

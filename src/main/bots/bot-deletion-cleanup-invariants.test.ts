@@ -14,6 +14,8 @@ import type { RuntimeStore } from '../runtime/construction/runtime-store-contrac
 import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 import { releaseBotHomeOwners } from '../runtime/workspaces/metadata/release-bot-home-owners'
 import * as botChatSession from './bot-chat-session'
+import * as orcaChatDelete from '../native-chat/chat-deletion/orca-chat-delete'
+import * as botSideChatHandover from './bot-side-chat-handover'
 import { BotController } from './bot-controller'
 import { createBotGroup, deleteBotGroup } from './bot-group-membership'
 import type { BotGroupRuntime } from './bot-group-runtime'
@@ -354,5 +356,153 @@ describe('bot deletion & group cleanup invariants', () => {
     expect(db.pruneSettledBotRequests('b-dead')).toBe(1)
     expect(db.getBotRequest('m-settled') ?? db.getBotRequestOutcome('m-settled')).toBeNull()
     expect(['m-reply', 'm-open', 'm-live'].every((id) => Boolean(db.getBotRequest(id)))).toBe(true)
+  })
+
+  it('forgets all open and closed items, events, links, holds, and PR watches only for deleted group chats', () => {
+    const store = BotItemsStore.open(':memory:')
+    disposables.push(store)
+    const botId = 'bot-shared'
+    const seedChatItem = (
+      chatId: string,
+      status: 'working' | 'done',
+      pr: string,
+      dispatch: string
+    ) => {
+      const actor: BotItemBotActor = { kind: 'bot', botId, chatId }
+      const { uid } = store.add(
+        {
+          ownerBotId: botId,
+          chatId,
+          source: { kind: 'chat', title: chatId },
+          title: `Item ${chatId}`,
+          status: 'working',
+          links: [
+            { kind: 'dispatch', ref: dispatch },
+            { kind: 'pr', ref: pr }
+          ]
+        },
+        actor
+      )
+      store.prWatchArm({
+        botId,
+        prSubject: pr,
+        itemUid: uid,
+        chatId,
+        lastEventId: 1,
+        now: 100
+      })
+      if (status === 'done') {
+        store.close(uid, 'done', 'Finished', actor, undefined, 150)
+      }
+      return uid
+    }
+    const groupAOpen = seedChatItem('bot-group-member-a-1', 'working', 'acme/app#10', 'd-a-1')
+    const groupAClosed = seedChatItem('bot-group-member-a-former', 'done', 'acme/app#11', 'd-a-2')
+    const groupBItem = seedChatItem('bot-group-member-b-1', 'working', 'acme/app#20', 'd-b-1')
+    const homeItem = seedChatItem('home-chat-1', 'working', 'acme/app#30', 'd-h-1')
+
+    expect(store.forgetChats(['bot-group-member-a-1', 'bot-group-member-a-former'])).toEqual({
+      deletedItems: 2,
+      botIds: [botId]
+    })
+    expect([store.get(groupAOpen), store.get(groupAClosed)]).toEqual([null, null])
+    expect([store.events(groupAOpen, 0, 20), store.events(groupAClosed, 0, 20)]).toEqual([[], []])
+    expect([store.links(groupAOpen), store.links(groupAClosed)]).toEqual([[], []])
+    expect([
+      store.prWatchByPr('acme/app#10').length,
+      store.prWatchByPr('acme/app#11').length
+    ]).toEqual([0, 0])
+    expect(
+      store
+        .activeCleanupHolds({ dispatches: ['d-a-1', 'd-b-1', 'd-h-1'], prs: [], automations: [] })
+        .dispatches.sort()
+    ).toEqual(['d-b-1', 'd-h-1'])
+    expect(store.get(groupBItem)?.status).toBe('working')
+    expect(store.get(homeItem)?.status).toBe('working')
+    expect(store.prWatchByPr('acme/app#20').length).toBe(1)
+    expect(store.prWatchByPr('acme/app#30').length).toBe(1)
+  })
+
+  it('deleteBotGroup deletes member/thread/former sessions and forgets their items without handing over to Home', async () => {
+    const groupStore = new BotGroupStore(openDb().db)
+    groupStore.put({
+      id: 'grp-a',
+      name: 'Group A',
+      hostId: 'local',
+      revision: 1,
+      folder: 'group-a',
+      folderWorkspaceId: 'fw-grp-a',
+      members: [{ botId: 'bot-1', sessionId: 'bot-group-member-a-1' }],
+      formerSessionIds: ['bot-group-member-a-former'],
+      threads: [
+        {
+          id: 'bot-group-thread-1',
+          createdAt: 1,
+          members: [{ botId: 'bot-1', sessionId: 'bot-group-member-a-thread' }]
+        }
+      ],
+      replyMode: { kind: 'mentions' },
+      createdAt: 1
+    })
+    groupStore.put({
+      id: 'grp-b',
+      name: 'Group B',
+      hostId: 'local',
+      revision: 1,
+      folder: 'group-b',
+      folderWorkspaceId: 'fw-grp-b',
+      members: [{ botId: 'bot-1', sessionId: 'bot-group-member-b-1' }],
+      replyMode: { kind: 'mentions' },
+      createdAt: 2
+    })
+    const deleteMember = vi
+      .spyOn(orcaChatDelete, 'deleteBotGroupMemberSession')
+      .mockImplementation(async (_rt, sessionId) => ({
+        deleted: true,
+        sessionIds: [sessionId, `${sessionId}-clear`],
+        chatId: sessionId
+      }))
+    const handover = vi.spyOn(botSideChatHandover, 'handOverBotChatToHome')
+    const forgetChats = vi.fn(async (_ids: readonly string[]) => ({
+      deletedItems: 3,
+      botIds: ['bot-1']
+    }))
+    const notifyBotsChanged = vi.fn()
+    const runtime = {
+      ensureStructuredAgentSessionHost: vi.fn(async () => undefined),
+      botItems: { forgetChats },
+      notifyBotsChanged,
+      deleteFolderWorkspace: vi.fn(async () => undefined),
+      requireStore: () => stub<RuntimeStore>({ getFolderWorkspaces: () => [], getRepos: () => [] }),
+      botHomeDeps: { botsRoot: () => mkTemp('orca-grp-del-'), filesystem: localBotHomeFilesystem }
+    }
+    const groupsRuntime = stub<BotGroupRuntime>({
+      store: groupStore,
+      queues: new Map(),
+      changed: vi.fn(),
+      untrackHomeFolderId: vi.fn(),
+      runtime
+    })
+
+    await deleteBotGroup(groupsRuntime, 'grp-a')
+
+    expect(deleteMember.mock.calls.map((call) => call[1]).sort()).toEqual([
+      'bot-group-member-a-1',
+      'bot-group-member-a-former',
+      'bot-group-member-a-thread'
+    ])
+    expect(forgetChats).toHaveBeenCalledTimes(1)
+    const forgottenIds = [...(forgetChats.mock.calls[0]?.[0] ?? [])].sort()
+    expect(forgottenIds).toEqual([
+      'bot-group-member-a-1',
+      'bot-group-member-a-1-clear',
+      'bot-group-member-a-former',
+      'bot-group-member-a-former-clear',
+      'bot-group-member-a-thread',
+      'bot-group-member-a-thread-clear'
+    ])
+    expect(handover).not.toHaveBeenCalled()
+    expect(notifyBotsChanged).toHaveBeenCalledWith({ botIds: ['bot-1'], kinds: ['items', 'chats'] })
+    expect(groupStore.list().map((g) => g.id)).toEqual(['grp-b'])
   })
 })

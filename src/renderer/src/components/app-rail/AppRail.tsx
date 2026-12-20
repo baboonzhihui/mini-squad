@@ -20,10 +20,9 @@ import { activateListRailItem, navigateFromRail } from './app-rail-navigation'
 import {
   decodeRailListState,
   selectRailListState,
-  selectRevealCurrentShown
+  selectWorkspaceBoardSlotShown
 } from './app-rail-list-state'
 import { ActivityRailButton } from './ActivityRailButton'
-import { RevealCurrentRailButton } from './RevealCurrentRailButton'
 import { WorkspaceBoardRailButton } from './WorkspaceBoardRailButton'
 import { isWorkspaceBoardAvailable } from '../../../../shared/settings/workspace-board-availability'
 import {
@@ -103,7 +102,7 @@ export function AppRail({
         if (
           toolbarRef.current &&
           (shownChanged ||
-            selectRevealCurrentShown(state) !== selectRevealCurrentShown(prev) ||
+            selectWorkspaceBoardSlotShown(state) !== selectWorkspaceBoardSlotShown(prev) ||
             selectRailListState(state) !== selectRailListState(prev))
         ) {
           // A second change before the commit must not drop the owner the first one sampled.
@@ -115,13 +114,9 @@ export function AppRail({
   )
   // Hidden destinations are left out before partitioning; hidden is never folded.
   const shownDestinations = shownRailDestinationsFromKey(shownDestinationsKey)
-  // Reveal current sits above the account button only while the Workspaces list is in front (its rows are what it
-  // scrolls to). Like Activity, it never folds, so each takes one slot before partitioning.
-  const revealCurrentShown = workspacesActive && listVisible
-  // The board is a drawer off the Workspaces list, so its toggle shows under the same condition.
-  const workspaceBoardShown = revealCurrentShown && workspaceBoardAvailable
-  const fixedExtraSlots =
-    (activityInbox ? 1 : 0) + (revealCurrentShown ? 1 : 0) + (workspaceBoardShown ? 1 : 0)
+  // The board is a drawer off the Workspaces list, so its toggle shows while the list is in front.
+  const workspaceBoardShown = workspacesActive && listVisible && workspaceBoardAvailable
+  const fixedExtraSlots = (activityInbox ? 1 : 0) + (workspaceBoardShown ? 1 : 0)
   const partition = partitionAppRail(
     shownDestinations.length,
     Math.max(0, capacity - fixedExtraSlots)
@@ -135,7 +130,6 @@ export function AppRail({
     ...(activityInbox ? (['activity'] as const) : []),
     ...railDestinations,
     partition.more ? 'more' : 'customize',
-    ...(revealCurrentShown ? (['revealCurrent'] as const) : []),
     ...(workspaceBoardShown ? (['workspaceBoard'] as const) : []),
     'account'
   ]
@@ -404,9 +398,6 @@ export function AppRail({
           )}
         </div>
         <div className="flex flex-col items-center gap-3.5">
-          {revealCurrentShown ? (
-            <RevealCurrentRailButton tabStop={tabStopItem === 'revealCurrent'} />
-          ) : null}
           {workspaceBoardShown ? (
             <WorkspaceBoardRailButton tabStop={tabStopItem === 'workspaceBoard'} />
           ) : null}

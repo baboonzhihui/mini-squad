@@ -55,21 +55,20 @@ async function settle(): Promise<void> {
   })
 }
 
-it('shows Reveal current then Workspace board above the account button only on Workspaces', () => {
+it('shows Workspace board above the account button only on Workspaces (and omits Reveal current)', () => {
   renderRail()
-  const reveal = item('revealCurrent')
-  expect(reveal).not.toBeNull()
-  expect(reveal?.parentElement).toBe(item('account')?.parentElement)
-  expect(reveal?.nextElementSibling).toBe(item('workspaceBoard'))
-  expect(item('workspaceBoard')?.nextElementSibling).toBe(item('account'))
-  act(() => useAppStore.setState({ activeView: 'tasks' }))
   expect(item('revealCurrent')).toBeNull()
+  const board = item('workspaceBoard')
+  expect(board).not.toBeNull()
+  expect(board?.parentElement).toBe(item('account')?.parentElement)
+  expect(board?.nextElementSibling).toBe(item('account'))
+  act(() => useAppStore.setState({ activeView: 'tasks' }))
   expect(item('workspaceBoard')).toBeNull()
 })
 
-it('hands focus to the account button when Reveal current goes away under focus', async () => {
+it('hands focus to the account button when Workspace board goes away under focus', async () => {
   renderRail()
-  act(() => item('revealCurrent')?.focus())
+  act(() => item('workspaceBoard')?.focus())
   act(() => useAppStore.setState({ activeView: 'tasks' }))
   await settle()
   expect(document.activeElement).toBe(item('account'))
@@ -82,7 +81,7 @@ it('keeps focus on the rail when leaving Workspaces turns More back into Customi
   expect(item('customize')).not.toBeNull()
   rail.capacity = railItemCount()
   act(() => useAppStore.setState({ activeView: 'terminal' }))
-  // On Workspaces, Reveal current takes a slot, so a page folds into More.
+  // On Workspaces, Workspace board takes a slot, so a page folds into More.
   expect(item('more')).not.toBeNull()
   act(() => item('more')?.focus())
 
@@ -93,7 +92,7 @@ it('keeps focus on the rail when leaving Workspaces turns More back into Customi
 })
 
 it('does not keep a focus sample from a list-state change that moved nothing on the rail', async () => {
-  // List hidden: Reveal current never shows, so leaving Workspaces changes the list state but no rail item.
+  // List hidden: Workspace board never shows, so leaving Workspaces changes the list state but no rail item.
   const { rerender } = render(
     <TooltipProvider>
       <AppRail listVisible={false} />
@@ -126,7 +125,7 @@ it('does not keep a focus sample from a list-state change that moved nothing on 
 })
 
 it('keeps focus on the rail when closing the list turns More back into Customize', async () => {
-  // Measure the slots the rail needs with the list closed (no Reveal current), then give it exactly that many.
+  // Measure the slots the rail needs with the list closed (no Workspace board), then give it exactly that many.
   const railWithList = (listVisible: boolean): React.JSX.Element => (
     <TooltipProvider>
       <AppRail listVisible={listVisible} />
@@ -136,7 +135,7 @@ it('keeps focus on the rail when closing the list turns More back into Customize
   expect(item('customize')).not.toBeNull()
   rail.capacity = railItemCount()
   rerender(railWithList(true))
-  // With the list open, Reveal current takes a slot, so a page folds into More.
+  // With the list open, Workspace board takes a slot, so a page folds into More.
   expect(item('more')).not.toBeNull()
   act(() => item('more')?.focus())
 

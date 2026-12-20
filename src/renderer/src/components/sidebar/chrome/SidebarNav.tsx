@@ -255,7 +255,9 @@ const SidebarNav = React.memo(function SidebarNav() {
                   )}
                   strokeWidth={mobileActive ? 2.25 : 1.75}
                 />
-                <span className="min-w-0 flex-1 truncate">mini-squad 手机端</span>
+                <span className="min-w-0 flex-1 truncate">
+                  {t('auto.components.sidebar.SidebarNav.1b5c41caee', 'squad Mobile')}
+                </span>
               </button>
               <Tooltip>
                 <TooltipTrigger asChild>

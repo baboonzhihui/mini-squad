@@ -16,7 +16,7 @@ export function LandingBrand(): React.JSX.Element {
     <div className="flex flex-col items-center gap-3">
       <SquadBrandCrest size="lg" />
       <div className="text-center">
-        <h1 className="text-3xl font-bold tracking-tight text-foreground">mini-squad</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-foreground">squad</h1>
         <p className="mt-1 text-xs tracking-wider text-muted-foreground">
           迷你特战队 · 本地多智能体协作工作台
         </p>

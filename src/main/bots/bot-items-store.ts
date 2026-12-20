@@ -128,6 +128,40 @@ export class BotItemsStore extends BotItemsOwner {
     })
   }
 
+  /** Atomically removes items, events, links, holds, waiting asks, and PR watches owned by deleted group chats. */
+  forgetChats(chatIds: readonly string[]): { deletedItems: number; botIds: string[] } {
+    if (this.readOnly) {
+      return { deletedItems: 0, botIds: [] }
+    }
+    const unique = [...new Set(chatIds.filter((id) => id.length > 0))]
+    if (unique.length === 0) {
+      return { deletedItems: 0, botIds: [] }
+    }
+    return this.transaction(() => {
+      const rows = this.db
+        .prepare(
+          'SELECT uid, owner_bot_id FROM items WHERE chat_id IN (SELECT value FROM json_each(?))'
+        )
+        .all(JSON.stringify(unique))
+      if (rows.length === 0) {
+        return { deletedItems: 0, botIds: [] }
+      }
+      const uids = rows.map((row) => String(row.uid))
+      const botIds = [...new Set(rows.map((row) => String(row.owner_bot_id)))]
+      const uidJson = JSON.stringify(uids)
+      const byUid = 'IN (SELECT value FROM json_each(?))'
+      this.db.prepare(`DELETE FROM item_events WHERE item_uid ${byUid}`).run(uidJson)
+      this.db.prepare(`DELETE FROM item_links WHERE item_uid ${byUid}`).run(uidJson)
+      this.db.prepare(`DELETE FROM active_item_links WHERE item_uid ${byUid}`).run(uidJson)
+      if (hasKeptWaitingAsks(this.db)) {
+        this.db.prepare(`DELETE FROM item_waiting_asks WHERE item_uid ${byUid}`).run(uidJson)
+      }
+      this.db.prepare(`DELETE FROM bot_pr_watches WHERE item_uid ${byUid}`).run(uidJson)
+      this.db.prepare(`DELETE FROM items WHERE uid ${byUid}`).run(uidJson)
+      return { deletedItems: uids.length, botIds }
+    })
+  }
+
   shrinkMemory(): void {
     if (!this.db.isTransaction) {
       try {

@@ -11,7 +11,7 @@ import {
   School,
   ScrollText
 } from 'lucide-react'
-import logo from '../../../../../../resources/logo.svg'
+import squadIconUrl from '../../../../../../resources/icon.png?url'
 import { DiscordIcon } from '../../icons/DiscordIcon'
 import { useAppStore } from '@/store/index'
 import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
@@ -77,10 +77,10 @@ export function MilestonesMenuItemContent({
       }
     >
       <img
-        src={logo}
+        src={squadIconUrl}
         alt=""
         aria-hidden="true"
-        className="size-3.5 object-contain invert opacity-55 dark:invert-0"
+        className="size-4 shrink-0 object-contain"
       />
       {t('auto.components.sidebar.SidebarSettingsHelpMenu.f8a2c91d4e', 'Milestones')}
       <span className="ml-auto rounded-full bg-muted px-1.5 text-[10px] leading-4 text-muted-foreground tabular-nums">

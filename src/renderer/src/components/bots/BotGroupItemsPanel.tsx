@@ -4,12 +4,12 @@ import { Button } from '@/components/ui/button'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { botRefKey, callBotRpc } from '@/lib/bot-hosts'
 import { useNow } from '@/lib/window-activity/use-now'
-import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import type { Bot } from '../../../../shared/bot-types'
 import { botGroupSessionIds, type BotGroup } from '../../../../shared/bots/bot-group'
 import { BOT_ITEM_GROUP_IDS, type BotItemFilter } from '../../../../shared/bots/bot-item-groups'
 import type { BotItem } from '../../../../shared/bots/bot-items'
 import { BotGroupPanelHeader } from './BotGroupPanelHeader'
+import { BotGroupBreakerFooter } from './BotGroupBreakerFooter'
 import { useBotGroupMembers } from './use-bot-group-members'
 import { BotItemsFilterButton, botItemChatName } from './items/BotItemsFilter'
 import { renderBotGroupItemsAllClear } from './items/BotItemsAllClear'
@@ -54,18 +54,22 @@ export function BotGroupItemsPanel({ group }: { group: BotGroup }): React.JSX.El
     }
   }, [walkKey, heldKey])
   const members = useBotGroupMembers(group, heldKey)
+  const groupChatIds = useMemo(
+    () => [...new Set(botGroupSessionIds([group, ...(group.threads ?? [])]))],
+    [group]
+  )
   const [botIds, setBotIds] = useState<readonly string[] | null>(null)
   const [needsYouOnly, setNeedsYouOnly] = useState(false)
   const filter: BotItemFilter = useMemo(() => {
     // A member that left drops out of the filter.
     const shown = botIds?.filter((id) => members.some((bot) => bot.id === id)) ?? []
     return {
-      chatIds: null,
+      chatIds: groupChatIds,
       botIds: shown.length > 0 ? shown : null,
       needsYou: needsYouOnly
     }
-  }, [botIds, members, needsYouOnly])
-  const cleared: BotItemFilter = { chatIds: null, botIds: null, needsYou: false }
+  }, [botIds, groupChatIds, members, needsYouOnly])
+  const cleared: BotItemFilter = { chatIds: groupChatIds, botIds: null, needsYou: false }
   const [returnTo, setReturnTo] = useState<string | null>(null)
   const setFilter = (next: BotItemFilter): void => {
     setReturnTo(null)
@@ -234,42 +238,6 @@ export function BotGroupItemsPanel({ group }: { group: BotGroup }): React.JSX.El
     )
   }
   // The readers stay mounted in one place across list and item: the item's walk and bot come from them.
-  const [breakerStatus, setBreakerStatus] = useState<{
-    maxHops: number
-    hopCount: number
-    tripped: boolean
-  }>({ maxHops: 8, hopCount: 0, tripped: false })
-  useEffect(() => {
-    let cancelled = false
-    const loadBreakerStatus = (): void => {
-      void callBotRpc<{ maxHops: number; hopCount: number; tripped: boolean }>(
-        group,
-        'squad.handoff.status',
-        { groupId: group.id }
-      )
-        .then((res) => {
-          if (!cancelled && res && typeof res.hopCount === 'number') {
-            setBreakerStatus(res)
-          }
-        })
-        .catch(() => {})
-    }
-    loadBreakerStatus()
-    const stop = installWindowVisibilityInterval({
-      run: loadBreakerStatus,
-      intervalMs: 3000,
-      slowWhileUnfocused: true
-    })
-    return () => {
-      cancelled = true
-      stop()
-    }
-  }, [group])
-  const hopPct = Math.min(
-    100,
-    Math.round((breakerStatus.hopCount / Math.max(1, breakerStatus.maxHops)) * 100)
-  )
-
   return (
     <BotGroupFacePicturesContext.Provider value={facePictures}>
       {merged.readers}
@@ -353,36 +321,11 @@ export function BotGroupItemsPanel({ group }: { group: BotGroup }): React.JSX.El
             </fieldset>
           </div>
 
-          <div className="shrink-0 border-t border-border bg-worktree-sidebar/60 px-3.5 py-3 space-y-2">
-            <div className="flex items-center justify-between text-[11px]">
-              <span className="text-muted-foreground">本群小队</span>
-              <span className="font-mono text-foreground">
-                {members.length} 名成员 · {merged.working > 0 ? `${merged.working} 运行中` : '待命'}
-              </span>
-            </div>
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-[11px]">
-                <span className="text-muted-foreground">交接熔断</span>
-                <span
-                  className={
-                    breakerStatus.tripped
-                      ? 'font-mono font-medium text-destructive'
-                      : 'font-mono font-medium text-primary'
-                  }
-                >
-                  {breakerStatus.hopCount} / {breakerStatus.maxHops} 跳
-                </span>
-              </div>
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
-                <div
-                  className={`h-full rounded-full transition-all duration-300 ${
-                    breakerStatus.tripped ? 'bg-destructive' : 'bg-primary'
-                  }`}
-                  style={{ width: `${hopPct}%` }}
-                />
-              </div>
-            </div>
-          </div>
+          <BotGroupBreakerFooter
+            group={group}
+            memberCount={members.length}
+            working={merged.working}
+          />
         </div>
       )}
     </BotGroupFacePicturesContext.Provider>

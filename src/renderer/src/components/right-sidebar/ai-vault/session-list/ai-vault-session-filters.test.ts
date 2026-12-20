@@ -60,7 +60,8 @@ function listedIds(
   rows: readonly AiVaultSession[],
   mode: AiVaultPanelListMode,
   alwaysHideEmptySessions: boolean,
-  searchHits?: ReadonlyMap<string, { evidence: typeof textEvidence | null }>
+  searchHits?: ReadonlyMap<string, { evidence: typeof textEvidence | null }>,
+  showExternalSessions?: boolean
 ): string[] {
   const { result } = renderHook(() =>
     useAiVaultPanelSessions(rows, mode, 'agent', {
@@ -70,6 +71,7 @@ function listedIds(
       sort: 'updated',
       activeWorktreePaths: [],
       hideEmptySessions: false,
+      showExternalSessions,
       alwaysHideEmptySessions,
       searchHits
     })
@@ -99,5 +101,37 @@ describe('useAiVaultPanelSessions alwaysHideEmptySessions', () => {
     const allIds = sessions.map((row) => row.id)
     expect(listedIds(sessions, 'browse', false)).toEqual(allIds)
     expect(listedIds(sessions, 'search-hits', false, hits)).toEqual(allIds)
+  })
+})
+
+describe('useAiVaultPanelSessions showExternalSessions', () => {
+  it('hides sessions without structuredSession when false across browse and search modes', () => {
+    const owned: AiVaultSession = {
+      ...session('squad-owned', 'claude', 2),
+      structuredSession: { sessionId: 'squad-session-1', workspaceId: 'ws-1' }
+    }
+    const external = session('external-cli', 'claude', 3)
+    const mixed = [owned, external]
+    const hits = new Map<string, { evidence: typeof textEvidence | null }>([
+      [owned.id, { evidence: textEvidence }],
+      [external.id, { evidence: textEvidence }]
+    ])
+
+    expect(listedIds(mixed, 'browse', false, undefined, false)).toEqual(['squad-owned'])
+    expect(listedIds(mixed, 'search-titles', false, undefined, false)).toEqual(['squad-owned'])
+    expect(listedIds(mixed, 'search-hits', false, hits, false)).toEqual(['squad-owned'])
+
+    expect(listedIds(mixed, 'browse', false, undefined, true)).toEqual([
+      'squad-owned',
+      'external-cli'
+    ])
+    expect(listedIds(mixed, 'search-titles', false, undefined, true)).toEqual([
+      'squad-owned',
+      'external-cli'
+    ])
+    expect(listedIds(mixed, 'search-hits', false, hits, true)).toEqual([
+      'squad-owned',
+      'external-cli'
+    ])
   })
 })

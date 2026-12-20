@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { installFakeAppEnvironment } from '../../../config/scripts/test-runtime/environment/vitest-host-ports-setup'
 import { makeTestBot } from '../../shared/bots/bot.test-fixture'
 import { formatSquadProposalBlock, type SquadProposal } from '../../shared/bots/squad-proposal'
+import { evaluateAgentSessionOperation } from '../../shared/agent-session/lifecycle/operations/agent-session-operation-ledger'
 import type { SquadManagerStreamFrame } from '../../shared/bots/squad-manager'
 import type { Bot } from '../../shared/bot-types'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
@@ -27,6 +28,7 @@ const mock = vi.hoisted(() => ({
     unavailable: {} as Record<string, string>
   },
   sentTexts: [] as string[],
+  sentMessageIds: [] as (string | undefined)[],
   resetCalls: 0,
   disposed: 0,
   emit: null as null | ((event: unknown) => void),
@@ -58,8 +60,15 @@ vi.mock('../bots/bot-chat-session', () => ({
       mock.resetCalls += 1
       return 'manager-session-new'
     },
-    sendToChat: async (_botId: string, _of: unknown, text: string) => {
+    sendToChat: async (
+      _botId: string,
+      _of: unknown,
+      text: string,
+      _from?: unknown,
+      run?: { messageId?: string }
+    ) => {
       mock.sentTexts.push(text)
+      mock.sentMessageIds.push(run?.messageId)
       const emit = mock.emit
       emit?.({
         type: 'batch',
@@ -149,6 +158,7 @@ beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), 'squad-manager-'))
   installFakeAppEnvironment({ getPath: () => root })
   mock.sentTexts = []
+  mock.sentMessageIds = []
   mock.resetCalls = 0
   mock.disposed = 0
   mock.unsubscribed = 0
@@ -493,5 +503,28 @@ describe('squad manager runtime', () => {
       status: { engine: 'codex', launch: codexLaunch }
     })
     expect(mock.resetCalls).toBe(1)
+  })
+
+  it('mints an operation id accepted by the structured agent-session ledger', async () => {
+    mock.reply = '收到'
+    const runtime = fakeRuntime()
+    const historyStore = new SquadManagerHistoryStore(join(root, 'manager-history.json'))
+    const roleLibrary = new SquadRoleLibrary(join(root, 'roles'))
+
+    await sendSquadManagerMessage(runtime, { text: '你好' }, () => {}, undefined, {
+      historyStore,
+      roleLibrary
+    })
+
+    const operationId = mock.sentMessageIds[0]
+    expect(typeof operationId).toBe('string')
+    const decision = evaluateAgentSessionOperation({
+      rows: new Map(),
+      callerKey: 'bot-chat:manager-bot',
+      operationId: operationId!,
+      fingerprint: 'fp',
+      now: Date.now()
+    })
+    expect(decision.decision).toBe('admit')
   })
 })

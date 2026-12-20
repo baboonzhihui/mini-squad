@@ -7,6 +7,7 @@ import type { AgentSessionSubscribeEvent } from '../../shared/agent-session/agen
 import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-host'
 import type { Delivered } from '../bots/bot-chat-delivery'
 import { watchBotTurnEnds, type BotTurnEnd } from '../bots/bot-run-turn-watch'
+import { mintAgentSessionOperationId } from '../runtime/orchestration/mailbox/structured-pointer/structured-pointer-operation-id'
 import { publicSquadErrorText } from './squad-public-error'
 
 export const SQUAD_MANAGER_SEND_TIMEOUT_MS = 10 * 60 * 1000
@@ -190,7 +191,7 @@ export async function runSquadManagerTurn(
 
   const watch = watchBotTurnEnds(host)
   try {
-    const messageId = randomUUID()
+    const messageId = mintAgentSessionOperationId(Date.now())
     let delivered: Delivered
     try {
       delivered = await chats.sendToChat(bot.id, 'owner', turnText, undefined, { messageId })
@@ -225,7 +226,7 @@ export async function runSquadManagerTurn(
     const outcome = await awaitTurnEnd(
       () =>
         watch.next({
-          sessionId,
+          sessionId: delivered.sessionId || sessionId,
           clientMessageId,
           fingerprint: delivered.fingerprint
         }),
@@ -273,7 +274,10 @@ export async function runSquadManagerTurn(
         frame: {
           type: 'error',
           code: 'turn_failed',
-          message: publicSquadErrorText(end.error || end.message, 'AI 回复失败，请重试。')
+          message: publicSquadErrorText(
+            end.error || end.message || (end.refusal ? refusalText(end.refusal) : ''),
+            'AI 回复失败，请重试。'
+          )
         }
       }
     }

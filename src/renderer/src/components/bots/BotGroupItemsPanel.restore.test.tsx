@@ -40,13 +40,32 @@ vi.mock('@/lib/bot-hosts', async (importOriginal) => ({
 }))
 vi.mock('./items/use-bot-items', async () => {
   const { botRefKey: keyOf } = await import('@/lib/bot-hosts')
-  const NO_CHAT = { read: null, failed: false, retry: () => {}, readMore: async () => null }
+  const readKept = (bot: Bot | null, chatIds: readonly string[] | null) => {
+    const kept = bot ? store.reads.get(keyOf(bot)) : undefined
+    if (!kept?.read || chatIds === null) {
+      return kept
+    }
+    const allowed = new Set(chatIds)
+    return {
+      ...kept,
+      read: { ...kept.read, items: kept.read.items.filter((item) => allowed.has(item.chat.id)) }
+    }
+  }
   return {
     KEPT_ITEM_LISTS: 20,
     readMoreBotItems: async () => null,
-    useBotChatItems: () => NO_CHAT,
-    useBotItems: (bot: Bot) => {
-      const kept = store.reads.get(keyOf(bot))
+    useBotChatItems: (bot: Bot, chatIds: readonly string[] | null) => {
+      const kept = readKept(bot, chatIds)
+      return {
+        read: kept?.read ?? null,
+        failed: kept?.state === 'failed',
+        landed: kept?.landed ?? false,
+        retry: () => {},
+        readMore: async () => null
+      }
+    },
+    useBotItems: (bot: Bot | null) => {
+      const kept = readKept(bot, null)
       return {
         read: kept?.read ?? null,
         state: kept?.state ?? 'loading',
@@ -218,4 +237,22 @@ it('closes it when its list was let go, and leaves the local members’ list usa
   fireEvent.click(screen.getByText(localItem.title))
   expect(pane()?.dataset.bot).toBe('a')
   expect(pane()?.dataset.offline).toBe('false')
+})
+
+it('excludes items belonging to another group and shows empty state for a new group', () => {
+  const otherGroupItem = makeTestBotItem(3, {
+    status: 'done',
+    owner: { botId: 'a', name: 'Release bot' },
+    chat: { kind: 'chat', id: 'other-group-room', title: 'Deleted group A' }
+  })
+  read(local, landed([otherGroupItem]))
+  read(paired, landed([]))
+  const emptyGroup: BotGroup = {
+    ...makeGroup(),
+    members: [{ botId: 'a', sessionId: 'new-group-b-room' }],
+    remoteMembers: undefined
+  }
+  mount(emptyGroup)
+  expect(screen.queryByText(otherGroupItem.title)).toBeNull()
+  expect(screen.getByText('No items from this group yet')).toBeTruthy()
 })

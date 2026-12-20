@@ -8,6 +8,7 @@ import {
   filterAiVaultSessions,
   groupAiVaultSessions,
   isAiVaultSessionEmpty,
+  isSquadOwnedAiVaultSession,
   type AiVaultSessionFilterState
 } from '../../../../../../shared/ai-vault/session-display/ai-vault-session-filters'
 // Keep renderer imports stable while mobile reuses the shared core; Metro cannot import renderer code.
@@ -45,6 +46,7 @@ export function useAiVaultPanelSessions(
     sessionProjectById,
     projectLabelByKey,
     hideEmptySessions,
+    showExternalSessions,
     alwaysHideEmptySessions = false,
     searchHits,
     roomRows = KEEP_ROWS
@@ -61,12 +63,16 @@ export function useAiVaultPanelSessions(
   const filteredSessions = useMemo(() => {
     const placed = roomRows.place(sessions)
     if (mode === 'search-hits') {
-      const listedHits = hitEvidence
-        ? placed.filter(
-            (session) =>
-              hitEvidence.get(session.id)?.evidence != null || !isAiVaultSessionEmpty(session)
-          )
-        : placed
+      const listedHits = placed.filter((session) => {
+        if (showExternalSessions === false && !isSquadOwnedAiVaultSession(session)) {
+          return false
+        }
+        return (
+          !hitEvidence ||
+          hitEvidence.get(session.id)?.evidence != null ||
+          !isAiVaultSessionEmpty(session)
+        )
+      })
       return roomRows.fold(listedHits)
     }
     return roomRows.fold(
@@ -79,7 +85,8 @@ export function useAiVaultPanelSessions(
         activeProjectKey,
         sessionProjectById,
         projectLabelByKey,
-        hideEmptySessions: alwaysHideEmptySessions || hideEmptySessions
+        hideEmptySessions: alwaysHideEmptySessions || hideEmptySessions,
+        showExternalSessions
       })
     )
   }, [
@@ -94,6 +101,7 @@ export function useAiVaultPanelSessions(
     sessionProjectById,
     projectLabelByKey,
     hideEmptySessions,
+    showExternalSessions,
     alwaysHideEmptySessions,
     hitEvidence,
     roomRows

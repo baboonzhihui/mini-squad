@@ -3,7 +3,6 @@ import { Kanban } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip'
-import { ScrollToCurrentWorkspaceToolbarButton } from '../worktree-list/navigation/ScrollToCurrentWorkspaceToolbarButton'
 import { SidebarSettingsHelpMenu } from './SidebarSettingsHelpMenu'
 import { selectAppRailVisible } from '@/components/app-rail/app-rail-layout'
 import { useTranslate } from '@/i18n/use-translate'
@@ -28,7 +27,7 @@ const SidebarToolbar = React.memo(function SidebarToolbar({
 }: SidebarToolbarProps) {
   // Subscribe across this memo boundary so asynchronously applied locale changes relabel the toolbar and its children.
   useTranslation()
-  // The rail owns Settings, Help, Reveal current and the Workspace board toggle when it is on,
+  // The rail owns Settings, Help and the Workspace board toggle when it is on,
   // so the footer row has nothing left (and no empty bordered strip).
   const appRailVisible = useAppStore(selectAppRailVisible)
   if (appRailVisible) {
@@ -41,7 +40,6 @@ const SidebarToolbar = React.memo(function SidebarToolbar({
           <SidebarSettingsHelpMenu />
         </div>
         <div className="flex items-center gap-1.5">
-          <ScrollToCurrentWorkspaceToolbarButton />
           {/* Unmounted for new profiles, so its one-time "moved" hint never runs either. */}
           {workspaceBoardAvailable ? <WorkspaceBoardToolbarButton {...boardProps} /> : null}
           <Tooltip>

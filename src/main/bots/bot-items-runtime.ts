@@ -19,6 +19,8 @@ import {
   type BotItemGitHubCache
 } from './bot-items-link-join'
 import {
+  forgetBotItemChats,
+  isHomeBotChat as isHomeChat,
   readBotNeedsYouCounts,
   type BotItemsRemote,
   type BotNeedsYouCountOptions
@@ -53,15 +55,6 @@ export type BotItemsHostDeps = {
   notify: (scope: BotChangeScope) => void
   /** Stores a write's mail for its items' chat; true once nothing is owed. */
   sendMail: (mail: BotItemMail) => Promise<boolean>
-}
-
-function isHomeChat(
-  bot: Pick<Bot, 'chatSessionId'> | undefined,
-  chatId: string,
-  root: (id: string) => string
-): boolean {
-  const home = bot?.chatSessionId
-  return home ? root(home) === chatId : false
 }
 
 export class BotItemsHost {
@@ -159,6 +152,10 @@ export class BotItemsHost {
       .then((store) => store?.forgetBot(botId))
       .catch(warn)
   }
+
+  /** Removes all items belonging to deleted group chats and notifies affected bots. */
+  forgetChats = (chatIds: readonly string[]) =>
+    forgetBotItemChats(() => this.existingStore(false), this.deps.notify, chatIds)
 
   /** This profile's store, opened only when its items file exists. */
   async existingStore(startUsageLimitWaits = true): Promise<BotItemsRemote | null> {

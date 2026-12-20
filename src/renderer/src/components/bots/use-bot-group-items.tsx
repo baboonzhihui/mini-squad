@@ -20,7 +20,9 @@ import type { StoppedForSignIn } from './BotNeedRow'
 import { useBotItems } from './items/use-bot-items'
 import { useBotItemsSeenMark } from './items/use-bot-items-seen-mark'
 import {
-  useBotItemsShownList,
+  botItemsShownReadState,
+  useBotItemsShownGroups,
+  useBotItemsShownRead,
   type BotItemsClosedPage,
   type BotItemsShownList
 } from './items/use-bot-items-shown-list'
@@ -58,35 +60,54 @@ const MemberReader = memo(function MemberReader({
   now: number
   report: (botId: string, read: MemberRead | null) => void
 }): null {
-  const items = useBotItems(bot)
-  const read = items.read
-  const seenEventId = useBotItemsSeenMark(bot, read, items.landed)
-  const list = useBotItemsShownList(bot, read, filter, now, seenEventId ?? '')
+  const scopedChats = filter.chatIds !== null
+  const items = useBotItems(scopedChats ? null : bot)
+  const shownRead = useBotItemsShownRead(bot, items.read, filter)
+  const readState = botItemsShownReadState(shownRead, items)
+  const seenEventId = useBotItemsSeenMark(bot, shownRead.read, readState.landed)
+  const list = useBotItemsShownGroups(bot, shownRead, filter, now, seenEventId ?? '')
   const botNow = useBotNow(bot)
-  const needsYou = useBotNeedsYouCount(bot, botNow)
+  const wholeNeedsYou = useBotNeedsYouCount(bot, botNow)
   const activity = useBotActivity(bot)
   const offline = useBotHostOffline(bot.hostId)
   const nextAt = useMemo(
     () => botNextRun(botAutomationCardRows(bot, activity, now))?.nextAt ?? null,
     [bot, activity, now]
   )
+  const chatIdSet = useMemo(
+    () => (filter.chatIds === null ? null : new Set(filter.chatIds)),
+    [filter.chatIds]
+  )
   const needs = useMemo(
-    () => botNow.needs.map((need) => ({ ...need, key: `${bot.id}:${need.key}` })),
-    [botNow.needs, bot.id]
+    () =>
+      (chatIdSet === null
+        ? botNow.needs
+        : botNow.needs.filter(
+            (need) =>
+              (need.kind === 'side-chat' && chatIdSet.has(need.sessionId)) ||
+              (need.kind === 'session' &&
+                need.row.kind !== 'worker' &&
+                Boolean(need.row.sessionId && chatIdSet.has(need.row.sessionId)))
+          )
+      ).map((need) => ({ ...need, key: `${bot.id}:${need.key}` })),
+    [botNow.needs, bot.id, chatIdSet]
   )
   const stoppedForSignIn = useMemo(
     () =>
-      botNow.stoppedForSignIn.map((row) => ({
-        ...row,
-        key: `${bot.id}:${row.key}`,
-        hostId: bot.hostId
-      })),
-    [botNow.stoppedForSignIn, bot.id, bot.hostId]
+      chatIdSet !== null
+        ? []
+        : botNow.stoppedForSignIn.map((row) => ({
+            ...row,
+            key: `${bot.id}:${row.key}`,
+            hostId: bot.hostId
+          })),
+    [botNow.stoppedForSignIn, bot.id, bot.hostId, chatIdSet]
   )
-  const { retry } = items
+  const needsYou = chatIdSet !== null ? needs.length + list.groups.needs_you.length : wholeNeedsYou
+  const { retry } = readState
   // A kept list whose first refresh since opening failed counts as failed, so the group offers Retry as it
   // did when nothing was kept.
-  const state = items.refreshFailed && !items.landed ? 'failed' : items.state
+  const state = readState.refreshFailed && !readState.landed ? 'failed' : readState.state
   const { working } = botNow
   // The list's parts, not the object the hook builds each render, so a report goes up only on change.
   const { read: listRead, scoped, items: listItems, shown, groups, staleDays } = list
@@ -235,10 +256,10 @@ export function useBotGroupItems(
       return next
     })
   }, [])
-  // The members read all their work; the bot filter picks among them below.
+  // The members read only the group's chats; the bot filter picks among them below.
   const memberFilter = useMemo(
-    () => ({ chatIds: null, botIds: null, needsYou: filter.needsYou }),
-    [filter.needsYou]
+    () => ({ chatIds: filter.chatIds, botIds: null, needsYou: filter.needsYou }),
+    [filter.chatIds, filter.needsYou]
   )
   const readers = members.map((bot) => (
     <MemberReader key={bot.id} bot={bot} filter={memberFilter} now={now} report={report} />

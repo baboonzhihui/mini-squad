@@ -1,12 +1,10 @@
 // "Reveal current" over the app's own state: the store, and the bot and group lists.
-import { useCallback, useSyncExternalStore } from 'react'
 import { useAppStore } from '@/store'
 import type { AppState } from '@/store/types'
 import {
   readRuntimeStatuses,
   type RuntimeStatuses
 } from '@/store/slices/runtime-status/views/runtime-status-owner'
-import { useAppStoreWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import {
   selectFolderWorkspaces,
   selectWorktreesByRepo
@@ -20,9 +18,9 @@ import {
   getIndexedWorktreeMap
 } from '@/store/slices/worktrees/listing/worktree-catalog-index'
 import { selectFrontTab } from '@/store/slices/tabs/active-tab-selection'
-import { readBotHostIds, readBots, subscribeToBotChanges } from '@/lib/bot-catalog-snapshot'
+import { readBotHostIds, readBots } from '@/lib/bot-catalog-snapshot'
 import { isBotHostDown } from '@/lib/bot-host-views'
-import { readBotGroups, subscribeToBotGroupChanges } from '@/lib/bot-group-catalog-snapshot'
+import { readBotGroups } from '@/lib/bot-group-catalog-snapshot'
 import { withKeptBotHomes } from '@/lib/bot-host-kept-homes'
 import { selectBotsEnabled } from '@/lib/bots-enabled'
 import { getHostKeyedBotSidebarEntries } from '@/components/bots/bot-sidebar-entry-keys'
@@ -41,7 +39,6 @@ import {
   resolveSidebarRevealTarget,
   resolveSidebarWorkspaceOwner,
   type BotWorkerOwnership,
-  type SidebarRevealNoneReason,
   type SidebarRevealOwner,
   type SidebarRevealTarget,
   type SidebarWorkspaceOwner,
@@ -220,41 +217,4 @@ export function readSidebarWorkspaceOwner(
     workspaceId,
     hostId ?? null
   )
-}
-
-function subscribeToBotLists(listener: () => void): () => void {
-  const stopBots = subscribeToBotChanges(listener)
-  const stopGroups = subscribeToBotGroupChanges(listener)
-  return () => {
-    stopBots()
-    stopGroups()
-  }
-}
-
-const readBotListsVersion = (): readonly [readonly Bot[], readonly BotGroup[]] => {
-  const bots = readBots()
-  const groups = readBotGroups()
-  if (!lastLists || lastLists[0] !== bots || lastLists[1] !== groups) {
-    lastLists = [bots, groups]
-  }
-  return lastLists
-}
-let lastLists: readonly [readonly Bot[], readonly BotGroup[]] | null = null
-
-/** Why "Reveal current" has nothing to show, or null when it does. Reads the lists as already
- *  loaded; it never starts a bot read of its own. */
-export function useSidebarRevealUnavailableReason(): SidebarRevealNoneReason | null {
-  const [bots, groups] = useSyncExternalStore(
-    subscribeToBotLists,
-    readBotListsVersion,
-    readBotListsVersion
-  )
-  const select = useCallback(
-    (state: AppState, statuses: RuntimeStatuses): SidebarRevealNoneReason | null => {
-      const target = targetFrom(state, statuses, bots, groups)
-      return target.section === 'none' ? target.reason : null
-    },
-    [bots, groups]
-  )
-  return useAppStoreWithHostStatuses(select)
 }

@@ -17509,6 +17509,7 @@
             "agent": "Agent",
             "resetView": "Reset view",
             "hideEmptySessions": "Hide empty sessions",
+            "showExternalSessions": "Show external CLI sessions",
             "workspaceScope": "Workspace",
             "projectScope": "Project",
             "currentProjectLower": "current project",
@@ -31085,7 +31086,10 @@
         "settings": "Group settings…",
         "members": "Members",
         "membersCount": "Members {{count}}",
-        "noMembers": "No bots in this group"
+        "noMembers": "No bots in this group",
+        "defaultModel": "Default model",
+        "openBotToChangeModel": "Click to open {{name}} and change model",
+        "paused": "Paused"
       },
       "deliveryUnconfirmed": "Delivery unconfirmed",
       "starting": "Starting…",

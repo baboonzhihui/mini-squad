@@ -2,7 +2,7 @@
 // call is one request, and each write is one transaction in the worker.
 import type { BotItemsStore } from './bot-items-store'
 import type { Bot } from '../../shared/bot-types'
-import type { BotNeedsYouCounts } from '../../shared/bots/bot-change-scope'
+import type { BotChangeScope, BotNeedsYouCounts } from '../../shared/bots/bot-change-scope'
 import { botItemStaleDays } from '../../shared/bots/bot-item-groups'
 
 export const BOT_ITEMS_OPS = [
@@ -55,7 +55,8 @@ export const BOT_ITEMS_OPS = [
   'prWatchMarkTerminal',
   'prWatchSync',
   'prWatchForgetBot',
-  'forgetBot'
+  'forgetBot',
+  'forgetChats'
 ] as const satisfies readonly (keyof BotItemsStore)[]
 
 export type BotItemsOp = (typeof BOT_ITEMS_OPS)[number]
@@ -102,6 +103,36 @@ export type BotItemsCallWrap = (
 
 export function isBotItemsOp(op: string): op is BotItemsOp {
   return BOT_ITEMS_OPS.some((entry) => entry === op)
+}
+
+export function isHomeBotChat(
+  bot: Pick<Bot, 'chatSessionId'> | undefined,
+  chatId: string,
+  root: (id: string) => string
+): boolean {
+  const home = bot?.chatSessionId
+  return home ? root(home) === chatId : false
+}
+
+/** Removes all items belonging to deleted group chats and notifies affected bots. */
+export async function forgetBotItemChats(
+  existingStore: () => Promise<BotItemsRemote | null>,
+  notify: (scope: BotChangeScope) => void,
+  chatIds: readonly string[]
+): Promise<{ deletedItems: number; botIds: string[] }> {
+  const unique = [...new Set(chatIds.filter((id) => id.length > 0))]
+  if (unique.length === 0) {
+    return { deletedItems: 0, botIds: [] }
+  }
+  const store = await existingStore()
+  if (!store) {
+    return { deletedItems: 0, botIds: [] }
+  }
+  const result = await store.forgetChats(unique)
+  if (result.deletedItems > 0 && result.botIds.length > 0) {
+    notify({ botIds: result.botIds, kinds: ['items'] })
+  }
+  return result
 }
 
 /** Runs one call the client sent; `BotItemsRemote` gives each op its own method's arguments. */

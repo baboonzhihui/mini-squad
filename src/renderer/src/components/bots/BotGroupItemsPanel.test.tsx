@@ -124,9 +124,9 @@ it('shows the all-clear when one member resumes in an otherwise idle group', () 
   expect(screen.getByRole('status')).toBeTruthy()
 })
 
-it('reads all member work by default', () => {
+it('scopes member work to this group’s sessions by default', () => {
   render(<BotGroupItemsPanel group={group} />, { wrapper: TooltipProvider })
-  expect(capturedFilter?.chatIds).toBeNull()
+  expect(capturedFilter?.chatIds).toEqual(['room-a', 'room-b'])
 })
 
 const paired = { ...first, id: 'p', name: 'Paired bot', hostId: 'runtime:env-1' }

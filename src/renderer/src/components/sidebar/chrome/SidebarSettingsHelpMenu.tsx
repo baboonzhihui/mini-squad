@@ -48,7 +48,9 @@ export function SidebarSettingsHelpMenu(): React.JSX.Element {
             onClick={openSettingsPage}
           >
             <Settings />
-            <span className="truncate">设置与配置</span>
+            <span className="truncate">
+              {t('auto.components.sidebar.SidebarSettingsHelpMenu.a428c25998', 'Settings')}
+            </span>
           </Button>
         </TooltipTrigger>
         <TooltipContent side="top" sideOffset={4} className="flex items-center gap-1.5">

@@ -5,6 +5,7 @@ import { useAllWorktrees } from '@/store/slices/worktrees/listing/use-worktree-c
 import { useProjectHostSetupProjection } from '@/store/projects/use-project-host-setup-projection'
 import { useRepos } from '@/store/repos/use-repository-catalog'
 import { useAiVaultPanelSessions } from '../session-list/ai-vault-session-filters'
+import { isSquadOwnedAiVaultSession } from '../../../../../../shared/ai-vault/session-display/ai-vault-session-filters'
 import {
   deriveAiVaultScopeSessionPaths,
   deriveAiVaultWorkspaceScopePaths
@@ -101,11 +102,13 @@ export default function AiVaultPanel({
     searchSort,
     group,
     hideEmptySessions,
+    showExternalSessions,
     sessionLimit,
     setSort,
     setSearchSort,
     setGroup,
     setHideEmptySessions,
+    setShowExternalSessions,
     setSessionLimit,
     setAgentEnabled,
     setAllAgentsEnabled,
@@ -233,9 +236,14 @@ export default function AiVaultPanel({
     hideEmptySessions: alwaysHideEmptySessions
       ? DEFAULT_AI_VAULT_HIDE_EMPTY_SESSIONS
       : hideEmptySessions,
+    showExternalSessions,
     sessionLimit
   })
 
+  const roomRows = useAiVaultGroupRoomRows()
+  const browsePoolCount = showExternalSessions
+    ? sessions.length
+    : roomRows.fold(sessions.filter(isSquadOwnedAiVaultSession)).length
   const { filteredSessions, groups } = useAiVaultPanelSessions(sessions, listMode, group, {
     query,
     agents,
@@ -246,10 +254,11 @@ export default function AiVaultPanel({
     sessionProjectById,
     projectLabelByKey,
     hideEmptySessions,
+    showExternalSessions,
     alwaysHideEmptySessions,
     searchHits,
     // A group room's member rows list once, in the group's home.
-    roomRows: useAiVaultGroupRoomRows()
+    roomRows
   })
   const searchHitHostLabels = useMemo(
     () => (searching ? aiVaultSearchHitHostLabels(filteredSessions, hostScopeOptions, t) : null),
@@ -292,6 +301,7 @@ export default function AiVaultPanel({
         agents={agents}
         group={group}
         hideEmptySessions={hideEmptySessions}
+        showExternalSessions={showExternalSessions}
         sessionLimit={sessionLimit}
         adjustmentCount={viewAdjustmentCount}
         searchInputRef={searchInputRef}
@@ -306,6 +316,7 @@ export default function AiVaultPanel({
         onAllAgentsEnabledChange={setAllAgentsEnabled}
         onGroupChange={setGroup}
         onHideEmptySessionsChange={alwaysHideEmptySessions ? undefined : setHideEmptySessions}
+        onShowExternalSessionsChange={setShowExternalSessions}
         onSessionLimitChange={setSessionLimit}
         onReset={resetViewOptions}
         onRefresh={() => (searching ? search.retry() : void refresh({ force: true }))}
@@ -334,9 +345,9 @@ export default function AiVaultPanel({
                 onChange={setSearchSort}
               />
             )
-          : sessions.length > 0 && (
+          : browsePoolCount > 0 && (
               <AiVaultSessionListBar
-                label={aiVaultSessionCountLabel(filteredSessions.length, sessions.length, t)}
+                label={aiVaultSessionCountLabel(filteredSessions.length, browsePoolCount, t)}
                 value={sort}
                 menu={aiVaultBrowseSortMenu(t)}
                 onChange={setSort}
@@ -355,7 +366,7 @@ export default function AiVaultPanel({
             loading={searching ? search.loading : loading}
             scopePending={!searching && scopePending}
             scanProgressShown={stripProgress !== null}
-            sessionsCount={searching ? filteredSessions.length : sessions.length}
+            sessionsCount={searching ? filteredSessions.length : browsePoolCount}
             filteredSessionsCount={filteredSessions.length}
             noAgentsSelected={agents.length === 0}
             error={error}

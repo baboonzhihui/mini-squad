@@ -224,12 +224,14 @@ export function VaultViewMenu({
   agents,
   group,
   hideEmptySessions,
+  showExternalSessions,
   sessionLimit,
   adjustmentCount,
   onAgentEnabledChange,
   onAllAgentsEnabledChange,
   onGroupChange,
   onHideEmptySessionsChange,
+  onShowExternalSessionsChange,
   onSessionLimitChange,
   onReset
 }: {
@@ -237,12 +239,14 @@ export function VaultViewMenu({
   agents: readonly AiVaultAgent[]
   group: AiVaultGroup
   hideEmptySessions: boolean
+  showExternalSessions: boolean
   sessionLimit: AiVaultSessionLimit
   adjustmentCount: number
   onAgentEnabledChange: (agent: AiVaultAgent, enabled: boolean) => void
   onAllAgentsEnabledChange: (enabled: boolean) => void
   onGroupChange: (group: AiVaultGroup) => void
   onHideEmptySessionsChange?: (hideEmptySessions: boolean) => void
+  onShowExternalSessionsChange: (showExternalSessions: boolean) => void
   onSessionLimitChange: (limit: AiVaultSessionLimit) => void
   onReset: () => void
 }): React.JSX.Element {
@@ -324,6 +328,17 @@ export function VaultViewMenu({
             {agentLabel(agent)}
           </DropdownMenuCheckboxItem>
         ))}
+        <DropdownMenuSeparator />
+        <DropdownMenuCheckboxItem
+          checked={showExternalSessions}
+          onCheckedChange={(checked) => onShowExternalSessionsChange(checked === true)}
+          onSelect={(event) => event.preventDefault()}
+        >
+          {t(
+            'auto.components.right.sidebar.AiVaultPanelControls.showExternalSessions',
+            'Show external CLI sessions'
+          )}
+        </DropdownMenuCheckboxItem>
         {!searching && (
           <>
             <DropdownMenuSeparator />

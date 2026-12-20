@@ -19,7 +19,6 @@ const APP_RAIL_ITEM_IDS = [
   'customize',
   'more',
   'workspaceBoard',
-  'revealCurrent',
   'account'
 ] as const
 export type AppRailItemId = (typeof APP_RAIL_ITEM_IDS)[number]

@@ -28,6 +28,12 @@ export function isAiVaultSessionEmpty(session: AiVaultSession): boolean {
   return !isAiVaultSessionResumableContent(session) && !isAiVaultSessionRecoverableEmpty(session)
 }
 
+export function isSquadOwnedAiVaultSession(
+  session: Pick<AiVaultSession, 'structuredSession'>
+): boolean {
+  return session.structuredSession !== undefined
+}
+
 // Move the plain descriptor type without importing renderer project-attribution runtime.
 export type AiVaultSessionProject = {
   kind: 'repo' | 'folder' | 'unknown'
@@ -48,6 +54,7 @@ export type AiVaultSessionFilterState = {
   sessionProjectById?: ReadonlyMap<string, AiVaultSessionProject>
   projectLabelByKey?: ReadonlyMap<string, string>
   hideEmptySessions: boolean
+  showExternalSessions?: boolean
 }
 
 export type AiVaultSessionGroup = {
@@ -86,6 +93,9 @@ export function filterAiVaultSessions(
   )
 
   const filtered = sessions.filter((session) => {
+    if (filters.showExternalSessions === false && !isSquadOwnedAiVaultSession(session)) {
+      return false
+    }
     if (!agentSet.has(session.agent)) {
       return false
     }

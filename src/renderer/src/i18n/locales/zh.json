@@ -15793,6 +15793,7 @@
             "agent": "代理",
             "resetView": "重置视图",
             "hideEmptySessions": "隐藏空会话",
+            "showExternalSessions": "显示外部 CLI 会话",
             "workspaceScope": "工作区",
             "projectScope": "项目",
             "currentProjectLower": "当前项目",
@@ -16446,7 +16447,7 @@
           "34f878d04f": "撤销 {{value0}}",
           "94829abdb1": "配对",
           "266c18c105": "打开 Squad 手机端 从上次中断的地方继续，或配对其他设备",
-          "5410d55d79": "mini-squad 手机端",
+          "5410d55d79": "squad 手机端",
           "10d27b4cba": "开始使用",
           "da1d5e5ed0": "可用于",
           "ec0607bf66": "支持的手机平台",
@@ -30362,7 +30363,10 @@
         "settings": "群组设置…",
         "members": "成员",
         "membersCount": "成员 {{count}}",
-        "noMembers": "此群组中没有 bots"
+        "noMembers": "此群组中没有 bots",
+        "defaultModel": "默认模型",
+        "openBotToChangeModel": "点击前往 {{name}} 页面修改模型",
+        "paused": "已暂停"
       },
       "deliveryUnconfirmed": "投递未确认",
       "starting": "正在启动…",

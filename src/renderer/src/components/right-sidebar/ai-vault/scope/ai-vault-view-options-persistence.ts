@@ -10,6 +10,7 @@ import {
   DEFAULT_AI_VAULT_GROUP,
   DEFAULT_AI_VAULT_HIDE_EMPTY_SESSIONS,
   DEFAULT_AI_VAULT_SEARCH_SORT,
+  DEFAULT_AI_VAULT_SHOW_EXTERNAL_SESSIONS,
   DEFAULT_AI_VAULT_SORT
 } from './ai-vault-view-defaults'
 import {
@@ -26,6 +27,7 @@ export type AiVaultViewOptions = {
   searchSort: AiVaultSearchSort
   group: AiVaultGroup
   hideEmptySessions: boolean
+  showExternalSessions: boolean
   sessionLimit: AiVaultSessionLimit
 }
 
@@ -41,6 +43,7 @@ export function createDefaultAiVaultViewOptions(): AiVaultViewOptions {
     searchSort: DEFAULT_AI_VAULT_SEARCH_SORT,
     group: DEFAULT_AI_VAULT_GROUP,
     hideEmptySessions: DEFAULT_AI_VAULT_HIDE_EMPTY_SESSIONS,
+    showExternalSessions: DEFAULT_AI_VAULT_SHOW_EXTERNAL_SESSIONS,
     sessionLimit: DEFAULT_AI_VAULT_SESSION_LIMIT
   }
 }
@@ -83,6 +86,10 @@ export function normalizeAiVaultViewOptions(value: unknown): AiVaultViewOptions 
       typeof record.hideEmptySessions === 'boolean'
         ? record.hideEmptySessions
         : DEFAULT_AI_VAULT_HIDE_EMPTY_SESSIONS,
+    showExternalSessions:
+      typeof record.showExternalSessions === 'boolean'
+        ? record.showExternalSessions
+        : DEFAULT_AI_VAULT_SHOW_EXTERNAL_SESSIONS,
     sessionLimit: normalizeAiVaultSessionLimit(record.sessionLimit)
   }
 }
