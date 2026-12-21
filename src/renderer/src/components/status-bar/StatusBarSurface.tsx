@@ -38,17 +38,26 @@ const SshStatusSegment = lazyWithRetry(() =>
 
 export type StatusBarProps = {
   floatingTerminalOpen: boolean
+  placement?: 'bar' | 'sidebar'
 }
 
 export function StatusBarSurface({
-  floatingTerminalOpen
+  floatingTerminalOpen,
+  placement = 'bar'
 }: StatusBarProps): React.JSX.Element | null {
   const t = useTranslate()
   // Memoized labels still need to follow language changes.
   useTranslation()
-  const controller = useStatusBarController(floatingTerminalOpen)
+  const controller = useStatusBarController(floatingTerminalOpen, placement)
   if (!controller) {
     return null
+  }
+  if (controller.sidebar) {
+    return (
+      <div className="flex min-w-0 flex-1 items-center whitespace-nowrap text-xs">
+        <StatusBarUsageArea controller={controller} />
+      </div>
+    )
   }
   const {
     floatingTerminalActionLabel,

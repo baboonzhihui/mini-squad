@@ -39,10 +39,10 @@ const mock = vi.hoisted(() => ({
   unsubscribed: 0,
   reply: '',
   turns: 0,
-  turnQueue: [] as (
+  turnQueue: new Array<
     | { outcome: 'success'; message: string }
     | { unavailable: 'unread' | 'removed' | 'edited' | 'shared' | 'unattributed' }
-  )[],
+  >(),
   emitToolCallOnTurn: new Set<number>(),
   syncCalls: [] as { botId: string; agent: string; priorSetup?: unknown }[],
   permissionSyncCalls: [] as string[]
@@ -122,7 +122,7 @@ vi.mock('../bots/bot-chat-session', () => ({
               itemId: `assistant-${turnIndex}`,
               revision: 1,
               sequence: turnIndex * 10 + 2,
-              observedAt: Date.now(),
+              observedAt: turnIndex * 10 + 2,
               body: {
                 kind: 'message',
                 role: 'assistant',
@@ -144,7 +144,7 @@ vi.mock('../bots/bot-chat-session', () => ({
               itemId: `assistant-${turnIndex}`,
               revision: 2,
               sequence: turnIndex * 10 + 2,
-              observedAt: Date.now(),
+              observedAt: turnIndex * 10 + 3,
               body: {
                 kind: 'message',
                 role: 'assistant',
@@ -604,7 +604,7 @@ describe('squad manager runtime', () => {
       callerKey: 'bot-chat:manager-bot',
       operationId: operationId!,
       fingerprint: 'fp',
-      now: Date.now()
+      now: 1000
     })
     expect(decision.decision).toBe('admit')
   })

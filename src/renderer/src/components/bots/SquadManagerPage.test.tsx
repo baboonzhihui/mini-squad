@@ -452,7 +452,7 @@ describe('SquadManagerPage', () => {
           id: 'a-invalid',
           role: 'assistant',
           text: '方案如下：\n```squad-proposal\n{"version":1,"broken":true}\n```',
-          createdAt: Date.now()
+          createdAt: 2000
         }
       })
     })
@@ -480,7 +480,7 @@ describe('SquadManagerPage', () => {
           id: 'a-valid',
           role: 'assistant',
           text: `方案已生成：\n\n${formatSquadProposalBlock(proposal)}`,
-          createdAt: Date.now()
+          createdAt: 2000
         }
       })
     })
@@ -742,7 +742,7 @@ describe('SquadManagerPage', () => {
     expect(screen.getByRole('button', { name: 'Copy code' })).not.toBeNull()
     expect(container.querySelector('a[href="https://example.com"]')?.textContent).toBe('规范说明')
 
-    const purposeInput = screen.getByLabelText('角色定位') as HTMLInputElement
+    const purposeInput = screen.getByLabelText('角色定位')
     fireEvent.change(purposeInput, { target: { value: '负责里程碑排期与交付验收' } })
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: '确认保存到角色库' }))

@@ -11,7 +11,9 @@ import { useAppStore } from '@/store'
 import { WorkspaceBoardMovedHint } from './WorkspaceBoardMovedHint'
 import { useWorkspaceBoardMovedHint } from './use-workspace-board-moved-hint'
 
-const SidebarUsage = lazyWithRetry(() => import('../../status-bar/SidebarUsage'))
+const StatusBar = lazyWithRetry(() =>
+  import('../../status-bar/StatusBar').then(({ StatusBar }) => ({ default: StatusBar }))
+)
 
 type WorkspaceBoardButtonProps = {
   workspaceBoardOpen: boolean
@@ -34,7 +36,7 @@ const SidebarToolbar = React.memo(function SidebarToolbar({
   return (
     <div className="mt-auto flex min-h-10 shrink-0 items-center gap-1 border-t border-worktree-sidebar-border px-2 py-2">
       <React.Suspense fallback={<div className="flex-1" />}>
-        <SidebarUsage />
+        <StatusBar placement="sidebar" floatingTerminalOpen={false} />
       </React.Suspense>
       {!appRailVisible && workspaceBoardAvailable ? (
         <WorkspaceBoardToolbarButton {...boardProps} />

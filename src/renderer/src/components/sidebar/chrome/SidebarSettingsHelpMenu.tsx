@@ -47,8 +47,10 @@ export function TitlebarSettingsButton(): React.JSX.Element {
           <Settings size={16} />
         </button>
       </TooltipTrigger>
-      <TooltipContent side="bottom" sideOffset={6} className="flex items-center gap-1.5">
-        <SettingsTooltipLabel />
+      <TooltipContent side="bottom" sideOffset={6}>
+        <span className="flex items-center gap-1.5">
+          <SettingsTooltipLabel />
+        </span>
       </TooltipContent>
     </Tooltip>
   )
