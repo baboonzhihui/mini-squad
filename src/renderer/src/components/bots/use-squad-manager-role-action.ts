@@ -30,10 +30,17 @@ function validateRoleAction(action: SquadRoleAction): RoleActionValidation {
     seen.add(targetId)
 
     if (op.action === 'upsert') {
-      if (isBuiltinSquadRoleId(op.role.id)) {
-        errors.push(`${label}内置角色只读，不能新建或覆盖：${op.role.id}`)
+      const builtin = isBuiltinSquadRoleId(op.role.id)
+      if (builtin && op.role.source !== 'builtin') {
+        errors.push(`${label}修改内置角色时 source 必须为 builtin：${op.role.id}`)
       }
-      const checked = SquadRoleProfileSchema.safeParse({ ...op.role, source: 'custom' })
+      if (!builtin && op.role.source !== 'custom') {
+        errors.push(`${label}自定义角色 source 必须为 custom：${op.role.id}`)
+      }
+      const checked = SquadRoleProfileSchema.safeParse({
+        ...op.role,
+        source: builtin ? 'builtin' : 'custom'
+      })
       if (!checked.success) {
         const issue = checked.error.issues[0]
         const path = issue?.path.length ? `${issue.path.join('.')}: ` : ''
@@ -91,7 +98,13 @@ export function useSquadManagerRoleAction({
             ...prev,
             operations: prev.operations.map((op, opIndex) =>
               opIndex === index && op.action === 'upsert'
-                ? { action: 'upsert', role: { ...nextRole, source: 'custom' } }
+                ? {
+                    action: 'upsert',
+                    role: {
+                      ...nextRole,
+                      source: isBuiltinSquadRoleId(nextRole.id) ? 'builtin' : 'custom'
+                    }
+                  }
                 : op
             )
           }
@@ -133,7 +146,10 @@ export function useSquadManagerRoleAction({
     try {
       for (const op of roleAction.operations) {
         if (op.action === 'upsert') {
-          const parsed = SquadRoleProfileSchema.parse({ ...op.role, source: 'custom' })
+          const parsed = SquadRoleProfileSchema.parse({
+            ...op.role,
+            source: isBuiltinSquadRoleId(op.role.id) ? 'builtin' : 'custom'
+          })
           await saveRoleRef.current(parsed)
           savedCount += 1
         } else {

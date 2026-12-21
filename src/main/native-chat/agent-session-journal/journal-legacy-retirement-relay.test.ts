@@ -33,6 +33,24 @@ const capture = vi.hoisted(() => {
   return vi.fn<(event: { event: string; properties: Record<string, unknown> }) => void>()
 })
 
+vi.mock('../../telemetry/client', async (importOriginal) => {
+  const actual = await importOriginal<{
+    telemetrySettings: () => { optedIn?: boolean } | undefined
+  }>()
+  const enabled = () => actual.telemetrySettings()?.optedIn === true
+  return {
+    ...actual,
+    isTelemetryEnabled: enabled,
+    track: (name: string, properties: Record<string, unknown>) => {
+      if (!enabled()) {
+        return false
+      }
+      capture({ event: name, properties })
+      return true
+    }
+  }
+})
+
 vi.mock('posthog-node', () => ({
   PostHog: class {
     optedOut = false

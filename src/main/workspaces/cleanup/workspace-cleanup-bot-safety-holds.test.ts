@@ -99,6 +99,7 @@ function createFeatureWorktree(branch: string): {
   git(worktreePath, ['add', 'feature.txt'])
   git(worktreePath, ['commit', '-m', 'bot change'])
   const headOid = git(worktreePath, ['rev-parse', 'HEAD'])
+  const listedPath = git(worktreePath, ['rev-parse', '--show-toplevel'])
   const repo: Repo = {
     id: 'repo-1',
     path: repoPath,
@@ -106,7 +107,7 @@ function createFeatureWorktree(branch: string): {
     badgeColor: '#000',
     addedAt: 0
   }
-  return { repo, worktreePath, worktreeId: `${repo.id}::${worktreePath}`, headOid }
+  return { repo, worktreePath: listedPath, worktreeId: `${repo.id}::${listedPath}`, headOid }
 }
 
 function makePR(overrides: Partial<PRInfo> = {}): PRInfo {

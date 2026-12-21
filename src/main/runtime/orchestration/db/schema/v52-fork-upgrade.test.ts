@@ -190,6 +190,7 @@ describe('opening a v51-v55 database from main or an earlier sharing build', () 
     })
   }
 
+  // Archives origin/main and starts a second tsx process for the downgrade probe.
   it('lets origin/main OrchestrationDb open, create, and read dispatches on a DB stamped by this branch', () => {
     const { path, dispatchId } = seed()
     const repoRoot = resolve(import.meta.dirname, '../../../../../..')
@@ -274,5 +275,5 @@ describe('opening a v51-v55 database from main or an earlier sharing build', () 
       cwd: mainDir,
       stdio: 'pipe'
     })
-  })
+  }, 120_000)
 })

@@ -32,6 +32,9 @@ const backslashId = 'repo-1::C:\\Users\\dev\\gitproj'
 const forwardId = 'repo-1::C:/Users/dev/gitproj'
 const mixedId = 'repo-1::C:\\Users\\dev/gitproj'
 const leadingForwardMixedId = 'repo-1::C:/Users\\dev\\gitproj'
+// ast-grep-ignore: test-no-wall-clock -- Activity recency is judged against the real clock.
+const ACTIVITY_BASE = Date.now() - 60_000
+const activity = (value: number) => ACTIVITY_BASE + value
 const local = (id: string) => hostWorktreeTarget({ id, hostId: 'local' })
 const tabs = (id: string, count: number) =>
   Array.from({ length: count }, (_, i) => terminalTab(`tab-${i}`, id, null, null))
@@ -47,7 +50,10 @@ afterEach(async () => {
 async function upgradedStore(repoFields: Record<string, unknown> = {}): Promise<Store> {
   const written = createStore()
   written.addRepo(makeRepo({ id: 'repo-1', path: 'C:\\Users\\dev\\gitproj', ...repoFields }))
-  written.setWorktreeMeta(local(backslashId), { displayName: 'renamed-main', lastActivityAt: 100 })
+  written.setWorktreeMeta(local(backslashId), {
+    displayName: 'renamed-main',
+    lastActivityAt: activity(100)
+  })
   written.setWorkspaceSession({
     ...getDefaultWorkspaceSession(),
     tabsByWorktree: { [backslashId]: tabs(backslashId, 4) }
@@ -169,8 +175,11 @@ it('re-keys only for the authoritative desktop store on Windows', async () => {
 it('moves the C:\\ tabs even when the C:/ id holds session residue from before the switch', async () => {
   const written = createStore()
   written.addRepo(makeRepo({ id: 'repo-1', path: 'C:\\Users\\dev\\gitproj' }))
-  written.setWorktreeMeta(local(forwardId), { lastActivityAt: 50 })
-  written.setWorktreeMeta(local(backslashId), { displayName: 'renamed-main', lastActivityAt: 100 })
+  written.setWorktreeMeta(local(forwardId), { lastActivityAt: activity(50) })
+  written.setWorktreeMeta(local(backslashId), {
+    displayName: 'renamed-main',
+    lastActivityAt: activity(100)
+  })
   written.setWorkspaceSession({
     ...getDefaultWorkspaceSession(),
     tabsByWorktree: { [backslashId]: tabs(backslashId, 4), [forwardId]: [] }
@@ -186,7 +195,10 @@ it('moves the C:\\ tabs even when the C:/ id holds session residue from before t
 it('appends the old tabs after the C:/ ones and keeps a live C:/ active tab', async () => {
   const written = createStore()
   written.addRepo(makeRepo({ id: 'repo-1', path: 'C:\\Users\\dev\\gitproj' }))
-  written.setWorktreeMeta(local(backslashId), { displayName: 'renamed-main', lastActivityAt: 100 })
+  written.setWorktreeMeta(local(backslashId), {
+    displayName: 'renamed-main',
+    lastActivityAt: activity(100)
+  })
   written.setWorkspaceSession({
     ...getDefaultWorkspaceSession(),
     tabsByWorktree: {
@@ -208,7 +220,10 @@ it('appends the old tabs after the C:/ ones and keeps a live C:/ active tab', as
 it('takes the old active tab when the C:/ one points at no tab', async () => {
   const written = createStore()
   written.addRepo(makeRepo({ id: 'repo-1', path: 'C:\\Users\\dev\\gitproj' }))
-  written.setWorktreeMeta(local(backslashId), { displayName: 'renamed-main', lastActivityAt: 100 })
+  written.setWorktreeMeta(local(backslashId), {
+    displayName: 'renamed-main',
+    lastActivityAt: activity(100)
+  })
   written.setWorkspaceSession({
     ...getDefaultWorkspaceSession(),
     tabsByWorktree: { [forwardId]: [], [backslashId]: tabs(backslashId, 2) },
@@ -292,11 +307,14 @@ it('puts every merged unified tab in a group the kept layout shows', () => {
 it('moves the C:\\ tabs even when the C:/ metadata row is newer and wins', async () => {
   const written = createStore()
   written.addRepo(makeRepo({ id: 'repo-1', path: 'C:\\Users\\dev\\gitproj' }))
-  written.setWorktreeMeta(local(backslashId), { displayName: 'renamed-main', lastActivityAt: 100 })
+  written.setWorktreeMeta(local(backslashId), {
+    displayName: 'renamed-main',
+    lastActivityAt: activity(100)
+  })
   const listedRow = written.setWorktreeMeta(local(forwardId), {
     displayName: '',
     comment: 'newer note',
-    lastActivityAt: 999
+    lastActivityAt: activity(999)
   })
   written.setWorkspaceSession({
     ...getDefaultWorkspaceSession(),
@@ -369,8 +387,11 @@ it('moves C:\\ tabs whose id has no metadata row of its own', async () => {
 it('moves the tabs when another host partition only points at the old id as last active', async () => {
   const written = createStore()
   written.addRepo(makeRepo({ id: 'repo-1', path: 'C:\\Users\\dev\\gitproj' }))
-  written.setWorktreeMeta(local(backslashId), { displayName: 'renamed-main', lastActivityAt: 200 })
-  written.setWorktreeMeta(local(forwardId), { lastActivityAt: 100 })
+  written.setWorktreeMeta(local(backslashId), {
+    displayName: 'renamed-main',
+    lastActivityAt: activity(200)
+  })
+  written.setWorktreeMeta(local(forwardId), { lastActivityAt: activity(100) })
   written.setWorkspaceSession({
     ...getDefaultWorkspaceSession(),
     tabsByWorktree: { [backslashId]: tabs(backslashId, 4) }
@@ -399,7 +420,10 @@ it('moves the tabs when another host partition only points at the old id as last
 it('still refuses when another host partition holds saved tab rows for the old id', async () => {
   const written = createStore()
   written.addRepo(makeRepo({ id: 'repo-1', path: 'C:\\Users\\dev\\gitproj' }))
-  written.setWorktreeMeta(local(backslashId), { displayName: 'renamed-main', lastActivityAt: 200 })
+  written.setWorktreeMeta(local(backslashId), {
+    displayName: 'renamed-main',
+    lastActivityAt: activity(200)
+  })
   written.setWorkspaceSession({
     ...getDefaultWorkspaceSession(),
     tabsByWorktree: { [backslashId]: tabs(backslashId, 4) }
@@ -430,7 +454,10 @@ it('keeps a re-keyed pane bound to the live terminal minted under the old spelli
   const ptyId = `${backslashId}@@a1b2c3d4`
   const written = createStore()
   written.addRepo(makeRepo({ id: 'repo-1', path: 'C:\\Users\\dev\\gitproj' }))
-  written.setWorktreeMeta(local(backslashId), { displayName: 'renamed-main', lastActivityAt: 100 })
+  written.setWorktreeMeta(local(backslashId), {
+    displayName: 'renamed-main',
+    lastActivityAt: activity(100)
+  })
   written.setWorkspaceSession({
     ...getDefaultWorkspaceSession(),
     tabsByWorktree: { [backslashId]: [terminalTab('tab-0', backslashId, null, ptyId)] },
@@ -479,8 +506,8 @@ it.each([
 ])('never merges two checkouts that differ only by %s', async (_, oldId, otherId) => {
   const written = createStore()
   written.addRepo(makeRepo({ id: 'repo-1', path: 'C:\\Work\\repo' }))
-  written.setWorktreeMeta(local(oldId), { displayName: 'old', lastActivityAt: 100 })
-  written.setWorktreeMeta(local(otherId), { displayName: 'other', lastActivityAt: 200 })
+  written.setWorktreeMeta(local(oldId), { displayName: 'old', lastActivityAt: activity(100) })
+  written.setWorktreeMeta(local(otherId), { displayName: 'other', lastActivityAt: activity(200) })
   written.setWorkspaceSession({
     ...getDefaultWorkspaceSession(),
     tabsByWorktree: {
@@ -508,11 +535,14 @@ it.each([
 it('re-keys mixed-separator spellings of one checkout onto the newer row', async () => {
   const written = createStore()
   written.addRepo(makeRepo({ id: 'repo-1', path: 'C:\\Users\\dev\\repo' }))
-  written.setWorktreeMeta(local(backslashId), { displayName: 'named', lastActivityAt: 200 })
-  written.setWorktreeMeta(local(mixedId), { displayName: 'older', lastActivityAt: 100 })
+  written.setWorktreeMeta(local(backslashId), {
+    displayName: 'named',
+    lastActivityAt: activity(200)
+  })
+  written.setWorktreeMeta(local(mixedId), { displayName: 'older', lastActivityAt: activity(100) })
   written.setWorktreeMeta(local(leadingForwardMixedId), {
     displayName: 'oldest',
-    lastActivityAt: 50
+    lastActivityAt: activity(50)
   })
   await written.flushPendingOrThrowAsync()
   await closeTestStores()
@@ -533,7 +563,7 @@ it('re-keys a lone mixed-separator id that starts with a forward slash', async (
   written.addRepo(makeRepo({ id: 'repo-1', path: 'C:\\Users\\dev\\repo' }))
   written.setWorktreeMeta(local(leadingForwardMixedId), {
     displayName: 'mixed',
-    lastActivityAt: 50
+    lastActivityAt: activity(50)
   })
   await written.flushPendingOrThrowAsync()
   await closeTestStores()
@@ -559,8 +589,8 @@ it.each([
     written.setWorktreeMeta(
       local(id),
       id === namedId
-        ? { displayName: 'named', comment: 'note', lastActivityAt: 100 }
-        : { lastActivityAt: 300 }
+        ? { displayName: 'named', comment: 'note', lastActivityAt: activity(100) }
+        : { lastActivityAt: activity(300) }
     )
   }
   await written.flushPendingOrThrowAsync()
@@ -577,13 +607,16 @@ it.each([
 
 // Orphan reconcile and history GC match prior ids exactly, so the surviving row keeps both sides'.
 it.each([
-  ['the moved row wins', 300],
-  ['the listed row wins', 50]
+  ['the moved row wins', activity(300)],
+  ['the listed row wins', activity(50)]
 ])('keeps every prior id when two spellings merge (%s)', async (_, mixedActivity) => {
   const earlier = 'repo-1::C:/Users/dev/earlier'
   const written = createStore()
   written.addRepo(makeRepo({ id: 'repo-1', path: 'C:\\Users\\dev\\repo' }))
-  written.setWorktreeMeta(local(backslashId), { displayName: 'first', lastActivityAt: 100 })
+  written.setWorktreeMeta(local(backslashId), {
+    displayName: 'first',
+    lastActivityAt: activity(100)
+  })
   written.setWorktreeMeta(local(mixedId), {
     displayName: 'second',
     lastActivityAt: mixedActivity,
@@ -608,12 +641,12 @@ it('keeps moved-row prior ids that are a superset of the winning listed row', as
   written.addRepo(makeRepo({ id: 'repo-1', path: 'C:\\Users\\dev\\repo' }))
   written.setWorktreeMeta(local(forwardId), {
     displayName: 'winner',
-    lastActivityAt: 300,
+    lastActivityAt: activity(300),
     priorWorktreeIds: [earlierA]
   })
   written.setWorktreeMeta(local(backslashId), {
     displayName: 'older',
-    lastActivityAt: 100,
+    lastActivityAt: activity(100),
     priorWorktreeIds: [earlierA, earlierB]
   })
   await written.flushPendingOrThrowAsync()
@@ -637,12 +670,12 @@ it.each([
   written.setWorktreeMeta(local(namedId), {
     displayName: 'named',
     comment: 'note',
-    lastActivityAt: 100
+    lastActivityAt: activity(100)
   })
   written.setWorktreeMeta(local(unreadId), {
     displayName: '',
     isUnread: true,
-    lastActivityAt: 999
+    lastActivityAt: activity(999)
   })
   await written.flushPendingOrThrowAsync()
   await closeTestStores()
@@ -653,7 +686,7 @@ it.each([
   expect(meta?.displayName).toBe('named')
   expect(meta?.comment).toBe('note')
   expect(meta?.isUnread).toBe(true)
-  expect(meta?.lastActivityAt).toBe(999)
+  expect(meta?.lastActivityAt).toBe(activity(999))
 })
 
 // When both rows hold only backfill fields, the old row keeps its instanceId (preserving lineage)
@@ -666,15 +699,17 @@ it.each([
   async (_, listedAt, staleAt) => {
     const written = createStore()
     written.addRepo(makeRepo({ id: 'repo-1', path: 'C:\\Users\\dev\\repo' }))
-    written.setWorktreeMeta(local(forwardId), { lastActivityAt: listedAt })
-    const oldRow = written.setWorktreeMeta(local(backslashId), { lastActivityAt: staleAt })
+    written.setWorktreeMeta(local(forwardId), { lastActivityAt: activity(listedAt) })
+    const oldRow = written.setWorktreeMeta(local(backslashId), {
+      lastActivityAt: activity(staleAt)
+    })
     await written.flushPendingOrThrowAsync()
     await closeTestStores()
     const store = createStore()
 
     await rekeyWindowsSeparatorWorktreesAtStartup(store, async () => [])
     expect(store.getWorktreeMeta(forwardId)?.instanceId).toBe(oldRow.instanceId)
-    expect(store.getWorktreeMeta(forwardId)?.lastActivityAt).toBe(999)
+    expect(store.getWorktreeMeta(forwardId)?.lastActivityAt).toBe(activity(999))
     expect(store.getWorktreeMeta(backslashId)).toBeUndefined()
   }
 )
@@ -685,7 +720,7 @@ it('re-keys every old id of a large repo in one pass, each to its own checkout',
   const written = createStore()
   written.addRepo(makeRepo({ id: 'repo-1', path: 'C:\\Work\\repo' }))
   for (const [i, id] of oldIds.entries()) {
-    written.setWorktreeMeta(local(id), { displayName: `wt-${i}`, lastActivityAt: i + 1 })
+    written.setWorktreeMeta(local(id), { displayName: `wt-${i}`, lastActivityAt: activity(i + 1) })
   }
   written.setWorkspaceSession({
     ...getDefaultWorkspaceSession(),
@@ -718,9 +753,9 @@ it('keeps the first move’s name, comment and links when a second stale spellin
     linkedIssue: 42,
     linkedPR: 7,
     linkedLinearIssue: 'STA-1',
-    lastActivityAt: 200
+    lastActivityAt: activity(200)
   })
-  written.setWorktreeMeta(local(mixedId), { displayName: 'older', lastActivityAt: 100 })
+  written.setWorktreeMeta(local(mixedId), { displayName: 'older', lastActivityAt: activity(100) })
   await written.flushPendingOrThrowAsync()
   await closeTestStores()
   const store = createStore()

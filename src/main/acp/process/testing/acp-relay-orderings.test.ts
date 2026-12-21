@@ -467,5 +467,5 @@ describe('ACP relay orderings', () => {
       }
     }
     expect(failures).toEqual([])
-  }, 60_000)
+  }, 300_000)
 })

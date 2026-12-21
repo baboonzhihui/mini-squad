@@ -22,18 +22,19 @@ export const SquadRoleUpsertOperationSchema = lazyZodSchema(() =>
     .object({
       action: z.literal('upsert'),
       role: SquadRoleProfileSchema.superRefine((role, ctx) => {
-        if (role.source !== 'custom') {
+        const builtin = isBuiltinSquadRoleId(role.id)
+        if (builtin && role.source !== 'builtin') {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['source'],
+            message: '修改内置角色模板时 source 必须为 builtin'
+          })
+        }
+        if (!builtin && role.source !== 'custom') {
           ctx.addIssue({
             code: 'custom',
             path: ['source'],
             message: '自定义角色模板的 source 必须为 custom'
-          })
-        }
-        if (isBuiltinSquadRoleId(role.id)) {
-          ctx.addIssue({
-            code: 'custom',
-            path: ['id'],
-            message: '内置角色只读，不能新建或覆盖'
           })
         }
       })

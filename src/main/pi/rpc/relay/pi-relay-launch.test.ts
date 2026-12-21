@@ -19,6 +19,10 @@ import { PI_BACKGROUND_WORK_DIR_ENV } from '../background-work/rpc-background-wo
 import { PiRpcBackgroundWork } from '../background-work/rpc-background-work'
 import type { PiRpcResolvedLaunch } from '../launch/rpc-launch-resolution'
 import { PiRpcSession } from '../rpc-session'
+vi.mock('../../../../shared/secure-storage/secure-path-windows-acl', async (original) => ({
+  ...(await original<object>()),
+  restrictWindowsDirectoryAsync: async () => true
+}))
 import * as piRelay from './pi-relay-launch'
 import { piRelayAckFloor } from './pi-relay-ack-floor'
 import { piSessionKeptOutgrown, piSessionRelayOpenWork } from './pi-relay-reattach'

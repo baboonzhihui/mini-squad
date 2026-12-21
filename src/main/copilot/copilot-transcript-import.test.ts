@@ -162,7 +162,11 @@ describe('COPILOT_TRANSCRIPT_IMPORT', () => {
     const escapedFile = join(outsideDir, 'events.jsonl')
     await writeFile(escapedFile, transcriptBody)
     const symlinkSessionId = '3366bfff-6210-4db3-a339-383716b5239b'
-    await symlink(outsideDir, join(store, symlinkSessionId))
+    await symlink(
+      outsideDir,
+      join(store, symlinkSessionId),
+      process.platform === 'win32' ? 'junction' : 'dir'
+    )
 
     expect(
       await COPILOT_TRANSCRIPT_IMPORT.findTranscript({

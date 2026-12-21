@@ -158,7 +158,9 @@ export function botGroupCompletedReply(
 export function botGroupContext(
   messages: readonly BotGroupMessage[],
   completed: ReadonlyMap<string, string>,
-  member: Pick<BotGroupMember, 'botId' | 'sessionId'> | { remoteKey: string }
+  member: Pick<BotGroupMember, 'botId' | 'sessionId'> | { remoteKey: string },
+  /** A handoff delivers this post separately as the instruction, but still needs its replies. */
+  rootRequestId?: string
 ): string {
   const local = 'sessionId' in member ? member : null
   const remoteKey = 'remoteKey' in member ? member.remoteKey : null
@@ -170,7 +172,7 @@ export function botGroupContext(
       : remoteMemberAsked(message, remoteKey)
   )
   const lines = messages.slice(Math.max(seen, 0)).flatMap((message, index) => [
-    ...(seen !== -1 && index === 0
+    ...((seen !== -1 && index === 0) || message.id === rootRequestId
       ? []
       : [
           {

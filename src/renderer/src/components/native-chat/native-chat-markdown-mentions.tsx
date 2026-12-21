@@ -136,7 +136,7 @@ function splitMentions(
 
 type SpanProps = ComponentPropsWithoutRef<'span'> & ExtraProps
 
-const MENTION_CHIP = 'rounded-sm bg-accent px-0.5 font-medium text-foreground'
+const MENTION_CHIP = 'rounded-sm bg-primary/15 px-1 py-0.5 font-medium text-primary'
 
 function MentionSpan({
   node: _node,

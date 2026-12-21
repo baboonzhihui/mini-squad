@@ -21,9 +21,26 @@ import {
   setWindowsSecurityForTests
 } from '../../shared/secure-storage/windows-security-addon'
 
+function createVaultWindowsSecurity() {
+  const fake = createFakeWindowsSecurity()
+  const create = fake.createFileWithDacl
+  fake.createFileWithDacl = (addonPath, sddl, data, strict) => {
+    create(addonPath, sddl, data, strict)
+    const plainPath = addonPath.replace(/^\\\\\?\\/, '')
+    const target = plainPath.replace(/\.\d+\.[0-9a-f]+\.tmp$/, '')
+    if (target !== plainPath) {
+      fake.dacls.set(target, sddl)
+    }
+  }
+  return fake
+}
+
 let dir: string
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), 'orca-agy-vault-test-'))
+  if (process.platform === 'win32') {
+    setWindowsSecurityForTests(createVaultWindowsSecurity())
+  }
   setSecretStore({
     isEncryptionAvailable: () => true,
     describeProtectionGap: () => null,

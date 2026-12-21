@@ -298,5 +298,5 @@ export function spawnProviderOwnerOnWorkerThread(
 
 /** True when a spawn now would reach a live worker; callers that must not fail can spawn locally instead. */
 export function canSpawnOnWorkerThread(): boolean {
-  return shared().available()
+  return !workerDisabled() && shared().available()
 }

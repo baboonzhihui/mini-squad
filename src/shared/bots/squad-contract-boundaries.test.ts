@@ -122,6 +122,14 @@ describe('squad role profile boundaries', () => {
     expect(SquadRoleIdSchema.safeParse('ab').success).toBe(true)
     expect(SquadRoleIdSchema.safeParse(`a${'b'.repeat(63)}`).success).toBe(true)
 
+    expect(SquadRoleProfileSchema.safeParse({ ...base, defaultModel: 'model-a' }).success).toBe(
+      true
+    )
+    expect(
+      SquadRoleProfileSchema.safeParse({ ...base, defaultModel: 'x'.repeat(257) }).success
+    ).toBe(false)
+    expect(SquadRoleProfileSchema.safeParse({ ...base, defaultModel: 'a\nb' }).success).toBe(false)
+
     const invalidHandles = ['', ' ', 'a/b', 'a\\b', 'a b', 'a@b', 'a'.repeat(33), 'a\nb']
     for (const handle of invalidHandles) {
       expect(SquadRoleProfileSchema.safeParse({ ...base, handle }).success, handle).toBe(false)
@@ -531,13 +539,22 @@ describe('squad role action boundaries', () => {
     ...overrides
   })
 
-  it('accepts valid upsert/delete operations and rejects builtin or duplicate targets', () => {
+  it('accepts valid custom/builtin upserts, rejects mismatched sources and blocks builtin deletes', () => {
     expect(SquadRoleActionSchema.safeParse(validAction()).success).toBe(true)
     expect(
       SquadRoleActionSchema.safeParse(
         validAction({ operations: [{ action: 'upsert', role: { ...customRole, id: 'squad-pm' } }] })
       ).success
     ).toBe(false)
+    expect(
+      SquadRoleActionSchema.safeParse(
+        validAction({
+          operations: [
+            { action: 'upsert', role: { ...customRole, id: 'squad-pm', source: 'builtin' } }
+          ]
+        })
+      ).success
+    ).toBe(true)
     expect(
       SquadRoleActionSchema.safeParse(
         validAction({ operations: [{ action: 'delete', roleId: 'squad-pm' }] })

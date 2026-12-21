@@ -141,12 +141,7 @@ export async function resetSquadManagerConversation(
     } catch (error) {
       throw new Error(`初始化管理员会话失败：${publicSquadErrorText(error)}`)
     }
-    const context = await collectSquadManagerPromptContext(
-      runtime,
-      engines,
-      options.roleLibrary ?? defaultSquadRoleLibrary()
-    )
-    await writeSquadManagerSoul(bot, buildSquadManagerSystemPrompt(context))
+    await writeSquadManagerSoul(bot, buildSquadManagerSystemPrompt())
     const history = options.historyStore ?? defaultSquadManagerHistoryStore()
     await history.clear()
     let sessionId: string
@@ -243,7 +238,7 @@ export async function sendSquadManagerMessage(
       engines,
       options.roleLibrary ?? defaultSquadRoleLibrary()
     )
-    await writeSquadManagerSoul(bot, buildSquadManagerSystemPrompt(context))
+    await writeSquadManagerSoul(bot, buildSquadManagerSystemPrompt())
     const chats = runtimeBotChats(runtime)
     let sessionId: string
     try {

@@ -10,6 +10,7 @@ import {
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { expect, test } from 'vitest'
 
 const scripts = import.meta.dirname
@@ -32,10 +33,17 @@ test('Korean bootstrap guards reviewed keys without contaminating the English ca
       preload,
       "globalThis.fetch = async (url) => { const u = new URL(url); if (u.searchParams.get('q') !== 'n/a') throw Error('unexpected fetch'); return { ok: true, json: async () => [[['ordinary provider']]] } }\n"
     )
+    const preloadUrl = pathToFileURL(preload).href
     const run = (locale = 'ko') =>
       spawnSync(
         process.execPath,
-        ['--import', preload, path.join(dir, 'bootstrap-locale-catalog.mjs'), '--locale', locale],
+        [
+          '--import',
+          preloadUrl,
+          path.join(dir, 'bootstrap-locale-catalog.mjs'),
+          '--locale',
+          locale
+        ],
         { cwd: root, encoding: 'utf8' }
       )
     const fixtureRows = [
@@ -162,10 +170,11 @@ test('Korean bootstrap rejects empty interpolation names before any writes', () 
     const output = path.join(locales, 'ko.json')
     const preload = path.join(root, 'fetch.mjs')
     writeFileSync(preload, "globalThis.fetch = async () => { throw Error('unexpected fetch') }\n")
+    const preloadUrl = pathToFileURL(preload).href
     const run = () =>
       spawnSync(
         process.execPath,
-        ['--import', preload, path.join(dir, 'bootstrap-locale-catalog.mjs'), '--locale', 'ko'],
+        ['--import', preloadUrl, path.join(dir, 'bootstrap-locale-catalog.mjs'), '--locale', 'ko'],
         { cwd: root, encoding: 'utf8' }
       )
     writeFileSync(source, JSON.stringify({ one: 'Plain text', ordinary: 'Other text' }))

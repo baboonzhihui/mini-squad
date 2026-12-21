@@ -18,21 +18,20 @@ describe('Settings search with the shipped Chinese catalog', () => {
     await setRendererUiLanguage('en')
   })
 
-  it('finds provider settings by their English names without short-word noise', () => {
+  it('finds retained provider status-bar settings by English names without the pruned Accounts pane', () => {
     const sections = buildSettingsNavigationMetadata({
       isMac: true,
       isWindows: false,
       isWebClient: false,
       repos: []
     })
+    expect(sections.some((section) => section.id === 'accounts')).toBe(false)
     const results = buildSettingsSearchResults(sections, () => undefined)
-    const targetIds = (query: string): string[] =>
-      rankSettingsSearchResults(query, results).map((result) => result.targetId)
+    const matchingSections = (query: string): string[] =>
+      rankSettingsSearchResults(query, results).map((result) => result.section.id)
 
-    expect(targetIds('GitHub Copilot usage')).toContain('accounts-copilot')
-    for (const query of ['DeepSeek balance', 'Account balance']) {
-      expect(targetIds(query).filter((id) => id === 'accounts-deepseek')).toHaveLength(1)
-    }
+    expect(matchingSections('GitHub Copilot usage')).toContain('appearance')
+    expect(matchingSections('DeepSeek balance')).toContain('appearance')
     const noisy = rankSettingsSearchResults('on us', results)
     expect(noisy.filter((result) => result.section.id === 'accounts')).toEqual([])
   })

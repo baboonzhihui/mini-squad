@@ -4,12 +4,14 @@ import { parseDocument, stringify } from 'yaml'
 import {
   builtinSquadRoleProfile,
   isBuiltinSquadRoleId,
+  sameSquadRoleDefinition,
   SquadRoleIdSchema,
   SquadRoleProfileSchema,
   type SquadRoleProfile
 } from '../../shared/bots/squad-role-profile'
 
 export const SQUAD_ROLE_FILE_MAX_BYTES = 64 * 1024
+export const SQUAD_BUILTIN_OVERRIDE_PREFIX = 'override__'
 
 export function isSafeSquadRoleId(id: string): boolean {
   return SquadRoleIdSchema.safeParse(id).success
@@ -24,6 +26,21 @@ export function squadRoleFilePath(root: string, id: string): string | null {
   const target = resolve(rootPath, `${id}.md`)
   const rel = relative(rootPath, target)
   if (rel !== `${id}.md` || rel.includes('..') || rel.includes('/') || rel.includes('\\')) {
+    return null
+  }
+  return target
+}
+
+/** Built-in overrides live beside custom roles under a name custom role ids can never claim. */
+export function squadRoleOverrideFilePath(root: string, id: string): string | null {
+  if (!isBuiltinSquadRoleId(id)) {
+    return null
+  }
+  const fileName = `${SQUAD_BUILTIN_OVERRIDE_PREFIX}${id}.md`
+  const rootPath = resolve(root)
+  const target = resolve(rootPath, fileName)
+  const rel = relative(rootPath, target)
+  if (rel !== fileName || rel.includes('..') || rel.includes('/') || rel.includes('\\')) {
     return null
   }
   return target
@@ -71,7 +88,11 @@ function parseYamlRecord(yamlText: string): Record<string, unknown> | null {
 }
 
 /** Parses a role Markdown file; returns null for malformed, oversized or path-mismatched files. */
-export function parseSquadRoleMarkdown(text: string, expectedId?: string): SquadRoleProfile | null {
+export function parseSquadRoleMarkdown(
+  text: string,
+  expectedId?: string,
+  options: { allowBuiltin?: boolean } = {}
+): SquadRoleProfile | null {
   if (Buffer.byteLength(text, 'utf8') > SQUAD_ROLE_FILE_MAX_BYTES) {
     return null
   }
@@ -83,9 +104,10 @@ export function parseSquadRoleMarkdown(text: string, expectedId?: string): Squad
   if (!record) {
     return null
   }
+  const allowBuiltin = options.allowBuiltin === true
   const parsed = SquadRoleProfileSchema.safeParse({
     ...record,
-    source: 'custom',
+    source: allowBuiltin ? 'builtin' : 'custom',
     ...(parts.body ? { body: parts.body } : {})
   })
   if (!parsed.success) {
@@ -94,7 +116,10 @@ export function parseSquadRoleMarkdown(text: string, expectedId?: string): Squad
   if (expectedId !== undefined && parsed.data.id !== expectedId) {
     return null
   }
-  if (isBuiltinSquadRoleId(parsed.data.id)) {
+  if (!allowBuiltin && isBuiltinSquadRoleId(parsed.data.id)) {
+    return null
+  }
+  if (allowBuiltin && !isBuiltinSquadRoleId(parsed.data.id)) {
     return null
   }
   return parsed.data
@@ -104,7 +129,7 @@ export function parseSquadRoleMarkdown(text: string, expectedId?: string): Squad
 export function serializeSquadRoleMarkdown(role: SquadRoleProfile): string {
   const data: Record<string, unknown> = {
     id: role.id,
-    source: 'custom',
+    source: role.source,
     name: role.name,
     handle: role.handle,
     purpose: role.purpose,
@@ -113,6 +138,7 @@ export function serializeSquadRoleMarkdown(role: SquadRoleProfile): string {
     ...(role.reports ? { reports: role.reports } : {}),
     skills: role.skills,
     defaultAgent: role.defaultAgent,
+    ...(role.defaultModel ? { defaultModel: role.defaultModel } : {}),
     ...(role.mascot ? { mascot: role.mascot } : {}),
     ...(role.summary ? { summary: role.summary } : {})
   }
@@ -123,22 +149,7 @@ export function serializeSquadRoleMarkdown(role: SquadRoleProfile): string {
 
 /** Canonical content equality used before an inline role may be persisted by proposal apply. */
 export function sameSquadRoleContent(left: SquadRoleProfile, right: SquadRoleProfile): boolean {
-  const normalize = (role: SquadRoleProfile) => ({
-    id: role.id,
-    source: 'custom',
-    name: role.name,
-    handle: role.handle,
-    purpose: role.purpose,
-    watches: role.watches ?? null,
-    does: role.does ?? null,
-    reports: role.reports ?? null,
-    skills: [...role.skills],
-    defaultAgent: role.defaultAgent,
-    mascot: role.mascot ?? null,
-    summary: role.summary ?? null,
-    body: role.body?.replace(/\r\n?/g, '\n').trim() || null
-  })
-  return JSON.stringify(normalize(left)) === JSON.stringify(normalize(right))
+  return sameSquadRoleDefinition(left, right)
 }
 
 export { builtinSquadRoleProfile }

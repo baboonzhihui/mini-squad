@@ -1,7 +1,7 @@
 import { mkdtemp, realpath, rm } from 'node:fs/promises'
 import type * as FsPromises from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, posix } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Repo } from '../../../shared/repository/repo-types'
 import type { RuntimeStore } from '../construction/runtime-store-contract'
@@ -67,7 +67,10 @@ describe('WSL host Windows-drive guard exemption', () => {
   let store: ReturnType<typeof fakeStore>
   let restore: () => void
   beforeEach(async () => {
-    drive.root = await realpath(await mkdtemp(join(tmpdir(), 'orca-mnt-c-')))
+    drive.root = (await realpath(await mkdtemp(join(tmpdir(), 'orca-mnt-c-')))).replaceAll(
+      '\\',
+      '/'
+    )
     restore = simulateWslHostDrive(drive.root)
     store = fakeStore()
   })
@@ -122,7 +125,7 @@ describe('WSL host Windows-drive guard exemption', () => {
       nested.import({
         parentPath: drive.root,
         groupName: 'Group',
-        projectPaths: [join(drive.root, 'a')],
+        projectPaths: [posix.join(drive.root, 'a')],
         mode: 'group'
       })
     ).rejects.toBeInstanceOf(WslHostWindowsDriveRefusalError)
@@ -131,9 +134,14 @@ describe('WSL host Windows-drive guard exemption', () => {
       getStore: () => store.asStore(),
       ...noopDeps
     })
-    await expect(clones.clone('https://example.com/a/b.git', drive.root)).rejects.toBeInstanceOf(
+    // Clone destination validation rejects Windows-drive spellings on the simulated Linux host.
+    restore()
+    restore = simulateWslHostDrive('/mnt/c')
+    await expect(clones.clone('https://example.com/a/b.git', '/mnt/c')).rejects.toBeInstanceOf(
       WslHostWindowsDriveRefusalError
     )
+    restore()
+    restore = simulateWslHostDrive(drive.root)
 
     const groups = new RuntimeProjectGroupController({
       getStore: () => store.asStore(),

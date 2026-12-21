@@ -1,6 +1,6 @@
-// Global squad role library: built-in roles are read-only; custom roles live in
-// `<userData>/mini-squad/ROLES/<id>.md` with YAML frontmatter and a Markdown responsibilities body.
-import { lstat, mkdir, readdir, readFile, unlink } from 'node:fs/promises'
+// Global squad role library: built-ins may be overridden per profile, custom roles live in
+// `<userData>/mini-squad/ROLES/<id>.md`; built-in overrides use an unclaimable file prefix.
+import { mkdir, readdir, unlink } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import {
   SQUAD_BUILTIN_ROLE_PROFILES,
@@ -17,11 +17,19 @@ import { getProfileUserDataPath } from '../orca-profiles/profile-storage-paths'
 import {
   SQUAD_ROLE_FILE_MAX_BYTES,
   isSafeSquadRoleId,
-  parseSquadRoleMarkdown,
   sameSquadRoleContent,
   serializeSquadRoleMarkdown,
-  squadRoleFilePath
+  squadRoleFilePath,
+  squadRoleOverrideFilePath
 } from './squad-role-markdown'
+import {
+  errnoCode,
+  listBuiltinSquadOverrides,
+  lstatOrNull,
+  readBuiltinSquadOverride,
+  readSquadRoleFile,
+  removeBuiltinSquadOverride
+} from './squad-role-overrides'
 import {
   assertSafeStorageDirectory,
   squadStorageLayout,
@@ -29,11 +37,13 @@ import {
 } from './squad-storage-path'
 
 export {
+  SQUAD_BUILTIN_OVERRIDE_PREFIX,
   SQUAD_ROLE_FILE_MAX_BYTES,
   isSafeSquadRoleId,
   parseSquadRoleMarkdown,
   serializeSquadRoleMarkdown,
-  squadRoleFilePath
+  squadRoleFilePath,
+  squadRoleOverrideFilePath
 } from './squad-role-markdown'
 
 export const SQUAD_ROLES_FOLDER = 'mini-squad/ROLES'
@@ -46,25 +56,6 @@ export function defaultSquadRolesRoot(): string {
   return join(getProfileUserDataPath(), 'mini-squad', 'ROLES')
 }
 
-function errnoCode(error: unknown): string | undefined {
-  return error && typeof error === 'object' && 'code' in error
-    ? ((error as { code?: unknown }).code as string | undefined)
-    : undefined
-}
-
-async function lstatOrNull(path: string): Promise<Awaited<ReturnType<typeof lstat>> | null> {
-  try {
-    return await lstat(path)
-  } catch (error) {
-    if (errnoCode(error) === 'ENOENT') {
-      return null
-    }
-    throw new Error('无法访问角色库，请检查目录权限后重试')
-  }
-}
-
-type RoleFile = { role: SquadRoleProfile; bytes: number }
-
 export class SquadRoleLibrary {
   private readonly layout: SquadStorageLayout
 
@@ -72,32 +63,47 @@ export class SquadRoleLibrary {
     this.layout = squadStorageLayout(root, defaultSquadRolesRoot(), SQUAD_ROLES_FOLDER)
   }
 
-  list(): Promise<SquadRoleProfile[]> {
-    return this.listCustom().then((custom) => [...SQUAD_BUILTIN_ROLE_PROFILES, ...custom])
+  async list(): Promise<SquadRoleProfile[]> {
+    const [custom, overrides] = await Promise.all([
+      this.listCustom(),
+      listBuiltinSquadOverrides(this.root, this.layout)
+    ])
+    return [...SQUAD_BUILTIN_ROLE_PROFILES.map((role) => overrides.get(role.id) ?? role), ...custom]
   }
 
   async get(id: string): Promise<SquadRoleProfile | null> {
     const builtin = builtinSquadRoleProfile(id)
     if (builtin) {
-      return builtin
+      return (await readBuiltinSquadOverride(this.root, this.layout, id)) ?? builtin
     }
     const path = squadRoleFilePath(this.root, id)
     if (!path || !(await assertSafeStorageDirectory(this.layout))) {
       return null
     }
-    return (await this.readRoleFile(path, id))?.role ?? null
+    return (await readSquadRoleFile(path, id))?.role ?? null
   }
 
   save(input: unknown): Promise<SquadRoleProfile> {
-    return runKeyedSerializedOperation(roleWrites, resolve(this.root), async () =>
-      this.writeRole(this.parseInput(input))
-    )
+    return runKeyedSerializedOperation(roleWrites, resolve(this.root), async () => {
+      const role = this.parseInput(input)
+      if (role.source === 'builtin') {
+        const builtin = builtinSquadRoleProfile(role.id)
+        if (builtin && sameSquadRoleContent(role, builtin)) {
+          await removeBuiltinSquadOverride(this.root, this.layout, role.id)
+          return builtin
+        }
+      }
+      return this.writeRole(role)
+    })
   }
 
   /** Proposal apply may add a new library role or match an identical one, but never overwrite a different role. */
   saveForApply(input: unknown): Promise<SquadRoleProfile> {
     return runKeyedSerializedOperation(roleWrites, resolve(this.root), async () => {
       const role = this.parseInput(input)
+      if (role.source === 'builtin') {
+        throw new Error('建队方案不能覆盖内置角色')
+      }
       const path = squadRoleFilePath(this.root, role.id)
       if (!path) {
         throw new Error('非法角色 id')
@@ -110,7 +116,7 @@ export class SquadRoleLibrary {
         if (onDisk.isSymbolicLink() || !onDisk.isFile()) {
           throw new Error('角色文件不能是符号链接或目录')
         }
-        const existing = (await this.readRoleFile(path, role.id))?.role
+        const existing = (await readSquadRoleFile(path, role.id))?.role
         if (!existing) {
           throw new Error(
             `角色“${role.id}”已存在于角色库但无法读取，请通过角色库显式修复，或更换角色 id`
@@ -134,10 +140,8 @@ export class SquadRoleLibrary {
       const path = first?.path.length ? `${first.path.join('.')}: ` : ''
       throw new Error(`角色定义无效：${path}${first?.message ?? '格式不正确'}`)
     }
-    if (isBuiltinSquadRoleId(parsed.data.id)) {
-      throw new Error(`内置角色只读，不能修改：${parsed.data.id}`)
-    }
-    const validated = SquadRoleProfileSchema.parse({ ...parsed.data, source: 'custom' })
+    const source = isBuiltinSquadRoleId(parsed.data.id) ? 'builtin' : 'custom'
+    const validated = SquadRoleProfileSchema.parse({ ...parsed.data, source })
     if (!validated.body) {
       const { body: _empty, ...withoutBody } = validated
       return withoutBody
@@ -145,8 +149,14 @@ export class SquadRoleLibrary {
     return validated
   }
 
+  private roleStoragePath(role: SquadRoleProfile): string | null {
+    return role.source === 'builtin'
+      ? squadRoleOverrideFilePath(this.root, role.id)
+      : squadRoleFilePath(this.root, role.id)
+  }
+
   private async writeRole(role: SquadRoleProfile): Promise<SquadRoleProfile> {
-    const path = squadRoleFilePath(this.root, role.id)
+    const path = this.roleStoragePath(role)
     if (!path) {
       throw new Error('非法角色 id')
     }
@@ -155,9 +165,11 @@ export class SquadRoleLibrary {
     if (existing && (existing.isSymbolicLink() || !existing.isFile())) {
       throw new Error('角色文件不能是符号链接或目录')
     }
-    const custom = await this.listCustom()
-    if (!custom.some((entry) => entry.id === role.id) && custom.length >= SQUAD_ROLE_CUSTOM_MAX) {
-      throw new Error(`自定义角色数量已达上限（${SQUAD_ROLE_CUSTOM_MAX}）`)
+    if (role.source === 'custom') {
+      const custom = await this.listCustom()
+      if (!custom.some((entry) => entry.id === role.id) && custom.length >= SQUAD_ROLE_CUSTOM_MAX) {
+        throw new Error(`自定义角色数量已达上限（${SQUAD_ROLE_CUSTOM_MAX}）`)
+      }
     }
     const markdown = serializeSquadRoleMarkdown(role)
     const bytes = Buffer.byteLength(markdown, 'utf8')
@@ -194,7 +206,7 @@ export class SquadRoleLibrary {
         throw new Error('非法角色 id')
       }
       if (isBuiltinSquadRoleId(id)) {
-        throw new Error(`内置角色只读，不能删除：${id}`)
+        throw new Error(`内置角色不能删除，只能恢复默认：${id}`)
       }
       const path = squadRoleFilePath(this.root, id)
       if (!path) {
@@ -248,7 +260,7 @@ export class SquadRoleLibrary {
       if (!path) {
         continue
       }
-      const entry = await this.readRoleFile(path, id)
+      const entry = await readSquadRoleFile(path, id)
       if (!entry) {
         continue
       }
@@ -286,25 +298,6 @@ export class SquadRoleLibrary {
       }
     }
     return total
-  }
-
-  private async readRoleFile(path: string, id: string): Promise<RoleFile | null> {
-    try {
-      const info = await lstatOrNull(path)
-      if (
-        !info ||
-        info.isSymbolicLink() ||
-        !info.isFile() ||
-        info.size > SQUAD_ROLE_FILE_MAX_BYTES
-      ) {
-        return null
-      }
-      const text = await readFile(path, 'utf8')
-      const role = parseSquadRoleMarkdown(text, id)
-      return role ? { role, bytes: Buffer.byteLength(text, 'utf8') } : null
-    } catch {
-      return null
-    }
   }
 }
 

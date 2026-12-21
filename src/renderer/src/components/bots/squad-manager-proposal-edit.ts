@@ -78,6 +78,7 @@ export function addMemberFromRole(
     ...(role.reports ? { reports: role.reports } : {}),
     skills: [...role.skills],
     agent: role.defaultAgent,
+    ...(role.defaultModel ? { defaultModel: role.defaultModel } : {}),
     ...(role.mascot ? { mascot: role.mascot } : {}),
     selected: true,
     staffing: { mode: 'new' },
@@ -171,6 +172,7 @@ export function prepareProposalForApply(proposal: SquadProposal): SquadProposal 
         ...(member.reports?.trim() ? { reports: member.reports.trim() } : {}),
         skills: member.skills.map((skill) => skill.trim()).filter(Boolean),
         agent: member.agent,
+        ...(member.defaultModel?.trim() ? { defaultModel: member.defaultModel.trim() } : {}),
         ...(member.mascot ? { mascot: member.mascot } : {}),
         selected: member.selected,
         staffing:

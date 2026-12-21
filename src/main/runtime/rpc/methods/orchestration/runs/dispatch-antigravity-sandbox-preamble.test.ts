@@ -78,6 +78,12 @@ describe('orchestration.dispatch Antigravity sandbox bypass preamble', () => {
     openDbs.push(db)
     const runtime = new TestRuntime(null)
     runtime.setOrchestrationDb(db)
+    // Exercise full preamble delivery on every host; native Windows uses the brief pointer path.
+    const getCliTarget = runtime.getTerminalOrchestrationCliTarget.bind(runtime)
+    vi.spyOn(runtime, 'getTerminalOrchestrationCliTarget').mockImplementation((handle) => ({
+      ...getCliTarget(handle),
+      runsOnNativeWindows: false
+    }))
     const activeRunId = db.createRun({
       objective: 'Test Run',
       coordinatorHandle: 'term_coord',

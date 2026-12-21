@@ -149,7 +149,7 @@ describe('RewindCheckpointService restore concurrency fence (STA-23198)', () => 
     const aliasBase = await mkdtemp(path.join(tmpdir(), 'orca-rewind-alias-'))
     cleanupDirs.push(aliasBase)
     const symlinkRepo = path.join(aliasBase, 'repo-link')
-    await symlink(repo, symlinkRepo)
+    await symlink(repo, symlinkRepo, process.platform === 'win32' ? 'junction' : undefined)
     const unrelatedRepo = await createRepo()
     const linkedWorktree = path.join(path.dirname(repo), `${path.basename(repo)}-wt2`)
     cleanupDirs.push(linkedWorktree)

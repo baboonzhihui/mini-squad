@@ -184,14 +184,12 @@ export function buildBotPreamble(input: {
   soul: string | null
   memory: string | null
 }): string {
-  const { tools, rules } = botRulesSections(input.agent)
   return [
-    `You are ${input.name}, a bot that runs in Orca. Your home is the current folder.`,
-    tools,
+    'You are a bot that runs in Orca. Your home is the current folder.',
+    botRulesBlock(input.agent),
     `## SOUL.md\n\n${input.soul?.trim() || '(empty)'}`,
     botNameLine(input.name),
-    `## MEMORY.md\n\n${quotedBotMemory(input.memory)}`,
-    rules
+    `## MEMORY.md\n\n${quotedBotMemory(input.memory)}`
   ].join('\n\n')
 }
 

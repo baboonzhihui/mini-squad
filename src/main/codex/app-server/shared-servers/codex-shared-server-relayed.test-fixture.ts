@@ -199,7 +199,11 @@ export function relayedPool(sweep: (leaseId: string) => Promise<boolean>): Codex
     idleStopMs: () => null
   })
   return withKnownVersion(
-    new CodexSharedServerPool(undefined, async (_pid, leaseId) => sweep(leaseId))
+    new CodexSharedServerPool(
+      undefined,
+      async (_pid, leaseId) => sweep(leaseId),
+      () => undefined
+    )
   )
 }
 

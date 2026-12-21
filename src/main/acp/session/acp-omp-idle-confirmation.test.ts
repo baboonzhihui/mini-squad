@@ -59,6 +59,7 @@ async function openOmpChat() {
   })
   let host: StructuredAgentSessionHost | undefined
   const adapter = new AcpStructuredSessionAdapter({
+    isWindowsProcessStartTimeAvailable: () => true,
     spec,
     resolveLaunch: launch,
     readLaunch: launch,

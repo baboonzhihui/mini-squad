@@ -99,6 +99,7 @@ async function openAntigravityChat(options: { stopGraceMs?: number } = {}) {
   })
   let host: StructuredAgentSessionHost | undefined
   const adapter = new AcpStructuredSessionAdapter({
+    isWindowsProcessStartTimeAvailable: () => true,
     spec,
     resolveLaunch: launch,
     readLaunch: () => launch(),

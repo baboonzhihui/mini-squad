@@ -47,7 +47,7 @@ function SquadRoleUpsertEditor({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 flex-wrap items-center gap-1.5">
           <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-medium text-primary">
-            {exists ? '更新已有角色' : '新增角色'}
+            {exists ? (role.source === 'builtin' ? '更新内置角色' : '更新已有角色') : '新增角色'}
           </span>
           <span className="truncate font-mono text-[11px] text-muted-foreground">{role.id}</span>
         </div>
@@ -156,6 +156,22 @@ function SquadRoleUpsertEditor({
           />
         </label>
       </div>
+
+      <label className="block space-y-1 text-[11px] text-muted-foreground">
+        <span>默认模型（可选，仅新建时使用）</span>
+        <Input
+          aria-label="角色默认模型"
+          disabled={disabled}
+          maxLength={SQUAD_ROLE_LIMITS.defaultModel}
+          value={role.defaultModel ?? ''}
+          onChange={(event) => {
+            const next = event.target.value
+            const { defaultModel: _current, ...rest } = role
+            onChange(next.trim() ? { ...rest, defaultModel: next } : rest)
+          }}
+          placeholder="留空则使用引擎默认模型；用户可手动指定其他模型"
+        />
+      </label>
 
       <label className="block space-y-1 text-[11px] text-muted-foreground">
         <span>技能 skills（逗号分隔）</span>

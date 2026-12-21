@@ -73,7 +73,8 @@ it('reaches old-history retirement at serving on empty profiles through both hos
     const lock = acquireOrcadInstanceLock(root, {
       machineIdentity: () => 'temporary-test-machine',
       startedAtMs: () => null,
-      incarnation: () => null
+      incarnation: () => null,
+      restrictWindowsDataRoot: () => true
     })
     try {
       await run(journalDatabasePath(root))

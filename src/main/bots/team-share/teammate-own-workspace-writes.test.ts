@@ -488,7 +488,7 @@ it("starts a worker from a teammate's terminal in the Home in their own workspac
     await chatTabCommandsSettled()
 
     expect(tabIds(await r.list('owner-desk', `id:${r.home}`))).toEqual([ownersTerminal.id])
-    expect(probe.relays).toEqual([])
+    expect(probe.relays.filter((relay) => relay.name !== 'botsChanged')).toEqual([])
     expect(await probe.ownerState()).toBe(before)
   } finally {
     probe.close()

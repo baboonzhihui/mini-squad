@@ -92,6 +92,7 @@ function roleProfileFromMember(member: SquadProposalMember, id: string): SquadRo
     ...(member.reports?.trim() ? { reports: member.reports.trim() } : {}),
     skills: [...member.skills],
     defaultAgent: member.agent,
+    ...(member.defaultModel ? { defaultModel: member.defaultModel } : {}),
     ...(member.mascot ? { mascot: member.mascot } : {}),
     ...(base?.summary ? { summary: base.summary } : {}),
     ...(base?.body ? { body: base.body } : {})
@@ -133,6 +134,7 @@ export function memberRoleProfileMatches(
     role.skills.length === profile.skills.length &&
     role.skills.every((skill, index) => skill === profile.skills[index]) &&
     role.defaultAgent === profile.defaultAgent &&
+    (role.defaultModel ?? '') === (profile.defaultModel ?? '') &&
     (role.mascot ?? '') === (profile.mascot ?? '') &&
     (role.summary ?? '') === (profile.summary ?? '') &&
     (role.body ?? '') === (profile.body ?? '')

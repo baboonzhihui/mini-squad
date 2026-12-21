@@ -22,7 +22,15 @@ function userDataPath(): string {
 
 afterAll(() => {
   if (userData) {
-    rmSync(userData, { recursive: true, force: true })
+    try {
+      rmSync(userData, { recursive: true, force: true })
+    } catch (error) {
+      // Windows cannot unlink an open SQLite WAL under a runtime some suite didn't stop; worker exit clears it.
+      const code = error instanceof Error && 'code' in error ? error.code : undefined
+      if (process.platform !== 'win32' || (code !== 'EPERM' && code !== 'EBUSY')) {
+        throw error
+      }
+    }
   }
 })
 

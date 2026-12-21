@@ -157,6 +157,9 @@ describe('wsl login shell command helpers', () => {
 
 describe('in-guest wrapper root resolution', () => {
   it('resolves the published root ahead of the legacy path under a real shell', () => {
+    if (!canRunWslSh()) {
+      return
+    }
     const script = buildWslInteractiveLoginShellCommand()
     const prologue = script.split('_orca_wsl_shell_name=')[0] as string
     const probe = [
@@ -166,7 +169,14 @@ describe('in-guest wrapper root resolution', () => {
       prologue,
       'printf "%s" "$_orca_shell_ready_root"'
     ].join('\n')
-    const result = spawnSync('sh', ['-c', probe], { encoding: 'utf8' })
+    const result =
+      process.platform === 'win32'
+        ? spawnSync('wsl.exe', ['--exec', 'sh', '-c', probe], {
+            encoding: 'utf8',
+            timeout: WSL_TEST_COMMAND_TIMEOUT_MS,
+            windowsHide: true
+          })
+        : spawnSync('sh', ['-c', probe], { encoding: 'utf8' })
     expect(result.status).toBe(0)
     expect(result.stdout).toBe('/mnt/c/ud/shell-wrappers/deadbeefdeadbeef/shell-ready')
   })

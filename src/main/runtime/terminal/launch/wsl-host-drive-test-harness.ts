@@ -7,7 +7,8 @@ export const wslHostDriveMountInfo = { text: '' }
 
 /** One drvfs mount line, as /proc/self/mountinfo spells it. */
 export function drvfsMountInfoLine(mountPoint: string): string {
-  return `36 25 0:31 / ${mountPoint} rw,noatime - drvfs C: rw,uid=1000\n`
+  const linuxMountPoint = mountPoint.replaceAll('\\', '/')
+  return `36 25 0:31 / ${linuxMountPoint} rw,noatime - drvfs C: rw,uid=1000\n`
 }
 
 /** Makes this process read as a WSL-host orcad with `mountPoint` on drive C:; returns the undo. */

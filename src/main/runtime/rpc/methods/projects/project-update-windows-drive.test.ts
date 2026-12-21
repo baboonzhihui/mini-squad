@@ -1,7 +1,7 @@
 import { mkdir, mkdtemp, realpath, rm } from 'node:fs/promises'
 import type * as FsPromises from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, posix } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 import { simulateWslHostDrive } from '../../../terminal/launch/wsl-host-drive-test-harness'
@@ -23,9 +23,12 @@ describe('project.update members on a WSL host', () => {
   let sandbox: string
   let restore: () => void
   beforeEach(async () => {
-    sandbox = await realpath(await mkdtemp(join(tmpdir(), 'orca-drive-members-')))
-    await mkdir(join(sandbox, 'mnt-c', 'api'), { recursive: true })
-    restore = simulateWslHostDrive(join(sandbox, 'mnt-c'))
+    sandbox = (await realpath(await mkdtemp(join(tmpdir(), 'orca-drive-members-')))).replaceAll(
+      '\\',
+      '/'
+    )
+    await mkdir(posix.join(sandbox, 'mnt-c', 'api'), { recursive: true })
+    restore = simulateWslHostDrive(posix.join(sandbox, 'mnt-c'))
   })
   afterEach(async () => {
     restore()
@@ -34,7 +37,7 @@ describe('project.update members on a WSL host', () => {
 
   const update = async (kind: 'git' | 'folder', source: 'path' | 'repo' = 'path') => {
     const updateProject = vi.fn(() => ({ id: 'p' }))
-    const drivePath = join(sandbox, 'mnt-c', 'api')
+    const drivePath = posix.join(sandbox, 'mnt-c', 'api')
     const store = {
       getRepo: (id: string) => (id === 'drive-repo' ? { path: drivePath } : undefined)
     }

@@ -18,6 +18,7 @@ import {
   parseSquadRoleMarkdown,
   serializeSquadRoleMarkdown,
   squadRoleFilePath,
+  squadRoleOverrideFilePath,
   SquadRoleLibrary
 } from './squad-role-library'
 
@@ -46,6 +47,7 @@ const customRole = {
   reports: '在项目群汇报数据质量与阻塞项',
   skills: ['data-quality', 'status-brief'],
   defaultAgent: 'codex' as const,
+  defaultModel: 'gpt-5.4',
   mascot: 'M1' as const,
   summary: '数据管道与指标口径负责人',
   body: '# 职责补充\n\n- 维护指标字典\n- 检查每日数据质量'
@@ -87,11 +89,47 @@ describe('SquadRoleLibrary', () => {
     expect(await new SquadRoleLibrary(root).list()).toHaveLength(SQUAD_BUILTIN_ROLE_PROFILES.length)
   })
 
-  it('keeps builtin roles read-only and rejects deleting them', async () => {
+  it('overrides builtin roles, preserves overrides across restart, and restores default on save', async () => {
+    const root = tempRoot()
+    const library = new SquadRoleLibrary(root)
+    const base = (await library.get('squad-pm'))!
+    expect(base).toMatchObject({ source: 'builtin', name: '产品经理' })
+
+    const edited = {
+      ...base,
+      name: '高级产品经理',
+      purpose: '负责需求定义、产品验收与业务价值',
+      defaultModel: 'claude-sonnet-4-6'
+    }
+    const saved = await library.save(edited)
+    expect(saved).toEqual(edited)
+    expect(squadRoleOverrideFilePath(root, 'squad-pm')).toBe(join(root, 'override__squad-pm.md'))
+    expect(readdirSync(root)).toEqual(['override__squad-pm.md'])
+    expect(await new SquadRoleLibrary(root).get('squad-pm')).toEqual(edited)
+    expect(await new SquadRoleLibrary(root).list()).toContainEqual(edited)
+    expect(
+      (await new SquadRoleLibrary(root).list()).filter((role) => role.id === 'squad-pm')
+    ).toHaveLength(1)
+
+    await library.delete('squad-pm').catch(() => undefined)
+    expect(await library.get('squad-pm')).toEqual(edited)
+
+    const restored = await library.save(base)
+    expect(restored).toEqual(base)
+    expect(readdirSync(root)).toEqual([])
+    expect(await new SquadRoleLibrary(root).get('squad-pm')).toEqual(base)
+
+    await expect(library.delete('squad-pm')).rejects.toThrow('只能恢复默认')
+  })
+
+  it('rejects a builtin-shaped custom source input by normalizing source by id', async () => {
     const library = new SquadRoleLibrary(tempRoot())
-    await expect(library.save({ ...customRole, id: 'squad-pm' })).rejects.toThrow('内置角色只读')
-    await expect(library.delete('squad-pm')).rejects.toThrow('内置角色只读')
-    expect(await library.get('squad-pm')).toMatchObject({ source: 'builtin' })
+    const builtinOverride = {
+      ...(await library.get('squad-pm'))!,
+      name: '自定义覆盖'
+    }
+    const saved = await library.save(builtinOverride)
+    expect(saved).toMatchObject({ source: 'builtin', name: '自定义覆盖' })
   })
 
   it('rejects illegal ids and path traversal without touching the filesystem', async () => {

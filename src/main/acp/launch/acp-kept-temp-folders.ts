@@ -114,8 +114,23 @@ export async function allocateAcpKeptTempFolder(input: {
   const root = await acpKeptTempRoot(input.dataDirectory, input.agent, input.poolKey)
   let path: string
   try {
-    await mkdir(root, { recursive: true, mode: 0o700 })
-    path = await mkdtemp(join(root, 'run-'))
+    for (let attempt = 1; ; attempt += 1) {
+      await mkdir(root, { recursive: true, mode: 0o700 })
+      try {
+        path = await mkdtemp(join(root, 'run-'))
+        break
+      } catch (error) {
+        if (
+          attempt >= 3 ||
+          !error ||
+          typeof error !== 'object' ||
+          !('code' in error) ||
+          error.code !== 'ENOENT'
+        ) {
+          throw error
+        }
+      }
+    }
   } catch (error) {
     throw launchPreparationFailure(error)
   }

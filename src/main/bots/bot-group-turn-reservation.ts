@@ -19,7 +19,8 @@ export async function reserveGroupTurns(
   bots: readonly Bot[],
   botIds: readonly string[],
   /** A turn's own operation id, such as an automation run's derived message id. */
-  operationIdOf: (botId: string) => string | undefined = () => undefined
+  operationIdOf: (botId: string) => string | undefined = () => undefined,
+  rootRequestId?: string
 ): Promise<{
   turns: BotGroupTurn[]
   contexts: Map<string, string>
@@ -38,7 +39,7 @@ export async function reserveGroupTurns(
       return []
     }
     const operationId = operationIdOf(botId) ?? mintAgentSessionOperationId(Date.now())
-    contexts.set(operationId, botGroupContext(history, completed, member))
+    contexts.set(operationId, botGroupContext(history, completed, member, rootRequestId))
     const { name: botName, avatar, avatarColor, avatarOutfit, agent } = bot
     return [
       {

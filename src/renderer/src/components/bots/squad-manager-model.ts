@@ -22,12 +22,12 @@ export const SQUAD_QUICK_EXAMPLES = [
     prompt: '新建一个移动端首页性能优化项目，配齐 PM、前端、后端、测试'
   },
   {
-    label: '示例：全员标准特战队（5 人）',
-    prompt: '组建一支标准 5 人特战队，配齐 PM、前端、后端、测试、安全审计'
+    label: '示例：全员标准特战队（6 人）',
+    prompt: '组建一支标准 6 人特战队，配齐产品经理、项目经理、技术经理、前端、后端和测试'
   },
   {
-    label: '示例：新建项目经理角色模板',
-    prompt: '帮我新建一个项目经理的角色模板，补充清晰职责并保存到全局角色库'
+    label: '示例：新增技术经理角色模板',
+    prompt: '帮我新建一个技术经理的角色模板，补充清晰职责并保存到全局角色库'
   }
 ] as const
 
@@ -91,11 +91,43 @@ export function buildFallbackSquadProposal({
 }): SquadProposal {
   const lower = prompt.toLowerCase()
   const keywordMap: Record<string, readonly string[]> = {
-    'squad-pm': ['pm', '产品', '项目经理', '统筹', '拆解'],
+    'squad-pm': [
+      '产品经理',
+      '产品设计',
+      '产品',
+      'prd',
+      '需求分析',
+      '用户故事',
+      '验收标准',
+      '产品验收',
+      'pm'
+    ],
+    'squad-project-manager': [
+      '项目经理',
+      '项目管理',
+      '任务分派',
+      '进度跟踪',
+      '催办',
+      '协调',
+      '阻塞',
+      '依赖管理',
+      '交付汇总',
+      '统筹'
+    ],
+    'squad-tech-lead': [
+      '技术经理',
+      '技术负责人',
+      '架构',
+      '技术方案',
+      '接口设计',
+      'code review',
+      '代码评审',
+      '评审',
+      '技术风险'
+    ],
     'squad-frontend': ['前端', 'frontend', 'ui', '页面', 'react', 'web'],
     'squad-backend': ['后端', 'backend', 'api', '接口', '服务', '数据库'],
-    'squad-qa': ['测试', 'tester', 'qa', '回归', 'e2e', '验收'],
-    'squad-security': ['安全', '审计', 'security', 'audit', '权限', '鉴权', '评审']
+    'squad-qa': ['测试', 'tester', 'qa', '回归', 'e2e', '验收']
   }
   const matchedIds = new Set<string>()
   for (const [roleId, keywords] of Object.entries(keywordMap)) {
@@ -121,6 +153,7 @@ export function buildFallbackSquadProposal({
       ...(profile.reports ? { reports: profile.reports } : {}),
       skills: [...profile.skills],
       agent: profile.defaultAgent,
+      ...(profile.defaultModel ? { defaultModel: profile.defaultModel } : {}),
       ...(profile.mascot ? { mascot: profile.mascot } : {}),
       selected: selectAll || matchedIds.has(profile.id),
       staffing: reusable ? { mode: 'reuse', botId: reusable.id } : { mode: 'new' }

@@ -81,7 +81,13 @@ export async function writeSquadManagerSoul(bot: Bot, prompt: string): Promise<v
   try {
     const home = botHomeFolder(bot, botsRootFolder())
     await localBotHomeFilesystem.makeDirectory(home)
-    await localBotHomeFilesystem.writeText(join(home, 'SOUL.md'), `${prompt.trim()}\n`)
+    const path = join(home, 'SOUL.md')
+    const next = `${prompt.trim()}\n`
+    const current = await localBotHomeFilesystem.readText(path)
+    if (current === next) {
+      return
+    }
+    await localBotHomeFilesystem.writeText(path, next)
   } catch {
     throw new Error('初始化管理员提示词失败，请检查磁盘权限后重试')
   }

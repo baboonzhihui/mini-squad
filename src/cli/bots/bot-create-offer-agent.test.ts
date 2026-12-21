@@ -135,7 +135,7 @@ describe('orca bot create --offer --model and --effort', () => {
     ])
   })
 
-  it('uses the Pi provider/id validation from the shared launch helper', async () => {
+  it('refuses the pruned Pi agent before validating its launch', async () => {
     const { sent, failure } = await offerOn(
       [BOTS_CREATE_OFFER_AGENT_RUNTIME_CAPABILITY, BOTS_CREATE_OFFER_LAUNCH_RUNTIME_CAPABILITY],
       'pi',
@@ -144,7 +144,7 @@ describe('orca bot create --offer --model and --effort', () => {
     expect(sent).toEqual([])
     expect(failure).toMatchObject({
       code: 'invalid_argument',
-      message: expect.stringContaining('needs a provider/id model')
+      message: expect.stringMatching(/^--agent is one of: claude, codex/)
     })
   })
 })

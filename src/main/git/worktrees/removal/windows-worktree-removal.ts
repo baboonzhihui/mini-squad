@@ -182,12 +182,7 @@ async function authorizeWindowsCheckoutReads(
   }
   assertWorktreeUnlockedForRemoval(current ?? undefined)
   const expected = options.knownRemovedWorktree
-  if (
-    current &&
-    (expected === null ||
-      (expected &&
-        (current.branch !== expected.branch || (expected.head && current.head !== expected.head))))
-  ) {
+  if (current && (expected === null || (expected && current.branch !== expected.branch))) {
     throw new Error(
       `A different checkout is now at ${root}; Orca left it in place. Delete it again to remove it.`
     )

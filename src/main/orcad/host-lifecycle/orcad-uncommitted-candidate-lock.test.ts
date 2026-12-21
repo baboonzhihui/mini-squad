@@ -16,6 +16,13 @@ afterEach(() => {
 /** Starts and cleanly stops a server host the way `orca serve` does, under the given supervisor environment. */
 async function runAndStop(variables: Record<string, string>, at?: string): Promise<string> {
   vi.resetModules()
+  if (process.platform === 'win32') {
+    const { setWindowsSecurityForTests } =
+      await import('../../../shared/secure-storage/windows-security-addon')
+    const { createFakeWindowsSecurity } =
+      await import('../../../shared/secure-storage/windows-security-addon.test-fixture')
+    setWindowsSecurityForTests(createFakeWindowsSecurity())
+  }
   const channel = await import('./orcad-supervisor-channel')
   const { startOrcadWithHost } = await import('./orcad-lifecycle')
   const env: NodeJS.ProcessEnv = { ...variables }
@@ -45,6 +52,7 @@ describe('a server started while the supervisor reserves the profile', () => {
     try {
       await expect(runAndStop({}, root)).rejects.toThrow()
       const candidate = runAndStop(CANDIDATE, root)
+      candidate.catch(() => undefined)
       // Holding the instance lock is what the supervisor waits for before it ends the reservation.
       await vi.waitFor(() =>
         expect(JSON.parse(readFileSync(join(root, 'orcad.lock'), 'utf8'))).toMatchObject({

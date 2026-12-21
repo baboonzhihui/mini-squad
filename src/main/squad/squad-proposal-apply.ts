@@ -2,9 +2,8 @@
 // then create the project-bound group through the existing bots group runtime. Retries are idempotent.
 import type { Bot } from '../../shared/bot-types'
 import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host/execution-host'
-import type { SquadProposalMember } from '../../shared/bots/squad-proposal'
 import type { BotGroup } from '../../shared/bots/bot-group-schema'
-import type { SquadProposal } from '../../shared/bots/squad-proposal'
+import type { SquadProposal, SquadProposalMember } from '../../shared/bots/squad-proposal'
 import { SquadProposalSchema, formatZodError } from '../../shared/bots/squad-proposal'
 import { isBuiltinSquadRoleId, type SquadRoleProfile } from '../../shared/bots/squad-role-profile'
 import type { SquadProposalApplyResult } from '../../shared/bots/squad-manager'
@@ -18,7 +17,7 @@ import {
   type SquadProposalStore
 } from './squad-proposal-store'
 import { createSquadMemberBot } from './squad-role-bot-create'
-import { publicSquadErrorText } from './squad-public-error'
+import { publicSquadErrorText as errorText } from './squad-public-error'
 import { squadProposalFingerprint } from './squad-proposal-fingerprint'
 
 export { squadRoleSkillMarkdown, squadRoleSkillSeeds } from './squad-role-bot-create'
@@ -41,10 +40,6 @@ function serializeApply<T>(runtime: OrcaRuntimeService, work: () => Promise<T>):
     )
   )
   return run
-}
-
-function errorText(error: unknown): string {
-  return publicSquadErrorText(error)
 }
 
 /** Reuse is server-resolved: only an ordinary local bot matching the member's built-in template or name/handle. */
@@ -176,7 +171,8 @@ async function ensureCustomRolesSaved(
 async function findOrCreateGroup(
   runtime: OrcaRuntimeService,
   proposal: SquadProposal,
-  botIds: readonly string[]
+  botIds: readonly string[],
+  initialReplyBotId: string | undefined
 ): Promise<BotGroup> {
   const groups = runtimeBotGroups(runtime)
   const existing = groups.store.list().find(
@@ -195,6 +191,7 @@ async function findOrCreateGroup(
     return await groups.create({
       name: proposal.groupName,
       botIds: [...botIds],
+      ...(initialReplyBotId ? { initialReplyBotId } : {}),
       projectId: proposal.projectId
     })
   } catch (error) {
@@ -313,7 +310,9 @@ async function applyInner(
   if (botIds.some((id) => botById.get(id)?.projectId)) {
     runtime.notifyMcpServersChanged?.()
   }
-  const group = await findOrCreateGroup(runtime, proposal, botIds)
+  const managerIndex = selected.findIndex((member) => member.roleId === 'squad-project-manager')
+  const initialReplyBotId = managerIndex === -1 ? undefined : botIds[managerIndex]
+  const group = await findOrCreateGroup(runtime, proposal, botIds, initialReplyBotId)
   await store.save({ ...record, groupId: group.id, updatedAt: Date.now() })
   return applyResult(group, created, reused, botIds)
 }

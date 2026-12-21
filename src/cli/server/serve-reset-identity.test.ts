@@ -1,7 +1,12 @@
 import { chmodSync, existsSync, mkdtempSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
+import {
+  resetWindowsSecurityLoadForTests,
+  setWindowsSecurityForTests
+} from '../../shared/secure-storage/windows-security-addon'
+import { createFakeWindowsSecurity } from '../../shared/secure-storage/windows-security-addon.test-fixture'
 import { resetServeHostIdentity } from './serve-reset-identity'
 import { loadOrCreateE2EEKeypair } from '../../main/runtime/rpc/server/pairing/e2ee-keypair'
 import { DeviceRegistry } from '../../main/runtime/rpc/server/pairing/device-registry'
@@ -23,6 +28,13 @@ function pairedProfile() {
 }
 
 describe('resetServeHostIdentity', () => {
+  beforeEach(() => {
+    resetWindowsSecurityLoadForTests()
+    if (process.platform === 'win32') {
+      setWindowsSecurityForTests(createFakeWindowsSecurity())
+    }
+  })
+
   it('rotates the key and removes paired devices, then stays put across restarts', async () => {
     const before = pairedProfile()
     await resetServeHostIdentity(before.dir)

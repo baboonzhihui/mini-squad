@@ -11,7 +11,7 @@ import {
 } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { buildAgentPromptPasteBytes } from '../../../../shared/agent-launch/startup/agent-prompt-injection'
 import { setSecurePathHardeningReporter } from '../../../../shared/secure-storage/secure-path-hardening-report'
 import {
@@ -40,6 +40,12 @@ import {
 
 const tempDirs: string[] = []
 const createdFiles: string[] = []
+
+beforeEach(() => {
+  if (process.platform === 'win32') {
+    setWindowsSecurityForTests(createFakeWindowsSecurity())
+  }
+})
 
 afterEach(async () => {
   cancelScheduledWindowsAntigravityPromptSweep()
@@ -612,7 +618,7 @@ describe('windows antigravity prompt file offload', () => {
     const targetDir = join(symlinkParent, 'target')
     const linkDir = join(symlinkParent, 'link')
     await mkdir(targetDir)
-    await symlink(targetDir, linkDir)
+    await symlink(targetDir, linkDir, process.platform === 'win32' ? 'junction' : 'dir')
     await expect(
       prepareWindowsAntigravityPromptWrite({
         platform: 'win32',

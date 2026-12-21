@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process'
-import { mkdir, mkdtemp, readdir, realpath, rename, writeFile } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readdir, realpath, rename, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
@@ -122,11 +122,12 @@ it('re-lists the repo and resyncs Files when a missing drive appears', async () 
     await rename(drive, offline)
 
     const initial = await list()
+    const listedRepoPath = process.platform === 'win32' ? repoPath.replaceAll('\\', '/') : repoPath
     expect(initial).toMatchObject({
       authoritative: false,
       source: 'metadata-fallback',
       worktrees: expect.arrayContaining([
-        expect.objectContaining({ path: repoPath }),
+        expect.objectContaining({ path: listedRepoPath }),
         expect.objectContaining({ path: linkedPath })
       ])
     })
@@ -176,8 +177,21 @@ it('re-lists the repo and resyncs Files when a missing drive appears', async () 
     })
     expect(await filesWatch?.(request, { worktreePath: racePath })).toBe('deferred')
     await rename(raceOffline, racePath)
-    await rename(drive, mountDirectory)
-    await rename(offline, drive)
+    if (process.platform === 'win32') {
+      // Open directory watchers block renaming an ancestor on Windows; restore the volume contents in place.
+      const restoreDir = async (source: string, target: string): Promise<void> => {
+        await mkdir(target, { recursive: true })
+        for (const entry of await readdir(source)) {
+          await cp(join(source, entry), join(target, entry), { recursive: true, force: true })
+        }
+      }
+      await restoreDir(join(offline, 'project'), repoPath)
+      await restoreDir(join(offline, 'linked'), linkedPath)
+      await cp(join(offline, 'folder'), folderPath, { recursive: true, force: true })
+    } else {
+      await rename(drive, mountDirectory)
+      await rename(offline, drive)
+    }
     await vi.waitFor(
       () => {
         expect(sender.send).toHaveBeenCalledWith('worktrees:changed', { repoId: repo.id })
@@ -192,11 +206,13 @@ it('re-lists the repo and resyncs Files when a missing drive appears', async () 
       { timeout: 12_000 }
     )
 
+    const listedLinkedPath =
+      process.platform === 'win32' ? linkedPath.replaceAll('\\', '/') : linkedPath
     expect(await list()).toMatchObject({
       authoritative: true,
       worktrees: expect.arrayContaining([
-        expect.objectContaining({ path: repoPath }),
-        expect.objectContaining({ path: linkedPath, branch: 'refs/heads/task' })
+        expect.objectContaining({ path: listedRepoPath }),
+        expect.objectContaining({ path: listedLinkedPath, branch: 'refs/heads/task' })
       ])
     })
     expect(await readdir(repoPath)).toContain('README.md')

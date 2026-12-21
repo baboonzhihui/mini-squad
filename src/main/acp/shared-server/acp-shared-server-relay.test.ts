@@ -42,6 +42,10 @@ const tempDirs: string[] = []
 vi.mock('../../daemon/executable-host/macos/daemon-mac-code-identity', () => ({
   inspectMacProcessCodeIdentity: async () => ({ identity: 'resolved' })
 }))
+vi.mock('../../../shared/secure-storage/secure-path-windows-acl', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  restrictWindowsDirectoryAsync: async () => true
+}))
 vi.mock(import('../../provider-relay/provider-relay-exit-probes'), async (importOriginal) => ({
   ...(await importOriginal()),
   provenGone: async () => false

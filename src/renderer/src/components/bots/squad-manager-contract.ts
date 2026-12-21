@@ -71,6 +71,8 @@ export type {
 export {
   builtinSquadRoleProfile,
   isBuiltinSquadRoleId,
+  isBuiltinSquadRoleModified,
+  sameSquadRoleDefinition,
   SQUAD_BUILTIN_ROLE_PROFILES,
   SQUAD_ROLE_ID_PATTERN,
   SQUAD_ROLE_ID_RULE,

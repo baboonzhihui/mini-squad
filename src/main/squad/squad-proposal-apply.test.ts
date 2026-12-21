@@ -77,7 +77,7 @@ function proposalFixture(): SquadProposal {
         roleId: 'squad-pm',
         name: '产品经理',
         handle: 'PM',
-        purpose: '拆解需求、维护上下文并把关验收',
+        purpose: '负责需求分析、PRD、验收标准与产品验收',
         skills: ['spec-format'],
         agent: 'claude',
         mascot: 'B1',
@@ -95,6 +95,7 @@ function proposalFixture(): SquadProposal {
         reports: '在项目群汇报数据质量与阻塞项',
         skills: ['data-quality'],
         agent: 'codex',
+        defaultModel: 'gpt-5.4',
         mascot: 'M1',
         selected: true,
         staffing: { mode: 'new' },
@@ -209,6 +210,7 @@ describe('applySquadProposal', () => {
     expect(createdBot).toMatchObject({
       name: '数据工程师',
       agent: 'codex',
+      launch: { model: 'gpt-5.4' },
       avatar: mascotAvatar('M1'),
       projectId: 'project-checkout'
     })

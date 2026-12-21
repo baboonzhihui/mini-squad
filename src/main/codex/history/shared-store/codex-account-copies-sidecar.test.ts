@@ -26,6 +26,23 @@ import {
   replaceSidecarFile
 } from './codex-account-copies-sidecar'
 
+const canCreateFileSymlinks = (() => {
+  if (process.platform !== 'win32') {
+    return true
+  }
+  const dir = mkdtempSync(join(tmpdir(), 'orca-symlink-probe-'))
+  try {
+    const target = join(dir, 'target')
+    writeFileSync(target, '')
+    symlinkSync(target, join(dir, 'link'))
+    return true
+  } catch {
+    return false
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})()
+
 let root: string
 let home: string
 let store: string
@@ -50,46 +67,51 @@ describe('codex account copies sidecar link safety', () => {
     rmSync(root, { recursive: true, force: true })
   })
 
-  it('refuses symlink aliases at sidecar dotfiles without modifying targets', () => {
-    const quietTarget = put(join(root, 'outside-quiet.txt'), 'keep quiet target')
-    const addedTarget = put(join(root, 'outside-added.txt'), '["a","k"]\n')
-    const keptTarget = put(join(root, 'outside-kept.txt'), '{"version":2,"differs":{"x":"y"}}\n')
-    const oversizedTarget = put(join(root, 'outside-oversized.txt'), '["big.jsonl"]\n')
+  it.skipIf(!canCreateFileSymlinks)(
+    'refuses symlink aliases at sidecar dotfiles without modifying targets',
+    () => {
+      const quietTarget = put(join(root, 'outside-quiet.txt'), 'keep quiet target')
+      const addedTarget = put(join(root, 'outside-added.txt'), '["a","k"]\n')
+      const keptTarget = put(join(root, 'outside-kept.txt'), '{"version":2,"differs":{"x":"y"}}\n')
+      const oversizedTarget = put(join(root, 'outside-oversized.txt'), '["big.jsonl"]\n')
 
-    symlinkSync(quietTarget, join(home, '.orca-history-copies-quiet'))
-    symlinkSync(addedTarget, join(home, '.orca-history-copies-kept.added.jsonl'))
-    symlinkSync(keptTarget, join(home, '.orca-history-copies-kept.json'))
-    symlinkSync(oversizedTarget, join(home, '.orca-history-copies-oversized.json'))
+      symlinkSync(quietTarget, join(home, '.orca-history-copies-quiet'))
+      symlinkSync(addedTarget, join(home, '.orca-history-copies-kept.added.jsonl'))
+      symlinkSync(keptTarget, join(home, '.orca-history-copies-kept.json'))
+      symlinkSync(oversizedTarget, join(home, '.orca-history-copies-oversized.json'))
 
-    expect(skipQuietHome(home)).toBe(false)
-    expect(readKeptCopies(home)).toEqual({ differs: {}, oversized: [] })
+      expect(skipQuietHome(home)).toBe(false)
+      expect(readKeptCopies(home)).toEqual({ differs: {}, oversized: [] })
 
-    listCodexAccountCopies({
-      accountHome: home,
-      storeHome: store,
-      managedAccountsRoot: join(root, 'codex-accounts'),
-      maxBytes: 4 * 1024 ** 3,
-      launchBytes: 4 * 1024 ** 3,
-      oversizedTurn: false,
-      deadline: Infinity
-    })
-    noteHomeWalk(home, { complete: true, found: 0 })
-    noteHomeWalk(home, { complete: true, found: 1 })
-    addKeptCopies(home, { 'new/a.jsonl': 'key-a' })
-    writeKeptCopies(home, { differs: { 'new/a.jsonl': 'key-a' }, oversized: [] })
-    writeOversizedCopies(home, ['new/big.jsonl'])
+      listCodexAccountCopies({
+        accountHome: home,
+        storeHome: store,
+        managedAccountsRoot: join(root, 'codex-accounts'),
+        maxBytes: 4 * 1024 ** 3,
+        launchBytes: 4 * 1024 ** 3,
+        oversizedTurn: false,
+        deadline: Infinity
+      })
+      noteHomeWalk(home, { complete: true, found: 0 })
+      noteHomeWalk(home, { complete: true, found: 1 })
+      addKeptCopies(home, { 'new/a.jsonl': 'key-a' })
+      writeKeptCopies(home, { differs: { 'new/a.jsonl': 'key-a' }, oversized: [] })
+      writeOversizedCopies(home, ['new/big.jsonl'])
 
-    expect(readFileSync(quietTarget, 'utf8')).toBe('keep quiet target')
-    expect(readFileSync(addedTarget, 'utf8')).toBe('["a","k"]\n')
-    expect(readFileSync(keptTarget, 'utf8')).toBe('{"version":2,"differs":{"x":"y"}}\n')
-    expect(readFileSync(oversizedTarget, 'utf8')).toBe('["big.jsonl"]\n')
-    expect(lstatSync(join(home, '.orca-history-copies-quiet')).isSymbolicLink()).toBe(true)
-    expect(lstatSync(join(home, '.orca-history-copies-kept.added.jsonl')).isSymbolicLink()).toBe(
-      true
-    )
-    expect(lstatSync(join(home, '.orca-history-copies-kept.json')).isSymbolicLink()).toBe(true)
-    expect(lstatSync(join(home, '.orca-history-copies-oversized.json')).isSymbolicLink()).toBe(true)
-  })
+      expect(readFileSync(quietTarget, 'utf8')).toBe('keep quiet target')
+      expect(readFileSync(addedTarget, 'utf8')).toBe('["a","k"]\n')
+      expect(readFileSync(keptTarget, 'utf8')).toBe('{"version":2,"differs":{"x":"y"}}\n')
+      expect(readFileSync(oversizedTarget, 'utf8')).toBe('["big.jsonl"]\n')
+      expect(lstatSync(join(home, '.orca-history-copies-quiet')).isSymbolicLink()).toBe(true)
+      expect(lstatSync(join(home, '.orca-history-copies-kept.added.jsonl')).isSymbolicLink()).toBe(
+        true
+      )
+      expect(lstatSync(join(home, '.orca-history-copies-kept.json')).isSymbolicLink()).toBe(true)
+      expect(lstatSync(join(home, '.orca-history-copies-oversized.json')).isSymbolicLink()).toBe(
+        true
+      )
+    }
+  )
 
   it('refuses hard-link aliases at sidecar dotfiles without modifying targets', () => {
     const quietTarget = put(join(root, 'hard-quiet.txt'), 'keep hard quiet')
@@ -134,12 +156,20 @@ describe('codex account copies sidecar link safety', () => {
     const recordPath = join(home, '.orca-history-copies-kept.json')
     const victim = put(join(root, 'temp-victim.txt'), 'do not overwrite')
     const predictableTmp = `${recordPath}.${process.pid}.tmp`
-    symlinkSync(victim, predictableTmp)
+    if (canCreateFileSymlinks) {
+      symlinkSync(victim, predictableTmp)
+    } else {
+      writeFileSync(predictableTmp, 'existing temp')
+    }
 
     writeKeptCopies(home, { differs: { 'new/a.jsonl': 'key-a' }, oversized: [] })
 
     expect(readFileSync(victim, 'utf8')).toBe('do not overwrite')
-    expect(lstatSync(predictableTmp).isSymbolicLink()).toBe(true)
+    if (canCreateFileSymlinks) {
+      expect(lstatSync(predictableTmp).isSymbolicLink()).toBe(true)
+    } else {
+      expect(readFileSync(predictableTmp, 'utf8')).toBe('existing temp')
+    }
     expect(readKeptCopies(home).differs).toEqual({ 'new/a.jsonl': 'key-a' })
 
     const collidingTmp = put(join(home, '.orca-history-copies-kept.json.colliding.tmp'), 'existing')

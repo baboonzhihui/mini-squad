@@ -346,10 +346,14 @@ describe('main-push lint attribution report', { timeout: GIT_TEST_TIMEOUT_MS }, 
       .toString()
       .trim()
     for (const file of [touchedFile, governedFile, slashFile, backslashFile]) {
-      execFileSync('git', ['update-index', '--add', '--index-info'], {
-        cwd: repo,
-        input: `100644 ${blob}\t${file}\n`
-      })
+      execFileSync(
+        'git',
+        ['-c', 'core.protectNTFS=false', 'update-index', '--add', '--index-info'],
+        {
+          cwd: repo,
+          input: `100644 ${blob}\t${file}\n`
+        }
+      )
     }
     const notRepo = join(scratch, 'long-not-a-repo')
     mkdirSync(notRepo)

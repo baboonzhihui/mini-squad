@@ -1,4 +1,4 @@
-import { chmod, mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
+import { chmod, mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -53,7 +53,22 @@ vi.mock('./native-windows-credentials', async (original) => ({
 
 vi.mock('./native-file-credentials', async (original) => ({
   ...(await original<object>()),
-  forcesAntigravityFileStore: () => state.forceFileStore
+  forcesAntigravityFileStore: () => state.forceFileStore,
+  readAntigravityCredentialFile: async (path: string) => {
+    try {
+      return await readFile(path, 'utf8')
+    } catch (error) {
+      if (
+        error &&
+        typeof error === 'object' &&
+        'code' in error &&
+        (error.code === 'ENOENT' || error.code === 'ENOTDIR')
+      ) {
+        return null
+      }
+      throw error
+    }
+  }
 }))
 
 vi.mock('./native-macos-credentials', async (original) => ({

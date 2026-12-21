@@ -31,6 +31,30 @@ import {
   type HostAutomaticAccountSwitchRequest
 } from './automatic-antigravity-account-switch'
 
+vi.mock('../../../shared/secure-storage/windows-credential-file-io', async () => {
+  const actual = await vi.importActual<{
+    writeFile: (path: string, data: string | Buffer) => Promise<void>
+    readFile: (path: string) => Promise<Buffer>
+  }>('node:fs/promises')
+  return {
+    createWindowsCredentialStage: vi.fn(async (temp: string, data: string | Buffer) => {
+      await actual.writeFile(temp, data)
+      return true
+    }),
+    hardenWindowsCredentialPath: vi.fn(async () => true),
+    readPrivateWindowsCredentialFile: vi.fn(async (path: string) => {
+      try {
+        return await actual.readFile(path)
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+          return null
+        }
+        throw error
+      }
+    })
+  }
+})
+
 const RESET = NOW + 60_000
 const FENCE = 1
 const SOURCE = credential('a', 1)

@@ -43,6 +43,7 @@ const customRole = {
   reports: '在项目群汇报数据质量与阻塞项',
   skills: ['data-quality', 'status-brief'],
   defaultAgent: 'codex' as const,
+  defaultModel: 'gpt-5.4',
   mascot: 'M1' as const,
   summary: '数据管道与指标口径负责人',
   body: '# 职责补充\n\n维护指标字典\n\n---\n\n- 每日数据质量检查：必须执行 # 重点'

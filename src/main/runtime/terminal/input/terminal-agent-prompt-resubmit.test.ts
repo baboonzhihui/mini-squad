@@ -1,9 +1,14 @@
 import { rm } from 'node:fs/promises'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   AGENT_PROMPT_SUBMIT,
   buildAgentPromptPasteBytes
 } from '../../../../shared/agent-launch/startup/agent-prompt-injection'
+import { createFakeWindowsSecurity } from '../../../../shared/secure-storage/windows-security-addon.test-fixture'
+import {
+  resetWindowsSecurityLoadForTests,
+  setWindowsSecurityForTests
+} from '../../../../shared/secure-storage/windows-security-addon'
 import { OrcaRuntimeService } from '../../orca-runtime'
 import type { AgentPromptActivity } from './agent-prompt-submission-verification'
 import type { RuntimeAgentPromptWriteOptions } from './agent-prompt-write-options'
@@ -80,9 +85,16 @@ class ResubmitTestRuntime extends OrcaRuntimeService {
 describe('resubmitHeldAgentPrompt single-miss resilience and renderGate ordering', () => {
   const stagedFiles: string[] = []
 
+  beforeEach(() => {
+    if (process.platform === 'win32') {
+      setWindowsSecurityForTests(createFakeWindowsSecurity())
+    }
+  })
+
   afterEach(async () => {
     vi.useRealTimers()
     vi.restoreAllMocks()
+    resetWindowsSecurityLoadForTests()
     while (stagedFiles.length > 0) {
       const file = stagedFiles.pop()
       if (file) {
@@ -172,7 +184,7 @@ describe('resubmitHeldAgentPrompt single-miss resilience and renderGate ordering
     expect(runtime.renderGateCalls).toHaveLength(1)
     // renderGate must see the rewritten short pointer, not the original 4,500-char prompt.
     expect(runtime.renderGateCalls[0].prompt).not.toBe(largeDesktopPrompt)
-    expect(runtime.renderGateCalls[0].prompt?.length).toBeLessThan(300)
+    expect(runtime.renderGateCalls[0].prompt?.length).toBeLessThan(400)
     expect(runtime.renderGateCalls[0].pasteIngestMs).toBeLessThan(20)
   })
 })

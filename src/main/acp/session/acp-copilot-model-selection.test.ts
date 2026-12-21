@@ -101,6 +101,7 @@ async function openCopilotChat(behavior: CopilotBehavior = {}) {
   }
 
   const adapter = new AcpStructuredSessionAdapter({
+    isWindowsProcessStartTimeAvailable: () => true,
     spec,
     resolveLaunch: launch,
     readLaunch: () => launch(),

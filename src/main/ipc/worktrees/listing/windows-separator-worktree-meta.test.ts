@@ -18,6 +18,9 @@ import { listUnavailableLocalWorktrees } from './unavailable-local-worktree-list
 // Before #57602 a WSL Git listing keyed `C:\…`; every listing now keys `C:/…`, as Windows Git does.
 const backslashId = 'repo-1::C:\\Users\\dev\\task'
 const forwardId = 'repo-1::C:/Users/dev/task'
+// ast-grep-ignore: test-no-wall-clock -- Activity recency is judged against the real clock.
+const ACTIVITY_BASE = Date.now() - 60_000
+const activity = (value: number) => ACTIVITY_BASE + value
 const local = (id: string) => hostWorktreeTarget({ id, hostId: 'local' })
 const row = (path: string, isMainWorktree = false) => ({
   path,
@@ -82,12 +85,15 @@ describe('worktree metadata saved under a backslash drive path', () => {
 
   it('keeps newer work under the listed id, explicit values included, filling only absent fields', async () => {
     const { store: written, repo } = setup()
-    written.setWorktreeMeta(local(backslashId), { projectId: 'project-old', lastActivityAt: 100 })
+    written.setWorktreeMeta(local(backslashId), {
+      projectId: 'project-old',
+      lastActivityAt: activity(100)
+    })
     // The user cleared the name under the listed id after the old entry was written.
     written.setWorktreeMeta(local(forwardId), {
       displayName: '',
       comment: 'kept note',
-      lastActivityAt: 200
+      lastActivityAt: activity(200)
     })
     const store = await reload(written)
 
@@ -101,10 +107,10 @@ describe('worktree metadata saved under a backslash drive path', () => {
 
   it('keeps the listed entry, instance id included, on a tie', async () => {
     const { store: written, repo } = setup()
-    written.setWorktreeMeta(local(backslashId), { lastActivityAt: 100 })
+    written.setWorktreeMeta(local(backslashId), { lastActivityAt: activity(100) })
     const listedMeta = written.setWorktreeMeta(local(forwardId), {
       displayName: 'Listed',
-      lastActivityAt: 100
+      lastActivityAt: activity(100)
     })
     const store = await reload(written)
 
@@ -121,13 +127,16 @@ describe('worktree metadata saved under a backslash drive path', () => {
     written.setWorktreeMeta(local(backslashId), {
       displayName: 'Renamed in WSL',
       comment: 'wsl note',
-      lastActivityAt: 100
+      lastActivityAt: activity(100)
     })
     written.setWorkspaceSession({
       ...getDefaultWorkspaceSession(),
       tabsByWorktree: { [backslashId]: [terminalTab('tab-1', backslashId, null, null)] }
     })
-    written.setWorktreeMeta(local(forwardId), { lastActivityAt: 999, projectId: 'project-1' })
+    written.setWorktreeMeta(local(forwardId), {
+      lastActivityAt: activity(999),
+      projectId: 'project-1'
+    })
     const store = await reload(written)
 
     const task = buildDetectedGitWorktrees(store, repo, listed).find((r) => r.id === forwardId)
@@ -153,11 +162,11 @@ describe('worktree metadata saved under a backslash drive path', () => {
   // Only startup merges sessions: a live renderer's next session write would drop merged tabs.
   it('refuses the move while listing when the listed id has tabs of its own', async () => {
     const { store: written, repo } = setup()
-    written.setWorktreeMeta(local(backslashId), { lastActivityAt: 300 })
+    written.setWorktreeMeta(local(backslashId), { lastActivityAt: activity(300) })
     written.setWorktreeMeta(local(forwardId), {
       displayName: 'Listed',
       projectId: 'project-1',
-      lastActivityAt: 100
+      lastActivityAt: activity(100)
     })
     written.setWorkspaceSession({
       ...getDefaultWorkspaceSession(),
@@ -255,8 +264,14 @@ describe('worktree metadata saved under a backslash drive path', () => {
     const repo = makeRepo({ id: 'repo-1', path: 'C:\\Users\\dev\\repo' })
     written.addRepo(repo)
     const listedId = `repo-1::${listedPath}`
-    written.setWorktreeMeta(local(siblingId), { displayName: 'Sibling', lastActivityAt: 300 })
-    written.setWorktreeMeta(local(listedId), { displayName: 'Listed', lastActivityAt: 100 })
+    written.setWorktreeMeta(local(siblingId), {
+      displayName: 'Sibling',
+      lastActivityAt: activity(300)
+    })
+    written.setWorktreeMeta(local(listedId), {
+      displayName: 'Listed',
+      lastActivityAt: activity(100)
+    })
     written.setWorkspaceSession({
       ...getDefaultWorkspaceSession(),
       tabsByWorktree: { [siblingId]: [terminalTab('tab-s', siblingId, null, null)] }
@@ -280,12 +295,12 @@ describe('worktree metadata saved under a backslash drive path', () => {
     const { store: w1, repo } = setup()
     w1.setWorktreeMeta(local(backslashId), {
       displayName: 'Old task',
-      lastActivityAt: 100,
+      lastActivityAt: activity(100),
       priorWorktreeIds: [earlierA, earlierB]
     })
     w1.setWorktreeMeta(local(forwardId), {
       displayName: 'Newer listed',
-      lastActivityAt: 200
+      lastActivityAt: activity(200)
     })
     const s1 = await reload(w1)
 
@@ -298,12 +313,12 @@ describe('worktree metadata saved under a backslash drive path', () => {
     const { store: w2, repo: repo2 } = setup()
     w2.setWorktreeMeta(local(backslashId), {
       displayName: 'Newer stale',
-      lastActivityAt: 300,
+      lastActivityAt: activity(300),
       priorWorktreeIds: [earlierB]
     })
     w2.setWorktreeMeta(local(forwardId), {
       displayName: 'Older listed',
-      lastActivityAt: 100,
+      lastActivityAt: activity(100),
       priorWorktreeIds: [earlierA]
     })
     w2.setWorkspaceSession({
@@ -324,8 +339,8 @@ describe('worktree metadata saved under a backslash drive path', () => {
     const written = createStore()
     const repo = makeRepo({ id: 'repo-1', path: 'C:\\Users\\dev\\repo' })
     written.addRepo(repo)
-    const oldMeta = written.setWorktreeMeta(local(backslashId), { lastActivityAt: 100 })
-    written.setWorktreeMeta(local(forwardId), { lastActivityAt: 999 })
+    const oldMeta = written.setWorktreeMeta(local(backslashId), { lastActivityAt: activity(100) })
+    written.setWorktreeMeta(local(forwardId), { lastActivityAt: activity(999) })
     written.setWorkspaceSession({
       ...getDefaultWorkspaceSession(),
       tabsByWorktree: { [backslashId]: [terminalTab('tab-1', backslashId, null, null)] }
@@ -338,7 +353,7 @@ describe('worktree metadata saved under a backslash drive path', () => {
       'tab-1'
     ])
     expect(store.getWorktreeMeta(forwardId)?.instanceId).toBe(oldMeta.instanceId)
-    expect(store.getWorktreeMeta(forwardId)?.lastActivityAt).toBe(999)
+    expect(store.getWorktreeMeta(forwardId)?.lastActivityAt).toBe(activity(999))
   })
 
   // Refused move against a newer passive-unread listed row keeps its unread flag and timestamp.
@@ -347,12 +362,12 @@ describe('worktree metadata saved under a backslash drive path', () => {
     written.setWorktreeMeta(local(backslashId), {
       displayName: 'Old task',
       comment: 'kept note',
-      lastActivityAt: 100
+      lastActivityAt: activity(100)
     })
     written.setWorktreeMeta(local(forwardId), {
       displayName: '',
       isUnread: true,
-      lastActivityAt: 999
+      lastActivityAt: activity(999)
     })
     written.setWorkspaceSession({
       ...getDefaultWorkspaceSession(),
@@ -365,7 +380,7 @@ describe('worktree metadata saved under a backslash drive path', () => {
     expect(meta?.displayName).toBe('Old task')
     expect(meta?.comment).toBe('kept note')
     expect(meta?.isUnread).toBe(true)
-    expect(meta?.lastActivityAt).toBe(999)
+    expect(meta?.lastActivityAt).toBe(activity(999))
   })
 
   // Listing-time listed-row-wins branch carries newer passive unread/activity from the stale row,
@@ -375,35 +390,35 @@ describe('worktree metadata saved under a backslash drive path', () => {
     w1.setWorktreeMeta(local(backslashId), {
       displayName: '',
       isUnread: true,
-      lastActivityAt: 999
+      lastActivityAt: activity(999)
     })
     w1.setWorktreeMeta(local(forwardId), {
       displayName: 'Listed',
       isUnread: false,
-      lastActivityAt: 100
+      lastActivityAt: activity(100)
     })
     const s1 = await reload(w1)
 
     buildDetectedGitWorktrees(s1, repo, listed)
     expect(s1.getWorktreeMeta(forwardId)?.displayName).toBe('Listed')
     expect(s1.getWorktreeMeta(forwardId)?.isUnread).toBe(true)
-    expect(s1.getWorktreeMeta(forwardId)?.lastActivityAt).toBe(999)
+    expect(s1.getWorktreeMeta(forwardId)?.lastActivityAt).toBe(activity(999))
 
     const { store: w2, repo: repo2 } = setup()
     w2.setWorktreeMeta(local(backslashId), {
       displayName: '',
       isUnread: true,
-      lastActivityAt: 50
+      lastActivityAt: activity(50)
     })
     w2.setWorktreeMeta(local(forwardId), {
       displayName: 'Listed',
       isUnread: false,
-      lastActivityAt: 200
+      lastActivityAt: activity(200)
     })
     const s2 = await reload(w2)
 
     buildDetectedGitWorktrees(s2, repo2, listed)
     expect(s2.getWorktreeMeta(forwardId)?.isUnread).toBe(false)
-    expect(s2.getWorktreeMeta(forwardId)?.lastActivityAt).toBe(200)
+    expect(s2.getWorktreeMeta(forwardId)?.lastActivityAt).toBe(activity(200))
   })
 })

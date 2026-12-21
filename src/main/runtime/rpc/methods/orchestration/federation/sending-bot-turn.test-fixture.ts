@@ -108,6 +108,7 @@ export function receiveBotHomeMail(
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the fixture implements the native host calls Home admission and journal notes use.
   setStructuredAgentSessionHost(host as unknown as StructuredAgentSessionHost)
   vi.spyOn(runtime.bots, 'list').mockReturnValue([home.bot])
+  vi.spyOn(runtime.bots, 'listAll').mockReturnValue([home.bot])
   vi.spyOn(runtime.bots, 'enabled').mockReturnValue(true)
   vi.spyOn(runtime, 'ensureStructuredAgentSessionHost').mockResolvedValue(undefined)
   vi.spyOn(runtime, 'publishStructuredAgentSessionTab').mockResolvedValue()

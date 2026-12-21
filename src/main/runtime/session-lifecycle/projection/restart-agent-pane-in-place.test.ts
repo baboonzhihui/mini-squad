@@ -41,7 +41,10 @@ afterEach(() => {
 const providerSession: AgentProviderSessionMetadata = {
   key: 'session_id',
   id: 'conversation',
-  transcriptPath: '/home/user/.claude/projects/ws/conversation.jsonl'
+  transcriptPath:
+    process.platform === 'win32'
+      ? 'C:\\Users\\user\\.claude\\projects\\ws\\conversation.jsonl'
+      : '/home/user/.claude/projects/ws/conversation.jsonl'
 }
 
 function savedLayout(savedPtyId: string, savedTabs: TerminalTab[]): WorkspaceSessionState {
@@ -158,7 +161,10 @@ const codexRestartSpec = {
   providerSession: {
     key: 'session_id' as const,
     id: '019b-codex-thread',
-    transcriptPath: '/home/user/.codex/sessions/2026/12/08/rollout-019b-codex-thread.jsonl'
+    transcriptPath:
+      process.platform === 'win32'
+        ? 'C:\\Users\\user\\.codex\\sessions\\2026\\12\\08\\rollout-019b-codex-thread.jsonl'
+        : '/home/user/.codex/sessions/2026/12/08/rollout-019b-codex-thread.jsonl'
   },
   useSelectedAccount: true as const
 }
@@ -189,7 +195,13 @@ it('refuses before stopping a Windows pane whose Codex chat was recorded in Linu
   })
   const platformSpy = vi.spyOn(process, 'platform', 'get').mockReturnValue('win32')
   try {
-    const result = await runtime.restartAgentPaneInPlace(RUNNING, codexRestartSpec)
+    const result = await runtime.restartAgentPaneInPlace(RUNNING, {
+      ...codexRestartSpec,
+      providerSession: {
+        ...codexRestartSpec.providerSession,
+        transcriptPath: '/home/user/.codex/sessions/2026/12/08/rollout-019b-codex-thread.jsonl'
+      }
+    })
     expect(prepareCodexAccountRestart).not.toHaveBeenCalled()
     expect({ result, stopped }).toEqual({
       result: { ok: false, reason: 'no_resume_command' },

@@ -195,6 +195,7 @@ function chatAdapter(
     resume: null
   })
   return new AcpStructuredSessionAdapter({
+    isWindowsProcessStartTimeAvailable: () => true,
     spec,
     dataDirectory,
     resolveLaunch: launch,

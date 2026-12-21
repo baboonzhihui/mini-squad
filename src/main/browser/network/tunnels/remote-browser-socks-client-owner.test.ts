@@ -187,8 +187,9 @@ describe('verifySocksClientOwner on Windows', () => {
   })
 })
 
+const realWindowsSecurity = process.platform === 'win32' ? await loadWindowsSecurityAsync() : null
 // Runs in the Windows boundary CI job, which builds the real addon.
-describe.skipIf(process.platform !== 'win32')(
+describe.skipIf(realWindowsSecurity === null || 'error' in realWindowsSecurity)(
   'verifySocksClientOwner against the real Windows TCP table',
   () => {
     let server: Server | null = null

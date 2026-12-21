@@ -3,23 +3,16 @@ import type { ExecutionHostId } from '../../../../shared/execution-host/executio
 import { useTranslate } from '@/i18n/use-translate'
 import { memo, useCallback, useMemo } from 'react'
 import { useBotGroupTurnRows } from './use-bot-group-turn-rows'
-import { createNativeChatMessageListProjection } from '../native-chat/conversation/projection/native-chat-message-list-projection'
+import { EMPTY_EXPANDED_KEYS, useBotGroupTurnTranscript } from './use-bot-group-turn-transcript'
 import { Reply, Square } from 'lucide-react'
 import { BotGroupDetailsButton } from './BotGroupDetailsButton'
+import { openBotExecutionDetails } from './bot-project-group-focus'
 import { Button } from '@/components/ui/button'
-import { NativeChatWorkingStatus } from '../native-chat/conversation/turns/NativeChatWorkingStatus'
+import { cn } from '@/lib/class-names'
+import { BotAvatarTile } from './BotAvatar'
 import type { NativeChatTranscriptRowContext } from '../native-chat/messages/rows/NativeChatTranscriptRow'
 import { NativeChatTranscriptRowStack } from '../native-chat/viewport/virtualization/NativeChatTranscriptItems'
-import { desktopStructuredTranscript } from '../native-chat/conversation/projection/structured-agent-session-message-projection'
-import { buildNativeChatTranscriptSlots } from '../native-chat/conversation/slots/native-chat-transcript-slots'
-import { useNativeChatSubagentScope } from '../native-chat/subagents/use-native-chat-subagent-scope'
-import {
-  closeNativeChatSubagentOnEscape,
-  noteNativeChatSubagentParent,
-  openNativeChatSubagent,
-  useNativeChatOpenSubagent,
-  type NativeChatSubagentView
-} from '../native-chat/subagents/native-chat-open-subagent'
+import { closeNativeChatSubagentOnEscape } from '../native-chat/subagents/native-chat-open-subagent'
 import { useBotAvatarLook } from './bot-avatar-image'
 import { botFallback } from '../../../../shared/bots/bot-avatar-fallback'
 import {
@@ -27,11 +20,11 @@ import {
   botGroupSavedTurnStatus,
   botGroupTurnHasSavedEnd,
   type BotGroupMessage,
-  type BotGroupTurn as Turn,
-  withBotGroupTurnAnswer
+  type BotGroupTurn as Turn
 } from '../../../../shared/bots/bot-group'
 import type { BotGroupSession } from './BotGroupSessionReader'
 import type { NativeChatTurnStatus } from '../../../../shared/native-chat/transcript/turns/native-chat-turn-status'
+import { botGroupPeerLine } from '../../../../shared/bots/bot-group-peer-line'
 
 import { BotGroupTranscriptOwner, type useBotGroupFileContexts } from './BotGroupTranscriptOwner'
 import {
@@ -47,7 +40,6 @@ import type { BotGroupRoomLinks } from './use-bot-group-room-links'
 import { type BotGroupTranscriptRows, useBotGroupTranscriptRows } from './bot-group-transcript-rows'
 import { botCodedText } from '../../../../shared/bots/bot-failure-copy'
 import { isQuietBotGroupWake } from '../../../../shared/bots/bot-group-quiet-wake'
-import { parseSquadHandoffFromText } from '../../../../shared/squad/handoff-protocol'
 import { BotGroupPeerRequestLine } from './BotGroupPeerRequestLine'
 import { SquadHandoffCard } from './SquadHandoffCard'
 const noItems: never[] = []
@@ -56,6 +48,7 @@ export const BotGroupTurn = memo(function BotGroupTurn({
   groupId,
   threadId,
   turn,
+  align = 'left',
   line,
   detached,
   session,
@@ -73,6 +66,7 @@ export const BotGroupTurn = memo(function BotGroupTurn({
   groupId?: string
   threadId?: string
   turn: Turn
+  align?: 'left' | 'right'
   line?: BotGroupMessage
   detached?: true
   files: ReturnType<typeof useBotGroupFileContexts> extends Map<string, infer Context>
@@ -107,7 +101,7 @@ export const BotGroupTurn = memo(function BotGroupTurn({
     () => turn.frozenItems ?? readTurn?.(turn.operationId, turn.workerDispatchIds) ?? noItems,
     [turn.frozenItems, turn.operationId, turn.workerDispatchIds, readTurn]
   )
-  const { items, expanded, toggleExpanded } = useBotGroupTurnRows({
+  const { items, toggleExpanded } = useBotGroupTurnRows({
     hostId,
     groupId,
     threadId,
@@ -163,105 +157,15 @@ export const BotGroupTurn = memo(function BotGroupTurn({
             },
     [lifecycle, savedStatus, settledLifecycle]
   )
-  const projection = useMemo(() => desktopStructuredTranscript.transcript(items), [items])
-  const project = useMemo(() => createNativeChatMessageListProjection(), [])
-  const projected = useMemo(
-    () => project(projection.messages, { items, submissions }),
-    [project, projection.messages, items, submissions]
-  )
-  const messages = useMemo(
-    () =>
-      withBotGroupTurnAnswer(
-        projected.conversation.filter((message) => message.role !== 'user'),
-        { operationId: turn.operationId, answer: turn.answer, reply: turn.reply }
-      ),
-    [projected.conversation, turn.operationId, turn.answer, turn.reply]
-  )
-  useBotGroupTranscriptRows(roomRows, turn.operationId, quiet ? noItems : messages)
-  const handoffPayload = useMemo(() => {
-    const candidateText =
-      turn.reply ??
-      messages
-        .filter((msg) => msg.role === 'assistant')
-        .flatMap((msg) =>
-          msg.blocks
-            .filter(
-              (block): block is Extract<typeof block, { type: 'text' }> => block.type === 'text'
-            )
-            .map((block) => block.text)
-        )
-        .join('\n')
-    if (!candidateText.trim()) {
-      return null
-    }
-    const parsed = parseSquadHandoffFromText(candidateText)
-    return parsed.ok ? parsed.payload : null
-  }, [turn.reply, messages])
-  // Each room turn opens its subagents in place, as a chat pane does, keyed to this turn.
-  const subagentKey = `bot-group-turn:${turn.operationId}`
-  const openId = useNativeChatOpenSubagent(subagentKey)?.agentId ?? null
-  const subagentView = useMemo<NativeChatSubagentView>(
-    () => ({
-      agentId: openId,
-      open: (agentId) => openNativeChatSubagent(subagentKey, agentId),
-      noteParent: (parentId) =>
-        openId === null ? undefined : noteNativeChatSubagentParent(subagentKey, openId, parentId)
-    }),
-    [openId, subagentKey]
-  )
-  const scope = useNativeChatSubagentScope({
-    view: subagentView,
-    conversation: messages,
-    subagentRows: projected.subagentRows,
-    roster: session?.subagentRoster,
-    journalItems: items,
-    journalSubmissions: submissions,
-    latestTurn: undefined,
-    isWorking: working
+  const { messages, handoffPayload, subagentKey, openSubagent, rows } = useBotGroupTurnTranscript({
+    turn,
+    items,
+    session,
+    submissions,
+    working,
+    status
   })
-  const subagentOpen = scope.agentId !== null
-  const scopeMessages = scope.messages
-  const subagentHeads = scope.heads
-  const expandedKeys = useMemo(
-    () => (expanded ? new Set([turn.operationId]) : new Set<string>()),
-    [expanded, turn.operationId]
-  )
-  const slots = useMemo(
-    () =>
-      buildNativeChatTranscriptSlots({
-        messages: scopeMessages,
-        // A subagent's own rows sit in no turn of the room's.
-        turnKeys: scopeMessages.map(() => (subagentOpen ? undefined : turn.operationId)),
-        liveTurnKey: working && !subagentOpen ? turn.operationId : undefined,
-        receipts: projection.receipts,
-        turnStatuses: {
-          active: working && !subagentOpen ? status : null,
-          completedByTurn: working || subagentOpen ? {} : { [turn.operationId]: status }
-        },
-        expandedTurnKeys: expandedKeys,
-        turnDiffs: new Map(),
-        isWorking: scope.working,
-        lifecycleWorking: scope.working,
-        subagentHeads,
-        botAnswers: true
-      }),
-    [
-      scopeMessages,
-      subagentOpen,
-      turn.operationId,
-      working,
-      projection.receipts,
-      status,
-      expandedKeys,
-      scope.working,
-      subagentHeads
-    ]
-  )
-  // The turn's own header line draws its status; its rows must not draw it again.
-  const rows = useMemo(
-    () => slots.map((slot) => (slot.kind === 'message' ? { ...slot, status: undefined } : slot)),
-    [slots]
-  )
+  useBotGroupTranscriptRows(roomRows, turn.operationId, quiet ? noItems : messages)
   useRecheckNativeChatFileLinksWhenSettled(files?.existence ?? null, working)
   const openFileLink = useNativeChatFileLinkClick(
     files?.fileLinkContext ?? null,
@@ -283,9 +187,9 @@ export const BotGroupTurn = memo(function BotGroupTurn({
     expandSignal: false,
     revealedDiff: null,
     taskListPredecessors: new Map(),
-    expandedTurnIds: expandedKeys,
+    expandedTurnIds: EMPTY_EXPANDED_KEYS,
     onToggleExpandedTurn: toggleExpanded,
-    onOpenSubagent: scope.open,
+    onOpenSubagent: openSubagent,
     onScrollMessageToTop: scrollMessageToTop,
     onRevealDiff: () => {},
     actionablePromptIds: session?.hostWork?.actionablePromptIds
@@ -320,6 +224,12 @@ export const BotGroupTurn = memo(function BotGroupTurn({
   if (quiet) {
     return null
   }
+  const isRight = align === 'right'
+  const hasVisibleBody = Boolean(rejection || noReplyLabel || rows.length > 0 || handoffPayload)
+  const liveStatusText = working
+    ? t('components.native-chat.status.responding', 'Responding…')
+    : pendingLabel
+  const showPausedLine = line && botGroupPeerLine(line).kind === 'paused'
   return (
     <BotGroupTranscriptOwner
       context={files}
@@ -327,71 +237,111 @@ export const BotGroupTurn = memo(function BotGroupTurn({
       tabId={tabId}
       isVisible={isVisible}
     >
-      {line ? <BotGroupPeerRequestLine message={line} /> : null}
+      {showPausedLine ? <BotGroupPeerRequestLine message={line} /> : null}
       {/* File links open on the member's host; room links go to the room. */}
       <NativeChatLinkProviders links={{ onLinkClick, openFile }}>
         <section
           data-group-turn={turn.operationId}
           data-group-bot={turn.botId}
-          className="space-y-4"
+          data-group-align={align}
+          className={cn('group/turn flex flex-col gap-1.5', isRight ? 'items-end' : 'items-start')}
           onKeyDown={(event) => closeNativeChatSubagentOnEscape(event, subagentKey)}
         >
-          <NativeChatWorkingStatus
-            bot={{ name: turn.botName, src, outfit, fallback: botFallback(bot), showName: true }}
-            {...status}
-            pendingLabel={pendingLabel}
-            workedSeconds={
-              membershipEnded || waiting || rejection || savedEnded ? 0 : status.workedSeconds
-            }
-            expanded={expanded}
-            onToggleExpanded={lifecycle || savedStatus ? toggleExpanded : undefined}
-            actions={
-              <>
-                {!turn.revoked && !rejection && (working || waiting) ? (
-                  <Button
-                    variant="ghost"
-                    size="icon-xs"
-                    aria-label={t('bots.groups.stopValue', 'Stop {{value0}}', {
-                      value0: turn.botName
-                    })}
-                    onClick={() => onStop(turn.botId)}
-                  >
-                    <Square className="size-3" />
-                  </Button>
+          <div className={cn('flex max-w-[85%] items-center gap-2', isRight && 'flex-row-reverse')}>
+            <button
+              type="button"
+              title={t('bots.groups.openExecutionDetails', 'Open @{{name}} execution details', {
+                name: turn.botName
+              })}
+              aria-label={t(
+                'bots.groups.openExecutionDetails',
+                'Open @{{name}} execution details',
+                {
+                  name: turn.botName
+                }
+              )}
+              className={cn(
+                'inline-flex cursor-pointer items-center gap-2 rounded-md py-0.5 transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                isRight && 'flex-row-reverse'
+              )}
+              onClick={() => openBotExecutionDetails(hostId, turn.botId, groupId)}
+            >
+              <span role="img" aria-label={turn.botName} className="shrink-0">
+                <BotAvatarTile
+                  src={src}
+                  outfit={outfit}
+                  fallback={botFallback(bot)}
+                  className="size-6 text-xs"
+                />
+              </span>
+              <span className="text-xs font-medium text-chat-foreground hover:underline">
+                {turn.botName}
+              </span>
+            </button>
+            {liveStatusText ? (
+              <span className="inline-flex items-center gap-1.5 text-xs text-chat-foreground-faint">
+                {working ? (
+                  <span className="size-1.5 animate-pulse rounded-full bg-primary" />
                 ) : null}
+                {liveStatusText}
+              </span>
+            ) : null}
+            <div className="flex items-center gap-0.5 opacity-0 transition-opacity group-hover/turn:opacity-100 group-focus-within/turn:opacity-100">
+              {!turn.revoked && !rejection && (working || waiting) ? (
                 <Button
                   variant="ghost"
                   size="icon-xs"
-                  aria-label={t('bots.groups.replyToValue', 'Reply to {{value0}}', {
+                  aria-label={t('bots.groups.stopValue', 'Stop {{value0}}', {
                     value0: turn.botName
                   })}
-                  onClick={() => onReply(turn.botId)}
+                  onClick={() => onStop(turn.botId)}
                 >
-                  <Reply className="size-3.5" />
+                  <Square className="size-3" />
                 </Button>
-                <BotGroupDetailsButton
-                  hostId={hostId}
-                  botId={turn.botId}
-                  botName={turn.botName}
-                  groupId={groupId}
-                />
-              </>
-            }
-          />
-          {rejection ? (
-            <p role="alert" className="text-sm text-chat-warning [overflow-wrap:anywhere]">
-              {rejection}
-            </p>
+              ) : null}
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                aria-label={t('bots.groups.replyToValue', 'Reply to {{value0}}', {
+                  value0: turn.botName
+                })}
+                onClick={() => onReply(turn.botId)}
+              >
+                <Reply className="size-3.5" />
+              </Button>
+              <BotGroupDetailsButton
+                hostId={hostId}
+                botId={turn.botId}
+                botName={turn.botName}
+                groupId={groupId}
+              />
+            </div>
+          </div>
+          {hasVisibleBody ? (
+            <div
+              className={cn(
+                'w-fit max-w-[85%] space-y-3 rounded-2xl border px-4 py-3 text-left',
+                isRight
+                  ? 'rounded-tr-sm border-primary/25 bg-primary/10'
+                  : 'rounded-tl-sm border-border/70 bg-muted/40'
+              )}
+            >
+              {rejection ? (
+                <p role="alert" className="text-sm text-chat-warning [overflow-wrap:anywhere]">
+                  {rejection}
+                </p>
+              ) : null}
+              {noReplyLabel ? (
+                <p className="text-sm text-chat-foreground-faint">{noReplyLabel}</p>
+              ) : null}
+              {rows.length > 0 ? (
+                <NativeChatBotAnswerContext value>
+                  <NativeChatTranscriptRowStack slots={rows} context={context} />
+                </NativeChatBotAnswerContext>
+              ) : null}
+              {handoffPayload ? <SquadHandoffCard payload={handoffPayload} /> : null}
+            </div>
           ) : null}
-          {noReplyLabel ? (
-            <p className="text-sm text-chat-foreground-faint">{noReplyLabel}</p>
-          ) : null}
-          {scope.bar}
-          {scope.lead}
-          <NativeChatBotAnswerContext value>
-            <NativeChatTranscriptRowStack slots={rows} context={context} />
-          </NativeChatBotAnswerContext>
-          {handoffPayload ? <SquadHandoffCard payload={handoffPayload} /> : null}
         </section>
       </NativeChatLinkProviders>
     </BotGroupTranscriptOwner>

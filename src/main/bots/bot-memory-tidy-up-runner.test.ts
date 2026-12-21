@@ -107,6 +107,7 @@ function rig(count: number) {
 }
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
+const normalizeFixturePath = (path: string) => path.replaceAll('\\', '/')
 
 it('runs a night of due tidy-ups a few at a time, and every one ends (#52673)', async () => {
   const { bots, states, ends, deps, peak } = rig(5)
@@ -170,7 +171,9 @@ it('ends runs whose reads hang past the limit before their slots go, and they ne
     const late: (() => void)[] = []
     const hung = new Set(['/homes/bot-0/MEMORY.md', '/homes/bot-1/MEMORY.md'])
     deps.fs = files((path) =>
-      hung.has(path) ? new Promise((resolve) => late.push(() => resolve(''))) : Promise.resolve('')
+      hung.has(normalizeFixturePath(path))
+        ? new Promise((resolve) => late.push(() => resolve('')))
+        : Promise.resolve('')
     )
     const startedBots: string[] = []
     const start = deps.sessions.startConversation
@@ -331,7 +334,8 @@ it('bounds stalled apply runs, fences late writers, preserves same-bot ownership
       readText: async (path) => {
         if (
           !readPhase &&
-          (path === '/homes/bot-0/MEMORY.md' || path === '/homes/bot-1/MEMORY.md')
+          (normalizeFixturePath(path) === '/homes/bot-0/MEMORY.md' ||
+            normalizeFixturePath(path) === '/homes/bot-1/MEMORY.md')
         ) {
           return new Promise<string | null>((resolve) => lateReads.push(() => resolve('')))
         }
@@ -339,12 +343,12 @@ it('bounds stalled apply runs, fences late writers, preserves same-bot ownership
       },
       statFile: async () => null,
       writeText: async (path, text) => {
-        writes.push(path)
+        writes.push(normalizeFixturePath(path))
         memoryText.set(path, text)
         return true
       },
       replaceText: async (path, _before, after) => {
-        writes.push(path)
+        writes.push(normalizeFixturePath(path))
         memoryText.set(path, after)
         return true
       },
@@ -608,7 +612,7 @@ it('runs stripExpiredAttachments after acquiring a slot and bounds it under the 
     deps.fs = {
       ...deps.fs,
       readText: async (path) =>
-        path.endsWith('/MEMORY.md') ? `${memoryMarker}\n` : baseReadText(path)
+        normalizeFixturePath(path).endsWith('/MEMORY.md') ? `${memoryMarker}\n` : baseReadText(path)
     }
     deps.stripExpiredAttachments = async (text) => {
       stripCalls += 1

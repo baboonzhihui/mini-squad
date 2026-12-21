@@ -9,6 +9,7 @@ import { NativeChatTranscriptColumn } from '../native-chat/NativeChatTranscriptC
 import { BOT_GROUP_TRANSCRIPT_COLUMN_CLASS } from '../native-chat/appearance/native-chat-appearance-style'
 import { MessageRow } from '../native-chat/messages/rows/NativeChatMessageRow'
 import type { useBotTranscriptFollow } from './use-bot-transcript-follow'
+import { botGroupPeerLine } from '../../../../shared/bots/bot-group-peer-line'
 import { BotGroupPeerRequestLine } from './BotGroupPeerRequestLine'
 import { BotGroupRemoteAsk } from './BotGroupRemoteAsk'
 import type { BotGroupSession } from './BotGroupSessionReader'
@@ -41,6 +42,26 @@ type BotGroupTranscriptContentProps = {
   onReply: (botId: string) => void
 }
 
+function buildTurnSides(
+  messages: readonly BotGroupRoomRow[]
+): ReadonlyMap<string, 'left' | 'right'> {
+  const sides = new Map<string, 'left' | 'right'>()
+  let lastBotId: string | null = null
+  let currentSide: 'left' | 'right' = 'left'
+  for (const message of messages) {
+    for (const turn of message.turns) {
+      if (lastBotId === null) {
+        currentSide = 'right'
+      } else if (turn.botId !== lastBotId) {
+        currentSide = currentSide === 'right' ? 'left' : 'right'
+      }
+      sides.set(turn.operationId, currentSide)
+      lastBotId = turn.botId
+    }
+  }
+  return sides
+}
+
 export function BotGroupTranscriptContent({
   roomContext,
   tabId,
@@ -65,6 +86,7 @@ export function BotGroupTranscriptContent({
   onReply
 }: BotGroupTranscriptContentProps): React.JSX.Element {
   const t = useTranslate()
+  const turnSides = buildTurnSides(messages)
   return (
     <BotGroupTranscriptOwner
       context={roomContext}
@@ -93,49 +115,56 @@ export function BotGroupTranscriptContent({
             </p>
           </div>
         ) : (
-          messages.map((message) => (
-            <div key={message.id} className="space-y-5 empty:hidden">
-              {message.detached ? null : ownerRows.has(message.id) ? (
-                <MessageRow
-                  message={ownerRows.get(message.id)!}
-                  expandSignal={false}
-                  structuredAttachments
-                  runtimeContext={roomContext?.runtimeContext ?? null}
-                  onScrollMessageToTop={onScrollMessageToTop}
-                />
-              ) : message.fromItems && message.turns.length === 1 ? null : (
-                <BotGroupPeerRequestLine
-                  message={message}
-                  onResumeCircuitBreaker={onResumeCircuitBreaker}
-                />
-              )}
-              {hostId && groupId
-                ? message.turns.map((turn) => (
-                    <BotGroupTurn
-                      key={turn.operationId}
-                      hostId={hostId}
-                      groupId={groupId}
-                      threadId={threadId}
-                      turn={turn}
-                      line={message.fromItems && message.turns.length === 1 ? message : undefined}
-                      detached={message.detached}
-                      tabId={tabId}
-                      isVisible={isVisible}
-                      files={fileContexts.get(turn.botId) ?? null}
-                      roomLinks={roomLinks}
-                      roomRows={roomRows}
-                      session={sessions.get(turn.sessionId)}
-                      onStop={onStop}
-                      onReply={onReply}
-                      scrollMessageToTop={onScrollMessageToTop}
-                    />
-                  ))
-                : null}
-              {message.remoteAsks?.map((ask) => (
-                <BotGroupRemoteAsk key={ask.requestId} ask={ask} />
-              ))}
-            </div>
-          ))
+          messages.map((message) => {
+            const showPeerBanner =
+              !message.detached &&
+              !ownerRows.has(message.id) &&
+              botGroupPeerLine(message).kind === 'paused'
+            return (
+              <div key={message.id} className="space-y-4 empty:hidden">
+                {message.detached ? null : ownerRows.has(message.id) ? (
+                  <MessageRow
+                    message={ownerRows.get(message.id)!}
+                    expandSignal={false}
+                    structuredAttachments
+                    runtimeContext={roomContext?.runtimeContext ?? null}
+                    onScrollMessageToTop={onScrollMessageToTop}
+                  />
+                ) : showPeerBanner ? (
+                  <BotGroupPeerRequestLine
+                    message={message}
+                    onResumeCircuitBreaker={onResumeCircuitBreaker}
+                  />
+                ) : null}
+                {hostId && groupId
+                  ? message.turns.map((turn) => (
+                      <BotGroupTurn
+                        key={turn.operationId}
+                        hostId={hostId}
+                        groupId={groupId}
+                        threadId={threadId}
+                        turn={turn}
+                        align={turnSides.get(turn.operationId) ?? 'left'}
+                        line={message.fromItems && message.turns.length === 1 ? message : undefined}
+                        detached={message.detached}
+                        tabId={tabId}
+                        isVisible={isVisible}
+                        files={fileContexts.get(turn.botId) ?? null}
+                        roomLinks={roomLinks}
+                        roomRows={roomRows}
+                        session={sessions.get(turn.sessionId)}
+                        onStop={onStop}
+                        onReply={onReply}
+                        scrollMessageToTop={onScrollMessageToTop}
+                      />
+                    ))
+                  : null}
+                {message.remoteAsks?.map((ask) => (
+                  <BotGroupRemoteAsk key={ask.requestId} ask={ask} />
+                ))}
+              </div>
+            )
+          })
         )}
       </NativeChatTranscriptColumn>
     </BotGroupTranscriptOwner>

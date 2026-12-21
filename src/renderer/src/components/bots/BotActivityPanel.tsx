@@ -295,6 +295,7 @@ function BotActivityTab({
           }
         />
       </BotPanelStickyHeader>
+      <BotProjectGroupsSection bot={bot} />
       {/* Items act for a teammate as for the owner; only the agent's settings stay the owner's. */}
       <fieldset disabled={offline} className={`contents ${BOT_PANEL_STICKY_HEADER_CLEARANCE}`}>
         {list.read ? (
@@ -341,7 +342,6 @@ function BotActivityTab({
           <BotUpNextSection key={bot.id} bot={bot} upNext={activity.upNext} />
         ) : null}
       </fieldset>
-      <BotProjectGroupsSection bot={bot} />
     </div>
   )
 }

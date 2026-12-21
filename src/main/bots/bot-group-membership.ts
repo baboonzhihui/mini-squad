@@ -23,11 +23,14 @@ import { requireGroupBots } from './bot-group-require-bots'
 export { deleteBotGroup } from './bot-group-deletion'
 export { requireGroupBots } from './bot-group-require-bots'
 
+export type CreateBotGroupInput = z.infer<typeof BotGroupCreate> & { initialReplyBotId?: string }
+
 export async function createBotGroup(
   groups: BotGroupRuntime,
-  input: z.infer<typeof BotGroupCreate>
+  input: CreateBotGroupInput
 ): Promise<BotGroup> {
   const bots = requireGroupBots(groups, input.botIds)
+  const replier = bots.find((bot) => bot.id === input.initialReplyBotId) ?? bots[0]
   const remoteMembers = await remote.resolveNewGroupRemoteMembers(groups, bots, input)
   const id = randomUUID()
   const members = await startMembers(groups, bots)
@@ -43,7 +46,7 @@ export async function createBotGroup(
       members,
       ...(input.projectId ? { projectId: input.projectId } : {}),
       ...(remoteMembers.length > 0 ? { remoteMembers } : {}),
-      replyMode: { kind: 'bot', botId: bots[0].id },
+      replyMode: { kind: 'bot', botId: replier.id },
       createdAt: Date.now()
     }
     groups.store.put(group)

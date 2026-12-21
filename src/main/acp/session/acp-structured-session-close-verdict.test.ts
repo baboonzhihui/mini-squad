@@ -174,6 +174,7 @@ async function openChat(options: OpenOptions = {}) {
     return next
   }
   const adapter = new AcpStructuredSessionAdapter({
+    isWindowsProcessStartTimeAvailable: () => true,
     spec,
     resolveLaunch: launch,
     readLaunch: () => launch(),

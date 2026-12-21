@@ -2,7 +2,6 @@ import type { z } from 'zod'
 import type { BotGroupRead, BotGroupTurnRows } from '../../shared/bots/bot-group-command-schemas'
 import type {
   BotGroup,
-  BotGroupCreate,
   BotGroupRenameThread,
   BotGroupSend,
   BotGroupUpdate
@@ -18,6 +17,7 @@ import { BotGroupStore } from './bot-group-store'
 import { migrateBotGroupHomes } from './bot-group-home-migration'
 import { settleStoredRoomMail } from './bot-group-remote-answers'
 import {
+  type CreateBotGroupInput,
   createBotGroup,
   createBotGroupThread,
   deleteBotGroup,
@@ -250,7 +250,7 @@ export class BotGroupRuntime {
     return group
   }
 
-  create = (input: z.infer<typeof BotGroupCreate>) => createBotGroup(this, input).then(this.named)
+  create = (input: CreateBotGroupInput) => createBotGroup(this, input).then(this.named)
   update = (input: z.infer<typeof BotGroupUpdate>) => updateBotGroup(this, input).then(this.named)
   delete = (groupId: string) => deleteBotGroup(this, groupId)
   removeBot = (botId: string) => removeBotFromGroups(this, botId)

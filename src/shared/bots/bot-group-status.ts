@@ -37,9 +37,9 @@ export function botGroupStatusOf(
       applyAgentPaneActivityFlags(flags, entry)
     }
   }
-  // Needs-you beats any member's live work; the sidebar ranking puts unconfirmed below working.
+  // Needs-you beats any member's live work; passive background monitoring must not keep a finished group spinning.
   if (flags.hasPermission || flags.hasFailed || flags.hasUnconfirmed) {
     return 'permission'
   }
-  return flags.hasLiveWorking || flags.hasLiveMonitoring ? 'working' : null
+  return flags.hasLiveWorking ? 'working' : null
 }

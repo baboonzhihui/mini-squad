@@ -77,7 +77,7 @@ describe('fallback proposal', () => {
     expect(proposal.version).toBe(1)
     expect(proposal.projectId).toBe('proj-1')
     expect(proposal.groupName).toContain('重构订单对账服务')
-    expect(proposal.members).toHaveLength(5)
+    expect(proposal.members).toHaveLength(6)
     const selected = proposal.members.filter((member) => member.selected).map((m) => m.roleId)
     expect(selected).toEqual(['squad-pm', 'squad-backend', 'squad-qa'])
     const pm = proposal.members.find((member) => member.roleId === 'squad-pm')
@@ -106,7 +106,7 @@ describe('proposal editing and validation', () => {
       defaultProjectId: 'proj-1'
     })
     const withCustom = addMemberFromRole(base, customRole)
-    expect(withCustom.members).toHaveLength(6)
+    expect(withCustom.members).toHaveLength(7)
     const customMember = withCustom.members.at(-1)
     expect(customMember?.roleId).toBe(customRole.id)
     expect(customMember?.customRole).toBeUndefined()
@@ -138,7 +138,8 @@ describe('proposal editing and validation', () => {
     const twice = addMemberFromRole(once, customRole)
     expect(twice.members.at(-1)?.name).toBe('数据分析师 2')
     expect(twice.members.at(-1)?.handle).toBe('数据分析-2')
-    expect(squadRoleProfilesFromBuiltins()).toHaveLength(5)
+    expect(squadRoleProfilesFromBuiltins()).toHaveLength(6)
+    expect(squadRoleProfilesFromBuiltins().some((role) => role.id === 'squad-security')).toBe(false)
   })
 
   it('reports missing group name, fewer than two selected, conflicts and fake reuse ids', () => {

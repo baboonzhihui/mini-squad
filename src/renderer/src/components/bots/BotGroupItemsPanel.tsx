@@ -290,7 +290,52 @@ export function BotGroupItemsPanel({ group }: { group: BotGroup }): React.JSX.El
               {merged.ready && merged.failedRetry ? (
                 <BotItemsReadFailed stale onRetry={merged.failedRetry} />
               ) : null}
+              {(() => {
+                const { groups: itemGroups, closedTotal } = merged.list
+                const workingCount = itemGroups.working.length
+                const plannedCount = itemGroups.planned.length + itemGroups.waiting.length
+                const needsYouCount = itemGroups.needs_you.length
+                const doneCount = itemGroups.closed.filter((item) => item.status === 'done').length
+                const totalCount =
+                  needsYouCount +
+                  workingCount +
+                  plannedCount +
+                  itemGroups.snoozed.length +
+                  itemGroups.stale.length +
+                  Math.max(closedTotal, itemGroups.closed.length)
+                const progressPct =
+                  totalCount > 0 ? Math.min(100, Math.round((doneCount / totalCount) * 100)) : 0
+                return (
+                  <div className="space-y-2 rounded-lg border border-border/60 bg-card/40 px-3 py-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-medium text-foreground">待办事项</span>
+                      <span className="rounded-full bg-secondary px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
+                        {doneCount} / {totalCount}
+                      </span>
+                    </div>
+                    {totalCount > 0 ? (
+                      <>
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
+                          <div
+                            className="h-full rounded-full bg-status-success transition-all duration-300"
+                            style={{ width: `${progressPct}%` }}
+                          />
+                        </div>
+                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-muted-foreground">
+                          <span>进行中 {workingCount}</span>
+                          <span>待开始 {plannedCount}</span>
+                          {needsYouCount > 0 ? (
+                            <span className="text-status-warning-text">待确认 {needsYouCount}</span>
+                          ) : null}
+                          <span>已完成 {doneCount}</span>
+                        </div>
+                      </>
+                    ) : null}
+                  </div>
+                )
+              })()}
               <BotItemsList
+                cardLayout
                 allClear={allClear ? renderBotGroupItemsAllClear(members) : null}
                 bot={{
                   foldKey: `group:${group.id}`,

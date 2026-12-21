@@ -15,7 +15,7 @@ import { cn } from '@/lib/class-names'
 import { formatUiShortTimeAgo } from '@/i18n/short-time-ago'
 import { botItemActivityAt, type BotItem } from '../../../../../shared/bots/bot-items'
 import type { Bot } from '../../../../../shared/bot-types'
-import { botItemQuestionLine } from '../../../../../shared/bots/bot-item-ask'
+import { BotItemQuestionCard } from './BotItemQuestionCard'
 import { structuralValuesEqual } from '../../../../../shared/collections/structural-value-equality'
 import { BotRowHoverCard } from '../BotPanelRow'
 import { BotItemNumberColumn } from './BotItemNumberColumn'
@@ -49,6 +49,8 @@ type BotItemRowProps = {
   tabbable?: boolean
   /** Announced as a list item itself; false when its window's slot is the item. */
   listItem?: boolean
+  /** Render as a group task card showing explicit status pill and assignee name badge. */
+  cardLayout?: boolean
 }
 
 type ItemFieldEqual = (a: BotItem, b: BotItem, now: number) => boolean
@@ -138,11 +140,28 @@ function BotItemRowView({
   place = null,
   person = null,
   tabbable = true,
-  listItem = true
+  listItem = true,
+  cardLayout = false
 }: BotItemRowProps): React.JSX.Element {
   const intlLocale = useIntlLocale()
   const t = useTranslate()
   const closed = item.status === 'done' || item.status === 'canceled'
+  const assigneeName =
+    item.assignee?.kind === 'owner'
+      ? '我'
+      : (item.assignee?.name ?? face?.name ?? item.owner.name ?? '未分配')
+  const statusBadge =
+    item.status === 'done'
+      ? { label: '已完成', className: 'bg-status-success-background text-status-success' }
+      : item.status === 'working'
+        ? { label: '进行中', className: 'bg-primary/15 text-primary' }
+        : item.status === 'needs_you'
+          ? { label: '待确认', className: 'bg-status-warning-background text-status-warning-text' }
+          : item.status === 'waiting'
+            ? { label: '等待中', className: 'bg-muted text-foreground' }
+            : item.status === 'canceled'
+              ? { label: '已取消', className: 'bg-muted text-muted-foreground' }
+              : { label: '待开始', className: 'bg-secondary text-muted-foreground' }
   const doneLabel = t('bots.items.row.done', 'Done')
   const snoozeLabel = t('bots.items.snooze.menu', 'Snooze')
   const cancelLabel = t('bots.items.row.cancel', 'Cancel')
@@ -167,7 +186,9 @@ function BotItemRowView({
       role={listItem ? 'listitem' : undefined}
       data-bot-item={item.number}
       className={cn(
-        'group/item relative flex min-w-0 items-start gap-2 rounded-sm px-2 py-1 hover:bg-accent has-[:focus-visible]:bg-accent has-[[aria-expanded=true]]:bg-accent has-[[data-state=open]]:bg-accent',
+        cardLayout
+          ? 'group/item relative mb-1.5 flex min-w-0 items-start gap-2 rounded-lg border border-border/60 bg-card/50 px-2.5 py-2 hover:bg-accent/70 has-[:focus-visible]:bg-accent/70 has-[[aria-expanded=true]]:bg-accent/70 has-[[data-state=open]]:bg-accent/70'
+          : 'group/item relative flex min-w-0 items-start gap-2 rounded-sm px-2 py-1 hover:bg-accent has-[:focus-visible]:bg-accent has-[[aria-expanded=true]]:bg-accent has-[[data-state=open]]:bg-accent',
         selected && 'bg-accent'
       )}
     >
@@ -186,7 +207,7 @@ function BotItemRowView({
           }}
         />
       </span>
-      {face ? <BotItemRowFace bot={face} /> : null}
+      {face && !cardLayout ? <BotItemRowFace bot={face} /> : null}
       <BotRowHoverCard
         card={
           question ? (
@@ -218,47 +239,72 @@ function BotItemRowView({
           <span className="flex min-w-0 items-start">
             <BotItemNumberColumn number={item.number} />
             <span className="min-w-0 flex-1">
-              <span className="flex min-w-0 items-center gap-2">
+              <span className="flex min-w-0 items-start gap-2">
                 <span
                   className={cn(
-                    'min-w-0 flex-1 truncate text-[13px] leading-5',
+                    'min-w-0 flex-1 text-[13px] leading-5',
+                    cardLayout ? 'line-clamp-2' : 'truncate',
                     closed ? 'text-muted-foreground' : 'text-foreground'
                   )}
                 >
                   {item.title}
                 </span>
                 {/* Only open rows have hover actions, so only they give the age up to them. */}
-                <span
-                  className={cn(
-                    'flex shrink-0 items-center gap-2',
-                    !closed &&
-                      'group-has-[:focus-visible]/item:invisible group-hover/item:invisible group-has-[[aria-expanded=true]]/item:invisible'
-                  )}
-                >
+                {!cardLayout ? (
+                  <span
+                    className={cn(
+                      'flex shrink-0 items-center gap-2',
+                      !closed &&
+                        'group-has-[:focus-visible]/item:invisible group-hover/item:invisible group-has-[[aria-expanded=true]]/item:invisible'
+                    )}
+                  >
+                    {unseen ? (
+                      <span aria-hidden className="size-1.5 rounded-full bg-foreground" />
+                    ) : null}
+                    {person ? (
+                      <span className="max-w-28 truncate text-xs text-muted-foreground">
+                        {person}
+                      </span>
+                    ) : null}
+                    {snoozed && item.snoozedUntil !== null ? (
+                      <span className="whitespace-nowrap text-xs tabular-nums text-muted-foreground">
+                        {t('bots.items.snooze.rowUntil', 'until {{when}}', {
+                          when: formatBotItemSnoozeTime(item.snoozedUntil, now)
+                        })}
+                      </span>
+                    ) : (
+                      <span className="text-xs tabular-nums text-muted-foreground @max-[284px]:hidden">
+                        {formatUiShortTimeAgo(botItemActivityAt(item, now), intlLocale, now)}
+                      </span>
+                    )}
+                  </span>
+                ) : null}
+              </span>
+              {cardLayout ? (
+                <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                  <span
+                    className={cn(
+                      'inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-medium leading-none',
+                      statusBadge.className
+                    )}
+                  >
+                    {statusBadge.label}
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded bg-secondary/70 px-1.5 py-0.5 text-[11px] leading-none text-foreground/90">
+                    {face ? <BotItemRowFace bot={face} /> : null}
+                    <span className="max-w-24 truncate">{assigneeName}</span>
+                  </span>
                   {unseen ? (
                     <span aria-hidden className="size-1.5 rounded-full bg-foreground" />
                   ) : null}
-                  {person ? (
-                    <span className="max-w-28 truncate text-xs text-muted-foreground">
-                      {person}
-                    </span>
-                  ) : null}
-                  {snoozed && item.snoozedUntil !== null ? (
-                    <span className="whitespace-nowrap text-xs tabular-nums text-muted-foreground">
-                      {t('bots.items.snooze.rowUntil', 'until {{when}}', {
-                        when: formatBotItemSnoozeTime(item.snoozedUntil, now)
-                      })}
-                    </span>
-                  ) : (
-                    <span className="text-xs tabular-nums text-muted-foreground @max-[284px]:hidden">
-                      {formatUiShortTimeAgo(botItemActivityAt(item, now), intlLocale, now)}
-                    </span>
-                  )}
+                  <span className="ml-auto text-[11px] tabular-nums text-muted-foreground">
+                    {formatUiShortTimeAgo(botItemActivityAt(item, now), intlLocale, now)}
+                  </span>
                 </span>
-              </span>
+              ) : null}
               {/* A group's list names the chat a row is from on a quiet second line. */}
               {place ? (
-                <span className="block truncate text-xs leading-4 text-muted-foreground">
+                <span className="mt-0.5 block truncate text-xs leading-4 text-muted-foreground">
                   {place}
                 </span>
               ) : null}
@@ -349,45 +395,3 @@ function BotItemRowView({
  *  item and stay the same across the list's renders. The item compares by value, as every host read
  *  decodes every item anew; only the rows drawn pay the comparison. */
 export const BotItemRow = memo(BotItemRowView, sameRowProps)
-
-/** The row's hover card while it needs you: the title, one line of the bot's words, then each question
- *  line with its quick replies (read-only here; they answer on the item). */
-function BotItemQuestionCard({
-  title,
-  question
-}: {
-  title: string
-  question: NonNullable<BotItem['question']>
-}): React.JSX.Element {
-  const t = useTranslate()
-  // A host before question lines sends only the words.
-  const gist = question.gist ?? botItemQuestionLine(question.text)
-  return (
-    <>
-      <p className="font-medium text-foreground">{title}</p>
-      {gist ? <p className="mt-1 truncate text-muted-foreground">{gist}</p> : null}
-      {question.decisions?.map((decision) => (
-        <div key={decision.question} className="mt-2">
-          <p className="text-foreground">{botItemQuestionLine(decision.question)}</p>
-          {decision.replies.length > 0 ? (
-            <div className="mt-1.5 flex flex-wrap gap-1">
-              {decision.replies.map((reply) => (
-                <span
-                  key={reply.label}
-                  className="rounded-[10px] border border-question-option-border px-2 py-0.5 text-[11.5px] leading-4 text-foreground"
-                >
-                  {reply.label}
-                  {reply.recommended ? (
-                    <span className="ml-[5px] whitespace-nowrap text-[10.5px] text-muted-foreground">
-                      {t('bots.items.ask.recommended', 'Recommended')}
-                    </span>
-                  ) : null}
-                </span>
-              ))}
-            </div>
-          ) : null}
-        </div>
-      ))}
-    </>
-  )
-}

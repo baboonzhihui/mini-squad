@@ -24,6 +24,16 @@ import type {
 } from '../adapter/daemon-pty-runtime-state'
 import { DaemonPtyRouter } from './daemon-pty-router'
 
+const legacyExitProof = vi.hoisted(() => ({ forceSupported: false }))
+vi.mock('./daemon-legacy-exit-proof', async (importOriginal) => {
+  const actual = await importOriginal<{ supportsLegacyDaemonExitProof: () => boolean }>()
+  return {
+    ...actual,
+    supportsLegacyDaemonExitProof: () =>
+      legacyExitProof.forceSupported || actual.supportsLegacyDaemonExitProof()
+  }
+})
+
 const savedRow = { id: 'saved-pty', incarnationId: 'saved-incarnation', cwd: '/tmp', title: '' }
 const savedResult = {
   id: 'saved-pty',
@@ -203,6 +213,7 @@ function openRouter(current: ReturnType<typeof adapter>, ...legacy: ReturnType<t
 }
 
 afterEach(() => {
+  legacyExitProof.forceSupported = false
   for (const router of routers.splice(0)) {
     router.dispose()
   }
@@ -232,6 +243,8 @@ describe('stable pane adoption after a stale owner inventory', () => {
   it.each(['owner', 'empty', 'superseded'] as const)(
     'discards a %s snapshot after a previously requested legacy retirement acknowledges',
     async (scenario) => {
+      // Exercise router retirement on Windows too; its real OS exit proof is covered elsewhere.
+      legacyExitProof.forceSupported = process.platform === 'win32'
       const current = adapter(64)
       const liveRows: PtyProcessInfo[] = []
       const legacy = adapter(63, liveRows)

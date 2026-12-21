@@ -13,7 +13,11 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { botAgentLabel } from './bot-presentation'
 import { squadManagerErrorMessage } from './squad-manager-errors'
-import type { SquadRoleProfile } from './squad-manager-contract'
+import {
+  builtinSquadRoleProfile,
+  isBuiltinSquadRoleModified,
+  type SquadRoleProfile
+} from './squad-manager-contract'
 import { SquadRoleEditorDialog, type SquadRoleEditorMode } from './SquadRoleEditorDialog'
 
 type EditorState = {
@@ -43,6 +47,8 @@ export function SquadRoleLibraryPanel({
   const [editor, setEditor] = useState<EditorState | null>(null)
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
   const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [confirmResetId, setConfirmResetId] = useState<string | null>(null)
+  const [resettingId, setResettingId] = useState<string | null>(null)
   const existingIds = useMemo(() => roles.map((role) => role.id), [roles])
   const activeRole = expandedId ? (roles.find((role) => role.id === expandedId) ?? null) : null
 
@@ -55,6 +61,23 @@ export function SquadRoleLibraryPanel({
     setExpandedId(role.id)
     setEditor(null)
     toast.success('角色模板已保存到全局角色库')
+  }
+
+  const handleReset = async (role: SquadRoleProfile): Promise<void> => {
+    const defaultRole = builtinSquadRoleProfile(role.id)
+    if (!defaultRole || resettingId) {
+      return
+    }
+    setResettingId(role.id)
+    try {
+      await onSaveRole(defaultRole)
+      setConfirmResetId(null)
+      toast.success(`已恢复内置角色「${defaultRole.name}」默认模板`)
+    } catch (err) {
+      toast.error(squadManagerErrorMessage(err))
+    } finally {
+      setResettingId(null)
+    }
   }
 
   const handleDelete = async (role: SquadRoleProfile): Promise<void> => {
@@ -82,7 +105,7 @@ export function SquadRoleLibraryPanel({
         <div className="min-w-0">
           <div className="text-xs font-semibold text-foreground">全局角色模板库</div>
           <div className="truncate text-[10px] text-muted-foreground">
-            内置模板 + 自定义角色 · 由 AI 维护，全局保存
+            内置与自定义角色均可编辑 · 全局保存
           </div>
         </div>
       </div>
@@ -114,6 +137,7 @@ export function SquadRoleLibraryPanel({
         {roles.map((role) => {
           const active = activeRole?.id === role.id
           const isBuiltin = role.source === 'builtin'
+          const modified = isBuiltinSquadRoleModified(role)
           const summary = role.summary?.trim() || role.purpose
           return (
             <div
@@ -150,6 +174,11 @@ export function SquadRoleLibraryPanel({
                     >
                       {isBuiltin ? '内置' : '自定义'}
                     </span>
+                    {modified ? (
+                      <span className="shrink-0 rounded-full bg-status-warning/15 px-1.5 py-0.5 text-[10px] font-medium text-status-warning-foreground">
+                        已修改
+                      </span>
+                    ) : null}
                     {active ? (
                       <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" />
                     ) : (
@@ -162,6 +191,7 @@ export function SquadRoleLibraryPanel({
                 </p>
                 <div className="mt-1.5 font-mono text-[10px] text-muted-foreground">
                   默认引擎：{botAgentLabel(role.defaultAgent)}
+                  {role.defaultModel ? ` · 默认模型 ${role.defaultModel}` : ''}
                   {role.skills.length > 0 ? ` · 技能 ${role.skills.length}` : ''}
                 </div>
               </button>
@@ -230,6 +260,31 @@ export function SquadRoleLibraryPanel({
                         </Button>
                       </div>
                     </div>
+                  ) : confirmResetId === role.id ? (
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-status-warning/40 bg-status-warning/10 px-2 py-1.5 text-[11px] text-status-warning-foreground">
+                      <span>确认恢复内置角色「{role.name}」默认模板？</span>
+                      <div className="flex items-center gap-1">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="xs"
+                          disabled={resettingId === role.id}
+                          onClick={() => setConfirmResetId(null)}
+                        >
+                          取消
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="xs"
+                          disabled={resettingId === role.id}
+                          onClick={() => void handleReset(role)}
+                        >
+                          {resettingId === role.id ? <Loader2 className="animate-spin" /> : null}
+                          确认恢复
+                        </Button>
+                      </div>
+                    </div>
                   ) : (
                     <div className="flex flex-wrap items-center gap-1.5">
                       {onUseRole ? (
@@ -244,15 +299,38 @@ export function SquadRoleLibraryPanel({
                         </Button>
                       ) : null}
                       {isBuiltin ? (
-                        <Button
-                          type="button"
-                          size="xs"
-                          variant="outline"
-                          onClick={() => openEditor('copy', role)}
-                        >
-                          <Copy />
-                          复制为自定义
-                        </Button>
+                        <>
+                          <Button
+                            type="button"
+                            size="xs"
+                            variant="outline"
+                            onClick={() => openEditor('edit', role)}
+                          >
+                            <Pencil />
+                            编辑
+                          </Button>
+                          {modified ? (
+                            <Button
+                              type="button"
+                              size="xs"
+                              variant="outline"
+                              disabled={resettingId !== null}
+                              onClick={() => setConfirmResetId(role.id)}
+                            >
+                              <RefreshCw />
+                              恢复默认
+                            </Button>
+                          ) : null}
+                          <Button
+                            type="button"
+                            size="xs"
+                            variant="outline"
+                            onClick={() => openEditor('copy', role)}
+                          >
+                            <Copy />
+                            复制为自定义
+                          </Button>
+                        </>
                       ) : (
                         <>
                           <Button

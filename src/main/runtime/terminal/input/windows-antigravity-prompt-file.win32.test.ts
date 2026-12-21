@@ -11,7 +11,8 @@ import {
 } from '../../../../shared/secure-storage/windows-security-addon'
 import { prepareWindowsAntigravityPromptWrite } from './windows-antigravity-prompt-file'
 
-const describeOnWindows = process.platform === 'win32' ? describe : describe.skip
+const describeOnWindows =
+  process.platform === 'win32' && !('error' in loadWindowsSecurity()) ? describe : describe.skip
 
 describeOnWindows('Windows Antigravity prompt file real NTFS ACL boundary', () => {
   let addon: WindowsSecurity['addon']

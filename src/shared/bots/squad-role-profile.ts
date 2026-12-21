@@ -29,6 +29,7 @@ export const SQUAD_ROLE_LIMITS = {
   reports: 200,
   summary: 300,
   body: 4000,
+  defaultModel: 256,
   skills: 16
 } as const
 
@@ -93,6 +94,8 @@ export const SquadRoleProfileSchema = z
     reports: optionalLine(SQUAD_ROLE_LIMITS.reports),
     skills: SquadRoleSkillsSchema,
     defaultAgent: z.enum(BOT_AGENTS),
+    /** Preferred model only when creating or starting chats; the owner may override it manually. */
+    defaultModel: optionalLine(SQUAD_ROLE_LIMITS.defaultModel),
     mascot: SquadRoleMascotSchema.optional(),
     summary: optionalLine(SQUAD_ROLE_LIMITS.summary),
     /** Markdown 职责补充，写入角色 Markdown 的正文。 */
@@ -102,14 +105,14 @@ export const SquadRoleProfileSchema = z
 
 export type SquadRoleProfile = z.infer<typeof SquadRoleProfileSchema>
 
-/** A role as clients may submit it to `squad.roles.save`; the host always stores it as custom. */
+/** A role as clients may submit to `squad.roles.save`; the host stores builtins as user overrides. */
 export const SquadRoleProfileInputSchema = SquadRoleProfileSchema.extend({
   source: z.enum(['builtin', 'custom']).optional()
 }).strict()
 
 export type SquadRoleProfileInput = z.infer<typeof SquadRoleProfileInputSchema>
 
-/** Pure conversion from the built-in 5 presets + template catalog into role profiles. */
+/** Pure conversion from the built-in preset catalog + template catalog into role profiles. */
 export function squadRoleProfilesFromBuiltins(
   presets: readonly SquadRolePreset[] = SQUAD_ROLE_PRESETS,
   templates: readonly BotTemplate[] = BOT_TEMPLATES_SQUAD
@@ -152,6 +155,34 @@ export function isBuiltinSquadRoleId(id: string): boolean {
 
 export function builtinSquadRoleProfile(id: string): SquadRoleProfile | null {
   return SQUAD_BUILTIN_ROLE_PROFILES.find((profile) => profile.id === id) ?? null
+}
+
+/** Fields that define what a role does; source and internal ordering are not differences. */
+export function sameSquadRoleDefinition(left: SquadRoleProfile, right: SquadRoleProfile): boolean {
+  return (
+    left.id === right.id &&
+    left.name === right.name &&
+    left.handle === right.handle &&
+    left.purpose === right.purpose &&
+    (left.watches ?? '') === (right.watches ?? '') &&
+    (left.does ?? '') === (right.does ?? '') &&
+    (left.reports ?? '') === (right.reports ?? '') &&
+    left.skills.length === right.skills.length &&
+    left.skills.every((skill, index) => skill === right.skills[index]) &&
+    left.defaultAgent === right.defaultAgent &&
+    (left.defaultModel ?? '') === (right.defaultModel ?? '') &&
+    (left.mascot ?? '') === (right.mascot ?? '') &&
+    (left.summary ?? '') === (right.summary ?? '') &&
+    (left.body ?? '') === (right.body ?? '')
+  )
+}
+
+export function isBuiltinSquadRoleModified(role: SquadRoleProfile): boolean {
+  if (role.source !== 'builtin') {
+    return false
+  }
+  const base = builtinSquadRoleProfile(role.id)
+  return base ? !sameSquadRoleDefinition(role, base) : false
 }
 
 /** The display engine name a member gets when a role does not pick one. */

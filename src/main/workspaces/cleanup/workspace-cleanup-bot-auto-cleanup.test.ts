@@ -114,7 +114,8 @@ function createRealGitRepoAndWorktree(options?: {
     badgeColor: '#000',
     addedAt: 0
   }
-  return { repo, worktreePath, worktreeId: `${repo.id}::${worktreePath}` }
+  const listedPath = git(worktreePath, ['rev-parse', '--show-toplevel'])
+  return { repo, worktreePath: listedPath, worktreeId: `${repo.id}::${listedPath}` }
 }
 
 function makeSummary(args: {
@@ -424,6 +425,7 @@ describe('dedicated bot worktree qualification and human-only fast path', () => 
     ).toEqual({ action: 'keep', cause: 'no-rule-matched' })
   })
 
+  // Creates several real Git repos and worktrees, which is slower on Windows runners.
   it('removes 8-day settled unmerged and ignored-only bot worktrees while keeping branches, detached commits, edits, and late recheck mutations', async () => {
     const settled = createRealGitRepoAndWorktree({ branch: 'bot/settled', commitFeature: true })
     const settledHead = git(settled.worktreePath, ['rev-parse', 'HEAD'])
@@ -561,7 +563,7 @@ describe('dedicated bot worktree qualification and human-only fast path', () => 
       })
       expect(existsSync(wt.worktreePath)).toBe(true)
     }
-  })
+  }, 120_000)
 
   it.each([
     { change: 'active dispatch', outcome: 'kept' },

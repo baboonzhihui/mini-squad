@@ -52,6 +52,7 @@ describe('OpenCode reactive wakeups', () => {
         : null
     })
     const adapter = new AcpStructuredSessionAdapter({
+      isWindowsProcessStartTimeAvailable: () => true,
       spec,
       resolveLaunch: ({ identity }) => launch(identity.providerHandle),
       readLaunch: (identity) => launch(identity.providerHandle),

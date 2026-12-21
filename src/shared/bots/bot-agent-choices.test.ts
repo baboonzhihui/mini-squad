@@ -124,8 +124,8 @@ describe('readyBotDefaultAgent', () => {
       { kind: 'cli', agent: 'codex', chat: true }
     ])
     expect(newBotAgent(botAgentChoices(ready), readyBotDefaultAgent(ready, 'codex'))).toBe('codex')
-    // Antigravity is listed before Cursor, but a new bot without a ready default still gets Cursor.
-    expect(newBotAgent(['antigravity', 'cursor'], undefined)).toBe('cursor')
+    // Squad prioritizes Antigravity over Cursor when a new bot has no ready default.
+    expect(newBotAgent(['antigravity', 'cursor'], undefined)).toBe('antigravity')
   })
 
   it('picks an installed agent over higher-priority ones New bot only offers to install', () => {

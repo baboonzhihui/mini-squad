@@ -1,7 +1,7 @@
 // Real Git: a checkout swapped in at the path must survive both Git's delete and recovery.
 import { execFile } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { mkdir, mkdtemp, realpath, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, realpath, unlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
@@ -61,6 +61,10 @@ vi.mock('../../../git/worktrees/removal/worktree-removal', async (importOriginal
       removeWorktreeFailure ? Promise.reject(removeWorktreeFailure) : actual.removeWorktree(...args)
   }
 })
+// Exercise the shared trash-recovery path on every host, including Windows' native-removal hosts.
+vi.mock('../../../git/worktrees/removal/windows-worktree-removal', () => ({
+  usesNativeWindowsRemoval: () => false
+}))
 vi.mock('../../../workspaces/removal/worktree-removal-table', async (importOriginal) => {
   const actual = await importOriginal<typeof WorktreeRemovalTable>()
   return {
@@ -546,6 +550,7 @@ it('keeps a failed rollback and rescue .orca-trash-* folder intact across restar
       await realRename(from, to)
       trappedTrashPath = to
       // Simulate a replacement checkout whose .git marker does not match expectedMarker.
+      await unlink(join(to, '.git')).catch(() => {})
       await writeFile(join(to, '.git'), 'gitdir: /unrelated/other-worktree\n')
       return
     }

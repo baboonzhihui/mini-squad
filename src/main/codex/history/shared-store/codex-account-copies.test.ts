@@ -531,7 +531,8 @@ describe('cleanUpCodexAccountCopies', () => {
     const elsewhere = join(root, 'elsewhere')
     put(join(elsewhere, basename(REL)), LINE_1)
     mkdirSync(dirname(dirname(storeFile())), { recursive: true })
-    symlinkSync(elsewhere, dirname(storeFile()))
+    const linkType = process.platform === 'win32' ? 'junction' : 'dir'
+    symlinkSync(elsewhere, dirname(storeFile()), linkType)
     put(conflictCopy(), LINE_1)
 
     const { candidates, tally } = listCodexAccountCopies({

@@ -14,7 +14,8 @@ export async function createSkillLink(
   entry: string,
   platform: NodeJS.Platform
 ): Promise<boolean> {
-  return symlink(source, target, platform === 'win32' ? 'junction' : 'dir').then(
+  const junction = process.platform === 'win32' || platform === 'win32'
+  return symlink(source, target, junction ? 'junction' : 'dir').then(
     () => true,
     (error: NodeJS.ErrnoException) => {
       if (error.code !== 'EEXIST') {

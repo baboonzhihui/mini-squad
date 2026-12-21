@@ -9,6 +9,7 @@ import type { DaemonClient } from '../../daemon/transport/client/daemon-client'
 import type { ProviderRelayInfo } from '../../daemon/protocol/daemon-provider-relay-protocol'
 import { ProviderRelayHost } from '../../daemon/provider-relay/provider-relay-host'
 import type { ManagedProviderProcess } from '../../provider-process/managed-provider-process'
+import type * as DurableFileWrite from '../../filesystem/durable-file-write'
 import type {
   ProviderProcessCloseResult,
   ProviderProcessTree
@@ -25,6 +26,20 @@ import {
   type AcpKeptTempOwner
 } from './acp-kept-temp-folders'
 import { sweepAcpKeptTempRoot as sweepBatches } from './acp-kept-temp-sweep'
+
+const ownerWriteFailure = vi.hoisted(() => ({ fail: false }))
+vi.mock('../../filesystem/durable-file-write', async (importOriginal) => {
+  const actual = await importOriginal<typeof DurableFileWrite>()
+  return {
+    ...actual,
+    writeFileDurable: vi.fn((...args: Parameters<typeof actual.writeFileDurable>) => {
+      if (ownerWriteFailure.fail && String(args[1]).endsWith('.orca-owner.json')) {
+        throw new Error('owner metadata directory is read-only')
+      }
+      return actual.writeFileDurable(...args)
+    })
+  }
+})
 
 const tempDirs: string[] = []
 
@@ -149,6 +164,9 @@ describe('acp-kept-temp-folders', () => {
     const keptRoot = await acpKeptTempRoot(dataDir, 'antigravity')
     await mkdir(keptRoot, { recursive: true, mode: 0o700 })
     await chmod(keptRoot, 0o500)
+    if (process.platform === 'win32') {
+      ownerWriteFailure.fail = true
+    }
     tempDirs.push(keptRoot)
 
     let caught: unknown
@@ -162,11 +180,19 @@ describe('acp-kept-temp-folders', () => {
     } catch (error) {
       caught = error
     } finally {
+      ownerWriteFailure.fail = false
       await chmod(keptRoot, 0o700).catch(() => undefined)
     }
 
     expect(isAgentSessionPreSpawnError(caught)).toBe(true)
-    expect(await readdir(keptRoot)).toEqual([])
+    expect(
+      await readdir(keptRoot).catch((error: NodeJS.ErrnoException) => {
+        if (error.code === 'ENOENT') {
+          return []
+        }
+        throw error
+      })
+    ).toEqual([])
   })
 
   it('preserves unowned, corrupt, and unknown-owner folders while reclaiming only positively proven dead folders', async () => {
@@ -580,6 +606,7 @@ describe('acp-kept-temp-folders', () => {
         ...host.list(relayIds, undefined, spawnFenceProof)
       }
     })
+    // ast-grep-ignore: test-no-wall-clock -- Freeze the real clock this case spies on.
     const now = Date.now()
     const clock = vi.spyOn(Date, 'now').mockReturnValue(now)
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })

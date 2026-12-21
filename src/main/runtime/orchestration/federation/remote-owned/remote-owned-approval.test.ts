@@ -272,6 +272,7 @@ async function createPairedApprovalRig() {
   ): Promise<{ approvalId: string; answered: Promise<PromptDecision> }> => {
     currentScreen = DIALOG_SCREEN
     const decided = Promise.withResolvers<PromptDecision>()
+    const platformSpy = vi.spyOn(process, 'platform', 'get').mockReturnValue('linux')
     const admitted = remoteRuntime.terminalWorkerApprovals.admit({
       event: {
         paneKey: WORKER_PANE,
@@ -326,6 +327,7 @@ async function createPairedApprovalRig() {
         onEnd: () => {}
       })
     })
+    platformSpy.mockRestore()
     expect(admitted).toBe(true)
     const approval = await remoteRuntime.terminalWorkerApprovals.takeOpenApproval(
       WORKER_PANE,

@@ -80,6 +80,7 @@ describe('a host frame of a pane whose agent ended', () => {
     userDataPath = mkdtempSync(join(tmpdir(), 'orca-user-quit-frame-'))
     server = new AgentHookServer()
     await server.start({ env: 'production', userDataPath })
+    server.setHookRootEvidenceReader(async () => ({ verdict: 'root', binding: 'test-pty' }))
     probe.mockResolvedValue('live')
     server.setTerminalPaneLifecycle({
       retireSavedRecord: () => undefined,

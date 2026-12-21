@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   existsSync,
@@ -23,6 +24,16 @@ import { wrapRuntimeHomeHookCommand } from '../commands/runtime-home-hook-comman
 
 // Windows file symlinks need elevation, and a junction can only link a directory.
 const itFileLinks = it.skipIf(process.platform === 'win32')
+
+function windowsGitBashPath(): string {
+  try {
+    const execPath = execFileSync('git', ['--exec-path'], { encoding: 'utf8' }).trim()
+    if (execPath) {
+      return join(execPath, '..', '..', '..', 'bin', 'bash.exe')
+    }
+  } catch {}
+  return join(process.env.ProgramFiles ?? 'C:\\Program Files', 'Git', 'bin', 'bash.exe')
+}
 
 let tmpDir: string
 let configPath: string
@@ -184,10 +195,7 @@ describe('wrapWindowsHookCommand', () => {
 })
 
 describe('wrapRuntimeHomeHookCommand', () => {
-  const shell =
-    process.platform === 'win32'
-      ? join(process.env.ProgramFiles ?? 'C:\\Program Files', 'Git', 'bin', 'bash.exe')
-      : '/bin/sh'
+  const shell = process.platform === 'win32' ? windowsGitBashPath() : '/bin/sh'
 
   // Grok rejects unresolved bare variables even in untaken branches.
 
@@ -236,7 +244,13 @@ describe('wrapRuntimeHomeHookCommand', () => {
         '-c',
         wrapRuntimeHomeHookCommand('missing-orca-hook', { neutralJsonWhenMissing: true })
       ],
-      env: { ...process.env, HOME: tmpDir.replaceAll('\\', '/') },
+      env: {
+        ...paneEnv,
+        ...(process.platform === 'win32'
+          ? { ORCA_AGENT_HOOK_PORT: '1', ORCA_AGENT_HOOK_TOKEN: 'test' }
+          : {}),
+        HOME: tmpDir.replaceAll('\\', '/')
+      },
       input: 'x'.repeat(1_000_000),
       timeoutMs: 5000
     })

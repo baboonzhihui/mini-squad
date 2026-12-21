@@ -22,7 +22,7 @@ function readDenied(filePath: string): boolean {
 
 /** Built-in Administrator can bypass denial; probe and skip rather than claim vacuous preservation. Unit tests cover unreadable classification on every platform. */
 function canDenyReads(): boolean {
-  if (process.platform !== 'win32') {
+  if (process.platform !== 'win32' || 'error' in loadWindowsSecurity()) {
     return false
   }
   const probeRoot = mkdtempSync(join(tmpdir(), 'orca-deny-probe-'))

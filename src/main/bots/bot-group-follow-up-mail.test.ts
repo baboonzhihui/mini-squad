@@ -21,6 +21,7 @@ import { narrowGroupMailBatch, reserveGroupMailTurn } from './bot-group-peer-req
 import { startsBotGroupRequest } from '../../shared/bots/bot-group-schema'
 import { runtimeBotGroups } from './bot-group-runtime'
 import { noteBotGroupMemberReply, resumeBotGroupReplies } from './bot-group-latest'
+import { resetGroupHandoffCircuitBreaker } from './bot-group-mention-handoffs'
 
 const { journal, retryDelay } = vi.hoisted(() => ({ journal: vi.fn(), retryDelay: vi.fn() }))
 vi.mock('node:timers/promises', async (load) => {
@@ -93,6 +94,7 @@ function start(followUpOf?: string): string {
 }
 
 beforeEach(() => {
+  resetGroupHandoffCircuitBreaker('room-1', 'post-1')
   directory = mkdtempSync(join(tmpdir(), 'orca-room-follow-up-'))
 })
 afterEach(() => {

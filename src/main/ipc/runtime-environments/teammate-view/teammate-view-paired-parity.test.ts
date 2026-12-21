@@ -28,6 +28,7 @@ import { STATUS_METHODS } from '../../../runtime/rpc/methods/host-management/sta
 import { PAIRING_METHODS } from '../../../runtime/rpc/methods/pairing/pairing'
 import { ticks } from '../../../runtime/rpc/testing/one-link-burst-streams.test-fixtures'
 import { RpcDispatcher } from '../../../runtime/rpc/dispatcher'
+import { readHostMachineWithin } from '../../../runtime/hosts/platform-probe/runtime-host-machine'
 import { ALL_RPC_METHODS } from '../../../runtime/rpc/methods/rpc-method-registry'
 import {
   rig,
@@ -185,6 +186,7 @@ it('leaves normal paired-server connect, getStatus, call and subscribe byte-iden
 
     // Baseline with no view host installed.
     setTeammateViewHost(null)
+    await readHostMachineWithin(20_000)
     const baseline = await exercisePaired()
     expect(baseline.connected).toMatchObject({
       ok: true,

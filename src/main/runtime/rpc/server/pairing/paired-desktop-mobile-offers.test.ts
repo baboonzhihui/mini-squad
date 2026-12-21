@@ -23,6 +23,21 @@ import type { RpcDispatchStreamingOptions } from '../../dispatch/dispatcher-stre
 import { OrcaRuntimeRpcServer } from '../runtime-rpc'
 import type { DeviceEntry } from './device-entry'
 
+class TestRuntime extends OrcaRuntimeService {
+  async closeForTest(): Promise<void> {
+    this.stopOrchestrationFederationRelay()
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Test cleanup reaches the runtime's own private subresources.
+    const internal = this as unknown as {
+      orchestrationDbMaintenance?: { stop(): Promise<void> }
+      orchestrationCheckpoints?: { stop(): Promise<void> }
+    }
+    await internal.orchestrationDbMaintenance?.stop()
+    await internal.orchestrationCheckpoints?.stop()
+    this._orchestrationDb?.close()
+    this._orchestrationDb = null
+  }
+}
+
 class TestRpcServer extends OrcaRuntimeRpcServer {
   inspectPairedDesktopGate(device: DeviceEntry) {
     return this.pairedDesktopMobileOffers(device, undefined)
@@ -83,8 +98,9 @@ describe('paired desktop mobile offers security boundary', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(NOW)
     const userDataPath = mkdtempSync(join(tmpdir(), 'orca-paired-desktop-mobile-offer-'))
+    const runtime = new TestRuntime()
     const server = new TestRpcServer({
-      runtime: new OrcaRuntimeService(),
+      runtime,
       userDataPath,
       enableWebSocket: true,
       wsPort: 0
@@ -293,6 +309,7 @@ describe('paired desktop mobile offers security boundary', () => {
         conn.close()
       }
       await server.stop()
+      await runtime.closeForTest()
       rmSync(userDataPath, { recursive: true, force: true })
     }
   })

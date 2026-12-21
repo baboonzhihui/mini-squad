@@ -72,9 +72,11 @@ export async function createSquadMemberBot(
 ): Promise<Bot> {
   const seed = memberSeed(member, role)
   const avatar = member.mascot ? mascotAvatar(member.mascot) : undefined
+  const defaultModel = member.defaultModel ?? role.defaultModel
   const base = {
     name: member.name,
     agent: member.agent,
+    ...(defaultModel ? { launch: { model: defaultModel } } : {}),
     ...(avatar ? { avatar } : {}),
     projectId: proposal.projectId,
     seed,

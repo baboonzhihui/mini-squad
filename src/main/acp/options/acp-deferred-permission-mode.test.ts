@@ -658,6 +658,7 @@ describe('Hermes mid-turn reopen end-to-end through AcpStructuredSessionAdapter'
     let host: StructuredAgentSessionHost | undefined
     let spawns = 0
     const adapter = new AcpStructuredSessionAdapter({
+      isWindowsProcessStartTimeAvailable: () => true,
       spec: HERMES_LAUNCH_SPEC,
       resolveLaunch: launch,
       readLaunch: () => launch({}),

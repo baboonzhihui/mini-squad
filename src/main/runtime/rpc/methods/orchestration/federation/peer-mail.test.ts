@@ -222,6 +222,7 @@ describe('agent mail between paired Orca servers', () => {
     )
     if (sending) {
       vi.spyOn(a.runtime.bots, 'list').mockReturnValue([sender.bot])
+      vi.spyOn(a.runtime.bots, 'listAll').mockReturnValue([sender.bot])
       vi.spyOn(a.runtime, 'ensureStructuredAgentSessionHost').mockResolvedValue(undefined)
     }
     return notes

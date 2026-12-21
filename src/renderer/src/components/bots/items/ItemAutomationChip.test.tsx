@@ -68,7 +68,7 @@ describe('ItemAutomationChip popover trigger and focus return', () => {
 
     await act(async () => {
       fireEvent.keyDown(cancel, { key: 'Escape', bubbles: true, cancelable: true })
-      await Promise.resolve()
+      await new Promise((resolve) => setTimeout(resolve, 0))
     })
 
     expect(chip.getAttribute('aria-expanded')).toBe('false')

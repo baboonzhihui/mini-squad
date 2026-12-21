@@ -109,6 +109,7 @@ describe('cross-machine peer replies for bot group members', () => {
       others: [sender.record]
     })
     vi.spyOn(a.runtime.bots, 'list').mockReturnValue([sender.bot])
+    vi.spyOn(a.runtime.bots, 'listAll').mockReturnValue([sender.bot])
     vi.spyOn(a.runtime, 'ensureStructuredAgentSessionHost').mockResolvedValue(undefined)
     vi.spyOn(a.runtime, 'notifyMessageArrived').mockImplementation(() => {})
     const groups = runtimeBotGroups(a.runtime)

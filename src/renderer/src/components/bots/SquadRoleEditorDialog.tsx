@@ -86,6 +86,7 @@ export function SquadRoleEditorDialog({
   const [defaultAgent, setDefaultAgent] = useState<BotAgent>(
     () => initialRole?.defaultAgent ?? 'claude'
   )
+  const [defaultModel, setDefaultModel] = useState(() => initialRole?.defaultModel ?? '')
   const [mascot, setMascot] = useState(() => initialRole?.mascot ?? '')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
@@ -94,16 +95,28 @@ export function SquadRoleEditorDialog({
       ? initialRole.id
       : makeCustomSquadRoleId(initialRole?.id ?? initialRole?.name ?? '', new Set(existingIds))
   )
+  const roleSource: SquadRoleProfile['source'] =
+    mode === 'edit' && initialRole?.source === 'builtin' ? 'builtin' : 'custom'
 
   const title =
     titleOverride ??
-    (mode === 'edit' ? '编辑自定义角色' : mode === 'copy' ? '复制内置角色模板' : '新建自定义角色')
+    (mode === 'edit'
+      ? roleSource === 'builtin'
+        ? '编辑内置角色'
+        : '编辑自定义角色'
+      : mode === 'copy'
+        ? initialRole?.source === 'builtin'
+          ? '复制内置角色模板'
+          : '复制自定义角色'
+        : '新建自定义角色')
   const description =
     descriptionOverride ??
     (mode === 'copy'
       ? '复制为自定义角色后可修改并保存到全局角色库，内置模板保持不变。'
       : mode === 'edit'
-        ? '修改会保存到全局角色库，重启后仍然保留。'
+        ? roleSource === 'builtin'
+          ? '修改会作为用户覆盖保存到全局角色库，可随时恢复默认模板。'
+          : '修改会保存到全局角色库，重启后仍然保留。'
         : '保存到全局角色库，之后可在建队方案与角色库中选用。')
 
   const handleSubmit = async (event: React.FormEvent): Promise<void> => {
@@ -160,6 +173,15 @@ export function SquadRoleEditorDialog({
         return
       }
     }
+    const trimmedDefaultModel = defaultModel.trim()
+    if (trimmedDefaultModel.length > SQUAD_ROLE_LIMITS.defaultModel) {
+      setError(`默认模型不能超过 ${SQUAD_ROLE_LIMITS.defaultModel} 个字符`)
+      return
+    }
+    if (/\p{Cc}/u.test(trimmedDefaultModel)) {
+      setError('默认模型不能包含控制字符或换行')
+      return
+    }
     const skillsError = squadSkillsError(skills)
     if (skillsError) {
       setError(skillsError)
@@ -167,7 +189,7 @@ export function SquadRoleEditorDialog({
     }
     const profile: SquadRoleProfile = {
       id: roleId,
-      source: 'custom',
+      source: roleSource,
       name: trimmedName,
       handle: trimmedHandle,
       purpose: trimmedPurpose,
@@ -176,9 +198,10 @@ export function SquadRoleEditorDialog({
       ...(reports.trim() ? { reports: reports.trim() } : {}),
       skills,
       defaultAgent,
+      ...(trimmedDefaultModel ? { defaultModel: trimmedDefaultModel } : {}),
       ...(isBotMascotId(mascot) ? { mascot } : {}),
-      ...(mode === 'edit' && initialRole?.summary ? { summary: initialRole.summary } : {}),
-      ...(mode === 'edit' && initialRole?.body ? { body: initialRole.body } : {})
+      ...(initialRole?.summary ? { summary: initialRole.summary } : {}),
+      ...(initialRole?.body ? { body: initialRole.body } : {})
     }
     setSubmitting(true)
     setError(null)
@@ -290,6 +313,21 @@ export function SquadRoleEditorDialog({
               disabled={submitting}
               onChange={(event) => setSkillsText(event.target.value)}
               placeholder="技能1, 技能2"
+            />
+          </RoleField>
+
+          <RoleField
+            label="默认模型（可选）"
+            htmlFor="squad-role-default-model"
+            hint="仅作为新建 Bot 的默认模型，用户仍可手动指定其他模型；系统不会自动切换模型"
+          >
+            <Input
+              id="squad-role-default-model"
+              value={defaultModel}
+              maxLength={SQUAD_ROLE_LIMITS.defaultModel}
+              disabled={submitting}
+              onChange={(event) => setDefaultModel(event.target.value)}
+              placeholder="例如：claude-sonnet-4-6，留空则使用引擎默认模型"
             />
           </RoleField>
 

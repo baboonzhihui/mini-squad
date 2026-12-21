@@ -19,7 +19,7 @@ it('changes only the requested launch choices and preserves them when an edit is
   const bot = {
     id: 'bot:fixture',
     name: 'Fixture bot',
-    agent: 'pi',
+    agent: 'codex',
     launch: { model: 'fixture/old-model', options: { effort: 'low' } }
   }
   let updateRefused = false
@@ -87,10 +87,8 @@ it('changes only the requested launch choices and preserves them when an edit is
     expect(bot.launch).toEqual({ model: 'fixture/new-model', options: { effort: 'high' } })
 
     expect(await set()).toMatchObject({ ok: false, error: { code: 'invalid_argument' } })
-    expect(await set('--model', 'bare-model')).toMatchObject({
-      ok: false,
-      error: { code: 'invalid_argument', message: expect.stringContaining('provider/id') }
-    })
+    expect(await set('--model', 'bare-model')).toMatchObject({ ok: true })
+    await set('--model', 'fixture/new-model')
     for (const blank of ['', ' ']) {
       const invalidChoice = { ok: false, error: { code: 'invalid_argument' } }
       expect(await set('--model', blank, '--effort', 'medium')).toMatchObject(invalidChoice)

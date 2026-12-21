@@ -490,6 +490,7 @@ describe('git-checkpoint uninstalled LFS filter guard (STA-23544)', () => {
     expect(await listTempRestoreFiles(path.join(repo, '.git'))).toEqual([])
   })
 
+  // Spawns Git and LFS runs in linked worktrees, which is slower on Windows runners.
   it('protects colliding dirs and untracked filter=lfs files after filter.lfs.* removal both via .git/lfs (including linked worktrees) and via pointer fallback', async () => {
     isolateProcessGitConfig()
     const modes = [
@@ -568,7 +569,7 @@ describe('git-checkpoint uninstalled LFS filter guard (STA-23544)', () => {
       }
       expect(await listTempRestoreFiles(path.join(repo, '.git'))).toEqual([])
     }
-  })
+  }, 120_000)
 
   it('restores absent sparse skip-worktree pointer entries only when no LFS filter is configured and restores non-LFS repos normally', async () => {
     isolateProcessGitConfig()

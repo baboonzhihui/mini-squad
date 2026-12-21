@@ -53,9 +53,9 @@ describe('SquadRoleLibraryPanel', () => {
   it('lists builtin and custom roles collapsed by default without a create button', () => {
     renderPanel()
     expect(screen.getByText('全局角色模板库')).toBeTruthy()
-    expect(screen.getByText(/由 AI 维护，全局保存/)).toBeTruthy()
+    expect(screen.getByText(/内置与自定义角色均可编辑/)).toBeTruthy()
     expect(screen.queryByRole('button', { name: /新建/ })).toBeNull()
-    expect(screen.getByText(/产品经理/)).toBeTruthy()
+    expect(screen.getAllByText(/产品经理/).length).toBeGreaterThan(0)
     const pmToggle = screen.getByRole('button', { name: /产品经理/ })
     const customToggle = screen.getByRole('button', { name: /数据分析师/ })
     expect(pmToggle.getAttribute('aria-expanded')).toBe('false')
@@ -130,6 +130,53 @@ describe('SquadRoleLibraryPanel', () => {
       fireEvent.click(screen.getByRole('button', { name: '删除' }))
     })
     await waitFor(() => expect(onDeleteRole).toHaveBeenCalledWith(customRole.id))
+  })
+
+  it('edits a built-in role as builtin and restores its default through the panel', async () => {
+    const { onSaveRole } = renderPanel()
+    fireEvent.click(screen.getByRole('button', { name: /产品经理/ }))
+    fireEvent.click(screen.getByRole('button', { name: '编辑' }))
+    expect(screen.getByText('编辑内置角色')).toBeTruthy()
+    const nameInput = screen.getByLabelText('角色名称') as HTMLInputElement
+    fireEvent.change(nameInput, { target: { value: '高级产品经理' } })
+    fireEvent.change(screen.getByLabelText(/默认模型/), {
+      target: { value: 'claude-sonnet-4-6' }
+    })
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: '保存修改' }))
+    })
+    await waitFor(() => expect(onSaveRole).toHaveBeenCalledTimes(1))
+    const saved = (onSaveRole as ReturnType<typeof vi.fn>).mock.calls[0]![0] as SquadRoleProfile
+    expect(saved).toMatchObject({
+      id: 'squad-pm',
+      source: 'builtin',
+      name: '高级产品经理',
+      defaultModel: 'claude-sonnet-4-6'
+    })
+  })
+
+  it('shows a modified badge and resets a customized builtin role to default', async () => {
+    const onSaveRole = vi.fn(async (_role: SquadRoleProfile) => undefined)
+    const modified = { ...builtins[0]!, name: '高级产品经理' }
+    render(
+      <SquadRoleLibraryPanel
+        roles={[modified, ...builtins.slice(1)]}
+        loading={false}
+        error={null}
+        onRetry={vi.fn()}
+        onSaveRole={onSaveRole}
+        onDeleteRole={vi.fn(async () => undefined)}
+      />
+    )
+    expect(screen.getByText('已修改')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /高级产品经理/ }))
+    fireEvent.click(screen.getByRole('button', { name: '恢复默认' }))
+    expect(screen.getByText(/确认恢复内置角色/)).toBeTruthy()
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: '确认恢复' }))
+    })
+    await waitFor(() => expect(onSaveRole).toHaveBeenCalledTimes(1))
+    expect(onSaveRole.mock.calls[0]![0]).toEqual(builtins[0])
   })
 
   it('shows load errors with a retry action', () => {

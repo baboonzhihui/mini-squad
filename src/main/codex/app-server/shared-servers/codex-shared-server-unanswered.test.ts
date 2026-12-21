@@ -1,5 +1,5 @@
 // @orca-isolated-worker: the quit hand-off case begins process-wide quit, which never resets.
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import {
   beginProviderRelayQuit,
   detachProviderRelayForQuit,
@@ -25,10 +25,15 @@ vi.mock('../codex-app-server-relay', async (original) =>
   (await import('./codex-shared-server-relayed.test-fixture')).withScriptedRelay(await original())
 )
 
+beforeEach(() => {
+  vi.spyOn(process, 'platform', 'get').mockReturnValue('linux')
+})
+
 afterEach(() => {
   installProviderRelayRoute(null)
   resetScriptedRelays()
   vi.useRealTimers()
+  vi.restoreAllMocks()
 })
 
 async function openPair(pool: CodexSharedServerPool) {

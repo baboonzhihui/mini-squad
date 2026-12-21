@@ -354,6 +354,7 @@ describe('SquadManagerPage', () => {
       ]
     })
     render(<SquadManagerPage />)
+    await screen.findByText('已有角色')
     expect(await screen.findByText('方案如下：')).toBeTruthy()
     expect(screen.getByText('可编辑建队方案')).toBeTruthy()
     expect(screen.getByRole('button', { name: /另存为角色模板/ })).toBeTruthy()
@@ -562,7 +563,8 @@ describe('SquadManagerPage', () => {
     const addLabel = screen.getByText('从角色库 / 内置模板选择')
     const addSection = addLabel.parentElement?.parentElement as HTMLElement
     const pmRoleButton = Array.from(addSection.querySelectorAll('button')).find(
-      (button) => button.textContent?.includes('@PM') && button.textContent.includes('产品经理')
+      (button) =>
+        button.textContent?.includes('@产品经理') && button.textContent.includes('产品经理')
     )
     expect(pmRoleButton).toBeTruthy()
     fireEvent.click(pmRoleButton!)
@@ -579,11 +581,11 @@ describe('SquadManagerPage', () => {
     fireEvent.click(screen.getByRole('button', { name: '收起添加成员' }))
 
     // Unselecting down to one selected member blocks submit with a readable error.
-    fireEvent.click(screen.getByLabelText('选中成员 后端'))
+    fireEvent.click(screen.getByLabelText('选中成员 后端工程师'))
     fireEvent.click(screen.getByLabelText('选中成员 数据分析师'))
     expect(confirm().disabled).toBe(true)
     expect(screen.getByText(/至少需要 2 名选中成员才能提交/)).toBeTruthy()
-    fireEvent.click(screen.getByLabelText('选中成员 后端'))
+    fireEvent.click(screen.getByLabelText('选中成员 后端工程师'))
 
     // Control characters in a group name are rejected.
     const groupInput = screen.getByLabelText('群组名称')
@@ -594,17 +596,19 @@ describe('SquadManagerPage', () => {
     await waitFor(() => expect(confirm().disabled).toBe(false))
 
     // Delete an unselected member and add a role back from the library.
-    fireEvent.click(within(rowOf('测试')).getByRole('button', { name: '删除成员 测试' }))
-    expect(screen.queryByLabelText('选中成员 测试')).toBeNull()
+    fireEvent.click(
+      within(rowOf('测试工程师')).getByRole('button', { name: '删除成员 测试工程师' })
+    )
+    expect(screen.queryByLabelText('选中成员 测试工程师')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: /添加成员/ }))
     const qaLabel = screen.getByText('从角色库 / 内置模板选择')
     const qaSection = qaLabel.parentElement?.parentElement as HTMLElement
     const qaButton = Array.from(qaSection.querySelectorAll('button')).find(
-      (button) => button.textContent?.includes('@测试') && button.textContent.includes('测试')
+      (button) => button.textContent?.includes('@测试') && button.textContent.includes('测试工程师')
     )
     expect(qaButton).toBeTruthy()
     fireEvent.click(qaButton!)
-    expect(screen.getByLabelText('选中成员 测试')).toBeTruthy()
+    expect(screen.getByLabelText('选中成员 测试工程师')).toBeTruthy()
 
     await act(async () => {
       fireEvent.click(confirm())
@@ -623,12 +627,12 @@ describe('SquadManagerPage', () => {
       agent: 'codex',
       staffing: { mode: 'reuse', botId: 'bot-pm' }
     })
-    expect(applied.members.find((member) => member.name === '后端')?.staffing).toEqual({
+    expect(applied.members.find((member) => member.name === '后端工程师')?.staffing).toEqual({
       mode: 'new'
     })
-    expect(applied.members.some((member) => member.name === '前端')).toBe(true)
-    expect(applied.members.find((member) => member.name === '测试')?.selected).toBe(true)
-    expect(applied.members.filter((member) => member.name === '测试')).toHaveLength(1)
+    expect(applied.members.some((member) => member.name === '前端工程师')).toBe(true)
+    expect(applied.members.find((member) => member.name === '测试工程师')?.selected).toBe(true)
+    expect(applied.members.filter((member) => member.name === '测试工程师')).toHaveLength(1)
   })
 
   it('lists only available engines, sends with the chosen engine and renders hostile text without executing it', async () => {
@@ -763,5 +767,48 @@ describe('SquadManagerPage', () => {
     render(<SquadManagerPage />)
     expect(await screen.findByText(/该角色模板变更已应用/)).toBeTruthy()
     expect(screen.queryByText('可编辑角色模板变更')).toBeNull()
+  })
+
+  it('saves a built-in role template override from a standalone administrator action', async () => {
+    const roleAction: SquadRoleAction = {
+      version: 1,
+      actionId: 'role-builtin-pm-1',
+      summary: '调整产品经理职责',
+      operations: [
+        {
+          action: 'upsert',
+          role: {
+            ...builtins[0]!,
+            purpose: '负责需求分析与产品验收'
+          }
+        }
+      ]
+    }
+    mocks.fetchSquadManagerHistory.mockResolvedValue({
+      sessionId: 'session-1',
+      agent: 'claude',
+      messages: [
+        { id: 'u-builtin', role: 'user', text: '调整产品经理职责', createdAt: 1000 },
+        {
+          id: 'a-builtin',
+          role: 'assistant',
+          text: `已生成修改：\n\n${formatSquadRoleActionBlock(roleAction)}`,
+          createdAt: 1001
+        }
+      ]
+    })
+
+    render(<SquadManagerPage />)
+    expect(await screen.findByText('可编辑角色模板变更')).toBeTruthy()
+    expect(screen.getByText('更新内置角色')).toBeTruthy()
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: '确认保存到角色库' }))
+    })
+    await waitFor(() => expect(mocks.saveSquadRole).toHaveBeenCalledTimes(1))
+    expect(mocks.saveSquadRole.mock.calls[0]![0]).toMatchObject({
+      id: 'squad-pm',
+      source: 'builtin',
+      purpose: '负责需求分析与产品验收'
+    })
   })
 })

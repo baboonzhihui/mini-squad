@@ -111,42 +111,46 @@ const POWERSHELLS = [
 describe.each(POWERSHELLS)(
   '__OrcaEscapeNativeArgs under $name',
   ({ powershell, prelude, available }) => {
-    it.skipIf(!available)('delivers embedded quotes and backslashes exactly', async () => {
-      const root = await mkdtemp(join(tmpdir(), 'orca-ps-native-args-'))
-      try {
-        for (const value of [
-          'say "hi" to "bob"',
-          'line1 "a"\nline2 "b c"',
-          'path C:\\dir\\" end "q"',
-          'a "" b',
-          'a"b',
-          'a"b c"d',
-          '"fix the login bug"',
-          'look in C:\\dir\\',
-          'look in C:\\dir\\\n',
-          'C:\\no-space\\',
-          'C:\\no-space\\\n',
-          'model_reasoning_effort="high"',
-          'model="true"',
-          'model="42"',
-          'model="a\\"b"',
-          '{"fastMode":false,"theme":"light","env":{"KEEP":"yes"}}',
-          'Fix " --dangerously-bypass-approvals-and-sandbox " thanks'
-        ]) {
-          // Why assign then splat: the agent wrappers hand their $args to the program this way.
-          const argv = await captureNativeArgv(
-            root,
-            powershell,
-            (native) =>
-              `${prelude}\n${getPowerShellEscapeNativeArgsFunction()}\n` +
-              `function agent { $a = @(__OrcaEscapeNativeArgs 'node.exe' $args); ${native} @a }\n` +
-              `agent ${quotePowerShellLiteral(value)}`
-          )
-          expect(argv).toEqual([value])
+    it.skipIf(!available)(
+      'delivers embedded quotes and backslashes exactly',
+      async () => {
+        const root = await mkdtemp(join(tmpdir(), 'orca-ps-native-args-'))
+        try {
+          for (const value of [
+            'say "hi" to "bob"',
+            'line1 "a"\nline2 "b c"',
+            'path C:\\dir\\" end "q"',
+            'a "" b',
+            'a"b',
+            'a"b c"d',
+            '"fix the login bug"',
+            'look in C:\\dir\\',
+            'look in C:\\dir\\\n',
+            'C:\\no-space\\',
+            'C:\\no-space\\\n',
+            'model_reasoning_effort="high"',
+            'model="true"',
+            'model="42"',
+            'model="a\\"b"',
+            '{"fastMode":false,"theme":"light","env":{"KEEP":"yes"}}',
+            'Fix " --dangerously-bypass-approvals-and-sandbox " thanks'
+          ]) {
+            // Why assign then splat: the agent wrappers hand their $args to the program this way.
+            const argv = await captureNativeArgv(
+              root,
+              powershell,
+              (native) =>
+                `${prelude}\n${getPowerShellEscapeNativeArgsFunction()}\n` +
+                `function agent { $a = @(__OrcaEscapeNativeArgs 'node.exe' $args); ${native} @a }\n` +
+                `agent ${quotePowerShellLiteral(value)}`
+            )
+            expect(argv).toEqual([value])
+          }
+        } finally {
+          await rm(root, { recursive: true, force: true })
         }
-      } finally {
-        await rm(root, { recursive: true, force: true })
-      }
-    })
+      },
+      120_000
+    )
   }
 )

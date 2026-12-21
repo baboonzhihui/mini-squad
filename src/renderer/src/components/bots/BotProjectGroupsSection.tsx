@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react'
-import { ChevronDown, ChevronRight, ExternalLink } from 'lucide-react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { ChevronDown, ChevronRight, ExternalLink, Terminal } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
@@ -12,6 +12,7 @@ import type { BotGroup } from '../../../../shared/bots/bot-group'
 import { botGroupBoundProjectId } from '../../../../shared/bots/bot-group-project'
 import { BotGroupMemberExecutionTrace } from './BotGroupMemberExecutionTrace'
 import { useBotProjectGroupFocus } from './bot-project-group-focus'
+import { openBotChatTab } from './bot-session-open'
 
 function projectPathForGroup(
   projectId: string | undefined,
@@ -30,7 +31,7 @@ function projectPathForGroup(
   return repoId ? (repos.find((repo) => repo.id === repoId)?.path ?? null) : null
 }
 
-/** An employee's project groups, each row opening that group's real execution detail in place. */
+/** An employee's project groups; clicking a group opens its execution detail tab beside Main chat. */
 export function BotProjectGroupsSection({ bot }: { bot: Bot }): React.JSX.Element | null {
   const t = useTranslate()
   const groups = useBotGroups()
@@ -39,15 +40,23 @@ export function BotProjectGroupsSection({ bot }: { bot: Bot }): React.JSX.Elemen
   const repos = useAppStore((s) => s.repos)
   const focusedGroupId = useBotProjectGroupFocus(bot.hostId, bot.id)
   const [expandedId, setExpandedId] = useState<string | null>(null)
+  const openedFocusRef = useRef<string | null>(null)
   const memberGroups = useMemo(
     () => groups.filter((group) => group.members.some((member) => member.botId === bot.id)),
     [groups, bot.id]
   )
   useEffect(() => {
-    if (focusedGroupId && memberGroups.some((group) => group.id === focusedGroupId)) {
-      setExpandedId(focusedGroupId)
+    if (!focusedGroupId || openedFocusRef.current === focusedGroupId) {
+      return
     }
-  }, [focusedGroupId, memberGroups])
+    const targetGroup = memberGroups.find((group) => group.id === focusedGroupId)
+    const member = targetGroup?.members.find((candidate) => candidate.botId === bot.id)
+    if (!targetGroup || !member) {
+      return
+    }
+    openedFocusRef.current = focusedGroupId
+    void openBotChatTab(bot, member.sessionId)
+  }, [focusedGroupId, memberGroups, bot])
   if (memberGroups.length === 0) {
     return null
   }
@@ -58,14 +67,20 @@ export function BotProjectGroupsSection({ bot }: { bot: Bot }): React.JSX.Elemen
       t('bots.projectGroups.standalone', 'Standalone group')
     )
   }
+  const openExecutionTab = (group: BotGroup): void => {
+    const member = group.members.find((candidate) => candidate.botId === bot.id)
+    if (member) {
+      void openBotChatTab(bot, member.sessionId)
+    }
+  }
   return (
     <section
-      className="px-0.5 pt-2"
+      className="px-0.5 pt-1"
       data-bot-project-groups={bot.id}
       aria-label={t('bots.projectGroups.title', 'Project groups')}
     >
       <div className="px-2 pb-1 text-xs font-medium text-muted-foreground">
-        {t('bots.projectGroups.title', 'Project groups')}
+        {t('bots.projectGroups.title', '所属群组')}
       </div>
       <div className="flex flex-col gap-1">
         {memberGroups.map((group) => {
@@ -80,15 +95,11 @@ export function BotProjectGroupsSection({ bot }: { bot: Bot }): React.JSX.Elemen
               <div className="flex items-center gap-1 px-1.5 py-1">
                 <button
                   type="button"
-                  className="flex min-w-0 flex-1 items-center gap-1.5 rounded-sm p-1 text-left text-xs outline-none hover:bg-sidebar-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                  aria-expanded={expanded}
-                  onClick={() => setExpandedId(expanded ? null : group.id)}
+                  title="在主聊天旁打开该群组的运行细节"
+                  className="flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded-sm p-1 text-left text-xs outline-none hover:bg-sidebar-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  onClick={() => openExecutionTab(group)}
                 >
-                  {expanded ? (
-                    <ChevronDown className="size-3 shrink-0 text-muted-foreground" />
-                  ) : (
-                    <ChevronRight className="size-3 shrink-0 text-muted-foreground" />
-                  )}
+                  <Terminal className="size-3.5 shrink-0 text-primary" />
                   <span className="min-w-0 flex-1 truncate">
                     <span className="font-medium text-foreground">{group.name}</span>
                     <span className="ml-1.5 text-2xs text-muted-foreground">
@@ -97,6 +108,20 @@ export function BotProjectGroupsSection({ bot }: { bot: Bot }): React.JSX.Elemen
                     </span>
                   </span>
                 </button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-xs"
+                  aria-label="展开内联执行摘要"
+                  aria-expanded={expanded}
+                  onClick={() => setExpandedId(expanded ? null : group.id)}
+                >
+                  {expanded ? (
+                    <ChevronDown className="size-3 text-muted-foreground" />
+                  ) : (
+                    <ChevronRight className="size-3 text-muted-foreground" />
+                  )}
+                </Button>
                 <Button
                   type="button"
                   variant="ghost"

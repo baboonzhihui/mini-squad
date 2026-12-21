@@ -12,6 +12,7 @@ import { keptCheckoutCertainty } from '../../../../shared/worktree/create-types'
 import type { GitWorktreeInfo } from '../../../../shared/worktree/types'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import type * as GitExecFile from '../../../git/command-runner/git-exec-file'
+import type * as WindowsWorktreeRemoval from '../../../git/worktrees/removal/windows-worktree-removal'
 import { readCheckoutMarkerIdentity } from '../../../workspaces/removal/worktree-removal-gitdir-identity'
 import { assertCheckoutNotReplaced } from '../../../workspaces/removal/worktree-removal-leftover'
 import {
@@ -47,6 +48,11 @@ vi.mock('../../../git/command-runner/git-exec-file', async (importOriginal) => {
         ? certifiedListing()
         : actual.gitExecFileAsyncBuffer(...args)
   }
+})
+// The trash-recovery registration evidence applies to the shared non-native path on every host.
+vi.mock('../../../git/worktrees/removal/windows-worktree-removal', async (importOriginal) => {
+  const actual = await importOriginal<typeof WindowsWorktreeRemoval>()
+  return { ...actual, usesNativeWindowsRemoval: () => false }
 })
 
 type InterruptedWorktreeRemovalHost = Parameters<typeof interruptedLocalWorktreeRemovalJob>[1]

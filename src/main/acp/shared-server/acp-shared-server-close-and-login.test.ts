@@ -205,6 +205,7 @@ function createTestAdapter(input: {
     }
   }
   const adapter = new AcpStructuredSessionAdapter({
+    isWindowsProcessStartTimeAvailable: () => true,
     spec,
     dataDirectory: input.home,
     resolveLaunch: async (req) => buildLaunch(req.identity.sessionId),

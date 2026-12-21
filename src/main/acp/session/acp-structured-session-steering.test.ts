@@ -102,13 +102,12 @@ async function openChat(
         connectOptions,
         connectCount++ === 0 ? agent : makeAgent()
       )
-      if (options.onClose) {
-        child.proveClose = () => options.onClose!(child)
-      }
+      child.proveClose = options.onClose ? () => options.onClose!(child) : child.proveClose
       return child
     },
     onDispatchSettledLate: (settlement) => host?.settleLateDispatch(settlement),
-    onEvent: (event) => host?.handleAdapterEvent(event)
+    onEvent: (event) => host?.handleAdapterEvent(event),
+    isWindowsProcessStartTimeAvailable: () => true
   })
   const agents = new StructuredAgentRegistry([
     { definition: acpStructuredAgentDefinition(spec), adapter }

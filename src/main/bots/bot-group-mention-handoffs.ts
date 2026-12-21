@@ -166,7 +166,15 @@ export async function handOffGroupMentions(
       }
       return []
     }
-    const { turns, contexts } = await reserveGroupTurns(groups, room, threadId, bots, targets)
+    const { turns, contexts } = await reserveGroupTurns(
+      groups,
+      room,
+      threadId,
+      bots,
+      targets,
+      undefined,
+      rootRequestId
+    )
     // Each woken member sees the part of the reply that named it, however long the reply or late
     // its history was taken.
     for (const woken of turns) {

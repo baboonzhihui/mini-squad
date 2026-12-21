@@ -1,7 +1,7 @@
 import { mkdtemp, realpath } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { expect, it, onTestFinished } from 'vitest'
+import { expect, it, onTestFinished, vi } from 'vitest'
 import { removeTempDirs } from '../../../../shared/testing/remove-temp-dirs.test-support'
 import type { WorktreeMeta } from '../../../../shared/worktree/meta-types'
 import { gitExecFileAsync } from '../../../git/command-runner/git-exec-file'
@@ -57,9 +57,10 @@ it('reports the real branch and workspace name from a cold worktree cache', asyn
     kind: 'git' as const
   }
   const url = 'https://github.com/acme/web/pull/44'
+  const listedPath = (path: string) => path.replaceAll('\\', '/')
   const rows: Record<string, WorktreeMeta> = {
-    [`repo::${main}`]: meta('root'),
-    [`repo::${linked}`]: {
+    [`repo::${listedPath(main)}`]: meta('root'),
+    [`repo::${listedPath(linked)}`]: {
       ...meta('b2'),
       displayName: '',
       linkedItems: [{ provider: 'github', type: 'pr', number: 44, url }]
@@ -74,9 +75,17 @@ it('reports the real branch and workspace name from a cold worktree cache', asyn
         getWorktreeMeta: (id) => rows[id]
       })
     )
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: The fixture supplies only the empty record-store reads used by reference search.
+  const emptyRecordStore = {
+    getConversation: () => null,
+    listConversations: () => [],
+    getVisibleSessionTabIndex: () => ({ present: false, sessionIds: [] })
+  } as unknown as Awaited<ReturnType<OrcaRuntimeService['openAgentSessionRecordStore']>>
 
   const { worktree } = await coldRuntime().listWorkspaceReferences(`path:${linked}`)
-  const found = await coldRuntime().findWorkspaceReferences({ query: url })
+  const searching = coldRuntime()
+  vi.spyOn(searching, 'openAgentSessionRecordStore').mockResolvedValue(emptyRecordStore)
+  const found = await searching.findWorkspaceReferences({ query: url })
 
   expect(worktree).toMatchObject({ branch: 'refs/heads/topic-two', displayName: 'topic-two' })
   expect(found.matches.map((match) => match.workspace.name)).toEqual(['topic-two'])

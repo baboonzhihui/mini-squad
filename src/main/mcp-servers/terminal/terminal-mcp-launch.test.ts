@@ -125,6 +125,14 @@ const launch = (agent: TuiAgent, command: string): TerminalMcpLaunchInput => ({
   codexHome: null
 })
 
+function mcpConfigPath(command: string | undefined): string {
+  const parsed = tokenizeStartupCommand(command ?? '', 'posix')
+  expect(parsed.ok).toBe(true)
+  const token = parsed.ok ? parsed.tokens.find((t) => t.startsWith('--mcp-config=')) : undefined
+  expect(token).toBeDefined()
+  return token!.slice('--mcp-config='.length)
+}
+
 describe('the host list in an agent terminal', () => {
   it('gives an Agent Teams lead the config after its claude-teams subcommand, which forwards it to claude', async () => {
     const hostFolder = await hostList()
@@ -184,8 +192,7 @@ describe('the host list in an agent terminal', () => {
     const input = launch('claude', 'claude --foo')
     const { command } = await withTerminalMcpServers(input, { relay, hostFolder })
 
-    const file = /--mcp-config=([^' ]+)/.exec(command ?? '')?.[1]
-    expect(file).toBeDefined()
+    const file = mcpConfigPath(command)
     expect(command).not.toContain(TOKEN)
     expect(command).not.toContain('hunter2')
     if (process.platform !== 'win32') {
@@ -243,8 +250,8 @@ describe('the host list in an agent terminal', () => {
     ])
     const input = launch('claude', 'claude')
     const { command } = await withTerminalMcpServers(input, { relay, hostFolder: folder })
-    const file = /--mcp-config=([^' ]+)/.exec(command ?? '')?.[1]
-    const config = readFileSync(file!, 'utf8')
+    const file = mcpConfigPath(command)
+    const config = readFileSync(file, 'utf8')
     expect(JSON.parse(config).mcpServers).toEqual({
       pg: {
         type: 'http',
@@ -365,7 +372,12 @@ describe('the host list in an agent terminal', () => {
     const hostFolder = await hostList()
     const input = launch('claude', "cd '/work/sub dir' && claude --resume sess-1")
     const { command, pane } = await withTerminalMcpServers(input, { relay, hostFolder })
-    expect(command).toMatch(/^cd '\/work\/sub dir' && claude '--mcp-config=[^']+' --resume sess-1$/)
+    const parsed = tokenizeStartupCommand(command ?? '', 'posix')
+    expect(parsed.ok).toBe(true)
+    const tokens = parsed.ok ? parsed.tokens : []
+    expect(tokens.slice(0, 4)).toEqual(['cd', '/work/sub dir', '&&', 'claude'])
+    expect(tokens[4]).toMatch(/^--mcp-config=/)
+    expect(tokens.slice(5)).toEqual(['--resume', 'sess-1'])
     expect(pane?.fingerprint).toEqual(expect.any(String))
     expect(pane?.launchFile).toMatch(/^claude-[0-9a-f]+\.json$/)
   })
@@ -390,7 +402,12 @@ describe('the host list in an agent terminal', () => {
     input.env = { PATH: '/usr/bin:/bin', CLAUDE_CONFIG_DIR: claudeDir }
 
     const { command } = await withTerminalMcpServers(input, { relay, hostFolder })
-    expect(command).toMatch(/^claude '--mcp-config=[^']+'$/)
+    const parsed = tokenizeStartupCommand(command ?? '', 'posix')
+    expect(parsed.ok).toBe(true)
+    const tokens = parsed.ok ? parsed.tokens : []
+    expect(tokens).toHaveLength(2)
+    expect(tokens[0]).toBe('claude')
+    expect(tokens[1]).toMatch(/^--mcp-config=/)
     await vi.waitFor(() => {
       expect(JSON.parse(readFileSync(cacheFile, 'utf8'))).toEqual({
         plain: { timestamp: 2 },
@@ -429,9 +446,15 @@ describe('the host list in an agent terminal', () => {
 
     // The owning folder's own `plain` wins, so only `keyed` is delivered and forgotten there.
     const owner = cachedFolder('plain')
-    expect(await resume(`CLAUDE_CONFIG_DIR='${owner.dir}'`)).toMatch(
-      /^cd '\/work' && CLAUDE_CONFIG_DIR='[^']+' claude '--mcp-config=[^']+' '--resume' 's-1'$/
-    )
+    const ownerCommand = await resume(`CLAUDE_CONFIG_DIR='${owner.dir}'`)
+    const ownerParsed = tokenizeStartupCommand(ownerCommand ?? '', 'posix')
+    expect(ownerParsed.ok).toBe(true)
+    const ownerTokens = ownerParsed.ok ? ownerParsed.tokens : []
+    expect(ownerTokens.slice(0, 3)).toEqual(['cd', '/work', '&&'])
+    expect(ownerTokens[3]).toMatch(/^CLAUDE_CONFIG_DIR=.+/)
+    expect(ownerTokens[4]).toBe('claude')
+    expect(ownerTokens[5]).toMatch(/^--mcp-config=/)
+    expect(ownerTokens.slice(6)).toEqual(['--resume', 's-1'])
     await vi.waitFor(() => {
       expect(JSON.parse(readFileSync(owner.cache, 'utf8'))).toEqual({ plain: { timestamp: 2 } })
     })

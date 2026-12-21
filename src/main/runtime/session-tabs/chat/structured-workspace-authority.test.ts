@@ -167,7 +167,7 @@ describe('prepareStructuredWorkspaceAuthority', () => {
     const gitRoot = join(root, 'real-repo')
     const linkPath = join(root, 'folder-link')
     mkdirSync(gitRoot)
-    symlinkSync(gitRoot, linkPath)
+    symlinkSync(gitRoot, linkPath, process.platform === 'win32' ? 'junction' : 'dir')
     const repo: Repo = {
       id: 'repo-1',
       kind: 'git',

@@ -225,12 +225,23 @@ it('a switch lists again a catalog under a launch HOME sharing the login, not on
     throw new Error('select streams')
   }
   saveCatalog(shellHome)
-  login.shared = false
-  await select.handler({ target: { runtime: 'host' }, accountId: host.b }, { ...context, runtime })
-  expect(store.shouldRefresh(shellHome)).toBe(false)
-  login.shared = true
-  await select.handler({ target: { runtime: 'host' }, accountId: host.a }, { ...context, runtime })
-  expect(store.shouldRefresh(shellHome)).toBe(true)
+  const platformSpy = vi.spyOn(process, 'platform', 'get').mockReturnValue('linux')
+  try {
+    login.shared = false
+    await select.handler(
+      { target: { runtime: 'host' }, accountId: host.b },
+      { ...context, runtime }
+    )
+    expect(store.shouldRefresh(shellHome)).toBe(false)
+    login.shared = true
+    await select.handler(
+      { target: { runtime: 'host' }, accountId: host.a },
+      { ...context, runtime }
+    )
+    expect(store.shouldRefresh(shellHome)).toBe(true)
+  } finally {
+    platformSpy.mockRestore()
+  }
 })
 
 it('a switch never waits for the launch environment, and still lists its HOME again once known', async () => {
@@ -250,20 +261,25 @@ it('a switch never waits for the launch environment, and still lists its HOME ag
     throw new Error('select streams')
   }
   saveCatalog(shellHome)
-  vi.mocked(host.backend.read).mockClear()
-  const held = Promise.withResolvers<NodeJS.ProcessEnv>()
-  login.env = held.promise
-  const selecting = select.handler(
-    { target: { runtime: 'host' }, accountId: host.b },
-    { ...context, runtime }
-  )
-  // Switched, reading agy's login only as the switch itself does.
-  await vi.waitFor(() => expect(host.getNative()).toBe(credential('b')))
-  expect(vi.mocked(host.backend.read).mock.calls.length).toBe(2)
-  expect(store.shouldRefresh(shellHome)).toBe(false)
-  held.resolve({ HOME: '/Users/shell-home' })
-  await selecting
-  expect(store.shouldRefresh(shellHome)).toBe(true)
+  const platformSpy = vi.spyOn(process, 'platform', 'get').mockReturnValue('linux')
+  try {
+    vi.mocked(host.backend.read).mockClear()
+    const held = Promise.withResolvers<NodeJS.ProcessEnv>()
+    login.env = held.promise
+    const selecting = select.handler(
+      { target: { runtime: 'host' }, accountId: host.b },
+      { ...context, runtime }
+    )
+    // Switched, reading agy's login only as the switch itself does.
+    await vi.waitFor(() => expect(host.getNative()).toBe(credential('b')))
+    expect(vi.mocked(host.backend.read).mock.calls.length).toBe(2)
+    expect(store.shouldRefresh(shellHome)).toBe(false)
+    held.resolve({ HOME: '/Users/shell-home' })
+    await selecting
+    expect(store.shouldRefresh(shellHome)).toBe(true)
+  } finally {
+    platformSpy.mockRestore()
+  }
 })
 
 it('a switch leaves a launch HOME with its own credential file alone, its listing still running', async () => {
@@ -309,25 +325,33 @@ it("a Refresh started after a switch lists the new account, even as the launch H
     throw new Error('select streams')
   }
   saveCatalog(shellHome)
-  login.env = Promise.resolve({ HOME: '/Users/shell-home' })
-  const check = Promise.withResolvers<boolean>()
-  login.launchStore = check.promise
-  await select.handler({ target: { runtime: 'host' }, accountId: host.b }, { ...context, runtime })
-  const b = parseAgyModelListing('gemini-5-b-high\tGemini 5 B (high)')
-  const listed = Promise.withResolvers<{ models: typeof b; origin: 'probe' }>()
-  let probes = 0
-  store.relistScope(shellHome)
-  const refresh = store.refresh(shellHome, 'antigravity', () => {
-    probes += 1
-    return listed.promise
-  })
-  check.resolve(false)
-  await vi.waitFor(() => expect(store.get(shellHome)?.seen).toBeUndefined())
-  listed.resolve({ models: b, origin: 'probe' })
-  await refresh
-  login.launchStore = undefined
-  expect(store.get(shellHome)?.models.map((model) => model.id)).toEqual(['gemini-5-b-high'])
-  expect(probes).toBe(1)
+  const platformSpy = vi.spyOn(process, 'platform', 'get').mockReturnValue('linux')
+  try {
+    login.env = Promise.resolve({ HOME: '/Users/shell-home' })
+    const check = Promise.withResolvers<boolean>()
+    login.launchStore = check.promise
+    await select.handler(
+      { target: { runtime: 'host' }, accountId: host.b },
+      { ...context, runtime }
+    )
+    const b = parseAgyModelListing('gemini-5-b-high\tGemini 5 B (high)')
+    const listed = Promise.withResolvers<{ models: typeof b; origin: 'probe' }>()
+    let probes = 0
+    store.relistScope(shellHome)
+    const refresh = store.refresh(shellHome, 'antigravity', () => {
+      probes += 1
+      return listed.promise
+    })
+    check.resolve(false)
+    await vi.waitFor(() => expect(store.get(shellHome)?.seen).toBeUndefined())
+    listed.resolve({ models: b, origin: 'probe' })
+    await refresh
+    login.launchStore = undefined
+    expect(store.get(shellHome)?.models.map((model) => model.id)).toEqual(['gemini-5-b-high'])
+    expect(probes).toBe(1)
+  } finally {
+    platformSpy.mockRestore()
+  }
 })
 
 it('selecting another host account clears stale notSignedIn catalog failures and bumps sign-in revision', async () => {

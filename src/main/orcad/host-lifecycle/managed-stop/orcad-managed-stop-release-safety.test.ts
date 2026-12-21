@@ -1,7 +1,12 @@
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createFakeWindowsSecurity } from '../../../../shared/secure-storage/windows-security-addon.test-fixture'
+import {
+  resetWindowsSecurityLoadForTests,
+  setWindowsSecurityForTests
+} from '../../../../shared/secure-storage/windows-security-addon'
 import {
   persistOrcadCompletedStopReceipt,
   readOrcadDaemonRetirementRecord
@@ -76,9 +81,16 @@ function writeInstanceLock(request: OrcadManagedStopRequest): void {
   )
 }
 
+beforeEach(() => {
+  if (process.platform === 'win32') {
+    setWindowsSecurityForTests(createFakeWindowsSecurity())
+  }
+})
+
 afterEach(() => {
   installProviderRelayRoute(null)
   vi.useRealTimers()
+  resetWindowsSecurityLoadForTests()
   while (tempDirs.length > 0) {
     const dir = tempDirs.pop()
     if (dir) {
@@ -94,6 +106,14 @@ describe('managed stop admission', () => {
       admissionDeadline: 100
     })
     vi.resetModules()
+    if (process.platform === 'win32') {
+      const [{ setWindowsSecurityForTests: setFake }, { createFakeWindowsSecurity: createFake }] =
+        await Promise.all([
+          import('../../../../shared/secure-storage/windows-security-addon'),
+          import('../../../../shared/secure-storage/windows-security-addon.test-fixture')
+        ])
+      setFake(createFake())
+    }
     let failStagedCleanup = true
     vi.doMock('node:fs', async (importOriginal) => {
       const fs = await importOriginal<{ rmSync: typeof rmSync }>()
@@ -116,12 +136,28 @@ describe('managed stop admission', () => {
       warning.mockRestore()
       vi.doUnmock('node:fs')
       vi.resetModules()
+      if (process.platform === 'win32') {
+        const [{ setWindowsSecurityForTests: setFake }, { createFakeWindowsSecurity: createFake }] =
+          await Promise.all([
+            import('../../../../shared/secure-storage/windows-security-addon'),
+            import('../../../../shared/secure-storage/windows-security-addon.test-fixture')
+          ])
+        setFake(createFake())
+      }
     }
   })
 
   it('cancels late requests after admission has reopened and claims a fresh fence', async () => {
     // Other shutdown tests exercise process-wide exit admission. Use a fresh host instance here.
     vi.resetModules()
+    if (process.platform === 'win32') {
+      const [{ setWindowsSecurityForTests: setFake }, { createFakeWindowsSecurity: createFake }] =
+        await Promise.all([
+          import('../../../../shared/secure-storage/windows-security-addon'),
+          import('../../../../shared/secure-storage/windows-security-addon.test-fixture')
+        ])
+      setFake(createFake())
+    }
     const { bindOrcadStopTerminalAdmission } = await import('./orcad-stop-terminal-admission')
     const { installOrcadStopRequestListeners: listen } =
       await import('./orcad-stop-request-listener')

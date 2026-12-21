@@ -56,6 +56,43 @@ export function runtimePackageSpecifiers(source) {
   return new Set([...specifiers].filter(isPackage))
 }
 
+/** Git C-quotes paths with spaces, backslashes or control bytes; decode the common escapes. */
+function unquoteGitPath(raw) {
+  if (!raw.startsWith('"') || !raw.endsWith('"')) {
+    return raw
+  }
+  const bytes = []
+  const simple = { n: 10, t: 9, r: 13, b: 8, f: 12, v: 11, a: 7, '"': 34, '\\': 92 }
+  for (let index = 1; index < raw.length - 1; index += 1) {
+    const char = raw[index]
+    if (char !== '\\') {
+      bytes.push(...Buffer.from(char, 'utf8'))
+      continue
+    }
+    const next = raw[++index]
+    if (next in simple) {
+      bytes.push(simple[next])
+    } else if (/[0-7]/.test(next)) {
+      let octal = next
+      while (octal.length < 3 && /[0-7]/.test(raw[index + 1] ?? '')) {
+        octal += raw[++index]
+      }
+      bytes.push(Number.parseInt(octal, 8))
+    } else {
+      bytes.push(...Buffer.from(next, 'utf8'))
+    }
+  }
+  return Buffer.from(bytes).toString('utf8')
+}
+
+function diffNewPath(line) {
+  if (line === '+++ /dev/null') {
+    return null
+  }
+  const raw = unquoteGitPath(line.slice('+++ '.length))
+  return raw.startsWith('b/') || raw.startsWith('a/') ? raw.slice(2) : raw
+}
+
 /**
  * Whether a full-context diff gives any non-test file a runtime package specifier its old text
  * didn't have. Each file's old and new text come from the diff itself (context lines are both).
@@ -63,13 +100,13 @@ export function runtimePackageSpecifiers(source) {
 export function addsPackageImport(diff, isTestFile) {
   const files = []
   let inHeader = false
-  for (const line of diff.split('\n')) {
+  for (const line of diff.split(/\r?\n/)) {
     if (line.startsWith('diff --git ')) {
       files.push({ path: null, before: [], after: [] })
       inHeader = true
     } else if (inHeader) {
       if (line.startsWith('+++ ')) {
-        files.at(-1).path = line === '+++ /dev/null' ? null : line.slice('+++ b/'.length)
+        files.at(-1).path = diffNewPath(line)
       }
       inHeader = !line.startsWith('@@')
     } else if (files.length > 0 && !line.startsWith('@@')) {

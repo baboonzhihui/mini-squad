@@ -61,7 +61,7 @@ const emptyParams = () => z.object({}).optional()
 
 export const SquadRolesListParams = lazyZodSchema(emptyParams)
 
-/** Accepts `{ role }` (recommended) or a bare custom role profile; the host stores it as custom. */
+/** Accepts `{ role }` (recommended) or a bare role profile; built-in ids store a user override. */
 export const SquadRolesSaveParams = lazyZodSchema(() =>
   z.union([
     z.object({ role: SquadRoleProfileInputSchema }).strict(),

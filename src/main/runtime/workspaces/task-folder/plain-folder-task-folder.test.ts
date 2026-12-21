@@ -10,6 +10,23 @@ import {
 import { materializePlainFolderTaskFolder } from './plain-folder-task-folder'
 
 const tempDirs: string[] = []
+const supportsFileSymlinks = (() => {
+  if (process.platform !== 'win32') {
+    return true
+  }
+  return fs.mkdtemp(path.join(os.tmpdir(), 'orca-file-link-probe-')).then(async (dir) => {
+    try {
+      const target = path.join(dir, 'target')
+      await fs.writeFile(target, '')
+      await fs.symlink(target, path.join(dir, 'link'), 'file')
+      return true
+    } catch {
+      return false
+    } finally {
+      await fs.rm(dir, { recursive: true, force: true })
+    }
+  })
+})()
 
 async function createTempDir(prefix: string): Promise<string> {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), prefix))
@@ -81,7 +98,8 @@ describe('plain-folder multi-repo TaskFolder lifecycle', () => {
     })
 
     expect(materialized.members).toHaveLength(2)
-    expect(materialized.linkedRootEntries).toEqual(['docker-compose.yml'])
+    const fileLinks = await supportsFileSymlinks
+    expect(materialized.linkedRootEntries).toEqual(fileLinks ? ['docker-compose.yml'] : [])
 
     const apiCheckout = path.join(taskRoot, 'api')
     const webCheckout = path.join(taskRoot, 'web')
@@ -96,8 +114,10 @@ describe('plain-folder multi-repo TaskFolder lifecycle', () => {
     expect(apiBranch).toBe('feat/billing')
     expect(webBranch).toBe('feat/billing')
 
-    const linkedComposeStat = await fs.lstat(path.join(taskRoot, 'docker-compose.yml'))
-    expect(linkedComposeStat.isSymbolicLink()).toBe(true)
+    if (fileLinks) {
+      const linkedComposeStat = await fs.lstat(path.join(taskRoot, 'docker-compose.yml'))
+      expect(linkedComposeStat.isSymbolicLink()).toBe(true)
+    }
 
     // Dirty check blocks removal when a Git member has uncommitted changes.
     await fs.writeFile(path.join(apiCheckout, 'dirty.txt'), 'uncommitted\n', 'utf8')

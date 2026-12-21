@@ -73,6 +73,8 @@ export type BotItemsListProps = {
   scroller?: React.RefObject<HTMLDivElement | null>
   /** Each row's person before its age (`botItemPersonMark`): the list shows everyone's. */
   personMark?: ((item: BotItem) => string | null) | null
+  /** Render each row as a group task card with explicit status and assignee badge. */
+  cardLayout?: boolean
 }
 
 const NO_ASKS: BotNeedsYouAsks = { needs: [], stoppedForSignIn: [], itemOf: () => null }
@@ -224,7 +226,8 @@ function BotItemGroup({
   asks = NO_ASKS,
   offline = false,
   focusFallback,
-  viewport
+  viewport,
+  cardLayout = false
 }: BotItemsListProps & {
   id: BotItemGroupId
   viewport: BotItemsViewport
@@ -297,6 +300,7 @@ function BotItemGroup({
       face={owner.faces ? owner.botOf(item) : null}
       place={owner.placeOf(item)}
       person={owner.personOf(item)}
+      cardLayout={cardLayout}
       // In a window, the window's slot is the list item and the Tab stop is chosen there.
       tabbable={tabbable}
       listItem={tabbable === undefined}

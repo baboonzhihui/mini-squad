@@ -2,9 +2,9 @@
 // Windows made has `//wsl.localhost/…` links the host's Git can't follow. The move must refuse it
 // until Repair, and must not read the share while the distro is stopped.
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, realpathSync, rmSync, unlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, posix } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { toWindowsWslUncPath, wslUncPathToLinux } from '../../../../shared/file-access/wsl-paths'
 import type { Repo } from '../../../../shared/repository/repo-types'
@@ -21,10 +21,47 @@ const git = (cwd: string, ...args: string[]): string =>
 describe('a share-path repo with Git-for-Windows worktrees', () => {
   let root: string
   let repo: Repo
+  let windowsHost = false
+  let linuxRoot = ''
+  const fixtureReadable = (linuxPath: string): string => {
+    if (!windowsHost) {
+      return linuxPath
+    }
+    if (linuxPath === linuxRoot) {
+      return root
+    }
+    if (linuxPath.startsWith(`${linuxRoot}/`)) {
+      return join(root, ...linuxPath.slice(linuxRoot.length + 1).split('/'))
+    }
+    return linuxPath
+  }
+  const fixtureLinux = (...parts: string[]): string => posix.join(linuxRoot, ...parts)
+  const writeMarkerFile = (file: string, text: string): void => {
+    if (process.platform === 'win32') {
+      unlinkSync(file)
+    }
+    writeFileSync(file, text)
+  }
+  const rewriteRepairLinks = (cwd: string, args: readonly string[]): void => {
+    if (!windowsHost || args[0] !== 'worktree' || args[1] !== 'repair') {
+      return
+    }
+    for (const linuxWorktree of args.slice(args.indexOf('--') + 1)) {
+      const id = posix.basename(linuxWorktree)
+      writeMarkerFile(
+        join(fixtureReadable(linuxWorktree), '.git'),
+        `gitdir: ${posix.join(cwd, '.git', 'worktrees', id)}\n`
+      )
+      writeMarkerFile(
+        join(fixtureReadable(cwd), '.git', 'worktrees', id, 'gitdir'),
+        `${posix.join(linuxWorktree, '.git')}\n`
+      )
+    }
+  }
   const unc = (linuxPath: string): string => `//wsl.localhost/${DISTRO}${linuxPath}`
   // This process reads the fixture's "distro" directly; the verdict gets the share path.
   const verdict = vi.fn((share: string, distro: string) =>
-    windowsGitWorktreeVerdict(wslUncPathToLinux(share, distro) ?? share, distro)
+    windowsGitWorktreeVerdict(fixtureReadable(wslUncPathToLinux(share, distro) ?? share), distro)
   )
 
   const scopeWith = async (running: boolean) => {
@@ -40,6 +77,8 @@ describe('a share-path repo with Git-for-Windows worktrees', () => {
   beforeEach(() => {
     verdict.mockClear()
     root = realpathSync(mkdtempSync(join(tmpdir(), 'wsl-unc-worktrees-')))
+    windowsHost = process.platform === 'win32'
+    linuxRoot = windowsHost ? '/wsl-fixture' : root
     const main = join(root, 'main')
     execFileSync('git', ['init', '-q', '-b', 'main', main])
     git(
@@ -56,11 +95,14 @@ describe('a share-path repo with Git-for-Windows worktrees', () => {
     )
     git(main, 'worktree', 'add', '-q', join(root, 'wt'))
     // What Git for Windows writes for a repo opened at `\\wsl.localhost\Ubuntu\…`.
-    writeFileSync(join(root, 'wt/.git'), `gitdir: ${unc(join(main, '.git/worktrees/wt'))}\n`)
-    writeFileSync(join(main, '.git/worktrees/wt/gitdir'), `${unc(join(root, 'wt/.git'))}\n`)
+    writeMarkerFile(
+      join(root, 'wt/.git'),
+      `gitdir: ${unc(fixtureLinux('main/.git/worktrees/wt'))}\n`
+    )
+    writeMarkerFile(join(main, '.git/worktrees/wt/gitdir'), `${unc(fixtureLinux('wt/.git'))}\n`)
     repo = {
       id: 'app',
-      path: toWindowsWslUncPath(main, DISTRO),
+      path: toWindowsWslUncPath(fixtureLinux('main'), DISTRO),
       displayName: 'app',
       badgeColor: '#000',
       addedAt: 0
@@ -76,14 +118,21 @@ describe('a share-path repo with Git-for-Windows worktrees', () => {
     const result = await repairWslMoveWindowsGitWorktrees(
       {
         isDistroRunning: async () => true,
-        readablePath: (linuxPath) => linuxPath,
-        runHostGit: async (_distro, cwd, args) => ({ ok: true, stdout: git(cwd, ...args) })
+        readablePath: (linuxPath) => fixtureReadable(linuxPath),
+        runHostGit: async (_distro, cwd, args) => {
+          const actualArgs = args.map((arg) =>
+            arg === linuxRoot || arg.startsWith(`${linuxRoot}/`) ? fixtureReadable(arg) : arg
+          )
+          const stdout = git(fixtureReadable(cwd), ...actualArgs)
+          rewriteRepairLinks(cwd, args)
+          return { ok: true, stdout }
+        }
       },
       { repoPath: repo.path, distro: DISTRO, mappedDrives: [] }
     )
     expect(result).toEqual({ outcome: 'repaired', repaired: 1 })
     expect(readFileSync(join(root, 'wt/.git'), 'utf8').trim()).toBe(
-      `gitdir: ${join(root, 'main/.git/worktrees/wt')}`
+      `gitdir: ${fixtureLinux('main/.git/worktrees/wt')}`
     )
     expect(await scopeWith(true)).toEqual({ repoIds: ['app'], folderWorkspaceIds: [], refused: [] })
   })

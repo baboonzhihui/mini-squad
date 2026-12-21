@@ -12,7 +12,8 @@ import { unprotectWindowsDpapiCurrentUser } from './current-user-unprotect'
  * A fake addon cannot prove the native CryptProtectData/CryptUnprotectData contract or the base64
  * plumbing the key read depends on. Windows only.
  */
-const describeOnWindows = process.platform === 'win32' ? describe : describe.skip
+const describeOnWindows =
+  process.platform === 'win32' && !('error' in loadWindowsSecurity()) ? describe : describe.skip
 
 describeOnWindows('Windows DPAPI current-user unprotect against the real addon', () => {
   let addon: WindowsSecurity['addon']

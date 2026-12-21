@@ -15,11 +15,11 @@ export const PROPOSAL_BLOCK_GUIDE = `\`\`\`${SQUAD_PROPOSAL_FENCE}
       "key": "pm",
       "roleId": "squad-pm",
       "name": "产品经理",
-      "handle": "PM",
-      "purpose": "负责需求拆解、验收标准与里程碑推进",
+      "handle": "产品经理",
+      "purpose": "负责需求分析、PRD、验收标准与产品验收",
       "watches": "项目群内与需求、验收相关的消息",
-      "does": "拆解任务并按 6 字段协议点对点交接",
-      "reports": "向用户汇总进展与阻塞项",
+      "does": "编写 PRD、明确业务规则与验收标准并完成产品验收",
+      "reports": "向用户汇报需求范围、变更与产品验收结论",
       "skills": ["spec-format", "status-brief"],
       "agent": "claude",
       "mascot": "B1",
@@ -52,24 +52,25 @@ export const PROPOSAL_BLOCK_GUIDE = `\`\`\`${SQUAD_PROPOSAL_FENCE}
 }
 \`\`\``
 
-export const ROLE_ACTION_BLOCK_GUIDE = `\`\`\`${SQUAD_ROLE_ACTION_FENCE}
+export const ROLE_ACTION_BLOCK_GUIDE = `修改内置角色示例（保留固定 id，source 必须为 builtin）：
+\`\`\`${SQUAD_ROLE_ACTION_FENCE}
 {
   "version": 1,
   "actionId": "role-2026-001",
-  "summary": "新建自定义角色「项目经理」，负责排期统筹、跨角色同步与风险跟踪",
+  "summary": "调整产品经理职责：聚焦需求定义与产品验收",
   "operations": [
     {
       "action": "upsert",
       "role": {
-        "id": "project-manager",
-        "source": "custom",
-        "name": "项目经理",
-        "handle": "项目经理",
-        "purpose": "负责项目排期、里程碑统筹、跨角色进度同步与风险跟踪",
-        "watches": "项目群内与排期、依赖、阻塞和交付节点相关的消息",
-        "does": "拆解阶段里程碑、协调前后端与测试排期、跟踪阻塞并推进闭环",
-        "reports": "向 owner 汇总项目进度、关键风险与待决策事项",
-        "skills": ["status-brief"],
+        "id": "squad-pm",
+        "source": "builtin",
+        "name": "产品经理",
+        "handle": "产品经理",
+        "purpose": "负责需求分析、产品规划、PRD、优先级与产品验收",
+        "watches": "项目群内与需求、产品决策和验收相关的消息",
+        "does": "编写 PRD、明确业务规则与验收标准并组织产品验收",
+        "reports": "向 owner 汇报需求范围、变更与产品验收结论",
+        "skills": ["spec-format", "status-brief"],
         "defaultAgent": "claude"
       }
     }
@@ -77,16 +78,43 @@ export const ROLE_ACTION_BLOCK_GUIDE = `\`\`\`${SQUAD_ROLE_ACTION_FENCE}
 }
 \`\`\`
 
-删除自定义角色示例：
+新建自定义角色示例：
+\`\`\`${SQUAD_ROLE_ACTION_FENCE}
+{
+  "version": 1,
+  "actionId": "role-2026-002",
+  "summary": "新建自定义角色「数据分析师」",
+  "operations": [
+    {
+      "action": "upsert",
+      "role": {
+        "id": "data-analyst",
+        "source": "custom",
+        "name": "数据分析师",
+        "handle": "数据分析",
+        "purpose": "负责业务指标分析、数据口径核对与洞察输出",
+        "watches": "项目群内与指标异动、数据口径和分析请求相关的消息",
+        "does": "分析业务指标、核对数据口径并输出可执行洞察",
+        "reports": "向 owner 汇报分析结论、风险与待验证假设",
+        "skills": ["status-brief"],
+        "defaultAgent": "claude",
+        "defaultModel": "可选：仅作为新建 Bot 的默认模型"
+      }
+    }
+  ]
+}
+\`\`\`
+
+删除自定义角色示例（内置角色不能删除，只能恢复默认）：
 \`\`\`${SQUAD_ROLE_ACTION_FENCE}
 {
   "version": 1,
   "actionId": "role-del-001",
-  "summary": "删除自定义角色「项目经理」",
+  "summary": "删除自定义角色「数据分析师」",
   "operations": [
     {
       "action": "delete",
-      "roleId": "project-manager"
+      "roleId": "data-analyst"
     }
   ]
 }

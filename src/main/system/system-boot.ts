@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { runProcess } from '@orca/process-host'
 import { loadWindowsNativeRegistry } from '../windows/windows-native-registry'
 
@@ -31,6 +32,7 @@ async function readBootId(): Promise<string | null> {
   if (process.platform === 'win32') {
     return windowsBootCount()
   }
+
   if (process.platform !== 'darwin') {
     return null
   }
@@ -43,12 +45,36 @@ async function readBootId(): Promise<string | null> {
   return (result?.code === 0 && result.stdout.trim()) || null
 }
 
-function windowsBootCount(): string | null {
+async function windowsBootCount(): Promise<string | null> {
   try {
     const registry = loadWindowsNativeRegistry()
     const key = registry.getRegistryKey(registry.HK.LM, WINDOWS_BOOT_COUNT_KEY)
     const count = key?.BootId?.value
-    return typeof count === 'number' && Number.isSafeInteger(count) ? `boot-count:${count}` : null
+    if (typeof count === 'number' && Number.isSafeInteger(count)) {
+      return `boot-count:${count}`
+    }
+  } catch {
+    // Fall back to reg.exe when the optional native registry package is unavailable.
+  }
+  try {
+    const result = await runProcess({
+      program: join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'reg.exe'),
+      args: ['query', `HKLM\\${WINDOWS_BOOT_COUNT_KEY}`, '/v', 'BootId'],
+      timeoutMs: 5_000,
+      maxOutputBytes: 4096
+    })
+    if (result.code !== 0) {
+      return null
+    }
+    const match = /^\s*BootId\s+REG_DWORD\s+(0x[0-9a-f]+|\d+)\s*$/im.exec(result.stdout)
+    if (!match) {
+      return null
+    }
+    const raw = match[1].toLowerCase()
+    const count = raw.startsWith('0x')
+      ? Number.parseInt(raw.slice(2), 16)
+      : Number.parseInt(raw, 10)
+    return Number.isSafeInteger(count) ? `boot-count:${count}` : null
   } catch {
     return null
   }

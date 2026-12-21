@@ -135,7 +135,17 @@ const stoppedPartway = (destinationPath: string, reason: string): string =>
 async function anotherAppSaves(destinationPath: string): Promise<void> {
   const theirs = path.join(path.dirname(destinationPath), 'their-save')
   await fs.writeFile(theirs, 'theirs')
-  await fs.rename(theirs, destinationPath)
+  try {
+    await fs.rename(theirs, destinationPath)
+  } catch (error) {
+    // Windows cannot replace a file another handle has open; unlink first to mimic POSIX replacement.
+    const code = (error as NodeJS.ErrnoException).code
+    if (!['EPERM', 'EACCES', 'EBUSY'].includes(code ?? '')) {
+      throw error
+    }
+    await fs.rm(destinationPath, { force: true })
+    await fs.rename(theirs, destinationPath)
+  }
 }
 
 describe('moving a download into Downloads on a volume without hard links', () => {

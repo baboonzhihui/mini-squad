@@ -61,25 +61,36 @@ function validProposal(): SquadProposal {
 }
 
 describe('squad role profiles', () => {
-  it('converts the five built-in presets into read-only builtin profiles', () => {
+  it('converts the six built-in presets into builtin profiles without security audit', () => {
     const profiles = squadRoleProfilesFromBuiltins()
-    expect(profiles).toHaveLength(5)
+    expect(profiles).toHaveLength(6)
     expect(profiles.map((role) => role.id)).toEqual([
       'squad-pm',
+      'squad-project-manager',
+      'squad-tech-lead',
       'squad-frontend',
       'squad-backend',
-      'squad-qa',
-      'squad-security'
+      'squad-qa'
     ])
     expect(profiles.every((role) => role.source === 'builtin')).toBe(true)
     expect(profiles.every((role) => SquadRoleProfileSchema.safeParse(role).success)).toBe(true)
+    expect(profiles.some((role) => role.id === 'squad-security')).toBe(false)
     expect(builtinSquadRoleProfile('squad-backend')).toMatchObject({
-      name: '后端',
+      name: '后端工程师',
       handle: '后端',
       defaultAgent: 'codex',
       skills: ['pr-review-checklist']
     })
+    expect(builtinSquadRoleProfile('squad-project-manager')).toMatchObject({
+      name: '项目经理',
+      handle: '项目经理'
+    })
+    expect(builtinSquadRoleProfile('squad-tech-lead')).toMatchObject({
+      name: '技术经理',
+      handle: '技术经理'
+    })
     expect(isBuiltinSquadRoleId('squad-qa')).toBe(true)
+    expect(isBuiltinSquadRoleId('squad-security')).toBe(false)
     expect(isBuiltinSquadRoleId('custom-role')).toBe(false)
   })
 

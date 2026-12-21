@@ -19,7 +19,8 @@ import { CONTAINER_INHERIT_ACE, OBJECT_INHERIT_ACE } from './windows-secure-dacl
 import { removeTreeSync } from '../file-write/windows-transient-lock-removal'
 
 /** Real NTFS read-back covers what fake addons cannot: relocated C:\ roots inheriting broad Modify access. Windows only. */
-const describeOnWindows = process.platform === 'win32' ? describe : describe.skip
+const describeOnWindows =
+  process.platform === 'win32' && !('error' in loadWindowsSecurity()) ? describe : describe.skip
 
 describeOnWindows('Windows secure paths against a real filesystem', () => {
   let addon: WindowsSecurity['addon']

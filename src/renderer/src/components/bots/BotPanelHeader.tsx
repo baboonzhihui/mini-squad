@@ -17,9 +17,11 @@ import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
 import { updateBot } from '@/lib/bot-catalog'
+import { useBotGroups } from '@/lib/bot-group-list'
 import { useAppStore } from '@/store'
 import { selectFolderWorkspaceOnHost } from '@/store/folder-workspaces/folder-workspace-record-index'
 import type { Bot } from '../../../../shared/bot-types'
+import { openBotChatTab } from './bot-session-open'
 import type { BotNow } from '../../../../shared/bots/bot-now'
 import { lookedDay } from '../../../../shared/bots/bot-look-around'
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
@@ -100,17 +102,40 @@ function BotNowLine({
   needsYou: number
   offline: boolean
 }): React.JSX.Element {
+  const groups = useBotGroups()
+  const primaryGroupSession = useMemo(() => {
+    for (const group of groups) {
+      const member = group.members.find((candidate) => candidate.botId === bot.id)
+      if (member) {
+        return { groupName: group.name, sessionId: member.sessionId }
+      }
+    }
+    return null
+  }, [groups, bot.id])
   // Paused and an asking chat's words still come first; its count is the Items tab's.
   const rowLine = useBotRowLine(bot, home, needsYou)
   const { line, now } = rowLine
   // A running automation is live work: its line beats another session's stop, as its mark does.
   const limit = quiet.running === null ? rowLine.limit : null
   if (line || limit) {
-    return (
+    const content = (
       <BotPanelHostLine hostId={bot.hostId} offline={offline}>
         {() => <BotRowLineText line={line} limit={limit} now={now} />}
       </BotPanelHostLine>
     )
+    if (primaryGroupSession && !offline) {
+      return (
+        <button
+          type="button"
+          title={`在主聊天旁打开「${primaryGroupSession.groupName}」运行细节`}
+          className="block w-full cursor-pointer rounded-sm text-left transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          onClick={() => void openBotChatTab(bot, primaryGroupSession.sessionId)}
+        >
+          {content}
+        </button>
+      )
+    }
+    return content
   }
   const { text, short } = botQuietLine(quiet, now)
   // A server's name leaves room for only the short form; hovering shows the whole line.

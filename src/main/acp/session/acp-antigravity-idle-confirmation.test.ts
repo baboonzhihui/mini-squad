@@ -74,6 +74,7 @@ async function openAntigravityChat() {
 
   let host: StructuredAgentSessionHost | undefined
   const adapter = new AcpStructuredSessionAdapter({
+    isWindowsProcessStartTimeAvailable: () => true,
     spec,
     resolveLaunch: launch,
     readLaunch: () => launch(),

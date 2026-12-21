@@ -90,7 +90,8 @@ async function setupFixture() {
   const addWorktree = (name: string, parentDir = testState.dir) => {
     const path = join(parentDir, name)
     git('worktree', 'add', '-qb', name, path)
-    const id = composeWorktreeId(repo.id, path)
+    const idPath = process.platform === 'win32' ? path.replaceAll('\\', '/') : path
+    const id = composeWorktreeId(repo.id, idPath)
     store.setWorktreeMeta(hostWorktreeTarget({ id, hostId: 'local' }), { instanceId: name })
     const head = git('-C', path, 'rev-parse', 'HEAD')
     return { id, path, branch: `refs/heads/${name}`, head }

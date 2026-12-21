@@ -1,3 +1,7 @@
+vi.mock('../host-routing/wsl-drive-checkout-git-routing', async (original) => ({
+  ...(await original<object>()),
+  pendingWslDriveCheckoutGitRouting: () => null
+}))
 import { SHARE_ENV, Worker } from 'node:worker_threads'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import {

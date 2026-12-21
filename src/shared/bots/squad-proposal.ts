@@ -68,6 +68,8 @@ export const SquadProposalMemberSchema = z
     reports: OptionalLine(200),
     skills: SquadRoleSkillsSchema,
     agent: z.enum(BOT_AGENTS),
+    /** Default model for new member chats; the owner can still pick another model manually. */
+    defaultModel: OptionalLine(256),
     mascot: SquadRoleMascotSchema.optional(),
     selected: z.boolean(),
     staffing: SquadProposalStaffingSchema,

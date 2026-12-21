@@ -76,6 +76,7 @@ it('keeps slash commands in Antigravity catch-up history from running on the nex
     }
   }
   const adapter = new AcpStructuredSessionAdapter({
+    isWindowsProcessStartTimeAvailable: () => true,
     spec,
     resolveLaunch: launch,
     readLaunch: () => launch(),
