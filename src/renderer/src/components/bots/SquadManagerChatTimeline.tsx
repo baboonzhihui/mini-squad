@@ -1,8 +1,9 @@
 import React from 'react'
 import { Loader2, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { stripSquadProposalBlocks } from './squad-manager-contract'
+import { stripSquadManagerBlocks } from './squad-manager-contract'
 import { formatSquadManagerHm } from './squad-manager-model'
+import { SquadManagerMessageText } from './SquadManagerMessageText'
 import type { SquadUiMessage } from './squad-manager-messages'
 import type { SendErrorState } from './use-squad-manager-chat'
 
@@ -80,12 +81,14 @@ export function SquadManagerChatTimeline({
                   </span>
                 </div>
                 {message.displayText ? (
-                  <div className="pl-0.5 text-[13.5px] leading-relaxed break-words whitespace-pre-wrap text-foreground">
-                    {message.displayText}
-                  </div>
+                  <SquadManagerMessageText text={message.displayText} className="pl-0.5" />
                 ) : message.proposal ? (
                   <div className="pl-0.5 text-[12px] text-muted-foreground">
                     已生成建队方案，请检查并确认：
+                  </div>
+                ) : message.roleAction ? (
+                  <div className="pl-0.5 text-[12px] text-muted-foreground">
+                    已生成角色模板变更，请检查并确认：
                   </div>
                 ) : null}
                 {message.proposalApplied ? (
@@ -99,6 +102,20 @@ export function SquadManagerChatTimeline({
                     className="ml-0.5 rounded-lg border border-status-warning/40 bg-status-warning/10 px-2.5 py-1.5 text-[11px] text-status-warning-foreground"
                   >
                     方案块解析失败：{message.proposalError}（未生成方案卡，可让管理员重新生成）
+                  </div>
+                ) : null}
+                {message.roleActionApplied ? (
+                  <div className="ml-0.5 text-[11px] text-muted-foreground">
+                    该角色模板变更已应用，不会再次作为待确认操作提交。
+                  </div>
+                ) : null}
+                {message.roleActionError ? (
+                  <div
+                    role="alert"
+                    className="ml-0.5 rounded-lg border border-status-warning/40 bg-status-warning/10 px-2.5 py-1.5 text-[11px] text-status-warning-foreground"
+                  >
+                    角色模板变更解析失败：{message.roleActionError}
+                    （未生成变更卡，可让管理员重新生成）
                   </div>
                 ) : null}
               </div>
@@ -117,11 +134,14 @@ export function SquadManagerChatTimeline({
               {fallbackMode ? '关键词降级模式' : '正在生成…'}
             </span>
           </div>
-          <div className="pl-0.5 text-[13.5px] leading-relaxed break-words whitespace-pre-wrap text-foreground">
+          <div className="pl-0.5">
             {streamingText ? (
-              stripSquadProposalBlocks(streamingText) || '…'
+              <SquadManagerMessageText
+                text={stripSquadManagerBlocks(streamingText) || '…'}
+                streaming
+              />
             ) : (
-              <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5 text-[13.5px] text-muted-foreground">
                 <Loader2 className="size-3.5 animate-spin" />
                 正在思考…
               </span>

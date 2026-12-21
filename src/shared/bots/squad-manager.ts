@@ -3,6 +3,7 @@ import type { BotAgent } from '../bot-types'
 import type { BotLaunch } from './bot-launch'
 import type { BotGroup } from './bot-group-schema'
 import type { SquadProposal } from './squad-proposal'
+import type { SquadRoleAction } from './squad-role-action'
 
 export type SquadManagerUnavailableReason = 'bots_disabled' | 'no_engine'
 
@@ -27,10 +28,12 @@ export type SquadManagerHistoryMessage = {
   role: 'user' | 'assistant'
   text: string
   createdAt: number
-  /** Assistant reply with the proposal block stripped, when the reply had one. */
+  /** Assistant reply with proposal / role-action blocks stripped, when the reply had any. */
   displayText?: string
   proposal?: SquadProposal
   proposalError?: string
+  roleAction?: SquadRoleAction
+  roleActionError?: string
 }
 
 export type SquadManagerHistory = {

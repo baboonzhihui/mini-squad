@@ -4,6 +4,7 @@ import { applyBotUpdates, type BotHostUpdates } from '../../shared/rpc-contract/
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import { setStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { updateBot } from '../runtime/rpc/methods/bots-update'
+import { syncBotHomePermission } from './bot-home-permission-sync'
 import type { RpcContext } from '../runtime/rpc/core'
 import { makeTestBot } from './bot.test-fixture'
 import { createQueuedMessageTestRig } from '../native-chat/agent-session-wire/host/testing/structured-agent-session-queued-message-rig.test-fixture'
@@ -70,6 +71,48 @@ describe("a bot's Permissions pick applies to its existing Home chat", () => {
       ).rejects.toThrow('Only your owner changes')
       expect(saved.permissionMode).toBeUndefined()
       expect(mode()).toBe('auto')
+    } finally {
+      vi.restoreAllMocks()
+      setStructuredAgentSessionHost(null)
+      await cur.dispose()
+    }
+  })
+
+  it('syncs a hidden system bot such as squad-manager from listAll()', async () => {
+    const manager = makeTestBot({
+      id: 'manager-bot',
+      agent: 'claude',
+      systemRole: 'squad-manager',
+      permissionMode: 'full-access',
+      folderWorkspaceId: 'home-manager',
+      chatSessionId: 'manager-home-chat'
+    })
+    const location = {
+      ...HOST_TEST_LOCATION,
+      workspaceId: folderWorkspaceKey(manager.folderWorkspaceId),
+      workspaceKind: 'folder' as const
+    }
+    const cur = await createQueuedMessageTestRig({
+      agent: 'claude',
+      sessionId: 'manager-home-chat',
+      restartable: true,
+      location,
+      attach: { options: { permissionMode: 'ask' } }
+    })
+    try {
+      vi.spyOn(Date, 'now').mockReturnValue(HOST_TEST_NOW)
+      setStructuredAgentSessionHost(cur.host)
+      const runtime = {
+        bots: { list: () => [], listAll: () => [manager] },
+        ensureStructuredAgentSessionHost: async () => undefined,
+        requireStore: () => ({ getSettings: () => ({ agentPermissionDefault: 'ask' }) })
+      }
+      await syncBotHomePermission(
+        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: narrow runtime subset exercised by syncBotHomePermission.
+        runtime as unknown as Parameters<typeof syncBotHomePermission>[0],
+        manager.id
+      )
+      expect(cur.store.getRecord('manager-home-chat')?.permissionMode).toBe('full-access')
     } finally {
       vi.restoreAllMocks()
       setStructuredAgentSessionHost(null)

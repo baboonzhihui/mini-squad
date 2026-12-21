@@ -1,26 +1,32 @@
 import {
-  parseSquadProposal,
+  parseSquadManagerReply,
   SquadProposalSchema,
   type SquadManagerHistoryMessage,
-  type SquadProposal
+  type SquadProposal,
+  type SquadRoleAction
 } from './squad-manager-contract'
 
 export type SquadUiMessage = {
   id: string
   role: 'user' | 'assistant'
-  /** Raw text as sent or received (assistant text may still carry the proposal fence). */
+  /** Raw text as sent or received (assistant text may still carry structured fences). */
   text: string
-  /** Natural-language text shown in the chat; assistant text has the proposal block stripped. */
+  /** Natural-language text shown in the chat; assistant text has structured blocks stripped. */
   displayText: string
   createdAt: number
   proposal?: SquadProposal
   proposalError?: string
   /** Set when this reply's proposal was already applied; never restored as a pending card. */
   proposalApplied?: boolean
+  roleAction?: SquadRoleAction
+  roleActionError?: string
+  /** Set when this reply's role action was already applied; never restored as a pending card. */
+  roleActionApplied?: boolean
 }
 
 const FALLBACK_STORAGE_KEY = 'mini-squad:squad-manager:fallback:v1'
 const APPLIED_PROPOSALS_KEY = 'mini-squad:squad-manager:applied-proposals:v1'
+const APPLIED_ROLE_ACTIONS_KEY = 'mini-squad:squad-manager:applied-role-actions:v1'
 const FALLBACK_HISTORY_LIMIT = 60
 const APPLIED_PROPOSALS_LIMIT = 200
 
@@ -57,6 +63,39 @@ export function markSquadProposalApplied(proposalId: string): void {
   }
 }
 
+export function readAppliedRoleActionIds(): Set<string> {
+  try {
+    const raw = localStorage.getItem(APPLIED_ROLE_ACTIONS_KEY)
+    if (!raw) {
+      return new Set()
+    }
+    const parsed: unknown = JSON.parse(raw)
+    if (!Array.isArray(parsed)) {
+      return new Set()
+    }
+    return new Set(parsed.filter((id): id is string => typeof id === 'string'))
+  } catch {
+    return new Set()
+  }
+}
+
+export function isSquadRoleActionApplied(actionId: string): boolean {
+  return readAppliedRoleActionIds().has(actionId)
+}
+
+export function markSquadRoleActionApplied(actionId: string): void {
+  try {
+    const ids = readAppliedRoleActionIds()
+    ids.add(actionId)
+    localStorage.setItem(
+      APPLIED_ROLE_ACTIONS_KEY,
+      JSON.stringify([...ids].slice(-APPLIED_PROPOSALS_LIMIT))
+    )
+  } catch {
+    // Storage can be unavailable; applying the same role profile remains idempotent.
+  }
+}
+
 export function createWelcomeMessage(fallback: boolean): SquadUiMessage {
   return {
     id: fallback ? 'welcome-fallback' : 'welcome',
@@ -64,7 +103,7 @@ export function createWelcomeMessage(fallback: boolean): SquadUiMessage {
     text: '',
     displayText: fallback
       ? '当前没有可用的 AI 引擎，已切换到关键词降级模式。告诉我项目目标与需要的人手，我会用内置示例模板生成一份可编辑的建队方案；仍需你确认后才会创建。'
-      : '你好，我是管理员。告诉我你的项目目标和需要的人手，我会调用 AI 引擎结合项目、现有成员与角色库生成可编辑的建队方案；你确认后才会创建 Bot 并拉起项目群、绑定当前分支。',
+      : '你好，我是管理员。你可以让我新建/修改/删除全局角色模板，也可以告诉我项目目标和需要的人手，我会结合项目、现有成员与角色库生成可编辑的确认卡片；你确认后才会保存或拉起项目群。',
     createdAt: Date.now()
   }
 }
@@ -84,56 +123,29 @@ export function uiMessageFromHistory(message: SquadManagerHistoryMessage): Squad
       createdAt
     }
   }
-  const parsed = parseSquadProposal(message.text)
-  if (parsed.status === 'ok') {
-    if (isSquadProposalApplied(parsed.proposal.proposalId)) {
-      return {
-        id: message.id,
-        role: 'assistant',
-        text: message.text,
-        displayText: parsed.displayText,
-        createdAt,
-        proposalApplied: true
-      }
-    }
-    return {
-      id: message.id,
-      role: 'assistant',
-      text: message.text,
-      displayText: parsed.displayText,
-      createdAt,
-      proposal: parsed.proposal
-    }
-  }
-  if (parsed.status === 'invalid') {
-    return {
-      id: message.id,
-      role: 'assistant',
-      text: message.text,
-      displayText: parsed.displayText,
-      createdAt,
-      proposalError: parsed.error
-    }
-  }
-  const backendProposal = message.proposal
-  if (backendProposal && isSquadProposalApplied(backendProposal.proposalId)) {
-    return {
-      id: message.id,
-      role: 'assistant',
-      text: message.text,
-      displayText: message.displayText ?? parsed.displayText,
-      createdAt,
-      proposalApplied: true
-    }
-  }
+  const parsed = parseSquadManagerReply(message.text)
+  const proposal = parsed.proposal ?? message.proposal
+  const proposalError =
+    parsed.proposalError ?? (parsed.proposal ? undefined : message.proposalError)
+  const proposalApplied = proposal ? isSquadProposalApplied(proposal.proposalId) : false
+
+  const roleAction = parsed.roleAction ?? message.roleAction
+  const roleActionError =
+    parsed.roleActionError ?? (parsed.roleAction ? undefined : message.roleActionError)
+  const roleActionApplied = roleAction ? isSquadRoleActionApplied(roleAction.actionId) : false
+
   return {
     id: message.id,
     role: 'assistant',
     text: message.text,
-    displayText: message.displayText ?? parsed.displayText,
+    displayText: parsed.displayText || message.displayText || '',
     createdAt,
-    ...(backendProposal ? { proposal: backendProposal } : {}),
-    ...(message.proposalError ? { proposalError: message.proposalError } : {})
+    ...(proposal && !proposalApplied ? { proposal } : {}),
+    ...(proposalApplied ? { proposalApplied: true } : {}),
+    ...(proposalError ? { proposalError } : {}),
+    ...(roleAction && !roleActionApplied ? { roleAction } : {}),
+    ...(roleActionApplied ? { roleActionApplied: true } : {}),
+    ...(roleActionError ? { roleActionError } : {})
   }
 }
 
@@ -142,6 +154,16 @@ export function lastProposalOf(messages: readonly SquadUiMessage[]): SquadPropos
     const proposal = messages[index]?.proposal
     if (proposal) {
       return proposal
+    }
+  }
+  return null
+}
+
+export function lastRoleActionOf(messages: readonly SquadUiMessage[]): SquadRoleAction | null {
+  for (let index = messages.length - 1; index >= 0; index -= 1) {
+    const roleAction = messages[index]?.roleAction
+    if (roleAction) {
+      return roleAction
     }
   }
   return null

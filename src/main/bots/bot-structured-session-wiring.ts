@@ -319,9 +319,8 @@ export function botStructuredSessionWiring(deps: {
       },
       turnReplied: deps.turnReplied
     },
-    // A look reads through its allow-list; a tidy-up and the Squad manager only reply, with no tools.
-    readOnlySession: (sessionId) =>
-      botReadOnlySessionMode(sessionId, deps.lookAround, lookup.byHome),
+    // A look reads through its allow-list; a tidy-up only replies, with no tools.
+    readOnlySession: (sessionId) => botReadOnlySessionMode(sessionId, deps.lookAround),
     quietTurnEnd: (sessionId, outcome, usageLimited) =>
       deps.lookAround.lookTurnIsQuiet(sessionId, outcome, usageLimited === true),
     isBotHome: (workspaceId) => lookup.byHome(workspaceId) !== null

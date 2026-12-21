@@ -4,6 +4,7 @@ import { dirname, join, resolve } from 'node:path'
 import * as z from 'zod'
 import type { SquadManagerHistoryMessage } from '../../shared/bots/squad-manager'
 import { SquadProposalSchema } from '../../shared/bots/squad-proposal'
+import { SquadRoleActionSchema } from '../../shared/bots/squad-role-action'
 import { durableWriteTempPath, writeFileDurable } from '../filesystem/durable-file-write'
 import { getProfileUserDataPath } from '../orca-profiles/profile-storage-paths'
 import {
@@ -22,7 +23,9 @@ const HistoryMessageSchema = z.object({
   createdAt: z.number(),
   displayText: z.string().max(100_000).optional(),
   proposal: SquadProposalSchema.optional(),
-  proposalError: z.string().max(4_000).optional()
+  proposalError: z.string().max(4_000).optional(),
+  roleAction: SquadRoleActionSchema.optional(),
+  roleActionError: z.string().max(4_000).optional()
 })
 
 const HistoryFileSchema = z.object({
@@ -91,7 +94,13 @@ export class SquadManagerHistoryStore {
   }
 
   async append(message: SquadManagerHistoryMessage): Promise<SquadManagerHistoryMessage[]> {
-    const messages = [...(await this.load()), message].slice(-SQUAD_MANAGER_HISTORY_MAX_MESSAGES)
+    return this.appendMany([message])
+  }
+
+  async appendMany(
+    entries: readonly SquadManagerHistoryMessage[]
+  ): Promise<SquadManagerHistoryMessage[]> {
+    const messages = [...(await this.load()), ...entries].slice(-SQUAD_MANAGER_HISTORY_MAX_MESSAGES)
     await this.save(messages)
     return messages
   }

@@ -80,7 +80,7 @@ export function SquadManagerComposer({
             placeholder={
               fallbackMode
                 ? '关键词降级模式：描述项目和人手需求（例如：需要 PM、前端、后端和测试），生成可编辑示例方案…'
-                : '告诉管理员你的项目目标和人手需求，可多轮追问修改；确认方案后才会创建 Bot 和项目群…'
+                : '告诉管理员想新建/修改的角色模板，或描述项目目标与人手需求；确认卡片后才会保存或建群…'
             }
             className="scrollbar-sleek max-h-32 w-full resize-none bg-transparent text-[13px] leading-relaxed text-foreground placeholder:text-muted-foreground focus:outline-none"
           />
@@ -88,7 +88,7 @@ export function SquadManagerComposer({
             <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-muted-foreground">
               <span className="inline-flex items-center gap-1">
                 <Folder className="size-3" />
-                全局管理员
+                全局管理员 · 完整权限
               </span>
               {fallbackMode ? (
                 <span className="text-status-warning-foreground">关键词降级模式</span>

@@ -5,6 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { installFakeAppEnvironment } from '../../../config/scripts/test-runtime/environment/vitest-host-ports-setup'
 import { makeTestBot } from '../../shared/bots/bot.test-fixture'
 import { formatSquadProposalBlock, type SquadProposal } from '../../shared/bots/squad-proposal'
+import {
+  formatSquadRoleActionBlock,
+  type SquadRoleAction
+} from '../../shared/bots/squad-role-action'
 import { evaluateAgentSessionOperation } from '../../shared/agent-session/lifecycle/operations/agent-session-operation-ledger'
 import type { SquadManagerStreamFrame } from '../../shared/bots/squad-manager'
 import type { Bot } from '../../shared/bot-types'
@@ -35,7 +39,19 @@ const mock = vi.hoisted(() => ({
   unsubscribed: 0,
   reply: '',
   turns: 0,
-  syncCalls: [] as { botId: string; agent: string; priorSetup?: unknown }[]
+  turnQueue: [] as (
+    | { outcome: 'success'; message: string }
+    | { unavailable: 'unread' | 'removed' | 'edited' | 'shared' | 'unattributed' }
+  )[],
+  emitToolCallOnTurn: new Set<number>(),
+  syncCalls: [] as { botId: string; agent: string; priorSetup?: unknown }[],
+  permissionSyncCalls: [] as string[]
+}))
+
+vi.mock('../bots/bot-home-permission-sync', () => ({
+  syncBotHomePermission: async (_runtime: unknown, botId: string) => {
+    mock.permissionSyncCalls.push(botId)
+  }
 }))
 
 vi.mock('../bots/bot-launch-sync', () => ({
@@ -70,16 +86,42 @@ vi.mock('../bots/bot-chat-session', () => ({
       mock.sentTexts.push(text)
       mock.sentMessageIds.push(run?.messageId)
       const emit = mock.emit
+      const turnIndex = mock.turns
+      if (mock.emitToolCallOnTurn.has(turnIndex)) {
+        emit?.({
+          type: 'batch',
+          sessionId: 'manager-session',
+          batch: {
+            cursor: { epoch: 'epoch-1', sequence: turnIndex * 10 + 1 },
+            items: [
+              {
+                itemId: `tool-${turnIndex}`,
+                revision: 1,
+                sequence: turnIndex * 10 + 1,
+                observedAt: 1_000,
+                body: {
+                  kind: 'tool-call',
+                  name: 'web_search',
+                  input: { query: '项目经理职责' },
+                  state: 'failed'
+                }
+              }
+            ],
+            removedItemIds: [],
+            submissions: []
+          }
+        })
+      }
       emit?.({
         type: 'batch',
         sessionId: 'manager-session',
         batch: {
-          cursor: { epoch: 'epoch-1', sequence: 1 },
+          cursor: { epoch: 'epoch-1', sequence: turnIndex * 10 + 2 },
           items: [
             {
-              itemId: 'assistant-1',
+              itemId: `assistant-${turnIndex}`,
               revision: 1,
-              sequence: 1,
+              sequence: turnIndex * 10 + 2,
               observedAt: Date.now(),
               body: {
                 kind: 'message',
@@ -96,12 +138,12 @@ vi.mock('../bots/bot-chat-session', () => ({
         type: 'batch',
         sessionId: 'manager-session',
         batch: {
-          cursor: { epoch: 'epoch-1', sequence: 2 },
+          cursor: { epoch: 'epoch-1', sequence: turnIndex * 10 + 3 },
           items: [
             {
-              itemId: 'assistant-1',
+              itemId: `assistant-${turnIndex}`,
               revision: 2,
-              sequence: 1,
+              sequence: turnIndex * 10 + 2,
               observedAt: Date.now(),
               body: {
                 kind: 'message',
@@ -144,6 +186,10 @@ vi.mock('../bots/bot-run-turn-watch', () => ({
   watchBotTurnEnds: () => ({
     next: async () => {
       mock.turns += 1
+      const queued = mock.turnQueue.shift()
+      if (queued) {
+        return queued
+      }
       return { outcome: 'success', message: mock.reply }
     },
     dispose: () => {
@@ -165,7 +211,10 @@ beforeEach(() => {
   mock.turns = 0
   mock.emit = null
   mock.reply = ''
+  mock.turnQueue = []
+  mock.emitToolCallOnTurn = new Set()
   mock.syncCalls = []
+  mock.permissionSyncCalls = []
   mock.choices = {
     agents: ['claude'],
     defaultAgent: 'claude',
@@ -185,6 +234,8 @@ function managerBot(overrides: Partial<Bot> = {}): Bot {
     folder: 'manager',
     folderWorkspaceId: 'ws-manager',
     agent: 'claude',
+    permissionMode: 'full-access',
+    hostMcpServers: true,
     chatSessionId: 'manager-session',
     systemRole: 'squad-manager',
     ...overrides
@@ -243,30 +294,57 @@ function fakeRuntime(bot: Bot | null = managerBot()): OrcaRuntimeService {
       }
     ],
     update: vi.fn(
-      async (_id: string, updates: { agent: Bot['agent']; launch?: Bot['launch'] | null }) => {
+      async (
+        _id: string,
+        updates: {
+          agent?: Bot['agent']
+          launch?: Bot['launch'] | null
+          permissionMode?: Bot['permissionMode']
+          hostMcpServers?: Bot['hostMcpServers']
+        }
+      ) => {
         if (!current) {
           return null
         }
-        const next: Bot = { ...current, agent: updates.agent }
+        const nextAgent = updates.agent ?? current.agent
+        const next: Bot = {
+          ...current,
+          agent: nextAgent,
+          ...(updates.permissionMode !== undefined
+            ? { permissionMode: updates.permissionMode }
+            : {}),
+          ...(updates.hostMcpServers !== undefined
+            ? { hostMcpServers: updates.hostMcpServers }
+            : {})
+        }
         if (updates.launch === null) {
           delete next.launch
         } else if (updates.launch !== undefined) {
           next.launch = updates.launch
-        } else if (updates.agent !== current.agent) {
+        } else if (nextAgent !== current.agent) {
           delete next.launch
         }
         current = next
         return current
       }
     ),
-    create: vi.fn(async (input: { name: string; agent: Bot['agent']; launch?: Bot['launch'] }) => {
-      current = managerBot({
-        name: input.name,
-        agent: input.agent,
-        ...(input.launch ? { launch: input.launch } : {})
-      })
-      return current
-    }),
+    create: vi.fn(
+      async (input: {
+        name: string
+        agent: Bot['agent']
+        launch?: Bot['launch']
+        permissionMode?: Bot['permissionMode']
+      }) => {
+        current = managerBot({
+          name: input.name,
+          agent: input.agent,
+          permissionMode: input.permissionMode,
+          hostMcpServers: false,
+          ...(input.launch ? { launch: input.launch } : {})
+        })
+        return current
+      }
+    ),
     endFirstRun: vi.fn(async () => {})
   }
   return {
@@ -423,6 +501,9 @@ describe('squad manager runtime', () => {
     }
     const system = buildSquadManagerSystemPrompt(context)
     expect(system).toContain('绝不能直接创建')
+    expect(system).toContain('完整工具权限')
+    expect(system).toContain('full-access')
+    expect(system).toContain('squad-role')
     expect(system).toContain('squad-proposal')
     expect(system).toContain('<<<SQUAD_CONTEXT_DATA_JSON')
     expect(system).toContain('"projectId":"project-checkout"')
@@ -526,5 +607,103 @@ describe('squad manager runtime', () => {
       now: Date.now()
     })
     expect(decision.decision).toBe('admit')
+  })
+
+  it('parses and persists standalone squad-role actions without requiring a group proposal', async () => {
+    const runtime = fakeRuntime()
+    const historyStore = new SquadManagerHistoryStore(join(root, 'manager-history.json'))
+    const roleLibrary = new SquadRoleLibrary(join(root, 'roles'))
+    const roleAction: SquadRoleAction = {
+      version: 1,
+      actionId: 'role-pm-001',
+      summary: '新增项目经理角色模板',
+      operations: [
+        {
+          action: 'upsert',
+          role: {
+            id: 'project-manager',
+            source: 'custom',
+            name: '项目经理',
+            handle: '项目经理',
+            purpose: '负责排期、里程碑统筹与风险跟踪',
+            skills: ['status-brief'],
+            defaultAgent: 'claude'
+          }
+        }
+      ]
+    }
+    mock.reply = `已生成角色模板变更，请确认：\n\n${formatSquadRoleActionBlock(roleAction)}`
+    const frames: SquadManagerStreamFrame[] = []
+
+    await sendSquadManagerMessage(
+      runtime,
+      { text: '帮我新建一个项目经理的角色' },
+      (frame) => frames.push(frame),
+      undefined,
+      { historyStore, roleLibrary }
+    )
+
+    const done = frames.at(-1)
+    expect(done).toMatchObject({
+      type: 'done',
+      message: {
+        role: 'assistant',
+        displayText: '已生成角色模板变更，请确认：',
+        roleAction
+      }
+    })
+    const history = await readSquadManagerHistory(runtime, { historyStore })
+    expect(history.messages.map((message) => message.role)).toEqual(['user', 'assistant'])
+    expect(history.messages[1]?.roleAction).toEqual(roleAction)
+  })
+
+  it('upgrades a legacy manager bot to full-access with host MCP servers and syncs its Home chat', async () => {
+    const legacy = managerBot({ permissionMode: undefined, hostMcpServers: false })
+    const runtime = fakeRuntime(legacy)
+    const historyStore = new SquadManagerHistoryStore(join(root, 'manager-history.json'))
+    const roleLibrary = new SquadRoleLibrary(join(root, 'roles'))
+    mock.reply = '已使用完整工具权限完成调研。'
+
+    await sendSquadManagerMessage(
+      runtime,
+      { text: '上网调研一下项目经理职责' },
+      () => {},
+      undefined,
+      { historyStore, roleLibrary }
+    )
+
+    expect(runtime.bots.update).toHaveBeenCalledWith('manager-bot', {
+      agent: 'claude',
+      permissionMode: 'full-access',
+      hostMcpServers: true
+    })
+    expect(mock.permissionSyncCalls).toEqual(['manager-bot'])
+    expect(mock.sentTexts).toHaveLength(1)
+  })
+
+  it('reports a readable Chinese error and does not orphan user history when a turn is unreadable', async () => {
+    const runtime = fakeRuntime()
+    const historyStore = new SquadManagerHistoryStore(join(root, 'manager-history.json'))
+    const roleLibrary = new SquadRoleLibrary(join(root, 'roles'))
+    mock.turnQueue = [{ unavailable: 'unread' }]
+    const frames: SquadManagerStreamFrame[] = []
+
+    await sendSquadManagerMessage(
+      runtime,
+      { text: '帮我整理角色职责' },
+      (frame) => frames.push(frame),
+      undefined,
+      { historyStore, roleLibrary }
+    )
+
+    expect(mock.sentTexts).toHaveLength(1)
+    const last = frames.at(-1)
+    expect(last).toMatchObject({ type: 'error', code: 'turn_failed' })
+    if (last?.type === 'error') {
+      expect(last.message).toContain('意外中断或未能读取结果')
+      expect(last.message).not.toContain('unread')
+    }
+    const history = await readSquadManagerHistory(runtime, { historyStore })
+    expect(history.messages).toEqual([])
   })
 })

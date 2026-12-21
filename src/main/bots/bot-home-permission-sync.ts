@@ -21,7 +21,9 @@ export function syncBotHomePermission(
 ): Promise<void> {
   return runKeyedSerializedOperation(permissionSyncQueues, botId, async () => {
     try {
-      const bot = runtime.bots.list().find((entry) => entry.id === botId)
+      const bot = (runtime.bots.listAll?.() ?? runtime.bots.list()).find(
+        (entry) => entry.id === botId
+      )
       if (!bot) {
         return
       }

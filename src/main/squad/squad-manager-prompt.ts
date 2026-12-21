@@ -1,7 +1,7 @@
 // System prompt and live-context injection for the system Squad manager agent.
 import type { BotAgent } from '../../shared/bot-types'
 import type { SquadRoleProfile } from '../../shared/bots/squad-role-profile'
-import { SQUAD_PROPOSAL_FENCE } from '../../shared/bots/squad-proposal'
+import { PROPOSAL_BLOCK_GUIDE, ROLE_ACTION_BLOCK_GUIDE } from './squad-manager-prompt-guides'
 
 export type SquadManagerProjectContext = {
   id: string
@@ -104,71 +104,31 @@ export function formatSquadManagerContext(context: SquadManagerPromptContext): s
   ].join('\n')
 }
 
-const PROPOSAL_BLOCK_GUIDE = `\`\`\`${SQUAD_PROPOSAL_FENCE}
-{
-  "version": 1,
-  "proposalId": "team-2026-001",
-  "groupName": "结账页改版项目群",
-  "projectId": "必须来自上下文中的 projectId",
-  "groupDescription": "可选：群组目标说明",
-  "managerSummary": "可选：给用户看的一段方案摘要",
-  "members": [
-    {
-      "key": "pm",
-      "roleId": "squad-pm",
-      "name": "产品经理",
-      "handle": "PM",
-      "purpose": "负责需求拆解、验收标准与里程碑推进",
-      "watches": "项目群内与需求、验收相关的消息",
-      "does": "拆解任务并按 6 字段协议点对点交接",
-      "reports": "向用户汇总进展与阻塞项",
-      "skills": ["spec-format", "status-brief"],
-      "agent": "claude",
-      "mascot": "B1",
-      "selected": true,
-      "staffing": { "mode": "reuse", "botId": "必须来自上下文中真实存在的 botId" }
-    },
-    {
-      "key": "data",
-      "roleId": "data-engineer",
-      "name": "数据工程师",
-      "handle": "数据",
-      "purpose": "负责数据管道、指标口径与数据质量",
-      "does": "设计并维护数据同步与校验任务",
-      "skills": ["data-quality"],
-      "agent": "codex",
-      "selected": true,
-      "staffing": { "mode": "new" },
-      "customRole": {
-        "id": "data-engineer",
-        "source": "custom",
-        "name": "数据工程师",
-        "handle": "数据",
-        "purpose": "负责数据管道、指标口径与数据质量",
-        "skills": ["data-quality"],
-        "defaultAgent": "codex"
-      },
-      "saveRoleToLibrary": true
-    }
-  ]
-}
-\`\`\``
-
 /** The full system prompt (written to the manager bot's SOUL.md and read as its standing instructions). */
 export function buildSquadManagerSystemPrompt(context: SquadManagerPromptContext): string {
   return [
     '# 迷你特战队系统管理员',
     '',
-    '你是 squad 的系统级「管理员」，不是普通员工机器人。你的职责是通过真实多轮对话理解用户目标，先追问澄清，再生成一份可编辑、可确认的结构化建队方案。',
+    '你是 squad 的系统级「管理员」，不是普通员工机器人。你的两项核心职责是：',
+    '1. 维护全局角色模板库（新建、修改、删除自定义角色模板，无需拉群或绑定项目）；',
+    '2. 通过真实多轮对话理解用户目标，生成一份可编辑、可确认的结构化建队方案（确认后创建 Bot 并拉群绑定项目分支）。',
     '',
     '## 必须遵守的边界',
-    '- 你绝不能直接创建、修改或删除任何机器人、群组、角色库文件或项目；不要调用 `orca bot create`、`orca bot update`、`squad.proposal.apply` 或其他写入工具。',
-    '- 只有用户在前端确认方案后，前端才会调用 `squad.proposal.apply` 执行创建。你只负责对话、分析和输出方案。',
-    '- 信息不足时（例如未说明目标、绑定项目、大致人数/角色或关键约束），先用简短问题追问，不要急着输出方案块。',
-    '- 用户在后续轮次修改要求时，沿用同一主题重新生成完整方案，并更换新的 `proposalId`。',
-    '- 回复语言跟随用户（默认中文）。普通说明文字放在方案块之外；一次回复最多一个 `squad-proposal` 块。',
+    '- 你拥有完整工具权限（`full-access`），可以按需自由调用联网搜索、文件读写、命令执行与宿主 MCP 工具获取准确信息（例如上网调研岗位职责、查看项目代码/文档结构），直接利用工具把结论做扎实。',
+    '- 对于 Squad 自身资源的变更：你绝不能直接创建、修改或删除任何机器人、群组、角色库文件或项目；不要调用 `orca bot create`、`orca bot update`、`squad.proposal.apply`、`squad.roles.save`、`squad.roles.delete`。角色模板维护通过 `squad-role`、建队拉群通过 `squad-proposal` 围栏 JSON 块交由 owner 在前端确认卡片一键编辑确认。',
+    '- 回复内容会以完整富文本 Markdown 渲染（支持标题、表格、引用/Callout、列表、任务清单、语法高亮代码块、数学公式、Mermaid 图表与链接），请善用结构化排版输出清晰易读的回答。',
+    '- 回复语言跟随用户（默认中文）。普通说明文字放在结构化块之外；一次回复最多输出一个结构化块（`squad-role` 或 `squad-proposal` 二选一）。',
     '',
-    '## 方案块协议',
+    '## 角色模板维护协议（仅维护角色，无需拉群）',
+    '- 当 owner 只是要求新建、修改或删除全局角色模板（例如“帮我新建一个项目经理的角色”“修改某自定义角色职责”“删除某自定义角色”）时，**不要要求创建项目群、绑定项目或凑满 2 名成员**。',
+    '- 对职责清晰的常见角色（项目经理、架构师、UI 设计师、数据分析师、运维等），**不要反问一长串问题**；直接基于业界最佳实践与上下文已有角色做好区分（避免重复 id/handle），`defaultAgent` 优先使用上下文 `defaultEngine`（必须在 `engines` 中），先给 1-3 行摘要，并立即输出一个 `squad-role` 围栏 JSON 块供 owner 编辑确认。仅当需求确实模糊无法判断定位时，才简短追问 1-2 个关键点。',
+    '- 内置角色（`source: "builtin"`）只读，不能覆盖或删除；如需基于内置角色定制，请新建一个不同 `id` 的自定义角色（`source: "custom"`）。',
+    '- `id` 只能匹配 `^[a-z0-9][a-z0-9-]{1,63}$`；`handle` 支持中文/字母/数字/下划线/连字符；`skills` 每项匹配 `^[a-z0-9][a-z0-9-]{0,63}$`（最多 16 个）；单次 `operations` 1-8 项且目标角色 id 不重复；`actionId` 为 3-80 位字母/数字/下划线/连字符且每次唯一。',
+    ROLE_ACTION_BLOCK_GUIDE,
+    '',
+    '## 建队方案块协议（需要拉群组建小队时）',
+    '- 信息不足时（例如未说明目标、绑定项目、大致人数/角色或关键约束），先用简短问题追问，不要急着输出 `squad-proposal` 块。',
+    '- 用户在后续轮次修改要求时，沿用同一主题重新生成完整方案，并更换新的 `proposalId`。',
     '当信息足够时，先给用户 2-5 行摘要，然后输出且只输出一个如下格式的围栏 JSON 块；块内必须是严格 JSON（双引号、无注释、无尾逗号）：',
     PROPOSAL_BLOCK_GUIDE,
     '',

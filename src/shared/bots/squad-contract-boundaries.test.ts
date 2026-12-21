@@ -16,6 +16,13 @@ import {
   type SquadProposal,
   type SquadProposalMember
 } from './squad-proposal'
+import {
+  formatSquadRoleActionBlock,
+  parseSquadRoleAction,
+  SquadRoleActionSchema,
+  type SquadRoleAction
+} from './squad-role-action'
+import { parseSquadManagerReply, stripSquadManagerBlocks } from './squad-manager-reply'
 
 function member(overrides: Partial<SquadProposalMember> = {}): SquadProposalMember {
   return {
@@ -499,5 +506,95 @@ describe('squad-proposal block extraction boundaries', () => {
     if (!oneSelected.ok) {
       expect(oneSelected.error).toContain('至少需要选择 2 名成员')
     }
+  })
+})
+
+describe('squad role action boundaries', () => {
+  const customRole = {
+    id: 'project-manager',
+    source: 'custom' as const,
+    name: '项目经理',
+    handle: '项目经理',
+    purpose: '负责项目排期、里程碑统筹与风险跟踪',
+    skills: ['status-brief'],
+    defaultAgent: 'claude' as const
+  }
+
+  const validAction = (overrides: Partial<SquadRoleAction> = {}): SquadRoleAction => ({
+    version: 1,
+    actionId: 'role-action-001',
+    summary: '新建项目经理角色模板',
+    operations: [
+      { action: 'upsert', role: customRole },
+      { action: 'delete', roleId: 'old-custom-role' }
+    ],
+    ...overrides
+  })
+
+  it('accepts valid upsert/delete operations and rejects builtin or duplicate targets', () => {
+    expect(SquadRoleActionSchema.safeParse(validAction()).success).toBe(true)
+    expect(
+      SquadRoleActionSchema.safeParse(
+        validAction({ operations: [{ action: 'upsert', role: { ...customRole, id: 'squad-pm' } }] })
+      ).success
+    ).toBe(false)
+    expect(
+      SquadRoleActionSchema.safeParse(
+        validAction({ operations: [{ action: 'delete', roleId: 'squad-pm' }] })
+      ).success
+    ).toBe(false)
+    expect(
+      SquadRoleActionSchema.safeParse(
+        validAction({
+          operations: [{ action: 'upsert', role: { ...customRole, source: 'builtin' as never } }]
+        })
+      ).success
+    ).toBe(false)
+    expect(
+      SquadRoleActionSchema.safeParse(
+        validAction({
+          operations: [
+            { action: 'upsert', role: customRole },
+            { action: 'delete', roleId: 'project-manager' }
+          ]
+        })
+      ).success
+    ).toBe(false)
+    expect(SquadRoleActionSchema.safeParse(validAction({ operations: [] })).success).toBe(false)
+  })
+
+  it('parses squad-role blocks, reports invalid blocks and strips mixed manager fences', () => {
+    const action = validAction()
+    const reply = `说明如下：\n\n${formatSquadRoleActionBlock(action)}\n\n请确认。`
+    const parsed = parseSquadRoleAction(reply)
+    expect(parsed.status).toBe('ok')
+    if (parsed.status === 'ok') {
+      expect(parsed.action).toEqual(action)
+      expect(parsed.displayText).toBe('说明如下：\n\n请确认。')
+    }
+
+    expect(parseSquadRoleAction('```squad-role\n\n```')).toMatchObject({
+      status: 'invalid',
+      error: 'squad-role 角色变更块为空'
+    })
+    expect(parseSquadRoleAction('说明\n```squad-role\n{"version":1}')).toMatchObject({
+      status: 'invalid',
+      displayText: '说明'
+    })
+    const block = formatSquadRoleActionBlock(action)
+    expect(parseSquadRoleAction(`A\n${block}\n${block}`)).toMatchObject({
+      status: 'invalid',
+      displayText: 'A'
+    })
+    expect(parseSquadRoleAction('A\n```squad-role\n{bad}\n```\nB')).toMatchObject({
+      status: 'invalid',
+      displayText: 'A\nB'
+    })
+
+    const combined = parseSquadManagerReply(`**总结**\n${block}\n尾巴`)
+    expect(combined.displayText).toBe('**总结**\n尾巴')
+    expect(combined.roleAction).toEqual(action)
+    expect(stripSquadManagerBlocks('进度\n```squad-role\n{"partial":')).toBe('进度')
+    expect(stripSquadManagerBlocks('进度\n```squad-proposal\n{"partial":')).toBe('进度')
   })
 })

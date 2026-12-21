@@ -11,9 +11,11 @@ import { useBotAgentMenu } from './use-bot-agent-choices'
 import { SquadManagerChatTimeline } from './SquadManagerChatTimeline'
 import { SquadManagerComposer } from './SquadManagerComposer'
 import { SquadManagerProposalCard } from './SquadManagerProposalCard'
+import { SquadManagerRoleActionCard } from './SquadManagerRoleActionCard'
 import { SquadRoleLibraryPanel } from './SquadRoleLibraryPanel'
 import { useSquadManagerChat } from './use-squad-manager-chat'
 import { useSquadManagerProposal } from './use-squad-manager-proposal'
+import { useSquadManagerRoleAction } from './use-squad-manager-role-action'
 import { useSquadRoles } from './use-squad-roles'
 
 export default function SquadManagerPage(): React.JSX.Element {
@@ -48,11 +50,27 @@ export default function SquadManagerPage(): React.JSX.Element {
     saveRole: rolesState.saveRole
   })
 
+  const roleActionState = useSquadManagerRoleAction({
+    roles: rolesState.roles,
+    saveRole: rolesState.saveRole,
+    removeRole: rolesState.removeRole
+  })
+
   const chat = useSquadManagerChat({
     defaultProjectId,
     existingBots,
-    onIncomingProposal: proposalState.applyIncomingProposal,
-    onResetProposal: proposalState.resetProposal
+    onIncomingCards: (cards) => {
+      if (cards.proposal) {
+        proposalState.applyIncomingProposal(cards.proposal)
+      }
+      if (cards.roleAction) {
+        roleActionState.applyIncomingRoleAction(cards.roleAction)
+      }
+    },
+    onResetCards: () => {
+      proposalState.resetProposal()
+      roleActionState.resetRoleAction()
+    }
   })
 
   const timelineRef = useRef<HTMLDivElement>(null)
@@ -66,7 +84,8 @@ export default function SquadManagerPage(): React.JSX.Element {
     chat.streamingText,
     chat.sending,
     chat.sendError,
-    proposalState.proposal?.proposalId
+    proposalState.proposal?.proposalId,
+    roleActionState.roleAction?.actionId
   ])
 
   const agentMenu = useBotAgentMenu(
@@ -85,7 +104,8 @@ export default function SquadManagerPage(): React.JSX.Element {
     (proposalState.proposal?.projectId
       ? projectBranches.get(proposalState.proposal.projectId)
       : undefined) ?? (proposalState.proposal?.projectId ? '当前主分支' : '请选择绑定项目')
-  const composerDisabled = proposalState.applying || chat.booting || Boolean(chat.initError)
+  const anyApplying = proposalState.applying || roleActionState.applying
+  const composerDisabled = anyApplying || chat.booting || Boolean(chat.initError)
   const { proposal, validation } = proposalState
 
   return (
@@ -99,7 +119,7 @@ export default function SquadManagerPage(): React.JSX.Element {
             <div className="min-w-0">
               <h1 className="text-[15px] font-semibold text-foreground">管理员</h1>
               <p className="truncate text-[11px] text-muted-foreground">
-                AI 多轮对话生成可编辑建队方案，确认后创建 Bot 并拉群绑定项目分支
+                AI 多轮对话维护全局角色模板或生成可编辑建队方案，确认后保存或拉群绑定项目分支
               </p>
             </div>
           </div>
@@ -110,7 +130,7 @@ export default function SquadManagerPage(): React.JSX.Element {
               size="xs"
               disabled={
                 chat.booting ||
-                proposalState.applying ||
+                anyApplying ||
                 Boolean(chat.initError) ||
                 (!chat.fallbackReason && chat.sending)
               }
@@ -136,7 +156,7 @@ export default function SquadManagerPage(): React.JSX.Element {
               type="button"
               variant="outline"
               size="xs"
-              disabled={chat.booting || chat.sending || proposalState.applying}
+              disabled={chat.booting || chat.sending || anyApplying}
               onClick={() => void chat.loadSession()}
             >
               重新检测 AI 引擎
@@ -153,14 +173,35 @@ export default function SquadManagerPage(): React.JSX.Element {
           streamingText={chat.streamingText}
           sendError={chat.sendError}
           fallbackMode={chat.fallbackReason !== null}
-          applying={proposalState.applying}
+          applying={anyApplying}
           onRetryConnect={() => void chat.loadSession()}
           onRetrySend={() => {
-            if (!proposalState.applying) {
+            if (!anyApplying) {
               chat.retryLastSend()
             }
           }}
         >
+          {roleActionState.roleAction &&
+          roleActionState.validation &&
+          !chat.booting &&
+          !chat.initError ? (
+            <SquadManagerRoleActionCard
+              roleAction={roleActionState.roleAction}
+              validation={roleActionState.validation}
+              roles={rolesState.roles}
+              applying={roleActionState.applying}
+              applyError={roleActionState.applyError}
+              sending={chat.sending}
+              onUpdateRole={roleActionState.updateUpsertRole}
+              onRemoveOperation={roleActionState.removeOperation}
+              onApply={() => {
+                if (!chat.sending) {
+                  void roleActionState.handleConfirm()
+                }
+              }}
+              onCancel={roleActionState.cancelRoleAction}
+            />
+          ) : null}
           {proposal && validation && !chat.booting && !chat.initError ? (
             <SquadManagerProposalCard
               proposal={proposal}
@@ -197,7 +238,7 @@ export default function SquadManagerPage(): React.JSX.Element {
           agentMenuModel={agentMenu.model}
           agentOptions={agentOptions}
           onSend={(text) => {
-            if (proposalState.applying) {
+            if (anyApplying) {
               return false
             }
             return chat.sendText(text)

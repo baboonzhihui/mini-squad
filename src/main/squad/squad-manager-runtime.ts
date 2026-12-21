@@ -9,9 +9,10 @@ import type {
   SquadManagerStatus,
   SquadManagerStreamFrame
 } from '../../shared/bots/squad-manager'
-import { parseSquadProposal } from '../../shared/bots/squad-proposal'
+import { parseSquadManagerReply } from '../../shared/bots/squad-manager-reply'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { runtimeBotChats } from '../bots/bot-chat-session'
+import { syncBotHomePermission } from '../bots/bot-home-permission-sync'
 import { syncBotLaunchOptions } from '../bots/bot-launch-sync'
 import { requireStructuredHost } from '../bots/bot-structured-host'
 import { defaultSquadRoleLibrary, type SquadRoleLibrary } from './squad-role-library'
@@ -255,14 +256,9 @@ export async function sendSquadManagerMessage(
       })
       return
     }
+    await syncBotHomePermission(runtime, bot.id)
     emit({ type: 'start', sessionId, agent: bot.agent })
-    await history.append({
-      id: randomUUID(),
-      role: 'user',
-      text: params.text,
-      createdAt: Date.now()
-    })
-
+    const userCreatedAt = Date.now()
     const host = await requireStructuredHost(runtime)
     const result = await runSquadManagerTurn({
       host,
@@ -277,17 +273,22 @@ export async function sendSquadManagerMessage(
       emit(result.frame)
       return
     }
-    const parsed = parseSquadProposal(result.replyText)
+    const parsed = parseSquadManagerReply(result.replyText)
     const assistantMessage: SquadManagerHistoryMessage = {
       id: randomUUID(),
       role: 'assistant',
       text: result.replyText,
       createdAt: Date.now(),
       displayText: parsed.displayText,
-      ...(parsed.status === 'ok' ? { proposal: parsed.proposal } : {}),
-      ...(parsed.status === 'invalid' ? { proposalError: parsed.error } : {})
+      ...(parsed.proposal ? { proposal: parsed.proposal } : {}),
+      ...(parsed.proposalError ? { proposalError: parsed.proposalError } : {}),
+      ...(parsed.roleAction ? { roleAction: parsed.roleAction } : {}),
+      ...(parsed.roleActionError ? { roleActionError: parsed.roleActionError } : {})
     }
-    await history.append(assistantMessage)
+    await history.appendMany([
+      { id: randomUUID(), role: 'user', text: params.text, createdAt: userCreatedAt },
+      assistantMessage
+    ])
     emit({ type: 'done', sessionId, agent: bot.agent, message: assistantMessage })
   })
 }

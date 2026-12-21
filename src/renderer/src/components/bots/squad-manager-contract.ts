@@ -45,6 +45,26 @@ export {
   stripSquadProposalBlocks
 } from '../../../../shared/bots/squad-proposal'
 export type {
+  SquadRoleAction,
+  SquadRoleActionOperation,
+  SquadRoleActionParseResult
+} from '../../../../shared/bots/squad-role-action'
+export {
+  formatSquadRoleActionBlock,
+  parseSquadRoleAction,
+  parseSquadRoleActionJson,
+  SquadRoleActionSchema,
+  SQUAD_ROLE_ACTION_FENCE,
+  SQUAD_ROLE_ACTION_MAX_OPS,
+  SQUAD_ROLE_ACTION_VERSION,
+  stripSquadRoleActionBlocks
+} from '../../../../shared/bots/squad-role-action'
+export type { SquadManagerReplyParsed } from '../../../../shared/bots/squad-manager-reply'
+export {
+  parseSquadManagerReply,
+  stripSquadManagerBlocks
+} from '../../../../shared/bots/squad-manager-reply'
+export type {
   SquadRoleProfile,
   SquadRoleProfileInput
 } from '../../../../shared/bots/squad-role-profile'
@@ -58,6 +78,7 @@ export {
   SQUAD_SKILL_NAME_PATTERN,
   SQUAD_SKILL_NAME_RULE,
   SquadRoleHandleSchema,
+  SquadRoleIdSchema,
   SquadRoleProfileSchema,
   squadRoleProfilesFromBuiltins
 } from '../../../../shared/bots/squad-role-profile'

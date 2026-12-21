@@ -24,6 +24,10 @@ export const SQUAD_QUICK_EXAMPLES = [
   {
     label: '示例：全员标准特战队（5 人）',
     prompt: '组建一支标准 5 人特战队，配齐 PM、前端、后端、测试、安全审计'
+  },
+  {
+    label: '示例：新建项目经理角色模板',
+    prompt: '帮我新建一个项目经理的角色模板，补充清晰职责并保存到全局角色库'
   }
 ] as const
 

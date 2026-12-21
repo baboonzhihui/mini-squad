@@ -2,13 +2,17 @@
 import { randomUUID } from 'node:crypto'
 import type { Bot } from '../../shared/bot-types'
 import type { SquadManagerStreamFrame } from '../../shared/bots/squad-manager'
-import type { AgentJournalRenderItem } from '../../shared/agent-session/journal/agent-session-journal-types'
 import type { AgentSessionSubscribeEvent } from '../../shared/agent-session/agent-session-wire'
 import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-host'
 import type { Delivered } from '../bots/bot-chat-delivery'
 import { watchBotTurnEnds, type BotTurnEnd } from '../bots/bot-run-turn-watch'
 import { mintAgentSessionOperationId } from '../runtime/orchestration/mailbox/structured-pointer/structured-pointer-operation-id'
 import { publicSquadErrorText } from './squad-public-error'
+import {
+  formatUnavailableTurnMessage,
+  latestAssistantText,
+  refusalText
+} from './squad-manager-stream-helpers'
 
 export const SQUAD_MANAGER_SEND_TIMEOUT_MS = 10 * 60 * 1000
 const SNAPSHOT_WAIT_MS = 1_500
@@ -37,60 +41,6 @@ export type SquadManagerTurnInput = {
 export type SquadManagerTurnResult =
   | { ok: true; replyText: string; progressText: string }
   | { ok: false; frame: SquadManagerStreamFrame }
-
-function refusalText(refusal: unknown): string {
-  if (typeof refusal === 'string' && refusal.trim()) {
-    return refusal
-  }
-  if (refusal && typeof refusal === 'object') {
-    for (const key of ['message', 'reason', 'code'] as const) {
-      const value = (refusal as Record<string, unknown>)[key]
-      if (typeof value === 'string' && value.trim()) {
-        return value
-      }
-    }
-    try {
-      return JSON.stringify(refusal)
-    } catch {
-      // fall through to the generic refusal
-    }
-  }
-  return 'AI 引擎拒绝了本次请求'
-}
-
-function assistantTextOfItem(item: AgentJournalRenderItem): string | null {
-  if (item.agentId !== undefined) {
-    return null
-  }
-  const { body } = item
-  if (body.kind !== 'message' || body.role !== 'assistant') {
-    return null
-  }
-  const text = body.blocks
-    .map((block) => (block.type === 'text' && typeof block.text === 'string' ? block.text : ''))
-    .join('')
-  return text.trim() ? text : null
-}
-
-function latestAssistantText(
-  items: readonly AgentJournalRenderItem[],
-  liveByItem: Map<string, { sequence: number; text: string }>,
-  minSequence: number
-): string {
-  for (const item of items) {
-    const text = assistantTextOfItem(item)
-    if (text !== null && item.sequence >= minSequence) {
-      liveByItem.set(item.itemId, { sequence: item.sequence, text })
-    }
-  }
-  let best: { sequence: number; text: string } | null = null
-  for (const entry of liveByItem.values()) {
-    if (!best || entry.sequence >= best.sequence) {
-      best = entry
-    }
-  }
-  return best?.text ?? ''
-}
 
 type WaitOutcome =
   | { kind: 'end'; end: BotTurnEnd }
@@ -264,7 +214,7 @@ export async function runSquadManagerTurn(
         frame: {
           type: 'error',
           code: 'turn_failed',
-          message: `AI 回复未能完成（${end.unavailable}），请重试。`
+          message: formatUnavailableTurnMessage(end.unavailable)
         }
       }
     }

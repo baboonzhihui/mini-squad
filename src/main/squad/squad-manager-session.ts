@@ -10,6 +10,7 @@ import { hostBotAgentChoices } from '../runtime/rpc/methods/bots-agent-choices'
 
 export const SQUAD_MANAGER_SYSTEM_ROLE = 'squad-manager' as const
 export const SQUAD_MANAGER_BOT_NAME = 'Orca 管理员'
+export const SQUAD_MANAGER_PERMISSION_MODE = 'full-access' as const
 
 export type SquadManagerEngineResolution = {
   agents: BotAgent[]
@@ -99,16 +100,19 @@ export async function ensureSquadManagerBot(
           ? existing.launch
           : undefined
         : (launch ?? undefined)
-    if (
-      sameBotAgentSetup(
-        { agent: existing.agent, ...(existing.launch ? { launch: existing.launch } : {}) },
-        { agent, ...(nextLaunch ? { launch: nextLaunch } : {}) }
-      )
-    ) {
+    const setupSame = sameBotAgentSetup(
+      { agent: existing.agent, ...(existing.launch ? { launch: existing.launch } : {}) },
+      { agent, ...(nextLaunch ? { launch: nextLaunch } : {}) }
+    )
+    const permissionsOk =
+      existing.permissionMode === SQUAD_MANAGER_PERMISSION_MODE && existing.hostMcpServers === true
+    if (setupSame && permissionsOk) {
       return existing
     }
     return runtime.bots.update(existing.id, {
       agent,
+      permissionMode: SQUAD_MANAGER_PERMISSION_MODE,
+      hostMcpServers: true,
       ...(launch !== undefined ? { launch } : {})
     })
   }
@@ -116,15 +120,20 @@ export async function ensureSquadManagerBot(
     {
       name: SQUAD_MANAGER_BOT_NAME,
       agent,
+      permissionMode: SQUAD_MANAGER_PERMISSION_MODE,
       ...(launch ? { launch } : {}),
       skipKickoff: true,
       seed: {
         purpose:
-          '系统级管理员：先追问澄清用户需求，再生成可编辑的特战队建队方案；绝不直接创建机器人或群组。'
+          '系统级管理员（完整工具权限）：维护全局角色模板库与生成可编辑建队方案，通过结构化确认卡片交由 owner 确认。'
       }
     },
     { systemRole: SQUAD_MANAGER_SYSTEM_ROLE }
   )
   await runtime.bots.endFirstRun(created.id)
-  return created
+  return runtime.bots.update(created.id, {
+    agent: created.agent,
+    permissionMode: SQUAD_MANAGER_PERMISSION_MODE,
+    hostMcpServers: true
+  })
 }

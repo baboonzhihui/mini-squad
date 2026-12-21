@@ -8,13 +8,15 @@ import {
   resetSquadManagerSession,
   type SquadManagerHistory,
   type SquadManagerStatus,
-  type SquadProposal
+  type SquadProposal,
+  type SquadRoleAction
 } from './squad-manager-contract'
 import { sanitizeSquadMessage, squadManagerErrorMessage } from './squad-manager-errors'
 import {
   clearFallbackMessages,
   createWelcomeMessage,
   lastProposalOf,
+  lastRoleActionOf,
   readFallbackMessages,
   uiMessageFromHistory,
   writeFallbackMessages,
@@ -143,6 +145,7 @@ export function interpretBootstrap(
   launch: BotLaunch | undefined
   messages: SquadUiMessage[]
   lastProposal: SquadProposal | null
+  lastRoleAction: SquadRoleAction | null
 } {
   const agents = status.agents ?? []
   const engine = status.engine ?? status.defaultAgent ?? agents[0] ?? null
@@ -157,7 +160,8 @@ export function interpretBootstrap(
       engine,
       launch,
       messages: [],
-      lastProposal: null
+      lastProposal: null,
+      lastRoleAction: null
     }
   }
   const loaded = history.messages.map(uiMessageFromHistory)
@@ -168,7 +172,8 @@ export function interpretBootstrap(
     engine,
     launch,
     messages,
-    lastProposal: lastProposalOf(messages)
+    lastProposal: lastProposalOf(messages),
+    lastRoleAction: lastRoleActionOf(messages)
   }
 }
 

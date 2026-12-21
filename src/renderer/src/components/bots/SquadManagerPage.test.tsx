@@ -5,6 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Bot } from '../../../../shared/bot-types'
 import type { BotGroup } from '../../../../shared/bots/bot-group'
 import { formatSquadProposalBlock } from '../../../../shared/bots/squad-proposal'
+import {
+  formatSquadRoleActionBlock,
+  type SquadRoleAction
+} from '../../../../shared/bots/squad-role-action'
 import { squadRoleProfilesFromBuiltins } from '../../../../shared/bots/squad-role-profile'
 import { addInlineCustomMember, buildFallbackSquadProposal } from './squad-manager-model'
 import type { SquadProposal, SquadRoleProfile } from './squad-manager-contract'
@@ -654,13 +658,13 @@ describe('SquadManagerPage', () => {
       ]
     })
     const { container } = render(<SquadManagerPage />)
-    await waitFor(() => expect(container.textContent).toContain(hostile))
+    await waitFor(() => expect(container.textContent).toContain('点我'))
     expect(container.querySelector('img')).toBeNull()
     expect(container.querySelector('script')).toBeNull()
     expect(container.querySelector('a[href^="javascript:"]')).toBeNull()
-    expect(container.querySelector('a')).toBeNull()
+    expect(container.querySelector('[onerror]')).toBeNull()
     expect((globalThis as { __xss?: number }).__xss).toBeUndefined()
-    expect(container.textContent).toContain('<img src=x onerror="globalThis.__xss=1">')
+    expect(container.textContent).toContain('<script>globalThis.__xss=2</script>')
 
     const picker = screen.getByTestId('bot-agent-launch-picker')
     expect(picker.getAttribute('data-variant')).toBe('switcher')
@@ -677,5 +681,87 @@ describe('SquadManagerPage', () => {
       agent: 'codex',
       launch: { model: 'gpt-5.4', options: { effort: 'high' } }
     })
+  })
+
+  it('renders Markdown formatting and lets the owner edit and confirm standalone squad-role changes', async () => {
+    const roleAction: SquadRoleAction = {
+      version: 1,
+      actionId: 'role-pm-card-1',
+      summary: '新增项目经理角色模板',
+      operations: [
+        {
+          action: 'upsert',
+          role: {
+            id: 'project-manager',
+            source: 'custom',
+            name: '项目经理',
+            handle: '项目经理',
+            purpose: '负责排期统筹与风险跟踪',
+            skills: ['status-brief'],
+            defaultAgent: 'claude'
+          }
+        }
+      ]
+    }
+    const richReply = [
+      '## 角色调研结论',
+      '',
+      '已整理 **职责定位**（推荐引擎 `claude`，参考 [规范说明](https://example.com)）：',
+      '',
+      '> 项目经理负责统筹排期与风险闭环。',
+      '',
+      '| 维度 | 内容 |',
+      '| --- | --- |',
+      '| 排期 | 里程碑追踪 |',
+      '',
+      '```ts',
+      'const role = "project-manager"',
+      '```',
+      '',
+      formatSquadRoleActionBlock(roleAction)
+    ].join('\n')
+    mocks.fetchSquadManagerHistory.mockResolvedValue({
+      sessionId: 'session-1',
+      agent: 'claude',
+      messages: [
+        { id: 'u-role', role: 'user', text: '帮我新建一个项目经理的角色', createdAt: 1000 },
+        { id: 'a-role', role: 'assistant', text: richReply, createdAt: 1001 }
+      ]
+    })
+
+    const { container } = render(<SquadManagerPage />)
+    expect(await screen.findByText('可编辑角色模板变更')).toBeTruthy()
+    expect(screen.queryByText(/squad-role/)).toBeNull()
+    expect(container.querySelector('h2')?.textContent).toBe('角色调研结论')
+    expect(container.querySelector('strong')?.textContent).toBe('职责定位')
+    expect(container.querySelector('code')?.textContent).toBe('claude')
+    expect(container.querySelector('blockquote')?.textContent).toContain('统筹排期')
+    expect(container.querySelector('table th')?.textContent).toBe('维度')
+    expect(container.querySelector('table td')?.textContent).toBe('排期')
+    expect(container.querySelector('[data-code-language="ts"]')).not.toBeNull()
+    expect(screen.getByRole('button', { name: 'Copy code' })).not.toBeNull()
+    expect(container.querySelector('a[href="https://example.com"]')?.textContent).toBe('规范说明')
+
+    const purposeInput = screen.getByLabelText('角色定位') as HTMLInputElement
+    fireEvent.change(purposeInput, { target: { value: '负责里程碑排期与交付验收' } })
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: '确认保存到角色库' }))
+    })
+    await waitFor(() => expect(mocks.saveSquadRole).toHaveBeenCalledTimes(1))
+    expect(mocks.saveSquadRole.mock.calls[0]![0]).toMatchObject({
+      id: 'project-manager',
+      source: 'custom',
+      name: '项目经理',
+      purpose: '负责里程碑排期与交付验收',
+      skills: ['status-brief'],
+      defaultAgent: 'claude'
+    })
+    await waitFor(() => expect(screen.queryByText('可编辑角色模板变更')).toBeNull())
+    expect(screen.getByRole('complementary').textContent).toContain('项目经理')
+
+    cleanup()
+    render(<SquadManagerPage />)
+    expect(await screen.findByText(/该角色模板变更已应用/)).toBeTruthy()
+    expect(screen.queryByText('可编辑角色模板变更')).toBeNull()
   })
 })

@@ -1,21 +1,15 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import type { Bot, BotAgent } from '../../../../shared/bot-types'
-import type { BotLaunch, SquadManagerStatus, SquadProposal } from './squad-manager-contract'
+import type {
+  BotLaunch,
+  SquadManagerStatus,
+  SquadProposal,
+  SquadRoleAction
+} from './squad-manager-contract'
 import { squadManagerErrorMessage } from './squad-manager-errors'
 import { connectSquadManagerStream } from './squad-manager-send-stream'
-import {
-  applyFallbackPrompt,
-  createUserUiMessage,
-  fetchSquadManagerBootstrap,
-  pickInitialManagerSetup,
-  requestNewSquadManagerSession,
-  resolveManagerLaunchParam,
-  resolveSendFailure,
-  restoreFallbackMessages,
-  writeManagerAgentSetupDraft,
-  type SendErrorState
-} from './squad-manager-chat-helpers'
+import * as h from './squad-manager-chat-helpers'
 import {
   createWelcomeMessage,
   uiMessageFromHistory,
@@ -24,16 +18,11 @@ import {
 
 export type { SendErrorState } from './squad-manager-chat-helpers'
 
-export function useSquadManagerChat({
-  defaultProjectId,
-  existingBots,
-  onIncomingProposal,
-  onResetProposal
-}: {
+export function useSquadManagerChat(args: {
   defaultProjectId: string
   existingBots: readonly Bot[]
-  onIncomingProposal: (proposal: SquadProposal) => void
-  onResetProposal: () => void
+  onIncomingCards: (cards: { proposal?: SquadProposal; roleAction?: SquadRoleAction }) => void
+  onResetCards: () => void
 }) {
   const [booting, setBooting] = useState(true)
   const [initError, setInitError] = useState<string | null>(null)
@@ -45,7 +34,7 @@ export function useSquadManagerChat({
   const [messages, setMessages] = useState<SquadUiMessage[]>(() => [createWelcomeMessage(false)])
   const [sending, setSending] = useState(false)
   const [streamingText, setStreamingText] = useState<string | null>(null)
-  const [sendError, setSendError] = useState<SendErrorState | null>(null)
+  const [sendError, setSendError] = useState<h.SendErrorState | null>(null)
 
   const mountedRef = useRef(true)
   const sendingRef = useRef(false)
@@ -55,18 +44,11 @@ export function useSquadManagerChat({
   const activePromptRef = useRef('')
   const setupRef = useRef(setup)
   const serverSetupRef = useRef<{ agent: BotAgent | null; launch?: BotLaunch }>({ agent: null })
-  const defaultProjectIdRef = useRef(defaultProjectId)
-  const existingBotsRef = useRef(existingBots)
-  const incomingRef = useRef(onIncomingProposal)
-  const resetProposalRef = useRef(onResetProposal)
-
+  const depsRef = useRef(args)
   useEffect(() => {
     setupRef.current = setup
-    defaultProjectIdRef.current = defaultProjectId
-    existingBotsRef.current = existingBots
-    incomingRef.current = onIncomingProposal
-    resetProposalRef.current = onResetProposal
-  }, [defaultProjectId, existingBots, onIncomingProposal, onResetProposal, setup])
+    depsRef.current = args
+  })
 
   const applySetup = (agent: BotAgent | null, nextLaunch?: BotLaunch, fromServer = false): void => {
     const next = { engine: agent, launch: nextLaunch }
@@ -76,17 +58,19 @@ export function useSquadManagerChat({
       serverSetupRef.current = { agent, launch: nextLaunch }
     }
     if (agent) {
-      writeManagerAgentSetupDraft({ agent, launch: nextLaunch })
+      h.writeManagerAgentSetupDraft({ agent, launch: nextLaunch })
     }
   }
-
-  const setAgentSetup = (next: { agent: BotAgent; launch?: BotLaunch }): void =>
-    applySetup(next.agent, next.launch)
 
   const stopStream = (): void => {
     streamTokenRef.current += 1
     activeStreamRef.current?.unsubscribe()
     activeStreamRef.current = null
+  }
+  const resetTransient = (): void => {
+    depsRef.current.onResetCards()
+    setSendError(null)
+    setStreamingText(null)
   }
 
   useEffect(() => {
@@ -101,13 +85,11 @@ export function useSquadManagerChat({
     setFallbackReason(reason)
     sendingRef.current = false
     setSending(false)
-    setStreamingText(null)
-    setSendError(null)
-    resetProposalRef.current()
-    const restored = restoreFallbackMessages()
+    resetTransient()
+    const restored = h.restoreFallbackMessages()
     setMessages(restored.messages)
     if (restored.lastProposal) {
-      incomingRef.current(restored.lastProposal)
+      depsRef.current.onIncomingCards({ proposal: restored.lastProposal })
     }
   }
 
@@ -116,13 +98,13 @@ export function useSquadManagerChat({
     setBooting(true)
     setInitError(null)
     try {
-      const { status: nextStatus, boot } = await fetchSquadManagerBootstrap()
+      const { status: nextStatus, boot } = await h.fetchSquadManagerBootstrap()
       if (!mountedRef.current || token !== loadTokenRef.current) {
         return
       }
       setStatus(nextStatus)
       serverSetupRef.current = { agent: boot.engine, launch: boot.launch }
-      const initial = pickInitialManagerSetup(nextStatus.agents, boot.engine, boot.launch)
+      const initial = h.pickInitialManagerSetup(nextStatus.agents, boot.engine, boot.launch)
       setupRef.current = initial
       setSetup(initial)
       if (!boot.available) {
@@ -131,17 +113,17 @@ export function useSquadManagerChat({
       }
       setFallbackReason(null)
       setMessages(boot.messages)
-      setSendError(null)
-      setStreamingText(null)
-      resetProposalRef.current()
-      if (boot.lastProposal) {
-        incomingRef.current(boot.lastProposal)
+      resetTransient()
+      if (boot.lastProposal || boot.lastRoleAction) {
+        depsRef.current.onIncomingCards({
+          proposal: boot.lastProposal ?? undefined,
+          roleAction: boot.lastRoleAction ?? undefined
+        })
       }
     } catch (err) {
-      if (!mountedRef.current || token !== loadTokenRef.current) {
-        return
+      if (mountedRef.current && token === loadTokenRef.current) {
+        setInitError(squadManagerErrorMessage(err))
       }
-      setInitError(squadManagerErrorMessage(err))
     } finally {
       if (mountedRef.current && token === loadTokenRef.current) {
         setBooting(false)
@@ -149,33 +131,26 @@ export function useSquadManagerChat({
     }
   }
 
-  const loadSessionOnMount = useEffectEvent(() => {
-    void loadSession()
-  })
-  useEffect(() => {
-    void loadSessionOnMount()
-  }, [])
+  const loadSessionOnMount = useEffectEvent(() => void loadSession())
+  useEffect(() => void loadSessionOnMount(), [])
 
   const sendFallbackPrompt = (prompt: string, appendUser = true): void =>
-    applyFallbackPrompt({
+    h.applyFallbackPrompt({
       prompt,
-      defaultProjectId: defaultProjectIdRef.current,
-      existingBots: existingBotsRef.current,
+      defaultProjectId: depsRef.current.defaultProjectId,
+      existingBots: depsRef.current.existingBots,
       appendUser,
       setMessages,
-      onProposal: (proposal) => incomingRef.current(proposal),
+      onProposal: (proposal) => depsRef.current.onIncomingCards({ proposal }),
       clearError: () => setSendError(null)
     })
 
-  const handleSendFailure = (code: string | null, rawMessage: string, prompt: string): void => {
-    const failure = resolveSendFailure(code, rawMessage, prompt)
-    if (failure.kind === 'fallback') {
-      setFallbackReason(failure.fallbackReason)
-      sendFallbackPrompt(prompt, false)
-      return
-    }
-    setSendError(failure.error)
-  }
+  const launchParam = () =>
+    h.resolveManagerLaunchParam(
+      serverSetupRef.current,
+      setupRef.current.engine,
+      setupRef.current.launch
+    )
 
   const runManagerSend = async (text: string): Promise<void> => {
     if (sendingRef.current) {
@@ -191,7 +166,7 @@ export function useSquadManagerChat({
     await connectSquadManagerStream({
       text,
       agent: requested.engine,
-      launch: resolveManagerLaunchParam(serverSetupRef.current, requested.engine, requested.launch),
+      launch: launchParam(),
       token: ++streamTokenRef.current,
       streamTokenRef,
       activeStreamRef,
@@ -207,16 +182,32 @@ export function useSquadManagerChat({
         setStreamingText(null)
       },
       onDone: (finalMessage) => {
-        const effectiveLaunch = resolvedAgent === requested.engine ? requested.launch : undefined
-        applySetup(resolvedAgent, effectiveLaunch, true)
+        applySetup(
+          resolvedAgent,
+          resolvedAgent === requested.engine ? requested.launch : undefined,
+          true
+        )
         const message = uiMessageFromHistory(finalMessage)
         setMessages((prev) => [...prev.filter((entry) => entry.id !== message.id), message])
-        const incoming = message.proposal ?? finalMessage.proposal
-        if (incoming) {
-          incomingRef.current(incoming)
+        const proposal = !message.proposalApplied
+          ? (message.proposal ?? finalMessage.proposal)
+          : undefined
+        const roleAction = !message.roleActionApplied
+          ? (message.roleAction ?? finalMessage.roleAction)
+          : undefined
+        if (proposal || roleAction) {
+          depsRef.current.onIncomingCards({ proposal, roleAction })
         }
       },
-      onError: (code, message) => handleSendFailure(code, message, text),
+      onError: (code, rawMessage) => {
+        const failure = h.resolveSendFailure(code, rawMessage, text)
+        if (failure.kind === 'fallback') {
+          setFallbackReason(failure.fallbackReason)
+          sendFallbackPrompt(text, false)
+          return
+        }
+        setSendError(failure.error)
+      },
       onClose: () => setSendError({ prompt: text, message: 'AI 连接已断开，请重试' })
     })
   }
@@ -233,10 +224,10 @@ export function useSquadManagerChat({
     setSendError(null)
     if (fallbackReason) {
       sendFallbackPrompt(text)
-      return true
+    } else {
+      setMessages((prev) => [...prev, h.createUserUiMessage(text)])
+      void runManagerSend(text)
     }
-    setMessages((prev) => [...prev, createUserUiMessage(text)])
-    void runManagerSend(text)
     return true
   }
 
@@ -244,13 +235,12 @@ export function useSquadManagerChat({
     if (!sendError || sendingRef.current || !sendError.prompt) {
       return
     }
-    const prompt = sendError.prompt
     setSendError(null)
     if (fallbackReason) {
-      sendFallbackPrompt(prompt, false)
+      sendFallbackPrompt(sendError.prompt, false)
       return
     }
-    void runManagerSend(prompt)
+    void runManagerSend(sendError.prompt)
   }
 
   const cancelSending = (): void => {
@@ -272,10 +262,9 @@ export function useSquadManagerChat({
     if (booting) {
       return
     }
-    const current = setupRef.current
-    const next = await requestNewSquadManagerSession({
-      engine: current.engine,
-      launch: resolveManagerLaunchParam(serverSetupRef.current, current.engine, current.launch),
+    const next = await h.requestNewSquadManagerSession({
+      engine: setupRef.current.engine,
+      launch: launchParam(),
       fallbackReason,
       sending: sendingRef.current,
       cancelSending
@@ -289,9 +278,7 @@ export function useSquadManagerChat({
       applySetup(next.agent, next.launch, true)
     }
     setMessages([createWelcomeMessage(fallbackReset)])
-    resetProposalRef.current()
-    setSendError(null)
-    setStreamingText(null)
+    resetTransient()
     if (!fallbackReset && next.fallbackReason !== null) {
       activateFallback(next.fallbackReason)
     }
@@ -303,7 +290,8 @@ export function useSquadManagerChat({
     status,
     engine: setup.engine,
     launch: setup.launch,
-    setAgentSetup,
+    setAgentSetup: (next: { agent: BotAgent; launch?: BotLaunch }) =>
+      applySetup(next.agent, next.launch),
     fallbackReason,
     messages,
     sending,
