@@ -32,47 +32,47 @@ export function useSetupMilestones(): SetupMilestones | null {
   return null
 }
 
-export function SidebarSettingsHelpMenu(): React.JSX.Element {
+export function TitlebarSettingsButton(): React.JSX.Element {
   const t = useTranslate()
   const openSettingsPage = useAppStore((s) => s.openSettingsPage)
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <button
+          className="titlebar-icon-button"
+          type="button"
+          aria-label={t('auto.components.sidebar.SidebarSettingsHelpMenu.a428c25998', 'Settings')}
+          onClick={openSettingsPage}
+        >
+          <Settings size={16} />
+        </button>
+      </TooltipTrigger>
+      <TooltipContent side="bottom" sideOffset={6} className="flex items-center gap-1.5">
+        <SettingsTooltipLabel />
+      </TooltipContent>
+    </Tooltip>
+  )
+}
+
+export function SidebarHelpMenu(): React.JSX.Element {
+  const t = useTranslate()
   const milestones = useSetupMilestones()
   return (
-    <div className="flex items-center gap-1">
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Button
-            variant="ghost-muted"
-            size="xs"
-            type="button"
-            aria-label={t('auto.components.sidebar.SidebarSettingsHelpMenu.a428c25998', 'Settings')}
-            onClick={openSettingsPage}
-          >
-            <Settings />
-            <span className="truncate">
-              {t('auto.components.sidebar.SidebarSettingsHelpMenu.a428c25998', 'Settings')}
-            </span>
-          </Button>
-        </TooltipTrigger>
-        <TooltipContent side="top" sideOffset={4} className="flex items-center gap-1.5">
-          <SettingsTooltipLabel />
-        </TooltipContent>
-      </Tooltip>
-      <HelpMenu
-        side="top"
-        align="start"
-        milestones={milestones}
-        trigger={
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            type="button"
-            aria-label={t('auto.components.sidebar.SidebarSettingsHelpMenu.2991a0106c', 'Help')}
-            className="text-muted-foreground"
-          >
-            <CircleHelp className="size-3.5" />
-          </Button>
-        }
-      />
-    </div>
+    <HelpMenu
+      side="top"
+      align="start"
+      milestones={milestones}
+      trigger={
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          type="button"
+          aria-label={t('auto.components.sidebar.SidebarSettingsHelpMenu.2991a0106c', 'Help')}
+          className="text-muted-foreground"
+        >
+          <CircleHelp className="size-3.5" />
+        </Button>
+      }
+    />
   )
 }

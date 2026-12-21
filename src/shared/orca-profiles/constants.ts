@@ -24,7 +24,6 @@ import {
   DEFAULT_AGENTS_GROUP_BY,
   DEFAULT_AGENTS_READ_FILTER
 } from '../agent-status/presentation/agents-view-thread-filters'
-import { DEFAULT_USAGE_PERCENTAGE_DISPLAY } from '../agent-usage/display/usage-percentage-display'
 import { DEFAULT_STATUS_BAR_USAGE_MODE } from '../status-bar/status-bar-usage-mode'
 import { DEFAULT_STATUS_BAR_USAGE_FORMAT } from '../status-bar/status-bar-usage-format'
 import { buildDefaultSettings } from '../settings/default-global-settings'
@@ -188,7 +187,8 @@ export function getDefaultUIState(): PersistedUIState {
     statusBarVisible: false,
     _squadShellV1Migrated: true,
     _squadEmptyProjectDefaultV1Migrated: true,
-    usagePercentageDisplay: DEFAULT_USAGE_PERCENTAGE_DISPLAY,
+    usagePercentageDisplay: 'remaining',
+    _squadSidebarUsageV1Migrated: true,
     statusBarUsageMode: DEFAULT_STATUS_BAR_USAGE_MODE,
     statusBarUsageFormat: { ...DEFAULT_STATUS_BAR_USAGE_FORMAT },
     dismissedUpdateVersion: null,

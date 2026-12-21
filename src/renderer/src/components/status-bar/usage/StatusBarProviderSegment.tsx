@@ -306,7 +306,10 @@ export function ProviderSegment({
     )
   }
 
-  if (p.status === 'unavailable') {
+  if (
+    p.status === 'unavailable' ||
+    (p.status === 'ok' && !hasData && !template && !formatBalanceOnlyLabel(p, t))
+  ) {
     return (
       <span className={`${chipClass} text-muted-foreground`} title={chipTitle}>
         <ProviderIcon provider={provider} size={12} />

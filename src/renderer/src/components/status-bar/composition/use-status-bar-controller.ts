@@ -31,7 +31,10 @@ import { useProviderUsageRefresh } from '../usage/UsageRefreshButton'
 import { sortUsageRosterProviders } from '../usage/usage-headline-sections'
 import { useTranslate } from '@/i18n/use-translate'
 
-export function useStatusBarController(floatingTerminalOpen: boolean) {
+export function useStatusBarController(
+  floatingTerminalOpen: boolean,
+  placement: 'bar' | 'sidebar' = 'bar'
+) {
   const t = useTranslate()
   const floatingTerminalShortcut = useFloatingWorkspaceShortcutLabel('floatingTerminal.toggle')
   const localRateLimits = useAppStore((s) => s.rateLimits)
@@ -97,7 +100,8 @@ export function useStatusBarController(floatingTerminalOpen: boolean) {
       refreshLocal: refreshProviderUsage
     })
 
-  if (!statusBarVisible) {
+  const sidebar = placement === 'sidebar'
+  if (!sidebar && !statusBarVisible) {
     return null
   }
 
@@ -189,7 +193,7 @@ export function useStatusBarController(floatingTerminalOpen: boolean) {
     ].filter((p): p is ProviderRateLimits => p !== null)
   )
   const hasVisibleUsageMeters = rosterProviders.length > 0
-  const anyVisible = hasVisibleUsageMeters || showResourceUsage
+  const anyVisible = hasVisibleUsageMeters || (!sidebar && showResourceUsage)
   const isEmptyUsageState = isUsageEmptyState(rateLimits, usageSettings)
   const showEmptyUsageCta = isEmptyUsageState && !usageEmptyStateDismissed
   const anyFetching = isAnyUsageProviderFetching(rateLimits)
@@ -285,6 +289,7 @@ export function useStatusBarController(floatingTerminalOpen: boolean) {
     recordFeatureInteraction,
     remoteOwner,
     rosterProviders,
+    sidebar,
     setMenuOpen,
     setMenuPoint,
     setStatusBarUsageMode,

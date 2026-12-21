@@ -1,6 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, MoreHorizontal } from 'lucide-react'
 import { SidebarToggleIcon } from '@/components/icons/SidebarToggleIcon'
+import { TitlebarSettingsButton } from '@/components/sidebar/chrome/SidebarSettingsHelpMenu'
 import { SquadBrandCrest } from '@/components/ui/SquadBrandCrest'
 import squadIconUrl from '../../../../../resources/icon.png?url'
 import { useTranslate } from '@/i18n/use-translate'
@@ -199,6 +200,7 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
             ) : null}
           </ContextMenu>
         )}
+        <TitlebarSettingsButton />
         {showSidebar && (
           <Tooltip>
             <TooltipTrigger asChild>

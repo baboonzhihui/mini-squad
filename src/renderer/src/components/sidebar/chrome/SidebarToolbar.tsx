@@ -3,12 +3,15 @@ import { Kanban } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip'
-import { SidebarSettingsHelpMenu } from './SidebarSettingsHelpMenu'
+import { SidebarHelpMenu } from './SidebarSettingsHelpMenu'
+import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import { selectAppRailVisible } from '@/components/app-rail/app-rail-layout'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
 import { WorkspaceBoardMovedHint } from './WorkspaceBoardMovedHint'
 import { useWorkspaceBoardMovedHint } from './use-workspace-board-moved-hint'
+
+const SidebarUsage = lazyWithRetry(() => import('../../status-bar/SidebarUsage'))
 
 type WorkspaceBoardButtonProps = {
   workspaceBoardOpen: boolean
@@ -27,34 +30,16 @@ const SidebarToolbar = React.memo(function SidebarToolbar({
 }: SidebarToolbarProps) {
   // Subscribe across this memo boundary so asynchronously applied locale changes relabel the toolbar and its children.
   useTranslation()
-  // The rail owns Settings, Help and the Workspace board toggle when it is on,
-  // so the footer row has nothing left (and no empty bordered strip).
   const appRailVisible = useAppStore(selectAppRailVisible)
-  if (appRailVisible) {
-    return null
-  }
   return (
-    <div className="mt-auto shrink-0">
-      <div className="flex items-center justify-between gap-2 border-t border-worktree-sidebar-border px-2.5 py-2">
-        <div className="flex min-w-0 items-center gap-1">
-          <SidebarSettingsHelpMenu />
-        </div>
-        <div className="flex items-center gap-1.5">
-          {/* Unmounted for new profiles, so its one-time "moved" hint never runs either. */}
-          {workspaceBoardAvailable ? <WorkspaceBoardToolbarButton {...boardProps} /> : null}
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <span className="inline-flex items-center gap-1.5 rounded-lg border border-worktree-sidebar-border bg-secondary/60 px-2 py-0.5 font-mono text-[10px] text-muted-foreground select-none">
-                <span className="size-1.5 rounded-full bg-ai-action-accent" />
-                v0.1
-              </span>
-            </TooltipTrigger>
-            <TooltipContent side="top" sideOffset={4}>
-              纯本地运行 · 零遥测
-            </TooltipContent>
-          </Tooltip>
-        </div>
-      </div>
+    <div className="mt-auto flex min-h-10 shrink-0 items-center gap-1 border-t border-worktree-sidebar-border px-2 py-2">
+      <React.Suspense fallback={<div className="flex-1" />}>
+        <SidebarUsage />
+      </React.Suspense>
+      {!appRailVisible && workspaceBoardAvailable ? (
+        <WorkspaceBoardToolbarButton {...boardProps} />
+      ) : null}
+      {!appRailVisible ? <SidebarHelpMenu /> : null}
     </div>
   )
 })

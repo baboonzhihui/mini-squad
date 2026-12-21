@@ -9,6 +9,7 @@ import {
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { UsageRosterPanel } from './usage/UsageRosterPanel'
+import { UsageTriggerPreview } from './usage/UsageTriggerPreview'
 import { STATUS_BAR_CONTEXT_MENU_EXEMPT_PROPS } from './composition/status-bar-context-menu-policy'
 import { StatusBarUsageEmptyCta } from './usage/StatusBarUsageEmptyCta'
 import { StatusBarUsageChangeNotices } from './usage/StatusBarUsageChangeNotices'
@@ -61,6 +62,7 @@ export function StatusBarUsageArea({
     ownerUsage,
     remoteOwner,
     rosterProviders,
+    sidebar,
     setStatusBarUsageMode,
     showEmptyUsageCta,
     statusBarUsageMode,
@@ -104,60 +106,73 @@ export function StatusBarUsageArea({
       data-usage-area=""
       className={cn(
         'relative flex flex-1 items-center overflow-clip [overflow-clip-margin:3px] text-[11px]',
-        hasVisibleUsageMeters ? 'min-w-16' : 'min-w-0'
+        hasVisibleUsageMeters && !sidebar ? 'min-w-16' : 'min-w-0'
       )}
     >
-      <div data-usage-row="" className="flex shrink-0 items-center gap-3">
+      <div
+        data-usage-row=""
+        className={cn('flex shrink-0 items-center', sidebar ? 'gap-1.5' : 'gap-3')}
+      >
         {isEmptyUsageState ? (
           showEmptyUsageCta ? (
             <StatusBarUsageEmptyCta remoteOwner={remoteOwner} />
           ) : null
         ) : hasVisibleUsageMeters ? (
-          <StatusBarUsageChangeNotices hasVisibleUsageMeters={hasVisibleUsageMeters}>
+          <StatusBarUsageChangeNotices hasVisibleUsageMeters={!sidebar && hasVisibleUsageMeters}>
             <DropdownMenu
               open={usageMenuOpen}
               onOpenChange={handleUsageMenuOpenChange}
               modal={false}
             >
-              <DropdownMenuTrigger asChild>
-                <button
-                  type="button"
-                  data-usage-trigger=""
-                  className={cn(
-                    'inline-flex items-center rounded px-1 py-0.5',
-                    compactBar ? 'gap-3.5' : 'gap-3'
-                  )}
-                  aria-label={t('auto.components.status.bar.UsageRosterPanel.title', 'Usage')}
-                  aria-describedby={alertDescription ? alertDescriptionId : undefined}
-                  title={remoteOwner?.label}
-                >
-                  {alertDescription ? (
-                    <span id={alertDescriptionId} className="sr-only">
-                      {alertDescription}
-                    </span>
-                  ) : null}
-                  {showUnitLabel ? <UsageUnitLabel display={usagePercentageDisplay} /> : null}
-                  {shownProviders.map((p) => (
-                    <ClippedRowProviderSegment
-                      key={p.provider}
-                      p={p}
-                      compact={usageCompact}
-                      display={usagePercentageDisplay}
-                      mode={usageMode}
-                      barMode={statusBarUsageMode}
-                      hostLabel={remoteOwner?.label}
-                    />
-                  ))}
-                  {hiddenProviders.length > 0 ? (
-                    <UsageOverflowChip
-                      hidden={hiddenProviders}
-                      providerCount={rosterProviders.length}
-                      display={usagePercentageDisplay}
-                      hostLabel={remoteOwner?.label}
-                    />
-                  ) : null}
-                </button>
-              </DropdownMenuTrigger>
+              <UsageTriggerPreview
+                providers={sidebar ? rosterProviders : undefined}
+                display={usagePercentageDisplay}
+                hostLabel={remoteOwner?.label}
+              >
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    data-usage-trigger=""
+                    className={cn(
+                      'inline-flex items-center rounded px-1 py-0.5',
+                      sidebar
+                        ? 'gap-2 hover:bg-accent [&>span]:pointer-events-none'
+                        : compactBar
+                          ? 'gap-3.5'
+                          : 'gap-3'
+                    )}
+                    aria-label={t('auto.components.status.bar.UsageRosterPanel.title', 'Usage')}
+                    aria-describedby={alertDescription ? alertDescriptionId : undefined}
+                    title={sidebar ? undefined : remoteOwner?.label}
+                  >
+                    {alertDescription ? (
+                      <span id={alertDescriptionId} className="sr-only">
+                        {alertDescription}
+                      </span>
+                    ) : null}
+                    {showUnitLabel ? <UsageUnitLabel display={usagePercentageDisplay} /> : null}
+                    {shownProviders.map((p) => (
+                      <ClippedRowProviderSegment
+                        key={p.provider}
+                        p={p}
+                        compact={usageCompact}
+                        display={usagePercentageDisplay}
+                        mode={usageMode}
+                        barMode={statusBarUsageMode}
+                        hostLabel={remoteOwner?.label}
+                      />
+                    ))}
+                    {hiddenProviders.length > 0 ? (
+                      <UsageOverflowChip
+                        hidden={hiddenProviders}
+                        providerCount={rosterProviders.length}
+                        display={usagePercentageDisplay}
+                        hostLabel={remoteOwner?.label}
+                      />
+                    ) : null}
+                  </button>
+                </DropdownMenuTrigger>
+              </UsageTriggerPreview>
               <DropdownMenuContent
                 {...STATUS_BAR_CONTEXT_MENU_EXEMPT_PROPS}
                 side="top"

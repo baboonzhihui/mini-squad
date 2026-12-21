@@ -186,6 +186,7 @@ export type PersistedUIState = {
   _gitBlameStatusBarDefaultAdded?: boolean
   /** One-shot migration flag moving existing Orca profiles to the Squad single-sidebar shell layout. */
   _squadShellV1Migrated?: boolean
+  _squadSidebarUsageV1Migrated?: boolean
   /** One-shot migration flag hiding default branch and synthetic folder roots on existing profiles. */
   _squadEmptyProjectDefaultV1Migrated?: boolean
   statusBarItems: StatusBarItem[]

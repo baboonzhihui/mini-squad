@@ -1,4 +1,5 @@
 // Keep Electron imports out: both desktop and orcad bundle these account services.
+import { isUsageSurfaceVisible } from '../../../shared/status-bar/usage-surface-visible'
 import { setAntigravityAccountSwitchingEnabled } from '../../antigravity/native-account-host'
 import { getClaudeAgentViewService } from '../../claude/agent-view/agent-view-service'
 import type { Store } from '../../persistence/loading-store/store'
@@ -235,29 +236,32 @@ export function createProviderAccountServices(
   })
   rateLimits.setGeminiCliOAuthEnabledResolver(() => store.getSettings().geminiCliOAuthEnabled)
   rateLimits.setClaudeOAuthUsageEnabledResolver(() => store.getSettings().claudeOAuthUsageEnabled)
-  // Cache the two status-bar fields so policy lookups never rebuild full persisted UI maps.
+  // Cache visibility and items so policy lookups never rebuild full persisted UI maps.
   const initialUI = store.getUI()
-  let lastStatusBarVisible = initialUI?.statusBarVisible !== false
+  let lastUsageVisible = isUsageSurfaceVisible(
+    initialUI?.statusBarVisible,
+    initialUI?.sidebarOpen ?? true
+  )
   let lastStatusBarItems = initialUI?.statusBarItems
   rateLimits.setProviderUsagePolicyResolver((provider, context) =>
     resolveProviderUsagePolicy(
       provider,
       store.getSettings(),
-      { statusBarVisible: lastStatusBarVisible, statusBarItems: lastStatusBarItems },
+      { statusBarVisible: lastUsageVisible, statusBarItems: lastStatusBarItems },
       context
     )
   )
   store.onUIChanged((ui) => {
-    const nextVisible = ui?.statusBarVisible !== false
+    const nextVisible = isUsageSurfaceVisible(ui?.statusBarVisible, ui?.sidebarOpen ?? true)
     const nextItems = ui?.statusBarItems
     const itemsChanged =
       nextItems !== lastStatusBarItems &&
       (nextItems?.length !== lastStatusBarItems?.length ||
         nextItems?.some((item, index) => item !== lastStatusBarItems?.[index]))
-    if (nextVisible === lastStatusBarVisible && !itemsChanged) {
+    if (nextVisible === lastUsageVisible && !itemsChanged) {
       return
     }
-    lastStatusBarVisible = nextVisible
+    lastUsageVisible = nextVisible
     lastStatusBarItems = nextItems
     rateLimits.reconcileProviderUsage()
   })

@@ -1,4 +1,5 @@
 import { applyDefaultOnStatusBarItems } from '../../../../shared/status-bar/status-bar-defaults'
+import { normalizeUsagePercentageDisplay } from '../../../../shared/agent-usage/display/usage-percentage-display'
 import { withoutTeammateViewActivityMarkSeeds } from '../../../../shared/agent-status/activity-marks/activity-mark-seeds'
 import { normalizeGitGraphFilters } from '../../../../shared/git/history/git-graph-filters'
 import { resolveStatusBarCompactChangeNoticeDismissed } from '../../../../shared/status-bar/status-bar-compact-change-notice'
@@ -173,10 +174,18 @@ export function normalizeLoadedUiState(
   ) {
     markNeedsSave()
   }
-  // Only upgraded profiles on the new default need the usage-display notice.
+  // Keep the established display choice for profiles already showing the full status bar.
+  const migrateSidebarUsage = parsed.ui?._squadSidebarUsageV1Migrated !== true
+  const usagePercentageDisplay =
+    migrateSidebarUsage && parsed.ui?.statusBarVisible === false
+      ? 'remaining'
+      : normalizeUsagePercentageDisplay(parsed.ui?.usagePercentageDisplay)
+  if (migrateSidebarUsage) {
+    markNeedsSave()
+  }
   const percentageNoticeDismissed = resolveUsagePercentageDisplayChangeNoticeDismissed({
     rawDismissed: parsed.ui?.usagePercentageDisplayChangeNoticeDismissed,
-    rawUsagePercentageDisplay: parsed.ui?.usagePercentageDisplay,
+    rawUsagePercentageDisplay: usagePercentageDisplay,
     isExistingProfile: isExistingPersistedProfile({
       repoCount: parsed.repos?.length ?? 0,
       onboardingClosedAt: normalizedOnboarding.closedAt,
@@ -221,6 +230,7 @@ export function normalizeLoadedUiState(
       loadedCompactWorktreeCards ? 'Compact' : 'Default'
     ),
     ...stripMainOwnedTelemetryMarkerFromUI(parsed.ui),
+    usagePercentageDisplay,
     ...(cleanedActivityMarkSeeds !== parsed.ui?.activityMarkSeeds && cleanedActivityMarkSeeds
       ? { activityMarkSeeds: [...cleanedActivityMarkSeeds] }
       : {}),

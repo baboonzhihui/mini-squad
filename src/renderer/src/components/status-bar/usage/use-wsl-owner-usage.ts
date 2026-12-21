@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react'
+import { isUsageSurfaceVisible } from '../../../../../shared/status-bar/usage-surface-visible'
 import { useTranslate } from '@/i18n/use-translate'
 import { isOrcaWindowForegroundFocused } from '@/attention/orca-window-foreground-focus'
 import {
@@ -122,7 +123,7 @@ export function useWslOwnerUsage(
   const copilotEnabled = useAppStore(
     (s) =>
       isTuiAgentEnabled('copilot', s.settings?.disabledTuiAgents) ||
-      (s.statusBarVisible !== false &&
+      (isUsageSurfaceVisible(s.statusBarVisible, s.sidebarOpen) &&
         (s.statusBarItems ? s.statusBarItems.includes('copilot') : true))
   )
   // Why: Copilot is read for the distro only when enabled and set up here, so no other user pays a wsl.exe read.

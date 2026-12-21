@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react'
+import { isUsageSurfaceVisible } from '../../../../../shared/status-bar/usage-surface-visible'
 import { isOrcaWindowForegroundFocused } from '@/attention/orca-window-foreground-focus'
 import {
   isWslAntigravitySwitchRetryPending,
@@ -66,7 +67,7 @@ export function useWslAntigravityOwnerUsage(
   const enabled = useAppStore(
     (s) =>
       active &&
-      s.statusBarVisible !== false &&
+      isUsageSurfaceVisible(s.statusBarVisible, s.sidebarOpen) &&
       isTuiAgentEnabled('antigravity', s.settings?.disabledTuiAgents) &&
       (s.statusBarItems ? s.statusBarItems.includes('antigravity') : true)
   )

@@ -61,12 +61,3 @@ it('drops the board and its moved hint for a new profile', () => {
   expect(boardButton()).toBeNull()
   expect(document.querySelector('[data-workspace-board-moved-hint]')).toBeNull()
 })
-
-it.each([true, false])(
-  'renders no footer row when the rail is on (board available: %s)',
-  (boardAvailable) => {
-    // The rail owns Settings, Help and the board toggle.
-    const container = renderToolbar({ appRail: true, boardAvailable })
-    expect(container.innerHTML).toBe('')
-  }
-)

@@ -220,6 +220,7 @@ export const UI_STATE_GLOBAL_FIELDS = [
   '_portsStatusBarDefaultAdded',
   '_sortBySmartMigrated',
   '_squadShellV1Migrated',
+  '_squadSidebarUsageV1Migrated',
   '_squadEmptyProjectDefaultV1Migrated',
   '_workspaceStatusesDefaultOrderMigrated',
   '_workspaceStatusesDefaultVisualsMigrated',
