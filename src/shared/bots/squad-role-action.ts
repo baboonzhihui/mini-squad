@@ -1,5 +1,6 @@
 // Standalone global role-template change block emitted by the Squad manager and confirmed by the owner.
 import * as z from 'zod'
+import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { formatZodError } from './squad-proposal'
 import {
   isBuiltinSquadRoleId,
@@ -11,66 +12,70 @@ export const SQUAD_ROLE_ACTION_FENCE = 'squad-role'
 export const SQUAD_ROLE_ACTION_VERSION = 1
 export const SQUAD_ROLE_ACTION_MAX_OPS = 8
 
-export const SquadRoleActionIdSchema = z
-  .string()
-  .regex(/^[A-Za-z0-9][A-Za-z0-9_-]{2,79}$/, 'actionId 需为 3-80 位字母、数字、下划线或连字符')
-
-export const SquadRoleUpsertOperationSchema = z
-  .object({
-    action: z.literal('upsert'),
-    role: SquadRoleProfileSchema.superRefine((role, ctx) => {
-      if (role.source !== 'custom') {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['source'],
-          message: '自定义角色模板的 source 必须为 custom'
-        })
-      }
-      if (isBuiltinSquadRoleId(role.id)) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['id'],
-          message: '内置角色只读，不能新建或覆盖'
-        })
-      }
+export const SquadRoleActionIdSchema = lazyZodSchema(() =>
+  z
+    .string()
+    .regex(/^[A-Za-z0-9][A-Za-z0-9_-]{2,79}$/, 'actionId 需为 3-80 位字母、数字、下划线或连字符')
+)
+export const SquadRoleUpsertOperationSchema = lazyZodSchema(() =>
+  z
+    .object({
+      action: z.literal('upsert'),
+      role: SquadRoleProfileSchema.superRefine((role, ctx) => {
+        if (role.source !== 'custom') {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['source'],
+            message: '自定义角色模板的 source 必须为 custom'
+          })
+        }
+        if (isBuiltinSquadRoleId(role.id)) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['id'],
+            message: '内置角色只读，不能新建或覆盖'
+          })
+        }
+      })
     })
-  })
-  .strict()
-
-export const SquadRoleDeleteOperationSchema = z
-  .object({
-    action: z.literal('delete'),
-    roleId: SquadRoleIdSchema.refine((id) => !isBuiltinSquadRoleId(id), '内置角色只读，不能删除')
-  })
-  .strict()
-
-export const SquadRoleActionOperationSchema = z.discriminatedUnion('action', [
-  SquadRoleUpsertOperationSchema,
-  SquadRoleDeleteOperationSchema
-])
-
-export const SquadRoleActionSchema = z
-  .object({
-    version: z.literal(SQUAD_ROLE_ACTION_VERSION),
-    actionId: SquadRoleActionIdSchema,
-    summary: z.string().trim().max(500).optional(),
-    operations: z.array(SquadRoleActionOperationSchema).min(1).max(SQUAD_ROLE_ACTION_MAX_OPS)
-  })
-  .strict()
-  .superRefine((value, ctx) => {
-    const seen = new Set<string>()
-    value.operations.forEach((op, index) => {
-      const targetId = (op.action === 'upsert' ? op.role.id : op.roleId).toLowerCase()
-      if (seen.has(targetId)) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['operations', index, op.action === 'upsert' ? 'role' : 'roleId'],
-          message: `操作目标角色 id 重复：${op.action === 'upsert' ? op.role.id : op.roleId}`
-        })
-      }
-      seen.add(targetId)
+    .strict()
+)
+export const SquadRoleDeleteOperationSchema = lazyZodSchema(() =>
+  z
+    .object({
+      action: z.literal('delete'),
+      roleId: SquadRoleIdSchema.refine((id) => !isBuiltinSquadRoleId(id), '内置角色只读，不能删除')
     })
-  })
+    .strict()
+)
+export const SquadRoleActionOperationSchema = lazyZodSchema(() =>
+  z.discriminatedUnion('action', [SquadRoleUpsertOperationSchema, SquadRoleDeleteOperationSchema])
+)
+
+export const SquadRoleActionSchema = lazyZodSchema(() =>
+  z
+    .object({
+      version: z.literal(SQUAD_ROLE_ACTION_VERSION),
+      actionId: SquadRoleActionIdSchema,
+      summary: z.string().trim().max(500).optional(),
+      operations: z.array(SquadRoleActionOperationSchema).min(1).max(SQUAD_ROLE_ACTION_MAX_OPS)
+    })
+    .strict()
+    .superRefine((value, ctx) => {
+      const seen = new Set<string>()
+      value.operations.forEach((op, index) => {
+        const targetId = (op.action === 'upsert' ? op.role.id : op.roleId).toLowerCase()
+        if (seen.has(targetId)) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['operations', index, op.action === 'upsert' ? 'role' : 'roleId'],
+            message: `操作目标角色 id 重复：${op.action === 'upsert' ? op.role.id : op.roleId}`
+          })
+        }
+        seen.add(targetId)
+      })
+    })
+)
 
 export type SquadRoleActionOperation = z.infer<typeof SquadRoleActionOperationSchema>
 export type SquadRoleAction = z.infer<typeof SquadRoleActionSchema>

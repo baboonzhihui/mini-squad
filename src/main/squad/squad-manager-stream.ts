@@ -12,7 +12,7 @@ import {
   formatUnavailableTurnMessage,
   latestAssistantText,
   refusalText
-} from './squad-manager-stream-helpers'
+} from './squad-manager-stream-text'
 
 export const SQUAD_MANAGER_SEND_TIMEOUT_MS = 10 * 60 * 1000
 const SNAPSHOT_WAIT_MS = 1_500

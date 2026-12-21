@@ -224,6 +224,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  vi.useRealTimers()
   rmSync(root, { recursive: true, force: true })
 })
 
@@ -587,6 +588,8 @@ describe('squad manager runtime', () => {
   })
 
   it('mints an operation id accepted by the structured agent-session ledger', async () => {
+    const now = 1_800_000_000_000
+    vi.useFakeTimers({ toFake: ['Date'], now })
     mock.reply = '收到'
     const runtime = fakeRuntime()
     const historyStore = new SquadManagerHistoryStore(join(root, 'manager-history.json'))
@@ -604,7 +607,7 @@ describe('squad manager runtime', () => {
       callerKey: 'bot-chat:manager-bot',
       operationId: operationId!,
       fingerprint: 'fp',
-      now: 1000
+      now
     })
     expect(decision.decision).toBe('admit')
   })
