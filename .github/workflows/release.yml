@@ -115,14 +115,21 @@ jobs:
           console.log(`run_win=${runWin}`)
           NODE
 
+  # Runs beside the builds; publish-release waits for it.
+  typecheck:
+    if: ${{ inputs.skip_checks != true }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
       - name: Install dependencies for preflight
-        if: ${{ inputs.skip_checks != true }}
         uses: ./.github/actions/install-node-dependencies
         with:
           native-runtime: none
 
       - name: Run typecheck
-        if: ${{ inputs.skip_checks != true }}
         run: |
           node config/scripts/workspace-package-build/build-workspace-packages.mjs
           node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --compiler=bun --bun-concurrency=1 --bun-threads=2
@@ -298,6 +305,8 @@ jobs:
         shell: bash
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          # ensure:electron-runtime above already prepared and probed this host's native modules.
+          ORCA_REUSE_PREPARED_NATIVE_RUNTIME: '1'
         run: |
           set -euo pipefail
           pnpm exec electron-builder --config config/electron-builder.config.cjs --win nsis --x64 --publish never -c.nsis.artifactName='squad-windows-x64-setup.${ext}'
@@ -330,11 +339,13 @@ jobs:
   publish-release:
     needs:
       - prepare
+      - typecheck
       - build-macos-arm64
       - build-windows-x64
     if: >-
       always() &&
       needs.prepare.result == 'success' &&
+      (needs.typecheck.result == 'success' || needs.typecheck.result == 'skipped') &&
       needs.prepare.outputs.publish_mode != 'artifact-only' &&
       (needs.build-macos-arm64.result == 'success' || needs.build-macos-arm64.result == 'skipped') &&
       (needs.build-windows-x64.result == 'success' || needs.build-windows-x64.result == 'skipped') &&
