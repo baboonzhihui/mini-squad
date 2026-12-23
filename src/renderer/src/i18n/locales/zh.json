@@ -3542,7 +3542,7 @@
         "manageHosts": "管理主机"
       },
       "NewWorkspaceComposerModal": {
-        "createWorktree": "创建工作树",
+        "createWorktree": "创建工作区",
         "createWorkspace": "创建工作区"
       },
       "PullRequestConfirmation": {
@@ -4156,7 +4156,7 @@
         "088d66d980": "操作与设置",
         "34c8fbb46e": "SSH 远程",
         "63c2be1914": "SSH 已断开连接",
-        "95be6587d3": "创建工作树“{{value0}}”",
+        "95be6587d3": "新建工作区“{{value0}}”",
         "worktreesHeader": "工作空间",
         "recentWorktreesHeader": "最近的工作空间",
         "settingsBadge": "设置",
@@ -4172,7 +4172,7 @@
         "lastActiveTime": "{{value0}}前活跃",
         "resultsFound_other": "找到 {{count}} 个结果",
         "itemsAvailable_other": "有 {{count}} 项可用",
-        "createActionAvailable": "可执行创建工作树操作"
+        "createActionAvailable": "可执行新建工作区操作"
       },
       "github": {
         "pr": {
@@ -7080,7 +7080,7 @@
           "keepDefaultBranchAria": "隐藏休眠工作区时仍显示默认分支"
         },
         "SidebarHeader": {
-          "92154beb7e": "新工作区",
+          "92154beb7e": "新建工作区",
           "addProject": "添加项目",
           "expandAllProjects": "展开所有项目",
           "collapseAllProjects": "折叠所有项目"
@@ -8080,8 +8080,7 @@
         },
         "repoHeaderProjectActions": {
           "hideNonOrcaWorktrees": "隐藏非 Squad 工作树",
-          "showHiddenWorktrees": "显示隐藏的工作树",
-          "newWorktree": "新建工作树",
+          "showHiddenWorktrees": "显示非 Squad 工作树",
           "newWorkspace": "新建工作区"
         },
         "useWorktreeCardLinkedDetails": {
@@ -17029,7 +17028,7 @@
             "splitPrPrompt": "“将此 PR 拆分到两个<term>工作树</term>，并分别创建 PR”"
           },
           "CmdJPaletteFeatureTipVisual": {
-            "ab94e16d44": "创建工作树“{{value0}}”"
+            "ab94e16d44": "新建工作区“{{value0}}”"
           },
           "CliSkillSetupPanel": {
             "title": "技能设置",
@@ -18316,8 +18315,8 @@
               "a43ab56fc1": "添加快捷命令",
               "54853d52a2": "删除当前工作树",
               "9537b910fe": "删除工作树",
-              "0b1f25f796": "启动一个新的工作树",
-              "52ac9da671": "创建工作树",
+              "0b1f25f796": "新建一个工作区",
+              "52ac9da671": "新建工作区",
               "f70812764a": "在活动工作区中打开终端选项卡",
               "34980395d4": "新终端选项卡",
               "f2a1b33f8d": "在活动工作区中创建一个无标题的 Markdown 文件",
@@ -26871,7 +26870,7 @@
       "worktreePalette": "全局搜索",
       "worktreeNavigateUp": "上一个工作树",
       "worktreeNavigateDown": "下一个工作树",
-      "workspaceCreate": "创建工作树",
+      "workspaceCreate": "新建工作区",
       "workspaceRename": "重命名工作树",
       "voiceDictation": "听写",
       "sidebarExplorerToggle": "显示资源管理器",

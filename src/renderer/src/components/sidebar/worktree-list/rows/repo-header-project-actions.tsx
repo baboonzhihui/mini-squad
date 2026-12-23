@@ -52,16 +52,12 @@ export const RepoHeaderProjectActionsMenu = React.memo(function RepoHeaderProjec
   repo,
   hostRepos,
   label,
-  pinHost = false,
-  hostLocalized = false,
   actions
 }: {
   repo: Repo
   /** A header spanning hosts: every copy it shows, which Hide hides together. */
   hostRepos?: ReadonlyMap<string, Repo>
   label: string
-  pinHost?: boolean
-  hostLocalized?: boolean
   actions: RepoHeaderProjectActions
 }): React.JSX.Element {
   const t = useTranslate()
@@ -104,8 +100,6 @@ export const RepoHeaderProjectActionsMenu = React.memo(function RepoHeaderProjec
             repo={repo}
             hostRepos={hostRepos}
             label={label}
-            pinHost={pinHost}
-            hostLocalized={hostLocalized}
             actions={actions}
           />
         </React.Suspense>
@@ -131,23 +125,31 @@ export function RepoHeaderCreateMenu({
   const projectIdByRepoId = useProjectIdByRepoId()
   const sshGate = useRepoSshGate(repo)
   const createState = getRepoHeaderCreateState({ repo, label, sshGate }, t)
+  const createLabel = t('bots.groups.createInProject', 'Create in {{name}}', { name: label })
   return (
     <DropdownMenu modal={false}>
-      <DropdownMenuTrigger asChild>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-xs"
-          className={REPO_HEADER_ACTION_BUTTON_CLASS}
-          data-repo-header-action=""
-          aria-label={t('bots.groups.createInProject', 'Create in {{name}}', { name: label })}
-          onKeyDown={stopRepoHeaderKeyboardToggle}
-          onPointerDown={handleRepoHeaderActionPointerDown}
-          onClick={stopRepoHeaderMenuEvent}
-        >
-          <Plus className="size-3.5" />
-        </Button>
-      </DropdownMenuTrigger>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <DropdownMenuTrigger asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              className={REPO_HEADER_ACTION_BUTTON_CLASS}
+              data-repo-header-action=""
+              aria-label={createLabel}
+              onKeyDown={stopRepoHeaderKeyboardToggle}
+              onPointerDown={handleRepoHeaderActionPointerDown}
+              onClick={stopRepoHeaderMenuEvent}
+            >
+              <Plus className="size-3.5" />
+            </Button>
+          </DropdownMenuTrigger>
+        </TooltipTrigger>
+        <TooltipContent side="bottom" sideOffset={6}>
+          {createLabel}
+        </TooltipContent>
+      </Tooltip>
       <DropdownMenuContent
         align="end"
         sideOffset={6}

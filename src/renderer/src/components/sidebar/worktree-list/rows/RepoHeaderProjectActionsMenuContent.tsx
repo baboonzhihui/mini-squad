@@ -2,7 +2,6 @@ import React from 'react'
 import {
   Eye,
   EyeOff,
-  GitBranchPlus,
   // `Shapes` is lucide-react's own export name; exempted in config/oxlint-anti-slop.json.
   Shapes,
   SlidersHorizontal,
@@ -28,9 +27,7 @@ import {
   isLegacyRepoForExternalWorktreeVisibility
 } from '../../../../../../shared/worktree/visibility/external-worktree-visibility'
 import { setProjectHidden } from '../../hidden-projects/set-project-hidden'
-import { useRepoSshGate } from '@/lib/workspace/catalog/use-repo-ssh-gate'
 import { stopRepoHeaderMenuEvent } from './header-event-guards'
-import { getRepoHeaderCreateState } from './repo-header-create-state'
 import type { RepoHeaderProjectActions } from './repo-header-project-actions'
 
 function getWorktreeVisibilityMenuLabel(
@@ -58,20 +55,14 @@ export function RepoHeaderProjectActionsMenuContent({
   repo,
   hostRepos,
   label,
-  pinHost = false,
-  hostLocalized = false,
   actions
 }: {
   repo: Repo
   hostRepos?: ReadonlyMap<string, Repo>
   label: string
-  pinHost?: boolean
-  hostLocalized?: boolean
   actions: RepoHeaderProjectActions
 }): React.JSX.Element {
   const t = useTranslate()
-  const sshGate = useRepoSshGate(repo)
-  const createState = getRepoHeaderCreateState({ repo, label, sshGate }, t)
   return (
     <DropdownMenuContent
       align="end"
@@ -85,17 +76,6 @@ export function RepoHeaderProjectActionsMenuContent({
       onClick={stopRepoHeaderMenuEvent}
       onKeyDown={stopRepoHeaderMenuEvent}
     >
-      <DropdownMenuItem
-        disabled={createState.disabled}
-        title={createState.disabled ? createState.tooltip : undefined}
-        onSelect={() => actions.onCreateForRepo(repo, { pinHost, hostLocalized })}
-      >
-        <GitBranchPlus className="size-3.5" />
-        {isGitRepoKind(repo)
-          ? t('auto.components.sidebar.repoHeaderProjectActions.newWorktree', 'New worktree')
-          : t('auto.components.sidebar.repoHeaderProjectActions.newWorkspace', 'New workspace')}
-      </DropdownMenuItem>
-      <DropdownMenuSeparator />
       <DropdownMenuItem onSelect={() => actions.onOpenRepoSettings(repo.id)}>
         <SlidersHorizontal className="size-3.5" />
         {t('auto.components.sidebar.WorktreeList.2cdffbc728', 'Project Settings')}
