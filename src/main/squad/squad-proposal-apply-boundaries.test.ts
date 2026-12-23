@@ -47,7 +47,7 @@ vi.mock('../bots/bot-group-runtime', async (importOriginal) => {
             folderWorkspaceId: 'group-ws',
             projectId: input.projectId,
             members: input.botIds.map((botId) => ({ botId, sessionId: `session-${botId}` })),
-            createdAt: Date.now()
+            createdAt: 1_700_000_000_000
           }
           state.groups.push(group)
           return group
@@ -292,7 +292,7 @@ describe('applySquadProposal boundaries', () => {
     const { runtime, bots, options } = makeRuntime()
     const unrelated = await bots.create({ name: '无关机器人', agent: 'claude' })
     const manager = await bots.create(
-      { name: 'Orca 管理员', agent: 'claude' },
+      { name: 'Squad 管理员', agent: 'claude' },
       { systemRole: 'squad-manager' }
     )
     const proposalFor = (proposalId: string, botId: string): SquadProposal =>

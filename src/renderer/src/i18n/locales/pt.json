@@ -756,17 +756,8 @@
   "dashboard": {
     "sidebar": {
       "dashboardLabel": "Painel de Agentes",
-      "openActivity": "Ver atividade",
-      "closeActivity": "Desativar visualização de atividade",
       "projects": "Projetos",
       "workspaces": "Espaços de trabalho"
-    }
-  },
-  "agentsSidebarIntro": {
-    "migrated": {
-      "title": "Os agentes agora são mais fáceis de encontrar",
-      "description": "Sua visualização de Agentes agora é uma aba dedicada na barra lateral. Sua atividade e seus filtros foram preservados.",
-      "dismiss": "Entendi"
     }
   },
   "featureTips": {
@@ -7080,16 +7071,6 @@
               "codex": "codex",
               "memory": "memória"
             },
-            "activityCenter": {
-              "title": "Central de atividades",
-              "description": "Caixa de entrada unificada na barra de apps para agentes e bots que precisam da sua atenção.",
-              "activity": "atividade",
-              "activityCenter": "central de atividades",
-              "inbox": "caixa de entrada",
-              "notifications": "notificações",
-              "agents": "agentes",
-              "bots": "bots"
-            },
             "worktreeCardStyle": {
               "title": "Estilo dos cartões",
               "description": "Escolha a aparência dos cartões de espaço de trabalho na barra lateral."
@@ -7589,15 +7570,6 @@
             "description": "Chats do Codex com a mesma configuração compartilham um processo em segundo plano em vez de iniciar um por chat.",
             "copy": "Usa menos memória e inicia novos chats mais rápido. Se um processo compartilhado falhar, todos os seus chats se reconectam. Vale para chats neste computador iniciados depois da mudança; hosts remotos e WSL mantêm um processo por chat.",
             "toggleLabel": "Alternar servidores Codex compartilhados"
-          },
-          "activityCenter": {
-            "title": "Central de atividades",
-            "description": "Caixa de entrada unificada na barra de apps para agentes e bots que precisam da sua atenção.",
-            "toggleLabel": "Alternar Central de atividades",
-            "confirmAppRailTitle": "Ativar a Barra de apps para a Central de atividades?",
-            "confirmAppRailDescription": "A Central de atividades fica na barra de apps. Ao ativar a central, o recurso experimental Barra de apps também será ativado.",
-            "confirmAppRailCancel": "Cancelar",
-            "confirmAppRailConfirm": "Ativar ambas"
           },
           "appRail": {
             "title": "Barra de apps",
@@ -20372,7 +20344,6 @@
           "afdc2139a8": "Terminal do agente fechado. Abra um novo terminal neste espaço de trabalho para continuar.",
           "clearCompleted": "Limpar concluídos",
           "none": "Nenhum",
-          "search": "Buscar",
           "showUnreadOnly": "Mostrar apenas não lidas",
           "showChildAgents": "Mostrar agentes filhos",
           "activityOptions": "Opções de atividade",
@@ -32724,9 +32695,7 @@
     "customize": "Personalizar",
     "pageRegion": "Página",
     "account": "Conta",
-    "signIn": "Entrar",
-    "activity": "Atividade",
-    "activityNew": "Nova atividade"
+    "signIn": "Entrar"
   },
   "chats": {
     "delete": {
@@ -32762,19 +32731,6 @@
       "badJson": "Verifique o JSON colado: ele não pode ser analisado.",
       "none": "O Orca não encontrou nenhum servidor que possa adicionar. Servidores SSE, servidores com cliente OAuth próprio ou filtros de ferramentas e valores lidos do ambiente (${VAR}) não são suportados."
     }
-  },
-  "activityInbox": {
-    "accessRequest": "{{name}} pediu acesso",
-    "accessContext": "Solicitação de acesso · {{source}}",
-    "caughtUp": "Tudo em dia",
-    "caughtUpDetail": "Agentes esperando por você, bots com tarefas para você e trabalho concluído aparecem aqui. Agentes em execução permanecem nos cartões de espaço de trabalho.",
-    "itemNeedsYou": "Precisa de você",
-    "itemNoLongerNeedsYou": "Não precisa mais de você",
-    "accessContextExpires": "Solicitação de acesso · {{source}} · Expira em {{left}}",
-    "toDo": "A fazer",
-    "rowCount_one": "{{count}} item",
-    "rowCount_other": "{{count}} itens",
-    "rowCount_many": "{{count}} itens"
   },
   "queueBatch": {
     "changed": "A fila mudou. Confira as mensagens mais recentes e tente novamente.",

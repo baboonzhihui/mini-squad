@@ -19,7 +19,6 @@ import { getUnavailableQuickActionMessage } from '../../cmd-j/quick-action-conte
 import { getSettingsTargetFromSectionId } from '../worktree-jump-palette-settings-target'
 import type { Worktree } from '../../../../../shared/worktree/types'
 import { useAppStore } from '@/store/index'
-import { selectActivityInboxEnabled } from '@/lib/activity-center-enabled'
 import { getPaletteWorktreeExecutionHostId } from '@/lib/workspace/search/palette-repo-resolution'
 import { translate } from '@/i18n/i18n'
 import type { PaletteItem } from '../worktree-jump-palette-model'
@@ -77,7 +76,6 @@ export function useWorktreeJumpPaletteSelectionActions({
       }
       const activation = activateAndRevealWorkspace(worktree.id, {
         navigationIntent: 'user-open',
-        showWorkspaceList: selectActivityInboxEnabled(useAppStore.getState()),
         ...(executionHostId ? { executionHostId } : {})
       })
       if (!activation) {
@@ -219,8 +217,6 @@ export function useWorktreeJumpPaletteSelectionActions({
   const handleSelectProjectTarget = useCallback(
     (result: CmdJProjectSearchResult) => {
       skipRestoreFocusRef.current = true
-      // Why switch: picking a project row explicitly asks to see it in the workspace list.
-      useAppStore.getState().setSidebarBody('workspaces')
       revealSidebarRow(result.rowKey, { behavior: 'smooth', highlight: true })
       recordFeatureInteraction('cmd-j')
       closeModal()

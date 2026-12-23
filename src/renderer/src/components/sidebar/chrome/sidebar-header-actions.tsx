@@ -92,19 +92,9 @@ function NewWorkspaceButton({
 }
 
 export function SidebarHeaderActions({
-  onWorkspaceBoardMenuOpenChange,
-  agentsViewActive = false,
-  inboxShowing = false,
-  activityOptionsTarget,
-  activityBell
+  onWorkspaceBoardMenuOpenChange
 }: {
   onWorkspaceBoardMenuOpenChange: (open: boolean) => void
-  agentsViewActive?: boolean
-  /** Rail on with Activity open: the header is Activity's alone, so the project controls leave. */
-  inboxShowing?: boolean
-  activityOptionsTarget?: React.Ref<HTMLDivElement>
-  /** Always-visible activity bell, placed beside New workspace so hover-only controls leave no gap. */
-  activityBell?: React.ReactNode
 }): React.JSX.Element {
   const openMenusRef = useRef({ options: false, addProject: false })
   const [optionsOpen, setOptionsOpen] = useState(false)
@@ -128,47 +118,31 @@ export function SidebarHeaderActions({
   return (
     <div className="flex shrink-0 items-center gap-1" data-sidebar-header-actions="">
       <div
-        ref={activityOptionsTarget}
-        // The inbox adds Mark all read beside its options, so its slot grows with them.
-        className={
-          inboxShowing
-            ? 'flex h-6 shrink-0 items-center gap-1'
-            : cn(
-                'flex size-6 shrink-0 items-center',
-                SIDEBAR_HEADER_REVEAL_ON_HOVER_CLASS,
-                // The kept-cards hint points at this button, so it stays shown while the hint is up.
-                (optionsOpen || keptHintOpen) && 'can-hover:opacity-100'
-              )
-        }
-      >
-        {agentsViewActive ? null : (
-          <SidebarWorkspaceOptionsMenu
-            preserveWorkspaceBoardOpen
-            onMenuOpenChange={(open) => updateMenuOpen('options', open)}
-          />
+        className={cn(
+          'flex size-6 shrink-0 items-center',
+          SIDEBAR_HEADER_REVEAL_ON_HOVER_CLASS,
+          // The kept-cards hint points at this button, so it stays shown while the hint is up.
+          (optionsOpen || keptHintOpen) && 'can-hover:opacity-100'
         )}
+      >
+        <SidebarWorkspaceOptionsMenu
+          preserveWorkspaceBoardOpen
+          onMenuOpenChange={(open) => updateMenuOpen('options', open)}
+        />
       </div>
-      {inboxShowing ? null : (
-        <>
-          {/* The activity view lists agents, not projects. */}
-          {agentsViewActive ? null : (
-            <div
-              className={cn(
-                'flex shrink-0 items-center',
-                SIDEBAR_HEADER_REVEAL_ON_HOVER_CLASS,
-                addProjectOpen && 'can-hover:opacity-100'
-              )}
-            >
-              <AddProjectButton
-                preserveWorkspaceBoardOpen
-                onMenuOpenChange={(open) => updateMenuOpen('addProject', open)}
-              />
-            </div>
-          )}
-          {activityBell}
-          <NewWorkspaceButton preserveWorkspaceBoardOpen />
-        </>
-      )}
+      <div
+        className={cn(
+          'flex shrink-0 items-center',
+          SIDEBAR_HEADER_REVEAL_ON_HOVER_CLASS,
+          addProjectOpen && 'can-hover:opacity-100'
+        )}
+      >
+        <AddProjectButton
+          preserveWorkspaceBoardOpen
+          onMenuOpenChange={(open) => updateMenuOpen('addProject', open)}
+        />
+      </div>
+      <NewWorkspaceButton preserveWorkspaceBoardOpen />
     </div>
   )
 }

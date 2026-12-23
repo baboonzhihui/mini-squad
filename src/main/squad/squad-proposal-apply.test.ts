@@ -50,7 +50,7 @@ vi.mock('../bots/bot-group-runtime', async (importOriginal) => {
             folderWorkspaceId: 'group-ws',
             projectId: input.projectId,
             members: input.botIds.map((botId) => ({ botId, sessionId: `session-${botId}` })),
-            createdAt: Date.now()
+            createdAt: 1_700_000_000_000
           }
           state.groups.push(group)
           return group
@@ -163,7 +163,7 @@ describe('applySquadProposal', () => {
   it('keeps system-owned bots out of ordinary lists and rosters', async () => {
     const { bots } = makeRuntime()
     const manager = await bots.create(
-      { name: 'Orca 管理员', agent: 'claude' },
+      { name: 'Squad 管理员', agent: 'claude' },
       { systemRole: 'squad-manager' }
     )
     expect(bots.list()).toEqual([])

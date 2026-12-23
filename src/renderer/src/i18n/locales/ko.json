@@ -8910,16 +8910,6 @@
             "description": "설정이 같은 Codex 채팅은 채팅마다 백그라운드 프로세스를 시작하지 않고 하나를 공유합니다.",
             "copy": "메모리를 덜 쓰고 새 채팅이 더 빨리 시작됩니다. 공유 프로세스가 중단되면 그 프로세스의 모든 채팅이 다시 연결됩니다. 변경한 뒤 이 컴퓨터에서 시작한 채팅에 적용되며, 원격 및 WSL 호스트는 채팅마다 프로세스를 하나씩 유지합니다.",
             "toggleLabel": "공유 Codex 서버 전환"
-          },
-          "activityCenter": {
-            "title": "활동 센터",
-            "description": "확인이 필요한 에이전트와 봇을 모아 보는 앱 레일의 통합 수신함입니다.",
-            "copy": "사용자의 조치가 필요한 에이전트, 아직 읽지 않은 작업 결과, 봇 요청을 모아 보는 활동 수신함을 앱 레일에 추가합니다. 앱 레일이 필요합니다.",
-            "toggleLabel": "활동 센터 전환",
-            "confirmAppRailTitle": "활동 센터에 필요한 앱 레일을 켤까요?",
-            "confirmAppRailDescription": "활동 센터는 앱 레일에 표시됩니다. 활동 센터를 켜면 실험적 기능인 앱 레일도 함께 켜집니다.",
-            "confirmAppRailCancel": "취소",
-            "confirmAppRailConfirm": "둘 다 켜기"
           }
         },
         "FloatingWorkspacePane": {
@@ -11044,16 +11034,6 @@
               "description": "설정이 같은 Codex 채팅은 채팅마다 백그라운드 프로세스를 시작하지 않고 하나를 공유합니다.",
               "codex": "codex",
               "memory": "메모리"
-            },
-            "activityCenter": {
-              "title": "활동 센터",
-              "description": "확인이 필요한 에이전트와 봇을 모아 보는 앱 레일의 통합 수신함입니다.",
-              "activity": "활동",
-              "activityCenter": "활동 센터",
-              "inbox": "수신함",
-              "notifications": "알림",
-              "agents": "에이전트",
-              "bots": "봇"
             }
           }
         },
@@ -19360,7 +19340,6 @@
           "afdc2139a8": "에이전트 터미널이 닫혔습니다. 계속하려면 이 워크스페이스에서 새 터미널을 여세요.",
           "clearCompleted": "완료된 항목 지우기",
           "none": "없음",
-          "search": "검색",
           "showUnreadOnly": "읽지 않은 항목만 표시",
           "showChildAgents": "하위 에이전트 표시",
           "activityOptions": "활동 옵션",
@@ -24270,8 +24249,6 @@
   "dashboard": {
     "sidebar": {
       "dashboardLabel": "에이전트 대시보드",
-      "openActivity": "활동 보기",
-      "closeActivity": "활동 보기 닫기",
       "projects": "프로젝트",
       "workspaces": "워크스페이스"
     }
@@ -24748,13 +24725,6 @@
         "addressInUse": "다른 프로세스가 포트를 사용 중일 수 있습니다. Orca를 다시 시작한 후 다시 시도하세요.",
         "unknown": "Orca를 다시 시작한 후 다시 시도하세요."
       }
-    }
-  },
-  "agentsSidebarIntro": {
-    "migrated": {
-      "title": "에이전트를 더 쉽게 찾을 수 있습니다",
-      "description": "에이전트 보기가 이제 사이드바 전용 탭이 되었습니다. 활동과 필터는 그대로 유지됩니다.",
-      "dismiss": "확인"
     }
   },
   "notifications": {
@@ -32210,9 +32180,7 @@
     "customize": "사용자 지정",
     "pageRegion": "페이지",
     "account": "계정",
-    "signIn": "로그인",
-    "activity": "활동",
-    "activityNew": "새 활동"
+    "signIn": "로그인"
   },
   "chats": {
     "delete": {
@@ -32248,18 +32216,6 @@
       "badJson": "붙여넣은 JSON을 확인하세요. 해석할 수 없습니다.",
       "none": "Orca가 추가할 수 있는 서버를 찾지 못했습니다. SSE 서버, 자체 OAuth 클라이언트나 도구 필터가 있는 서버, 환경에서 읽는 값(${VAR})은 지원하지 않습니다."
     }
-  },
-  "activityInbox": {
-    "accessRequest": "{{name}} 님이 액세스를 요청했습니다",
-    "accessContext": "액세스 요청 · {{source}}",
-    "caughtUp": "모두 확인했습니다",
-    "caughtUpDetail": "응답을 기다리는 에이전트, 확인이 필요한 봇 작업, 완료된 작업이 여기에 표시됩니다. 실행 중인 에이전트는 워크스페이스 카드에 표시됩니다.",
-    "itemNeedsYou": "확인 필요",
-    "itemNoLongerNeedsYou": "더 이상 확인 필요 없음",
-    "accessContextExpires": "액세스 요청 · {{source}} · {{left}} 후 만료",
-    "toDo": "할 일",
-    "rowCount_one": "항목 {{count}}개",
-    "rowCount_other": "항목 {{count}}개"
   },
   "queueBatch": {
     "changed": "대기열이 변경되었습니다. 최신 메시지를 확인한 뒤 다시 시도하세요.",

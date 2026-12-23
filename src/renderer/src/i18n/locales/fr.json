@@ -9556,15 +9556,6 @@
             "description": "Les chats Codex ayant la même configuration partagent un seul processus en arrière-plan au lieu d’en démarrer un par chat.",
             "copy": "Consomme moins de mémoire et démarre plus vite les nouveaux chats. Si un processus partagé plante, tous ses chats se reconnectent. S’applique aux chats de cet ordinateur démarrés après la modification ; les hôtes distants et WSL conservent un processus par chat.",
             "toggleLabel": "Activer ou désactiver les serveurs Codex partagés"
-          },
-          "activityCenter": {
-            "title": "Centre d'activité",
-            "description": "Boîte de réception unifiée dans la barre d'application pour les agents et les bots qui requièrent votre attention.",
-            "toggleLabel": "Activer/désactiver le Centre d'activité",
-            "confirmAppRailTitle": "Activer la barre d'application pour le Centre d'activité ?",
-            "confirmAppRailDescription": "Le Centre d'activité se trouve dans la barre d'application. Si vous l'activez, la fonctionnalité expérimentale « Barre d'application » sera aussi activée.",
-            "confirmAppRailCancel": "Annuler",
-            "confirmAppRailConfirm": "Activer les deux"
           }
         },
         "FloatingWorkspacePane": {
@@ -11739,16 +11730,6 @@
               "description": "Les chats Codex ayant la même configuration partagent un seul processus en arrière-plan au lieu d’en démarrer un par chat.",
               "codex": "codex",
               "memory": "mémoire"
-            },
-            "activityCenter": {
-              "title": "Centre d'activité",
-              "description": "Boîte de réception unifiée dans la barre d'application pour les agents et les bots qui requièrent votre attention.",
-              "activity": "activité",
-              "activityCenter": "centre d'activité",
-              "inbox": "boîte de réception",
-              "notifications": "notifications",
-              "agents": "agents",
-              "bots": "bots"
             }
           }
         },
@@ -20096,7 +20077,6 @@
           "markThreadRead": "Marquer le sujet comme lu",
           "clearCompleted": "Effacer terminé",
           "none": "Aucun",
-          "search": "Recherche",
           "activityOptions": "Options d'activité",
           "interrupted": "Interrompu",
           "state": {
@@ -25149,8 +25129,6 @@
   "dashboard": {
     "sidebar": {
       "dashboardLabel": "Tableau de bord des agents",
-      "openActivity": "Afficher l'activité",
-      "closeActivity": "Désactiver la vue des activités",
       "projects": "Projets",
       "workspaces": "Espaces de travail"
     }
@@ -26011,13 +25989,6 @@
       "switchedIn": "Dans {{workspace}}",
       "thisComputer": "cet ordinateur",
       "updateHost": "Mettez à jour Orca sur {{host}} pour changer de branche d’ici."
-    }
-  },
-  "agentsSidebarIntro": {
-    "migrated": {
-      "title": "Les agents sont plus faciles à trouver",
-      "description": "Votre vue Agents est désormais un onglet de barre latérale dédié. Votre activité et vos filtres sont conservés.",
-      "dismiss": "J'ai compris"
     }
   },
   "rendererRecovery": {
@@ -32715,9 +32686,7 @@
     "customize": "Personnaliser",
     "pageRegion": "Page",
     "account": "Compte",
-    "signIn": "Se connecter",
-    "activity": "Activité",
-    "activityNew": "Nouvelle activité"
+    "signIn": "Se connecter"
   },
   "chats": {
     "delete": {
@@ -32753,19 +32722,6 @@
       "badJson": "Vérifiez le JSON collé : il n'est pas analysable.",
       "none": "Orca n'a trouvé aucun serveur qu'il puisse ajouter. Les serveurs SSE, les serveurs avec leur propre client OAuth ou des filtres d'outils, et les valeurs lues dans l'environnement (${VAR}) ne sont pas pris en charge."
     }
-  },
-  "activityInbox": {
-    "accessRequest": "{{name}} a demandé l’accès",
-    "accessContext": "Demande d’accès · {{source}}",
-    "caughtUp": "Vous êtes à jour",
-    "caughtUpDetail": "Les agents qui vous attendent, les bots avec des tâches pour vous et le travail terminé apparaissent ici. Les agents en cours restent sur leurs cartes d’espace de travail.",
-    "itemNeedsYou": "À traiter",
-    "itemNoLongerNeedsYou": "Plus à traiter",
-    "accessContextExpires": "Demande d’accès · {{source}} · Expire dans {{left}}",
-    "toDo": "À faire",
-    "rowCount_one": "{{count}} élément",
-    "rowCount_other": "{{count}} éléments",
-    "rowCount_many": "{{count}} éléments"
   },
   "queueBatch": {
     "changed": "La file d’attente a changé. Vérifiez les derniers messages, puis réessayez.",

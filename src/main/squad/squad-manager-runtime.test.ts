@@ -231,7 +231,7 @@ afterEach(() => {
 function managerBot(overrides: Partial<Bot> = {}): Bot {
   return makeTestBot({
     id: 'manager-bot',
-    name: 'Orca 管理员',
+    name: 'Squad 管理员',
     folder: 'manager',
     folderWorkspaceId: 'ws-manager',
     agent: 'claude',

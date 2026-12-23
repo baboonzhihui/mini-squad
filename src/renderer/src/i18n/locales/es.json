@@ -9092,16 +9092,6 @@
             "copy": "Usa menos memoria e inicia los chats nuevos más rápido. Si un proceso compartido falla, todos sus chats se vuelven a conectar. Se aplica a los chats de este equipo iniciados después de cambiarlo; los hosts remotos y WSL mantienen un proceso por chat.",
             "toggleLabel": "Alternar servidores de Codex compartidos"
           },
-          "activityCenter": {
-            "title": "Centro de actividad",
-            "description": "Bandeja de entrada unificada en la barra de apps para los agentes y bots que requieren tu atención.",
-            "copy": "Agrega a la barra de apps una bandeja de entrada «Actividad» para los agentes que te esperan, los resultados sin leer y las solicitudes de bots. Requiere la barra de apps.",
-            "toggleLabel": "Alternar Centro de actividad",
-            "confirmAppRailTitle": "¿Activar la barra de apps para el Centro de actividad?",
-            "confirmAppRailDescription": "El Centro de actividad está en la barra de apps. Al activarlo, también se activará la función experimental «Barra de apps».",
-            "confirmAppRailCancel": "Cancelar",
-            "confirmAppRailConfirm": "Activar ambos"
-          },
           "appRail": {
             "title": "Barra de apps",
             "description": "Barra de iconos en el borde izquierdo para cambiar entre espacios de trabajo y otras páginas.",
@@ -11221,16 +11211,6 @@
               "description": "Los chats de Codex con la misma configuración comparten un proceso en segundo plano en lugar de iniciar uno por chat.",
               "codex": "codex",
               "memory": "memoria"
-            },
-            "activityCenter": {
-              "title": "Centro de actividad",
-              "description": "Bandeja de entrada unificada en la barra de apps para los agentes y bots que requieren tu atención.",
-              "activity": "actividad",
-              "activityCenter": "centro de actividad",
-              "inbox": "bandeja de entrada",
-              "notifications": "notificaciones",
-              "agents": "agentes",
-              "bots": "bots"
             },
             "worktreeCardStyle": {
               "title": "Estilo de tarjeta",
@@ -19633,7 +19613,6 @@
           "afdc2139a8": "Terminal del agente cerrada. Abre una nueva terminal en este espacio de trabajo para continuar.",
           "clearCompleted": "Borrar completados",
           "none": "Ninguno",
-          "search": "Buscar",
           "showUnreadOnly": "Mostrar solo no leídos",
           "showChildAgents": "Mostrar agentes secundarios",
           "activityOptions": "Opciones de actividad",
@@ -24694,8 +24673,6 @@
   "dashboard": {
     "sidebar": {
       "dashboardLabel": "Panel de agentes",
-      "openActivity": "Ver actividad",
-      "closeActivity": "Cerrar vista de actividad",
       "projects": "Proyectos",
       "workspaces": "Espacios de trabajo"
     }
@@ -25175,13 +25152,6 @@
         "addressInUse": "Otro proceso puede estar reteniendo el puerto. Reinicie Orca para intentarlo nuevamente.",
         "unknown": "Reinicie Orca para intentarlo nuevamente."
       }
-    }
-  },
-  "agentsSidebarIntro": {
-    "migrated": {
-      "title": "Los agentes son más fáciles de encontrar",
-      "description": "Tu vista de Agentes ahora es una pestaña dedicada de la barra lateral. Tu actividad y filtros se conservan.",
-      "dismiss": "Entendido"
     }
   },
   "notifications": {
@@ -32723,9 +32693,7 @@
     "customize": "Personalizar",
     "pageRegion": "Página",
     "account": "Cuenta",
-    "signIn": "Iniciar sesión",
-    "activity": "Actividad",
-    "activityNew": "Actividad nueva"
+    "signIn": "Iniciar sesión"
   },
   "chats": {
     "delete": {
@@ -32761,19 +32729,6 @@
       "badJson": "Revisa el JSON pegado: no se puede analizar.",
       "none": "Orca no encontró ningún servidor que pueda agregar. No se admiten servidores SSE, servidores con su propio cliente OAuth o filtros de herramientas, ni valores leídos del entorno (${VAR})."
     }
-  },
-  "activityInbox": {
-    "accessRequest": "{{name}} solicitó acceso",
-    "accessContext": "Solicitud de acceso · {{source}}",
-    "caughtUp": "Estás al día",
-    "caughtUpDetail": "Los agentes que te esperan, los bots con tareas para ti y el trabajo terminado aparecen aquí. Los agentes en ejecución permanecen en sus tarjetas de espacio de trabajo.",
-    "itemNeedsYou": "Te necesita",
-    "itemNoLongerNeedsYou": "Ya no te necesita",
-    "accessContextExpires": "Solicitud de acceso · {{source}} · Caduca en {{left}}",
-    "toDo": "Pendiente",
-    "rowCount_one": "{{count}} elemento",
-    "rowCount_other": "{{count}} elementos",
-    "rowCount_many": "{{count}} elementos"
   },
   "queueBatch": {
     "changed": "La cola cambió. Revisa los mensajes más recientes y vuelve a intentarlo.",

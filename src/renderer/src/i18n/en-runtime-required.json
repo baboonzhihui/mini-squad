@@ -30,10 +30,6 @@
       }
     }
   },
-  "activityInbox": {
-    "rowCount_one": "{{count}} item",
-    "rowCount_other": "{{count}} items"
-  },
   "agentCliUpdate": {
     "antigravityProduct": "Antigravity CLI",
     "auggieProduct": "Auggie",
@@ -3563,12 +3559,6 @@
           "line_other": "Unsaved edits in {{count}} files will be discarded: {{files}}"
         }
       }
-    }
-  },
-  "dashboard": {
-    "sidebar": {
-      "closeActivity": "Turn off activity view",
-      "openActivity": "View activity"
     }
   },
   "dashboardPopout": {

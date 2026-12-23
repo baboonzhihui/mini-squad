@@ -4,7 +4,6 @@ import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { translate } from '@/i18n/i18n'
 import { translateSearchKeyword } from '../search/settings-search-keywords'
 import { getAppRailSearchEntry } from '../../app-rail/app-rail-search-entry'
-import { getActivityCenterSearchEntry } from '../../activity/settings/activity-center-search-entry'
 import { getEphemeralVmsSearchEntry } from '../virtual-machines/recipes/ephemeral-vms-search'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 
@@ -163,7 +162,6 @@ export const getExperimentalSearchEntry = createLocalizedCatalog(
         ]
       },
       appRail: getAppRailSearchEntry(),
-      activityCenter: getActivityCenterSearchEntry(),
       ephemeralVms: getEphemeralVmsSearchEntry(),
       bunAotRuntime: {
         title: translate('settings.experimental.bunAotRuntime.title', 'Bun AOT runtime'),

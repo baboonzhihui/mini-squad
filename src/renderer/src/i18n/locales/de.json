@@ -9734,16 +9734,6 @@
             "copy": "Verbraucht weniger Speicher und startet neue Chats schneller. Stürzt ein gemeinsamer Prozess ab, verbinden sich alle seine Chats neu. Gilt für Chats auf diesem Computer, die nach der Änderung gestartet werden; Remote- und WSL-Hosts behalten einen Prozess pro Chat.",
             "toggleLabel": "Gemeinsame Codex-Server umschalten"
           },
-          "activityCenter": {
-            "title": "Aktivitätscenter",
-            "description": "Einheitlicher Posteingang in der App-Leiste für Agenten und Bots, die deine Aufmerksamkeit brauchen.",
-            "copy": "Fügt der App-Leiste einen Posteingang „Aktivität“ für Agenten, die auf dich warten, ungelesene Abschlussmeldungen und Bot-Anfragen hinzu. Erfordert die App-Leiste.",
-            "toggleLabel": "Aktivitätscenter umschalten",
-            "confirmAppRailTitle": "App-Leiste für das Aktivitätscenter aktivieren?",
-            "confirmAppRailDescription": "Das Aktivitätscenter befindet sich in der App-Leiste. Wenn du es aktivierst, wird auch die experimentelle Funktion „App-Leiste“ aktiviert.",
-            "confirmAppRailCancel": "Abbrechen",
-            "confirmAppRailConfirm": "Beide aktivieren"
-          },
           "appRail": {
             "title": "App-Leiste",
             "description": "Symbolleiste am linken Rand zum Wechseln zwischen Arbeitsbereichen und anderen Seiten.",
@@ -11910,16 +11900,6 @@
               "description": "Codex-Chats mit derselben Einrichtung teilen sich einen Hintergrundprozess, statt pro Chat einen zu starten.",
               "codex": "codex",
               "memory": "Speicher"
-            },
-            "activityCenter": {
-              "title": "Aktivitätscenter",
-              "description": "Einheitlicher Posteingang in der App-Leiste für Agenten und Bots, die deine Aufmerksamkeit brauchen.",
-              "activity": "Aktivität",
-              "activityCenter": "Aktivitätscenter",
-              "inbox": "Posteingang",
-              "notifications": "Benachrichtigungen",
-              "agents": "Agenten",
-              "bots": "Bots"
             },
             "worktreeCardStyle": {
               "title": "Kartenstil",
@@ -20177,7 +20157,6 @@
           "afdc2139a8": "Das Agententerminal wurde geschlossen. Zum Fortfahren ein neues Terminal in diesem Arbeitsbereich öffnen.",
           "clearCompleted": "Abgeschlossene entfernen",
           "none": "Keine",
-          "search": "Suchen",
           "showUnreadOnly": "Nur ungelesene anzeigen",
           "showChildAgents": "Untergeordnete Agenten anzeigen",
           "activityOptions": "Aktivitätsoptionen",
@@ -25090,8 +25069,6 @@
   "dashboard": {
     "sidebar": {
       "dashboardLabel": "Agenten-Dashboard",
-      "openActivity": "Aktivität anzeigen",
-      "closeActivity": "Aktivitätsansicht deaktivieren",
       "projects": "Projekte",
       "workspaces": "Arbeitsbereiche"
     }
@@ -25618,13 +25595,6 @@
       "switchedIn": "In {{workspace}}",
       "thisComputer": "diesem Computer",
       "updateHost": "Aktualisiere Orca auf {{host}}, um von hier aus Branches zu wechseln."
-    }
-  },
-  "agentsSidebarIntro": {
-    "migrated": {
-      "title": "Agenten sind leichter zu finden",
-      "description": "Die Agentenansicht hat jetzt einen eigenen Tab in der Seitenleiste. Aktivitäten und Filter bleiben erhalten.",
-      "dismiss": "Verstanden"
     }
   },
   "rendererRecovery": {
@@ -32181,9 +32151,7 @@
     "customize": "Anpassen",
     "pageRegion": "Seite",
     "account": "Konto",
-    "signIn": "Anmelden",
-    "activity": "Aktivität",
-    "activityNew": "Neue Aktivität"
+    "signIn": "Anmelden"
   },
   "perfNotices": {
     "orcaChatHistory": {
@@ -32238,18 +32206,6 @@
       "badJson": "Prüfe das eingefügte JSON: Es lässt sich nicht parsen.",
       "none": "Orca hat keinen Server gefunden, den es hinzufügen kann. SSE-Server, Server mit eigenem OAuth-Client oder Tool-Filtern sowie aus der Umgebung gelesene Werte (${VAR}) werden nicht unterstützt."
     }
-  },
-  "activityInbox": {
-    "accessRequest": "{{name}} hat Zugriff angefordert",
-    "accessContext": "Zugriffsanfrage · {{source}}",
-    "caughtUp": "Alles erledigt",
-    "caughtUpDetail": "Agenten, die auf dich warten, Bots mit Aufgaben für dich und abgeschlossene Arbeit erscheinen hier. Laufende Agenten bleiben auf ihren Arbeitsbereichskarten.",
-    "itemNeedsYou": "Braucht dich",
-    "itemNoLongerNeedsYou": "Braucht dich nicht mehr",
-    "accessContextExpires": "Zugriffsanfrage · {{source}} · Läuft ab in {{left}}",
-    "toDo": "Offen",
-    "rowCount_one": "{{count}} Eintrag",
-    "rowCount_other": "{{count}} Einträge"
   },
   "queueBatch": {
     "changed": "Die Warteschlange hat sich geändert. Prüfe die aktuellen Nachrichten und versuche es erneut.",

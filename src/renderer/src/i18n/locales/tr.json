@@ -9751,16 +9751,6 @@
             "description": "Aynı kurulumdaki Codex sohbetleri, her sohbet için ayrı bir arka plan işlemi başlatmak yerine tek bir işlemi paylaşır.",
             "copy": "Daha az bellek kullanır ve yeni sohbetleri daha hızlı başlatır. Paylaşılan bir işlem çökerse tüm sohbetleri yeniden bağlanır. Bu ayarı değiştirdikten sonra bu bilgisayarda başlatılan sohbetlere uygulanır; uzak ve WSL sunucuları sohbet başına bir işlem tutmaya devam eder.",
             "toggleLabel": "Paylaşılan Codex sunucularını aç veya kapat"
-          },
-          "activityCenter": {
-            "title": "Etkinlik Merkezi",
-            "description": "Dikkatinizi gerektiren ajanlar ve botlar için uygulama çubuğunda birleşik gelen kutusu.",
-            "copy": "Sizi bekleyen ajanlar, okunmamış tamamlanma bildirimleri ve bot istekleri için uygulama çubuğuna Etkinlik gelen kutusunu ekler. Uygulama çubuğu gerekir.",
-            "toggleLabel": "Etkinlik Merkezi'ni aç veya kapat",
-            "confirmAppRailTitle": "Etkinlik Merkezi için Uygulama çubuğu açılsın mı?",
-            "confirmAppRailDescription": "Etkinlik Merkezi uygulama çubuğunda yer alır. Etkinlik Merkezi'ni açtığınızda deneysel Uygulama çubuğu özelliği de açılır.",
-            "confirmAppRailCancel": "İptal",
-            "confirmAppRailConfirm": "İkisini de aç"
           }
         },
         "FloatingWorkspacePane": {
@@ -11934,16 +11924,6 @@
               "description": "Aynı kurulumdaki Codex sohbetleri, her sohbet için ayrı bir arka plan işlemi başlatmak yerine tek bir işlemi paylaşır.",
               "codex": "codex",
               "memory": "bellek"
-            },
-            "activityCenter": {
-              "title": "Etkinlik Merkezi",
-              "description": "Dikkatinizi gerektiren ajanlar ve botlar için uygulama çubuğunda birleşik gelen kutusu.",
-              "activity": "etkinlik",
-              "activityCenter": "etkinlik merkezi",
-              "inbox": "gelen kutusu",
-              "notifications": "bildirimler",
-              "agents": "ajanlar",
-              "bots": "botlar"
             }
           }
         },
@@ -20186,7 +20166,6 @@
           "afdc2139a8": "Ajan terminali kapatıldı. Devam etmek için bu çalışma alanında yeni bir terminal açın.",
           "clearCompleted": "Tamamlananları temizle",
           "none": "Yok",
-          "search": "Ara",
           "showUnreadOnly": "Yalnızca okunmamışları göster",
           "showChildAgents": "Alt ajanları göster",
           "activityOptions": "Etkinlik seçenekleri",
@@ -25100,8 +25079,6 @@
   "dashboard": {
     "sidebar": {
       "dashboardLabel": "Ajan Panosu",
-      "openActivity": "Etkinliği görüntüle",
-      "closeActivity": "Etkinlik görünümünü kapat",
       "projects": "Projeler",
       "workspaces": "Çalışma alanları"
     }
@@ -25628,13 +25605,6 @@
       "switchedIn": "{{workspace}} içinde",
       "thisComputer": "bu bilgisayar",
       "updateHost": "Buradan dal değiştirmek için {{host}} üzerindeki Orca'yı güncelleyin."
-    }
-  },
-  "agentsSidebarIntro": {
-    "migrated": {
-      "title": "Ajanları bulmak artık daha kolay",
-      "description": "Ajanlar görünümünüz artık ayrı bir kenar çubuğu sekmesi. Etkinliğiniz ve filtreleriniz korunuyor.",
-      "dismiss": "Anladım"
     }
   },
   "rendererRecovery": {
@@ -32050,9 +32020,7 @@
     "customize": "Özelleştir",
     "pageRegion": "Sayfa",
     "account": "Hesap",
-    "signIn": "Oturum aç",
-    "activity": "Etkinlik",
-    "activityNew": "Yeni etkinlik"
+    "signIn": "Oturum aç"
   },
   "chats": {
     "delete": {
@@ -32249,18 +32217,6 @@
       "differingState": "Orca bu klasör için WSL yolu ile {{drivePath}} konumunda farklı bilgiler kaydetmiş. Hiçbir değişiklik yapılmadı.",
       "projectSplit": "Bu projede dönüşüme dâhil olmayan bir repository de var. Hiçbir değişiklik yapılmadı."
     }
-  },
-  "activityInbox": {
-    "accessRequest": "{{name}} erişim istedi",
-    "accessContext": "Erişim isteği · {{source}}",
-    "caughtUp": "Her şey güncel",
-    "caughtUpDetail": "Sizi bekleyen ajanlar, sizin için görevi olan botlar ve tamamlanan işler burada görünür. Çalışan ajanlar çalışma alanı kartlarında kalır.",
-    "itemNeedsYou": "Sizi bekliyor",
-    "itemNoLongerNeedsYou": "Artık sizi beklemiyor",
-    "accessContextExpires": "Erişim isteği · {{source}} · {{left}} içinde sona erer",
-    "toDo": "Yapılacak",
-    "rowCount_one": "{{count}} öğe",
-    "rowCount_other": "{{count}} öğe"
   },
   "queueBatch": {
     "changed": "Kuyruk değişti. Son mesajları kontrol edip tekrar deneyin.",

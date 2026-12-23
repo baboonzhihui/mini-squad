@@ -42,13 +42,7 @@ export function AppRailExperimentalSetting({
             'auto.components.settings.ExperimentalPane.appRail.toggleLabel',
             'Toggle app rail'
           )}
-          onCheckedChange={() =>
-            void updateSettings(
-              enabled
-                ? { experimentalAppRail: false, experimentalActivityCenter: false }
-                : { experimentalAppRail: true }
-            )
-          }
+          onCheckedChange={() => void updateSettings({ experimentalAppRail: !enabled })}
         />
       </div>
     </SearchableSetting>

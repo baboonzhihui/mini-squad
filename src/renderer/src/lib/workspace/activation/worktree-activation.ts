@@ -132,9 +132,6 @@ export function activateAndRevealFolderWorkspaceWithOutcome(
         backendStartupTerminalSpawned: opts?.backendStartupTerminalSpawned
       })
 
-  if (opts?.showWorkspaceList) {
-    state.setSidebarBody('workspaces')
-  }
   if (opts?.revealInSidebar !== false) {
     state.revealWorktreeInSidebar(workspaceKey, {
       executionHostId:
@@ -262,9 +259,6 @@ export function activateAndRevealWorktreeWithOutcome(
     useAppStore.getState().queueTabInitialCwd(primaryTabId, opts.initialCwd)
   }
 
-  if (opts?.showWorkspaceList) {
-    state.setSidebarBody('workspaces')
-  }
   // No sidebar card to reveal; lifting filters for it would only discard the user's.
   const inHiddenProject = isWorktreeInHiddenProject(wt)
   if (opts?.clearSidebarFilters !== false && !inHiddenProject) {

@@ -9,7 +9,8 @@ import { botHomeFolder, botsRootFolder, localBotHomeFilesystem } from '../bots/b
 import { hostBotAgentChoices } from '../runtime/rpc/methods/bots-agent-choices'
 
 export const SQUAD_MANAGER_SYSTEM_ROLE = 'squad-manager' as const
-export const SQUAD_MANAGER_BOT_NAME = 'Orca 管理员'
+export const SQUAD_MANAGER_BOT_NAME = 'Squad 管理员'
+const LEGACY_SQUAD_MANAGER_BOT_NAME = 'Orca 管理员'
 export const SQUAD_MANAGER_PERMISSION_MODE = 'full-access' as const
 
 export type SquadManagerEngineResolution = {
@@ -112,13 +113,15 @@ export async function ensureSquadManagerBot(
     )
     const permissionsOk =
       existing.permissionMode === SQUAD_MANAGER_PERMISSION_MODE && existing.hostMcpServers === true
-    if (setupSame && permissionsOk) {
+    const hasLegacyName = existing.name === LEGACY_SQUAD_MANAGER_BOT_NAME
+    if (setupSame && permissionsOk && !hasLegacyName) {
       return existing
     }
     return runtime.bots.update(existing.id, {
       agent,
       permissionMode: SQUAD_MANAGER_PERMISSION_MODE,
       hostMcpServers: true,
+      ...(hasLegacyName ? { name: SQUAD_MANAGER_BOT_NAME } : {}),
       ...(launch !== undefined ? { launch } : {})
     })
   }

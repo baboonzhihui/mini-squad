@@ -8782,16 +8782,6 @@
             "copy": "メモリ使用量が減り、新規チャットの起動も速くなります。共有プロセスがクラッシュすると、そのプロセスのすべてのチャットが再接続されます。変更後に開始した、このコンピュータ上のチャットに適用されます。リモートホストと WSL ホストでは、チャットごとに 1 つのプロセスが維持されます。",
             "toggleLabel": "共有 Codex サーバーを切り替える"
           },
-          "activityCenter": {
-            "title": "アクティビティセンター",
-            "description": "対応が必要な Agent とボットをまとめて確認できる、アプリレールの統合受信トレイです。",
-            "copy": "ユーザーの対応を待つ Agent、まだ読んでいない作業結果、ボットからのリクエストを確認できるアクティビティの受信トレイをアプリレールに追加します。アプリレールが必要です。",
-            "toggleLabel": "アクティビティセンターを切り替え",
-            "confirmAppRailTitle": "アクティビティセンターに必要なアプリレールをオンにしますか？",
-            "confirmAppRailDescription": "アクティビティセンターはアプリレールに表示されます。オンにすると、実験的機能のアプリレールもオンになります。",
-            "confirmAppRailCancel": "キャンセル",
-            "confirmAppRailConfirm": "両方をオンにする"
-          },
           "appRail": {
             "title": "アプリレール",
             "description": "ワークスペースや他のページを切り替えるための、左端のアイコンバーです。",
@@ -10948,16 +10938,6 @@
               "description": "同じ設定の Codex チャットは、チャットごとにバックグラウンドプロセスを起動する代わりに、1 つのバックグラウンドプロセスを共有します。",
               "codex": "codex",
               "memory": "メモリ"
-            },
-            "activityCenter": {
-              "title": "アクティビティセンター",
-              "description": "対応が必要な Agent とボットをまとめて確認できる、アプリレールの統合受信トレイです。",
-              "activity": "アクティビティ",
-              "activityCenter": "アクティビティセンター",
-              "inbox": "受信トレイ",
-              "notifications": "通知",
-              "agents": "Agent",
-              "bots": "ボット"
             },
             "worktreeCardStyle": {
               "title": "カードのスタイル",
@@ -19172,7 +19152,6 @@
           "afdc2139a8": "Agent ターミナルが閉じられました。続行するには、このワークスペースで新規ターミナルを開いてください。",
           "clearCompleted": "完了済みをクリア",
           "none": "なし",
-          "search": "検索",
           "showUnreadOnly": "未読のみ表示",
           "showChildAgents": "子 Agent を表示",
           "activityOptions": "アクティビティのオプション",
@@ -23970,8 +23949,6 @@
   "dashboard": {
     "sidebar": {
       "dashboardLabel": "Agent ダッシュボード",
-      "openActivity": "アクティビティを表示",
-      "closeActivity": "アクティビティビューを閉じる",
       "projects": "プロジェクト",
       "workspaces": "ワークスペース"
     }
@@ -24447,13 +24424,6 @@
         "addressInUse": "別のプロセスがポートを使用している可能性があります。Orca を再起動してから、もう一度お試しください。",
         "unknown": "Orca を再起動してから、もう一度お試しください。"
       }
-    }
-  },
-  "agentsSidebarIntro": {
-    "migrated": {
-      "title": "Agent が見つけやすくなりました",
-      "description": "Agent ビューはサイドバーの専用タブになりました。アクティビティとフィルターはそのまま引き継がれます。",
-      "dismiss": "OK"
     }
   },
   "notifications": {
@@ -31782,9 +31752,7 @@
     "customize": "カスタマイズ",
     "pageRegion": "ページ",
     "account": "アカウント",
-    "signIn": "サインイン",
-    "activity": "アクティビティ",
-    "activityNew": "新しいアクティビティ"
+    "signIn": "サインイン"
   },
   "chats": {
     "delete": {
@@ -31820,17 +31788,6 @@
       "badJson": "貼り付けた JSON を確認してください。解析できません。",
       "none": "Orca は追加できるサーバーを見つけられませんでした。SSE サーバー、独自の OAuth クライアントやツールフィルターを持つサーバー、環境から読み取る値（${VAR}）には対応していません。"
     }
-  },
-  "activityInbox": {
-    "accessRequest": "{{name}} がアクセスをリクエストしました",
-    "accessContext": "アクセスリクエスト · {{source}}",
-    "caughtUp": "すべて確認済みです",
-    "caughtUpDetail": "返信待ちの Agent、対応が必要なボットのタスク、完了した作業がここに表示されます。実行中の Agent はワークスペースカードに表示されます。",
-    "itemNeedsYou": "要対応",
-    "itemNoLongerNeedsYou": "対応不要になりました",
-    "accessContextExpires": "アクセスリクエスト · {{source}} · 残り {{left}}",
-    "toDo": "要対応",
-    "rowCount_other": "{{count}} 件"
   },
   "queueBatch": {
     "changed": "キューが変更されました。最新のメッセージを確認してから、もう一度お試しください。",

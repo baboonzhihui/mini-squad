@@ -209,7 +209,6 @@ export const groupReveal = defineFixture({
   store: {
     activeModal: 'worktree-palette',
     sidebarOpen: true,
-    sidebarBody: 'workspaces',
     collapsedGroups: new Set(),
     botSidebarView: {
       sortBy: 'manual',

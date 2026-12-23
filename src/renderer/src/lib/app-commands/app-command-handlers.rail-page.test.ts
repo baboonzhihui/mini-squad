@@ -51,8 +51,7 @@ function setUp(railOn: boolean, sidebarOpen: boolean): void {
     },
     activeView: 'terminal',
     sidebarOpen,
-    sidebarWidth: 312,
-    sidebarBody: 'workspaces'
+    sidebarWidth: 312
   })
 }
 
@@ -72,7 +71,6 @@ it('on a rail page the list commands return to Workspaces with the list showing 
       expect(handlers().get('sidebar.left.toggle')?.()).toBe(true)
       expect(useAppStore.getState()).toMatchObject({
         activeView: 'terminal',
-        sidebarBody: 'workspaces',
         sidebarOpen: true,
         sidebarWidth: 312
       })

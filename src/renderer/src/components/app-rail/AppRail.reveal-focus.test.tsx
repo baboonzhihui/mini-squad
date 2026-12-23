@@ -26,7 +26,6 @@ beforeEach(() => {
   useAppStore.setState({
     settings: { ...getDefaultSettings('/home/test'), experimentalAppRail: true },
     activeView: 'terminal',
-    sidebarBody: 'workspaces',
     sidebarOpen: true
   })
 })

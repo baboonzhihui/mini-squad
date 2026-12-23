@@ -9628,16 +9628,6 @@
             "description": "設定相同的 Codex 聊天會共用同一個背景行程，而不是每個聊天各啟動一個。",
             "copy": "可減少記憶體用量，並加快新聊天的啟動速度。如果共用行程當機，其所有聊天都會重新連線。僅適用於變更此設定後在這台電腦上啟動的聊天；遠端主機和 WSL 主機仍是每個聊天各使用一個行程。",
             "toggleLabel": "切換共用 Codex 伺服器"
-          },
-          "activityCenter": {
-            "title": "活動中心",
-            "description": "應用程式導覽列上的統一收件匣，彙整需要你注意的代理程式和機器人。",
-            "copy": "在應用程式導覽列中新增「活動」收件匣，彙整等待你回應的代理程式、未讀的完成通知，以及 bot 的要求。需要啟用「應用程式導覽列」。",
-            "toggleLabel": "切換活動中心",
-            "confirmAppRailTitle": "要為「活動中心」開啟「應用程式導覽列」嗎？",
-            "confirmAppRailDescription": "活動中心位於應用程式導覽列上。開啟活動中心也會一併開啟「應用程式導覽列」實驗性功能。",
-            "confirmAppRailCancel": "取消",
-            "confirmAppRailConfirm": "兩者都開啟"
           }
         },
         "FloatingWorkspacePane": {
@@ -11800,16 +11790,6 @@
               "description": "設定相同的 Codex 聊天會共用同一個背景行程，而不是每個聊天各啟動一個。",
               "codex": "codex",
               "memory": "記憶體"
-            },
-            "activityCenter": {
-              "title": "活動中心",
-              "description": "應用程式導覽列上的統一收件匣，彙整需要你注意的代理程式和機器人。",
-              "activity": "活動",
-              "activityCenter": "活動中心",
-              "inbox": "收件匣",
-              "notifications": "通知",
-              "agents": "代理程式",
-              "bots": "機器人"
             }
           }
         },
@@ -19975,7 +19955,6 @@
           "afdc2139a8": "代理程式終端機已關閉。在此工作區中開啟一個新終端機以繼續。",
           "clearCompleted": "清除已完成",
           "none": "無",
-          "search": "搜尋",
           "showUnreadOnly": "僅顯示未讀",
           "showChildAgents": "顯示子代理程式",
           "activityOptions": "活動選項",
@@ -24762,8 +24741,6 @@
   "dashboard": {
     "sidebar": {
       "dashboardLabel": "代理程式儀表板",
-      "openActivity": "檢視活動",
-      "closeActivity": "關閉活動檢視",
       "projects": "專案",
       "workspaces": "工作區"
     }
@@ -25288,13 +25265,6 @@
       "switchedIn": "在 {{workspace}} 中",
       "thisComputer": "這台電腦",
       "updateHost": "請在 {{host}} 上更新 Orca，以便從這裡切換分支。"
-    }
-  },
-  "agentsSidebarIntro": {
-    "migrated": {
-      "title": "代理程式更容易找到了",
-      "description": "代理程式檢視現在是側邊欄的專用分頁。你的活動和篩選條件都會保留。",
-      "dismiss": "知道了"
     }
   },
   "rendererRecovery": {
@@ -31805,9 +31775,7 @@
     "customize": "自訂",
     "pageRegion": "頁面",
     "account": "帳戶",
-    "signIn": "登入",
-    "activity": "活動",
-    "activityNew": "新活動"
+    "signIn": "登入"
   },
   "chats": {
     "delete": {
@@ -31860,17 +31828,6 @@
       "badJson": "請檢查貼上的 JSON：無法解析。",
       "none": "Orca 找不到可新增的伺服器。不支援 SSE 伺服器、有自己的 OAuth 用戶端或工具篩選器的伺服器，以及從環境讀取的值（${VAR}）。"
     }
-  },
-  "activityInbox": {
-    "accessRequest": "{{name}} 要求存取權限",
-    "accessContext": "存取要求 · {{source}}",
-    "caughtUp": "都已處理完畢",
-    "caughtUpDetail": "等待你的代理程式、有待辦任務的機器人以及已完成的工作會顯示在這裡。執行中的代理程式會留在工作區卡片上。",
-    "itemNeedsYou": "需要你",
-    "itemNoLongerNeedsYou": "不再需要你",
-    "accessContextExpires": "存取要求 · {{source}} · 將於 {{left}} 後過期",
-    "toDo": "待辦",
-    "rowCount_other": "{{count}} 項"
   },
   "queueBatch": {
     "changed": "佇列已變更。請查看最新訊息後再試一次。",
