@@ -14,6 +14,10 @@ import type { Worktree } from '../../../../../shared/worktree/types'
 import { isDefaultBranchWorkspace } from '../../../../../shared/worktree/visibility/workspace-kinds'
 import { resolveWorktreeDisplayName } from '@/lib/workspace/display/worktree-default-display-name'
 import { repoMatchesHostIdentity } from '@/store/repos/repo-host-identity'
+import {
+  selectFolderWorkspaces,
+  selectWorktreesByRepo
+} from '@/store/workspaces/catalog/workspace-record-fields'
 
 export type ArchivedWorkspaceItem = {
   key: string
@@ -72,7 +76,7 @@ function findEligibleFolderGroup(
 
 /** Fast check for whether the sidebar should load the Archived directory surface. */
 export function hasAnyArchivedWorkspace(input: ArchivedWorkspaceInput): boolean {
-  for (const worktrees of Object.values(input.worktreesByRepo)) {
+  for (const worktrees of Object.values(selectWorktreesByRepo(input))) {
     if (!worktrees) {
       continue
     }
@@ -82,11 +86,11 @@ export function hasAnyArchivedWorkspace(input: ArchivedWorkspaceInput): boolean 
       }
     }
   }
-  if (input.folderWorkspaces.length === 0 || input.projectGroups.length === 0) {
+  if (selectFolderWorkspaces(input).length === 0 || input.projectGroups.length === 0) {
     return false
   }
   const projectGroupsById = new Map(input.projectGroups.map((group) => [group.id, group]))
-  for (const folder of input.folderWorkspaces) {
+  for (const folder of selectFolderWorkspaces(input)) {
     if (findEligibleFolderGroup(folder, projectGroupsById)) {
       return true
     }
@@ -99,7 +103,7 @@ export function selectArchivedWorkspaceItems(
   input: ArchivedWorkspaceInput
 ): ArchivedWorkspaceItem[] {
   const items: ArchivedWorkspaceItem[] = []
-  for (const worktrees of Object.values(input.worktreesByRepo)) {
+  for (const worktrees of Object.values(selectWorktreesByRepo(input))) {
     if (!worktrees) {
       continue
     }
@@ -121,9 +125,9 @@ export function selectArchivedWorkspaceItems(
       })
     }
   }
-  if (input.folderWorkspaces.length > 0 && input.projectGroups.length > 0) {
+  if (selectFolderWorkspaces(input).length > 0 && input.projectGroups.length > 0) {
     const projectGroupsById = new Map(input.projectGroups.map((group) => [group.id, group]))
-    for (const folder of input.folderWorkspaces) {
+    for (const folder of selectFolderWorkspaces(input)) {
       const projectGroup = findEligibleFolderGroup(folder, projectGroupsById)
       if (!projectGroup) {
         continue

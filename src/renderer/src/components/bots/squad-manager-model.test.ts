@@ -28,7 +28,7 @@ import {
   buildFallbackTurn,
   interpretBootstrap,
   resolveSendFailure
-} from './squad-manager-chat-helpers'
+} from './squad-manager-chat-session'
 import { sanitizeSquadMessage } from './squad-manager-errors'
 import {
   clearFallbackMessages,

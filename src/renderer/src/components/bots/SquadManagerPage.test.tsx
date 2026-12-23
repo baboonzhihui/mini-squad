@@ -27,6 +27,12 @@ const mocks = vi.hoisted(() => ({
   refreshBotGroups: vi.fn(),
   toastSuccess: vi.fn(),
   toastError: vi.fn(),
+  translate: (key: string, fallback?: string, vars?: Record<string, unknown>) => {
+    const template = fallback ?? key
+    return vars
+      ? template.replace(/\{\{(\w+)\}\}/g, (_match, name: string) => String(vars[name] ?? ''))
+      : template
+  },
   pickerProps: null as null | {
     variant?: string
     inline?: boolean
@@ -118,20 +124,10 @@ vi.mock('./BotAgentLaunchPicker', () => ({
 
 vi.mock('@/i18n/i18n', async (importOriginal) => {
   const actual = await importOriginal<Record<string, unknown>>()
-  return {
-    ...actual,
-    translate: (key: string, fallback?: string, vars?: Record<string, unknown>) => {
-      const template = fallback ?? key
-      return vars
-        ? template.replace(/\{\{(\w+)\}\}/g, (_match, name: string) => String(vars[name] ?? ''))
-        : template
-    }
-  }
+  return { ...actual, translate: mocks.translate }
 })
 
-vi.mock('@/i18n/use-translate', () => ({
-  useTranslate: () => (key: string, fallback?: string) => fallback ?? key
-}))
+vi.mock('@/i18n/use-translate', () => ({ useTranslate: () => mocks.translate }))
 
 vi.mock('./squad-manager-contract', async (importOriginal) => {
   const actual = await importOriginal<Record<string, unknown>>()

@@ -7,7 +7,7 @@ import {
   type SquadProposalMember
 } from './squad-manager-contract'
 
-export * from './squad-manager-role-helpers'
+export * from './squad-manager-role-rules'
 export * from './squad-manager-proposal-edit'
 export * from './squad-manager-reuse'
 export * from './squad-manager-validation'

@@ -1,5 +1,6 @@
 // Squad role profiles shared by the manager conversation, the global role library and proposal apply.
 import * as z from 'zod'
+import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { isBotMascotId } from '../bot-avatar'
 import { BOT_AGENTS, type BotAgent } from '../bot-types'
 import {
@@ -43,72 +44,86 @@ const singleLine = (max: number) =>
 
 const optionalLine = (max: number) => singleLine(max).optional()
 
-export const SquadRoleIdSchema = z
-  .string()
-  .regex(SQUAD_ROLE_ID_PATTERN, SQUAD_ROLE_ID_RULE)
-  .refine((value) => !WINDOWS_RESERVED_NAME.test(value), '角色 id 不能使用系统保留名称')
+export const SquadRoleIdSchema = lazyZodSchema(() =>
+  z
+    .string()
+    .regex(SQUAD_ROLE_ID_PATTERN, SQUAD_ROLE_ID_RULE)
+    .refine((value) => !WINDOWS_RESERVED_NAME.test(value), '角色 id 不能使用系统保留名称')
+)
 
-export const SquadRoleSkillSchema = z
-  .string()
-  .regex(SQUAD_SKILL_NAME_PATTERN, SQUAD_SKILL_NAME_RULE)
-  .refine((value) => !WINDOWS_RESERVED_NAME.test(value), '技能名不能使用系统保留名称')
+export const SquadRoleSkillSchema = lazyZodSchema(() =>
+  z
+    .string()
+    .regex(SQUAD_SKILL_NAME_PATTERN, SQUAD_SKILL_NAME_RULE)
+    .refine((value) => !WINDOWS_RESERVED_NAME.test(value), '技能名不能使用系统保留名称')
+)
 
-export const SquadRoleHandleSchema = z
-  .string()
-  .trim()
-  .min(1)
-  .max(SQUAD_ROLE_LIMITS.handle)
-  .regex(HANDLE_PATTERN, '角色 handle 只能包含中文/字母、数字、下划线和连字符')
+export const SquadRoleHandleSchema = lazyZodSchema(() =>
+  z
+    .string()
+    .trim()
+    .min(1)
+    .max(SQUAD_ROLE_LIMITS.handle)
+    .regex(HANDLE_PATTERN, '角色 handle 只能包含中文/字母、数字、下划线和连字符')
+)
 
-export const SquadRoleNameSchema = singleLine(SQUAD_ROLE_LIMITS.name)
+export const SquadRoleNameSchema = lazyZodSchema(() => singleLine(SQUAD_ROLE_LIMITS.name))
 
-export const SquadRolePurposeSchema = singleLine(SQUAD_ROLE_LIMITS.purpose)
+export const SquadRolePurposeSchema = lazyZodSchema(() => singleLine(SQUAD_ROLE_LIMITS.purpose))
 
-export const SquadRoleSkillsSchema = z
-  .array(SquadRoleSkillSchema)
-  .max(SQUAD_ROLE_LIMITS.skills)
-  .refine((skills) => new Set(skills).size === skills.length, '技能列表不能重复')
+export const SquadRoleSkillsSchema = lazyZodSchema(() =>
+  z
+    .array(SquadRoleSkillSchema)
+    .max(SQUAD_ROLE_LIMITS.skills)
+    .refine((skills) => new Set(skills).size === skills.length, '技能列表不能重复')
+)
 
-export const SquadRoleMascotSchema = z
-  .string()
-  .refine((value) => isBotMascotId(value), '无效的吉祥物标识')
+export const SquadRoleMascotSchema = lazyZodSchema(() =>
+  z.string().refine((value) => isBotMascotId(value), '无效的吉祥物标识')
+)
 
-export const SquadRoleBodySchema = z
-  .string()
-  .transform((value) => value.replace(/\r\n?/g, '\n').trim())
-  .refine(
-    (value) => value.length <= SQUAD_ROLE_LIMITS.body,
-    `职责补充不能超过 ${SQUAD_ROLE_LIMITS.body} 字符`
-  )
-  .refine((value) => !value.includes('\0'), '职责补充不能包含空字符')
+export const SquadRoleBodySchema = lazyZodSchema(() =>
+  z
+    .string()
+    .transform((value) => value.replace(/\r\n?/g, '\n').trim())
+    .refine(
+      (value) => value.length <= SQUAD_ROLE_LIMITS.body,
+      `职责补充不能超过 ${SQUAD_ROLE_LIMITS.body} 字符`
+    )
+    .refine((value) => !value.includes('\0'), '职责补充不能包含空字符')
+)
 
-export const SquadRoleProfileSchema = z
-  .object({
-    id: SquadRoleIdSchema,
-    source: z.enum(['builtin', 'custom']),
-    name: SquadRoleNameSchema,
-    handle: SquadRoleHandleSchema,
-    purpose: SquadRolePurposeSchema,
-    watches: optionalLine(SQUAD_ROLE_LIMITS.watches),
-    does: optionalLine(SQUAD_ROLE_LIMITS.does),
-    reports: optionalLine(SQUAD_ROLE_LIMITS.reports),
-    skills: SquadRoleSkillsSchema,
-    defaultAgent: z.enum(BOT_AGENTS),
-    /** Preferred model only when creating or starting chats; the owner may override it manually. */
-    defaultModel: optionalLine(SQUAD_ROLE_LIMITS.defaultModel),
-    mascot: SquadRoleMascotSchema.optional(),
-    summary: optionalLine(SQUAD_ROLE_LIMITS.summary),
-    /** Markdown 职责补充，写入角色 Markdown 的正文。 */
-    body: SquadRoleBodySchema.optional()
-  })
-  .strict()
+export const SquadRoleProfileSchema = lazyZodSchema(() =>
+  z
+    .object({
+      id: SquadRoleIdSchema,
+      source: z.enum(['builtin', 'custom']),
+      name: SquadRoleNameSchema,
+      handle: SquadRoleHandleSchema,
+      purpose: SquadRolePurposeSchema,
+      watches: optionalLine(SQUAD_ROLE_LIMITS.watches),
+      does: optionalLine(SQUAD_ROLE_LIMITS.does),
+      reports: optionalLine(SQUAD_ROLE_LIMITS.reports),
+      skills: SquadRoleSkillsSchema,
+      defaultAgent: z.enum(BOT_AGENTS),
+      /** Preferred model only when creating or starting chats; the owner may override it manually. */
+      defaultModel: optionalLine(SQUAD_ROLE_LIMITS.defaultModel),
+      mascot: SquadRoleMascotSchema.optional(),
+      summary: optionalLine(SQUAD_ROLE_LIMITS.summary),
+      /** Markdown 职责补充，写入角色 Markdown 的正文。 */
+      body: SquadRoleBodySchema.optional()
+    })
+    .strict()
+)
 
 export type SquadRoleProfile = z.infer<typeof SquadRoleProfileSchema>
 
 /** A role as clients may submit to `squad.roles.save`; the host stores builtins as user overrides. */
-export const SquadRoleProfileInputSchema = SquadRoleProfileSchema.extend({
-  source: z.enum(['builtin', 'custom']).optional()
-}).strict()
+export const SquadRoleProfileInputSchema = lazyZodSchema(() =>
+  SquadRoleProfileSchema.extend({
+    source: z.enum(['builtin', 'custom']).optional()
+  }).strict()
+)
 
 export type SquadRoleProfileInput = z.infer<typeof SquadRoleProfileInputSchema>
 

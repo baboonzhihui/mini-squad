@@ -9,14 +9,14 @@ import type {
 } from './squad-manager-contract'
 import { squadManagerErrorMessage } from './squad-manager-errors'
 import { connectSquadManagerStream } from './squad-manager-send-stream'
-import * as h from './squad-manager-chat-helpers'
+import * as h from './squad-manager-chat-session'
 import {
   createWelcomeMessage,
   uiMessageFromHistory,
   type SquadUiMessage
 } from './squad-manager-messages'
 
-export type { SendErrorState } from './squad-manager-chat-helpers'
+export type { SendErrorState } from './squad-manager-chat-session'
 
 export function useSquadManagerChat(args: {
   defaultProjectId: string
@@ -109,25 +109,24 @@ export function useSquadManagerChat(args: {
       setSetup(initial)
       if (!boot.available) {
         activateFallback(boot.fallbackReason ?? '')
-        return
-      }
-      setFallbackReason(null)
-      setMessages(boot.messages)
-      resetTransient()
-      if (boot.lastProposal || boot.lastRoleAction) {
-        depsRef.current.onIncomingCards({
-          proposal: boot.lastProposal ?? undefined,
-          roleAction: boot.lastRoleAction ?? undefined
-        })
+      } else {
+        setFallbackReason(null)
+        setMessages(boot.messages)
+        resetTransient()
+        if (boot.lastProposal || boot.lastRoleAction) {
+          depsRef.current.onIncomingCards({
+            proposal: boot.lastProposal ?? undefined,
+            roleAction: boot.lastRoleAction ?? undefined
+          })
+        }
       }
     } catch (err) {
       if (mountedRef.current && token === loadTokenRef.current) {
         setInitError(squadManagerErrorMessage(err))
       }
-    } finally {
-      if (mountedRef.current && token === loadTokenRef.current) {
-        setBooting(false)
-      }
+    }
+    if (mountedRef.current && token === loadTokenRef.current) {
+      setBooting(false)
     }
   }
 

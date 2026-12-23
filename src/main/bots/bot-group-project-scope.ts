@@ -3,6 +3,7 @@ import type { BotGroup } from '../../shared/bots/bot-group-schema'
 import { botGroupBoundProjectId } from '../../shared/bots/bot-group-project'
 import {
   getRepoExecutionHostId,
+  getRepoRoutingConnectionId,
   LOCAL_EXECUTION_HOST_ID
 } from '../../shared/execution-host/execution-host'
 import type { Project } from '../../shared/project/project-types'
@@ -21,7 +22,11 @@ function primaryLocalRepoPath(project: Project, repos: readonly Repo[]): string 
       continue
     }
     const repo = repos.find((entry) => entry.id === repoId)
-    if (repo && getRepoExecutionHostId(repo) === LOCAL_EXECUTION_HOST_ID && !repo.connectionId) {
+    if (
+      repo &&
+      getRepoExecutionHostId(repo) === LOCAL_EXECUTION_HOST_ID &&
+      !getRepoRoutingConnectionId(repo)
+    ) {
       return repo.path
     }
   }

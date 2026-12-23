@@ -49,16 +49,18 @@ const HandedWorkspaces = lazyZodSchema(() =>
 )
 
 /** One custom SKILL.md seeded into the new bot's own `skills/<name>/` folder. */
-export const BotOwnSkillSeedSchema = z.object({
-  name: z
-    .string()
-    .regex(/^[a-z0-9][a-z0-9-]{0,63}$/, 'Use lowercase letters, digits and dashes')
-    .refine(
-      (name) => !/^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(name),
-      'Reserved skill name'
-    ),
-  content: z.string().min(1).max(20_000)
-})
+export const BotOwnSkillSeedSchema = lazyZodSchema(() =>
+  z.object({
+    name: z
+      .string()
+      .regex(/^[a-z0-9][a-z0-9-]{0,63}$/, 'Use lowercase letters, digits and dashes')
+      .refine(
+        (name) => !/^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(name),
+        'Reserved skill name'
+      ),
+    content: z.string().min(1).max(20_000)
+  })
+)
 export type BotOwnSkillSeed = z.infer<typeof BotOwnSkillSeedSchema>
 
 export const BotCreate = lazyZodSchema(() =>

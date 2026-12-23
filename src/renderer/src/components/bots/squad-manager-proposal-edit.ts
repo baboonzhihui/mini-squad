@@ -8,7 +8,7 @@ import {
   isValidCustomSquadRoleId,
   makeCustomSquadRoleId,
   memberToCustomRoleProfile
-} from './squad-manager-role-helpers'
+} from './squad-manager-role-rules'
 
 export const SQUAD_MAX_MEMBERS = SQUAD_PROPOSAL_MAX_MEMBERS
 

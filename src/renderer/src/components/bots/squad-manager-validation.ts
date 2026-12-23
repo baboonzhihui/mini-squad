@@ -10,7 +10,7 @@ import {
   SQUAD_PURPOSE_MAX_LENGTH,
   SQUAD_REPORTS_MAX_LENGTH,
   SQUAD_WATCHES_MAX_LENGTH
-} from './squad-manager-role-helpers'
+} from './squad-manager-role-rules'
 import { SQUAD_MAX_MEMBERS } from './squad-manager-proposal-edit'
 import { squadBotMatchesReuseRule } from './squad-manager-reuse'
 

@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto'
 import { lstat, mkdir, readFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import * as z from 'zod'
+import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import { SquadProposalIdSchema } from '../../shared/bots/squad-proposal'
 import { durableWriteTempPath, writeFileDurable } from '../filesystem/durable-file-write'
 import { getProfileUserDataPath } from '../orca-profiles/profile-storage-paths'
@@ -13,24 +14,28 @@ import {
   type SquadStorageLayout
 } from './squad-storage-path'
 
-const RecordMemberSchema = z.object({
-  key: z.string().max(64),
-  botId: z.string().min(1).max(128)
-})
+const RecordMemberSchema = lazyZodSchema(() =>
+  z.object({
+    key: z.string().max(64),
+    botId: z.string().min(1).max(128)
+  })
+)
 
-const OwnerScopeSchema = z.string().regex(/^[a-f0-9]{16,64}$/)
+const OwnerScopeSchema = lazyZodSchema(() => z.string().regex(/^[a-f0-9]{16,64}$/))
 
-const ProposalApplyRecordSchema = z.object({
-  version: z.literal(1),
-  ownerScope: OwnerScopeSchema,
-  fingerprint: z.string().regex(/^[a-f0-9]{64}$/),
-  proposalId: SquadProposalIdSchema,
-  groupName: z.string().min(1).max(128),
-  projectId: z.string().min(1).max(256),
-  members: z.array(RecordMemberSchema).max(32),
-  groupId: z.string().min(1).max(128).optional(),
-  updatedAt: z.number()
-})
+const ProposalApplyRecordSchema = lazyZodSchema(() =>
+  z.object({
+    version: z.literal(1),
+    ownerScope: OwnerScopeSchema,
+    fingerprint: z.string().regex(/^[a-f0-9]{64}$/),
+    proposalId: SquadProposalIdSchema,
+    groupName: z.string().min(1).max(128),
+    projectId: z.string().min(1).max(256),
+    members: z.array(RecordMemberSchema).max(32),
+    groupId: z.string().min(1).max(128).optional(),
+    updatedAt: z.number()
+  })
+)
 
 export type SquadProposalApplyRecord = z.infer<typeof ProposalApplyRecordSchema>
 

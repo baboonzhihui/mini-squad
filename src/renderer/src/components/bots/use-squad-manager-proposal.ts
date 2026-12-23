@@ -3,7 +3,7 @@ import { toast } from 'sonner'
 import type { Bot } from '../../../../shared/bot-types'
 import { openBotGroup } from '@/lib/bot-group-catalog'
 import { refreshBotGroups } from '@/lib/bot-group-list'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import {
   applySquadProposal,
   SquadRoleProfileSchema,
@@ -22,6 +22,20 @@ import {
 } from './squad-manager-model'
 import { isSquadProposalApplied, markSquadProposalApplied } from './squad-manager-messages'
 
+function checkedRoleTemplate(
+  member: SquadProposal['members'][number],
+  roles: readonly SquadRoleProfile[]
+): SquadRoleProfile {
+  const existingIds = new Set(roles.map((role) => role.id))
+  const checked = SquadRoleProfileSchema.safeParse(memberToCustomRoleProfile(member, existingIds))
+  if (!checked.success) {
+    const issue = checked.error.issues[0]
+    const label = issue?.path.length ? issue.path.join('.') : 'role'
+    throw new Error(`${label}: ${issue?.message ?? '角色模板格式无效'}`)
+  }
+  return checked.data
+}
+
 export function useSquadManagerProposal({
   existingBots,
   projectIds,
@@ -35,6 +49,7 @@ export function useSquadManagerProposal({
   roles: readonly SquadRoleProfile[]
   saveRole: (role: SquadRoleProfile) => Promise<SquadRoleProfile>
 }) {
+  const t = useTranslate()
   const [proposal, setProposal] = useState<SquadProposal | null>(null)
   const [proposalNotice, setProposalNotice] = useState<string | null>(null)
   const [applying, setApplying] = useState(false)
@@ -114,7 +129,7 @@ export function useSquadManagerProposal({
       }
       markSquadProposalApplied(proposal.proposalId)
       toast.success(
-        translate(
+        t(
           'bots.manager.groupCreated',
           '已创建项目群「{{name}}」：新建 {{created}} 个成员，复用 {{reused}} 个成员',
           { name: result.group.name, created: result.created, reused: result.reused }
@@ -143,15 +158,8 @@ export function useSquadManagerProposal({
     }
     setSavingTemplateKeys((prev) => new Set(prev).add(memberKey))
     try {
-      const existingIds = new Set(rolesRef.current.map((role) => role.id))
-      const profile = memberToCustomRoleProfile(member, existingIds)
-      const checked = SquadRoleProfileSchema.safeParse(profile)
-      if (!checked.success) {
-        const issue = checked.error.issues[0]
-        const label = issue?.path.length ? issue.path.join('.') : 'role'
-        throw new Error(`${label}: ${issue?.message ?? '角色模板格式无效'}`)
-      }
-      const saved = await saveRoleRef.current(checked.data)
+      const checked = checkedRoleTemplate(member, rolesRef.current)
+      const saved = await saveRoleRef.current(checked)
       setProposal((prev) =>
         prev
           ? {
@@ -167,13 +175,12 @@ export function useSquadManagerProposal({
       toast.success(`已保存角色模板「${saved.name}」到全局角色库`)
     } catch (err) {
       toast.error(squadManagerErrorMessage(err))
-    } finally {
-      setSavingTemplateKeys((prev) => {
-        const next = new Set(prev)
-        next.delete(memberKey)
-        return next
-      })
     }
+    setSavingTemplateKeys((prev) => {
+      const next = new Set(prev)
+      next.delete(memberKey)
+      return next
+    })
   }
 
   const handleUseRole = (role: SquadRoleProfile): void => {

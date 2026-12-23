@@ -75,9 +75,8 @@ export function SquadRoleLibraryPanel({
       toast.success(`已恢复内置角色「${defaultRole.name}」默认模板`)
     } catch (err) {
       toast.error(squadManagerErrorMessage(err))
-    } finally {
-      setResettingId(null)
     }
+    setResettingId(null)
   }
 
   const handleDelete = async (role: SquadRoleProfile): Promise<void> => {
@@ -94,9 +93,8 @@ export function SquadRoleLibraryPanel({
       toast.success(`已删除自定义角色「${role.name}」`)
     } catch (err) {
       toast.error(squadManagerErrorMessage(err))
-    } finally {
-      setDeletingId(null)
     }
+    setDeletingId(null)
   }
 
   return (

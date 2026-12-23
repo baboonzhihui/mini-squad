@@ -88,6 +88,20 @@ export function botQuietLine(
   }
 }
 
+/** The bot's first group membership, whose run details its status line opens. */
+function groupSessionOf(
+  groups: ReturnType<typeof useBotGroups>,
+  botId: string
+): { groupName: string; sessionId: string } | null {
+  for (const group of groups) {
+    const member = group.members.find((candidate) => candidate.botId === botId)
+    if (member) {
+      return { groupName: group.name, sessionId: member.sessionId }
+    }
+  }
+  return null
+}
+
 /** The bot's row line, as its sidebar row and the phone say it; else its automations' line. */
 function BotNowLine({
   bot,
@@ -103,15 +117,7 @@ function BotNowLine({
   offline: boolean
 }): React.JSX.Element {
   const groups = useBotGroups()
-  const primaryGroupSession = useMemo(() => {
-    for (const group of groups) {
-      const member = group.members.find((candidate) => candidate.botId === bot.id)
-      if (member) {
-        return { groupName: group.name, sessionId: member.sessionId }
-      }
-    }
-    return null
-  }, [groups, bot.id])
+  const primaryGroupSession = groupSessionOf(groups, bot.id)
   // Paused and an asking chat's words still come first; its count is the Items tab's.
   const rowLine = useBotRowLine(bot, home, needsYou)
   const { line, now } = rowLine

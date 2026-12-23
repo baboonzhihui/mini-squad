@@ -2,6 +2,7 @@
 import { lstat, mkdir, readFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import * as z from 'zod'
+import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import type { SquadManagerHistoryMessage } from '../../shared/bots/squad-manager'
 import { SquadProposalSchema } from '../../shared/bots/squad-proposal'
 import { SquadRoleActionSchema } from '../../shared/bots/squad-role-action'
@@ -16,22 +17,26 @@ import {
 export const SQUAD_MANAGER_HISTORY_MAX_MESSAGES = 200
 export const SQUAD_MANAGER_HISTORY_MAX_BYTES = 2 * 1024 * 1024
 
-const HistoryMessageSchema = z.object({
-  id: z.string().min(1).max(128),
-  role: z.enum(['user', 'assistant']),
-  text: z.string().max(100_000),
-  createdAt: z.number(),
-  displayText: z.string().max(100_000).optional(),
-  proposal: SquadProposalSchema.optional(),
-  proposalError: z.string().max(4_000).optional(),
-  roleAction: SquadRoleActionSchema.optional(),
-  roleActionError: z.string().max(4_000).optional()
-})
+const HistoryMessageSchema = lazyZodSchema(() =>
+  z.object({
+    id: z.string().min(1).max(128),
+    role: z.enum(['user', 'assistant']),
+    text: z.string().max(100_000),
+    createdAt: z.number(),
+    displayText: z.string().max(100_000).optional(),
+    proposal: SquadProposalSchema.optional(),
+    proposalError: z.string().max(4_000).optional(),
+    roleAction: SquadRoleActionSchema.optional(),
+    roleActionError: z.string().max(4_000).optional()
+  })
+)
 
-const HistoryFileSchema = z.object({
-  version: z.literal(1),
-  messages: z.array(HistoryMessageSchema).max(SQUAD_MANAGER_HISTORY_MAX_MESSAGES * 2)
-})
+const HistoryFileSchema = lazyZodSchema(() =>
+  z.object({
+    version: z.literal(1),
+    messages: z.array(HistoryMessageSchema).max(SQUAD_MANAGER_HISTORY_MAX_MESSAGES * 2)
+  })
+)
 
 export function defaultSquadManagerHistoryPath(): string {
   return join(getProfileUserDataPath(), 'mini-squad', 'manager', 'history.json')
