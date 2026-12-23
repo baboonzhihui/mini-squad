@@ -30,6 +30,11 @@ export const uiStateAndMenuCommandsApi = {
     ipcRenderer.on('ui:openSettings', listener)
     return () => ipcRenderer.removeListener('ui:openSettings', listener)
   },
+  onOpenSquadManager: (callback: () => void): (() => void) => {
+    const listener = (_event: Electron.IpcRendererEvent) => callback()
+    ipcRenderer.on('ui:openSquadManager', listener)
+    return () => ipcRenderer.removeListener('ui:openSquadManager', listener)
+  },
   onOpenMobilePairing: (callback: (payload: { environmentId?: string }) => void): (() => void) => {
     const listener = (_event: Electron.IpcRendererEvent, payload: { environmentId?: string }) =>
       callback(payload ?? {})

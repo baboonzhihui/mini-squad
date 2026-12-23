@@ -31,6 +31,13 @@ export function registerSettingsAndSidebarIpcBridge(unsubs: (() => void)[]): voi
       useAppStore.getState().openSettingsPage()
     })
   )
+  // ?. guards a stale preload.
+  const unsubscribeOpenSquadManager = window.api.ui.onOpenSquadManager?.(() => {
+    useAppStore.getState().openSquadManagerPage()
+  })
+  if (unsubscribeOpenSquadManager) {
+    unsubs.push(unsubscribeOpenSquadManager)
+  }
   registerMobilePairingIpcBridge(unsubs)
 
   const unsubscribeOpenSkillShare = window.api.ui.onOpenSkillShare?.((shareId) => {

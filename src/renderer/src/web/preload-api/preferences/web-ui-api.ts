@@ -199,6 +199,7 @@ export function createWebUiApi(): WebUiApi {
     },
     isMaximized: () => Promise.resolve(false),
     onOpenSettings: () => noopUnsubscribe,
+    onOpenSquadManager: () => noopUnsubscribe,
     onOpenMobilePairing: () => noopUnsubscribe,
     consumePendingOpenMobilePairing: () => Promise.resolve(null),
     // Why: the web client has no native tray/menu bar, so it never queues an open-settings or quit request.

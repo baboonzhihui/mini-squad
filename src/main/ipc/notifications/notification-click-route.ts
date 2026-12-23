@@ -15,6 +15,13 @@ export type NotificationClickRoute = {
   isChat: boolean
 }
 
+let isSquadManagerHome: (worktreeId: string) => boolean = () => false
+
+/** The manager's chat has its own page, so its clicks must not open the raw session. */
+export function setSquadManagerHomeLookup(lookup: (worktreeId: string) => boolean): void {
+  isSquadManagerHome = lookup
+}
+
 /** Where a notification click lands; null when it has nowhere to go. */
 export function resolveNotificationClickRoute(
   worktreeId: string | undefined,
@@ -53,6 +60,10 @@ export function openNotificationClickRoute(route: NotificationClickRoute): void 
     app.focus({ steal: true })
   }
   safelyRevealWindow(win)
+  if (isChat && isSquadManagerHome(worktreeId)) {
+    win.webContents.send('ui:openSquadManager')
+    return
+  }
   if (repoId !== null) {
     win.webContents.send('ui:activateWorktree', { repoId, worktreeId })
   }

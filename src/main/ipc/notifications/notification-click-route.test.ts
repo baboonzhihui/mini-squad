@@ -14,7 +14,7 @@ vi.mock('../../window/activation/foreground-activation-policy', () => ({
   isBackgroundLaunch: () => true
 }))
 
-const { openNotificationClickRoute, resolveChatNoticeClickRoute } =
+const { openNotificationClickRoute, resolveChatNoticeClickRoute, setSquadManagerHomeLookup } =
   await import('./notification-click-route')
 
 describe('resolveChatNoticeClickRoute', () => {
@@ -41,5 +41,18 @@ describe('resolveChatNoticeClickRoute', () => {
         botItemPaneKey('0b6e2f1a-4c3d-4e5f-8a9b-1c2d3e4f5a6b')
       )
     ).toBeNull()
+  })
+
+  it("opens the manager page for the manager's chat only", () => {
+    setSquadManagerHomeLookup((worktreeId) => worktreeId === 'folder:manager-home')
+    for (const worktreeId of ['folder:manager-home', 'folder:bot-home']) {
+      const route = resolveChatNoticeClickRoute(worktreeId, chatPaneKey('session-1'))
+      assert(route)
+      openNotificationClickRoute(route)
+    }
+    expect(send.mock.calls.map(([channel]) => channel)).toEqual([
+      'ui:openSquadManager',
+      'ui:focusEditorTab'
+    ])
   })
 })

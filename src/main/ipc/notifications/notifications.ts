@@ -21,6 +21,8 @@ import {
   type AnnouncedNotification
 } from '../../notifications/announced-notification-registry'
 import { registerLazyIpcHandleGroup } from '../lazy-ipc-handle-group'
+import { botOfHomeWorkspace } from '../../../shared/bots/bot-homes'
+import { setSquadManagerHomeLookup } from './notification-click-route'
 import { isStructuredAttentionRead } from '../../../shared/agent-session/view/agent-session-attention'
 import { isAgentSessionExecutionLocation } from '../../../shared/agent-session/lifecycle/agent-session-record'
 
@@ -33,6 +35,9 @@ const NOTIFICATION_PERMISSION_IPC_CHANNELS = [
 let stopRuntimeAttentionEvents: (() => void) | undefined
 
 export function registerNotificationHandlers(store: Store, runtime?: OrcaRuntimeService): void {
+  setSquadManagerHomeLookup(
+    (worktreeId) => botOfHomeWorkspace(store.getBots(), worktreeId)?.systemRole === 'squad-manager'
+  )
   ipcMain.removeHandler('notifications:getDesktopAwayState')
   ipcMain.handle('notifications:getDesktopAwayState', () => readDesktopAwayState(powerMonitor))
 
