@@ -28,6 +28,7 @@ it('marks only the record writes that keep every unread and archived flag', () =
   })
   const folder = store.createFolderWorkspace({
     projectGroupId: group.id,
+    name: 'Notes folder',
     folderPath: testState.dir
   })
   const target = hostWorktreeTarget({ id: 'repo-1::/workspace/feature', hostId: 'local' })

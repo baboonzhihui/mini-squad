@@ -14,10 +14,7 @@ import { createNonSecureContextUuid as createBrowserUuid } from '../../../../../
 import { buildAgentStartupPlan } from '../../../../../../shared/agent-launch/startup/tui-agent-startup'
 import { activateAndRevealFolderWorkspace } from '@/lib/workspace/activation/worktree-activation'
 import { folderWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
-import {
-  resolveFolderWorkspaceName,
-  toFolderWorkspaceLinkedTask
-} from './folder-workspace-source-selection'
+import { toFolderWorkspaceLinkedTask } from './folder-workspace-source-selection'
 import {
   planAgentSessionLaunch,
   adoptAgentSessionLaunchVerdict
@@ -44,7 +41,6 @@ export async function submitFolderWorkspaceCreate({
   setupApproval,
   isCancelled = () => false,
   name,
-  lastAutoName,
   linkedWorkItem,
   linkedTaskSourceContext,
   note,
@@ -54,7 +50,6 @@ export async function submitFolderWorkspaceCreate({
   legacyLaunchInputs,
   sessionOptions: requestedSessionOptions,
   chatSessionOptions: requestedChatSessionOptions,
-  autoRenameBranchFromWork,
   settings,
   agentCmdOverrides,
   agentArgs: requestedAgentArgs,
@@ -71,12 +66,10 @@ export async function submitFolderWorkspaceCreate({
   const chatSessionOptions = launchInputs
     ? launchInputs.chatSessionOptions
     : requestedChatSessionOptions
-  const workspaceName = resolveFolderWorkspaceName({
-    projectGroup,
-    name,
-    lastAutoName,
-    linkedWorkItem
-  })
+  const workspaceName = name.trim()
+  if (!workspaceName) {
+    return false
+  }
   const launchHost = getFolderWorkspaceAgentLaunchFact(
     useAppStore.getState(),
     readRuntimeStatuses(),
@@ -176,14 +169,6 @@ export async function submitFolderWorkspaceCreate({
       )
     )
   }
-  // Show pending rename only when the submitted prompt can produce a naming message.
-  const pendingFirstAgentMessageRename =
-    autoRenameBranchFromWork === true &&
-    !name.trim() &&
-    !linkedWorkItem &&
-    Boolean(quickAgent) &&
-    note.trim().length > 0
-
   if (startupPlan && !startupPlan.launchToken) {
     startupPlan.launchToken = createBrowserUuid()
   }
@@ -208,8 +193,7 @@ export async function submitFolderWorkspaceCreate({
     connectionId: projectGroup.connectionId ?? null,
     linkedTask: toFolderWorkspaceLinkedTask(linkedWorkItem),
     ...(linkedTaskSourceContext ? { linkedTaskSourceContext } : {}),
-    ...(quickAgent ? { createdWithAgent: quickAgent } : {}),
-    ...(pendingFirstAgentMessageRename ? { pendingFirstAgentMessageRename: true } : {})
+    ...(quickAgent ? { createdWithAgent: quickAgent } : {})
   })
   if (!result) {
     return false

@@ -136,7 +136,8 @@ export function buildComposerCardProps(state: ComposerModel) {
     selectedTargetNeedsVisibleHost,
     sparseError
   })
-  const createDisabled = isProjectGroupTarget ? folderCreateDisabled : repoCreateDisabled
+  const createDisabled =
+    !name.trim() || (isProjectGroupTarget ? folderCreateDisabled : repoCreateDisabled)
   const cardProps: ComposerCardSourceProps & ComposerCardActionProps = {
     eligibleRepos: isProjectGroupTarget
       ? folderSourceRepos

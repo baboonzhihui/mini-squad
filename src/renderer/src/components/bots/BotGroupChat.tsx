@@ -1,5 +1,4 @@
-import { botRefKey, botTarget, callBotRpc } from '@/lib/bot-hosts'
-import { groupMemberKeys } from './bot-group-members-dialog-roster'
+import { botTarget, callBotRpc } from '@/lib/bot-hosts'
 import { botGroupReplyDraft } from '../../../../shared/bots/bot-group-mentions'
 import { useBotGroupFileContexts } from './BotGroupTranscriptOwner'
 import { translate } from '@/i18n/i18n'
@@ -99,16 +98,6 @@ export function BotGroupChat({
   )
   const group = data?.group ?? found
   const boundBranch = useBotGroupBoundBranch(group, bots)
-  const groupMembers = useMemo(() => {
-    if (!group) {
-      return []
-    }
-    const byKey = new Map(bots.map((bot) => [botRefKey(bot), bot]))
-    return groupMemberKeys(group).flatMap((key) => {
-      const bot = byKey.get(key)
-      return bot ? [bot] : []
-    })
-  }, [group, bots])
   const fileContexts = useBotGroupFileContexts(bots, group, tabId)
   const roomContext = (group && fileContexts.get(group.id)) ?? null
   useBotGroupRoomRead(group?.folderWorkspaceId, isVisible)
@@ -312,11 +301,7 @@ export function BotGroupChat({
             ))
           : null}
         {group ? (
-          <BotGroupHeaderBar
-            roomName={roomName ?? group.name}
-            boundBranch={boundBranch}
-            members={groupMembers}
-          />
+          <BotGroupHeaderBar roomName={roomName ?? group.name} boundBranch={boundBranch} />
         ) : null}
         <NativeChatDockTranscript>
           <NativeChatMentionNamesContext.Provider value={mentionNames}>

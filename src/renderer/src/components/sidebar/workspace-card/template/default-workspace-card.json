@@ -27,7 +27,7 @@
     "indicators": "vars.details || vars.ports",
     "line2Agents": "vars.v2 && options.show.inlineAgents && options.agentRows == 'compact' && agents != null && agents.count > 0",
     "line2Children": "vars.v2 && lineage.toggleable",
-    "line2Lead": "vars.line2Children || vars.line2Agents || vars.identityInMeta || vars.conflict || git.cacheTimerActive",
+    "line2Lead": "vars.line2Children || vars.identityInMeta || vars.conflict || git.cacheTimerActive",
     "line2Present": "vars.line2Lead || vars.hostBadge",
     "metaLead": "vars.hostBadge || vars.folderInMeta || vars.branch || (vars.v1 && vars.identityInMeta) || vars.detachedInMeta || vars.conflict || git.cacheTimerActive",
     "metaIndicators": "vars.metaRow && vars.indicators && (vars.v2 ? vars.line2Present : vars.classic || vars.metaLead)",
@@ -73,6 +73,11 @@
                 {
                   "el": "RuntimeHostMark",
                   "when": "host.kind == 'runtime' && place.lineHostLabel == null && (!vars.v2 || !vars.hostBadge)"
+                },
+                {
+                  "el": "AgentMarkStack",
+                  "when": "vars.line2Agents",
+                  "props": { "hasHoverDetails": "=vars.hoverDetails && !ws.isRenaming" }
                 },
                 { "el": "LineAgents", "when": "place.compactLine" },
                 { "el": "LineAgentMore", "when": "place.compactLine" },
@@ -195,11 +200,6 @@
                     "inline": true,
                     "hasHoverDetails": "=vars.hoverDetails && !ws.isRenaming"
                   }
-                },
-                {
-                  "el": "AgentMarkStack",
-                  "when": "vars.line2Agents",
-                  "props": { "hasHoverDetails": "=vars.hoverDetails && !ws.isRenaming" }
                 },
                 {
                   "el": "HostBadge",

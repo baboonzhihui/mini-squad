@@ -13,7 +13,8 @@ type RuntimeCreateManagedWorktreeArgs = Parameters<OrcaRuntimeService['createMan
 
 export function buildHeadlessAutomationWorkspaceName(
   runTitle: string,
-  scheduledFor: number
+  scheduledFor: number,
+  runId: string
 ): string {
   // Bound names for branch/path displays while retaining a deterministic run timestamp.
   const slug = foldLatinAccents(runTitle)
@@ -22,7 +23,12 @@ export function buildHeadlessAutomationWorkspaceName(
     .replace(/^-|-$/g, '')
     .slice(0, 40)
   const stamp = new Date(scheduledFor).toISOString().replace(/[-:]/g, '').slice(0, 13)
-  return `auto-${slug || 'run'}-${stamp}`
+  // Non-Latin titles share a slug, and workspace names must be unique per project.
+  const runSuffix = runId
+    .replace(/[^a-z0-9]/gi, '')
+    .slice(-6)
+    .toLowerCase()
+  return `auto-${slug || 'run'}-${stamp}-${runSuffix}`
 }
 
 export function buildAutomationWorktreeCreateArgs({
@@ -39,7 +45,7 @@ export function buildAutomationWorktreeCreateArgs({
   const setup = automationTerminalLaunchInputs(automation)
   return {
     repoSelector: hostQualifiedRepoSelector(`id:${repo.id}`, getRepoExecutionHostId(repo)),
-    name: buildHeadlessAutomationWorkspaceName(run.title, run.scheduledFor),
+    name: buildHeadlessAutomationWorkspaceName(run.title, run.scheduledFor, run.id),
     baseBranch: automation.baseBranch ?? undefined,
     setupDecision: automation.setupDecision ?? 'skip',
     // Only the approved content runs; a branch that changed it skips setup.

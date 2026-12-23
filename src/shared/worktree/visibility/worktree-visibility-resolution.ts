@@ -49,9 +49,6 @@ export function shouldShowWorktree(args: {
   if (args.ownership === 'agent-scratch') {
     return effectiveAgentWorktreeVisibility(args.repo) === 'show'
   }
-  if (args.ownership === 'unknown-legacy' && args.isLegacyRepoForVisibility) {
-    return true
-  }
   return (
     effectiveExternalWorktreeVisibility(
       args.repo,

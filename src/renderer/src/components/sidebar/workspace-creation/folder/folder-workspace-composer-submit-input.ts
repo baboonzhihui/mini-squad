@@ -21,7 +21,6 @@ export type SubmitFolderWorkspaceCreateParams = {
   isCancelled?: () => boolean
   projectGroup: ProjectGroup
   name: string
-  lastAutoName: string
   linkedWorkItem: LinkedWorkItemSummary | null
   linkedTaskSourceContext?: TaskSourceContext | null
   note: string
@@ -31,7 +30,6 @@ export type SubmitFolderWorkspaceCreateParams = {
   launchInputs?: AgentLaunchInputViews
   sessionOptions?: Record<string, string>
   chatSessionOptions?: Readonly<Record<string, string>>
-  autoRenameBranchFromWork: boolean | undefined
   settings?: AgentStartupSettings
   agentCmdOverrides: Record<string, string> | undefined
   agentArgs?: string | null

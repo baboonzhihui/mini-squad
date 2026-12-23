@@ -28,7 +28,7 @@ function upsertRole(
 }
 
 /** One shared read of the global role library (builtin + custom), kept fresh after save/delete. */
-export function useSquadRoles(): SquadRolesState {
+export function useSquadRoles(enabled = true): SquadRolesState {
   const [roles, setRoles] = useState<readonly SquadRoleProfile[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -49,19 +49,19 @@ export function useSquadRoles(): SquadRolesState {
         return
       }
       setError(squadManagerErrorMessage(err))
-    } finally {
-      if (seq === requestSeq.current) {
-        setLoading(false)
-      }
     }
+    setLoading(false)
   }, [])
 
   useEffect(() => {
+    if (!enabled) {
+      return
+    }
     void refresh()
     return () => {
       requestSeq.current += 1
     }
-  }, [refresh])
+  }, [enabled, refresh])
 
   const saveRole = useCallback(async (role: SquadRoleProfile): Promise<SquadRoleProfile> => {
     const saved = await saveSquadRole(role)

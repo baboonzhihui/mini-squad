@@ -15,10 +15,6 @@ import { useNewWorktreeRuntimeCapabilities } from '../worktree-create-capability
 import { useWorktreeCreateBasePrefetch } from '../use-worktree-create-base-prefetch'
 import { useHostDescriptor } from '../../../host-descriptors/host-descriptor-store'
 import { isSameMobileWorkspaceRepo } from '../../../worktree/repositories/new-workspace-dialog-repo-selection'
-import {
-  buildRetiredWorktreeNamesRefreshKey,
-  useRetiredWorktreeNames
-} from '../../../worktree/catalog/use-retired-worktree-names'
 import { durableDraftRowKey } from '../../../drafts/durable-draft-rows'
 import { useDurableDraftField } from '../../../drafts/durable-draft-fields'
 import { BottomDrawerModalHost } from '../../../components/bottom-drawer/bottom-drawer-modal-host'
@@ -70,7 +66,6 @@ function NewWorktreeModalContent(props: NewWorktreeModalProps) {
     serverClients,
     hostId,
     hostLabelById,
-    existingWorktreePaths,
     existingWorktrees,
     openExternalUrl,
     onCreated,
@@ -177,15 +172,6 @@ function NewWorktreeModalContent(props: NewWorktreeModalProps) {
     runtimeSettings: runtime.runtimeSettings,
     detectedAgentIds: executionTarget.detectedAgentIds
   })
-  const retiredNamesRefreshKey = useMemo(
-    () => buildRetiredWorktreeNamesRefreshKey(existingWorktreePaths),
-    [existingWorktreePaths]
-  )
-  const retiredWorktreeNames = useRetiredWorktreeNames(
-    client,
-    selectedRepo?.id,
-    retiredNamesRefreshKey
-  )
   const createSubmit = useNewWorkspaceCreateSubmit({
     client,
     hostId,
@@ -200,8 +186,6 @@ function NewWorktreeModalContent(props: NewWorktreeModalProps) {
     sshGate: executionTarget.sshGate,
     composer,
     note,
-    existingWorktreePaths,
-    retiredWorktreeNames,
     setupCommand: setupScript.setupCommand,
     setupRunPolicy: setupScript.setupRunPolicy,
     setupDecisionChoice: setupScript.setupDecisionChoice,
@@ -353,7 +337,10 @@ function NewWorktreeModalContent(props: NewWorktreeModalProps) {
         waitForSetup={setupScript.waitForSetup}
         error={error}
         creating={createSubmit.creating || groupCreate.creating}
-        canCreate={group ? !groupCreate.creating : canCreate && !groupPick.missingName}
+        canCreate={
+          Boolean(composer.name.trim()) &&
+          (group ? !groupCreate.creating : canCreate && !groupPick.missingName)
+        }
         optionsAvailable={!group}
         onClose={onClose}
         onOpenExternalUrl={openExternalUrl}

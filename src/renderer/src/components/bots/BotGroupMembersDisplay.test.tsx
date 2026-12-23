@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { makeTestBot } from '../../../../shared/bots/bot.test-fixture'
 import type { Bot } from '../../../../shared/bot-types'
 import { formatBotModelDisplay } from './bot-model-summary'
-import { BotGroupHeaderBar } from './BotGroupHeaderBar'
 import { BotGroupMembersSection } from './BotGroupMembersSection'
 
 const mocks = vi.hoisted(() => ({
@@ -189,24 +188,5 @@ describe('BotGroupMembersSection', () => {
     expect(mocks.setRightSidebarTab).toHaveBeenCalledWith('bot-activity')
     expect(mocks.setRightSidebarOpen).toHaveBeenCalledWith(true)
     expect(mocks.openBotHomeTab).toHaveBeenCalledWith(roles[0])
-  })
-})
-
-describe('BotGroupHeaderBar', () => {
-  it('renders all 5 role pills with avatars and compact model labels and navigates on click', () => {
-    const roles = createRoleBots()
-    render(<BotGroupHeaderBar roomName="测试" boundBranch="main" members={roles} />)
-
-    const strip = screen.getByTestId('bot-group-header-members')
-    expect(strip.querySelectorAll('button')).toHaveLength(5)
-    for (const bot of roles) {
-      expect(screen.getByText(bot.name)).toBeTruthy()
-    }
-    fireEvent.click(screen.getByRole('button', { name: /后端/ }))
-    expect(mocks.openBotHome).toHaveBeenCalledWith(roles[2])
-    expect(mocks.setBotSettingsPlace).toHaveBeenCalledWith('panel', {
-      botId: 'backend',
-      page: 'agent'
-    })
   })
 })

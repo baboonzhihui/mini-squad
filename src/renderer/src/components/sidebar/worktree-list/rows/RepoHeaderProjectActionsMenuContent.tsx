@@ -1,10 +1,7 @@
 import React from 'react'
 import {
-  CircleX,
   Eye,
   EyeOff,
-  FolderInput,
-  FolderTree,
   GitBranchPlus,
   // `Shapes` is lucide-react's own export name; exempted in config/oxlint-anti-slop.json.
   Shapes,
@@ -14,16 +11,12 @@ import {
 import {
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger
+  DropdownMenuSeparator
 } from '@/components/ui/dropdown-menu'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { getRepositoryIconSectionId } from '@/components/settings/repository/repository-settings-targets'
 import { WslMoveProjectMenuItem } from '@/components/wsl-move/WslMoveProjectMenuItem'
-import type { ProjectGroup } from '../../../../../../shared/project/groups/project-group-types'
 import type {
   Repo,
   WorktreeVisibilityDefaults
@@ -65,7 +58,6 @@ export function RepoHeaderProjectActionsMenuContent({
   repo,
   hostRepos,
   label,
-  projectGroups,
   pinHost = false,
   hostLocalized = false,
   actions
@@ -73,7 +65,6 @@ export function RepoHeaderProjectActionsMenuContent({
   repo: Repo
   hostRepos?: ReadonlyMap<string, Repo>
   label: string
-  projectGroups: readonly ProjectGroup[]
   pinHost?: boolean
   hostLocalized?: boolean
   actions: RepoHeaderProjectActions
@@ -119,36 +110,6 @@ export function RepoHeaderProjectActionsMenuContent({
         <DropdownMenuItem onSelect={() => actions.onOpenWorktreeVisibility(repo)}>
           <Eye className="size-3.5" />
           {getWorktreeVisibilityMenuLabel(repo, actions.getWorktreeVisibilityDefaults(repo), t)}
-        </DropdownMenuItem>
-      ) : null}
-      <DropdownMenuItem onSelect={() => actions.onCreateGroupFromRepo(repo)}>
-        {/* Not FolderPlus: that now means "Add project" in the sidebar header above. */}
-        <FolderTree className="size-3.5" />
-        {t('auto.components.sidebar.WorktreeList.cbfd565f83', 'New group from project')}
-      </DropdownMenuItem>
-      {projectGroups.length > 0 ? (
-        <DropdownMenuSub>
-          <DropdownMenuSubTrigger>
-            <FolderInput className="size-3.5" />
-            {t('auto.components.sidebar.WorktreeList.4a08fb55f2', 'Move to group')}
-          </DropdownMenuSubTrigger>
-          <DropdownMenuSubContent>
-            {projectGroups.map((group) => (
-              <DropdownMenuItem
-                key={group.id}
-                disabled={repo.projectGroupId === group.id}
-                onSelect={() => actions.onMoveProjectToGroup(repo, group.id)}
-              >
-                <span className="max-w-48 truncate">{group.name}</span>
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuSubContent>
-        </DropdownMenuSub>
-      ) : null}
-      {repo.projectGroupId ? (
-        <DropdownMenuItem onSelect={() => actions.onRemoveProjectFromGroup(repo)}>
-          <CircleX className="size-3.5" />
-          {t('auto.components.sidebar.WorktreeList.64e55f7f01', 'Remove from group')}
         </DropdownMenuItem>
       ) : null}
       <WslMoveProjectMenuItem repo={repo} />

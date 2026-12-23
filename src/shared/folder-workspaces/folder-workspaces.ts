@@ -42,6 +42,29 @@ export function normalizeFolderWorkspaceName(
   return trimmed.length > 0 ? trimmed : fallback
 }
 
+export function requireFolderWorkspaceName(
+  input: { name?: string; projectGroupId: string; folderPath?: string | null },
+  folders: readonly FolderWorkspace[] = []
+): string {
+  const name = normalizeFolderWorkspaceName(input.name, '')
+  if (!name) {
+    throw new Error('A workspace name is required.')
+  }
+  const key = name.normalize('NFC').toLowerCase()
+  // Bot homes supply their own paths and are identified by their IDs.
+  if (
+    !input.folderPath?.trim() &&
+    folders.some(
+      (folder) =>
+        folder.projectGroupId === input.projectGroupId &&
+        folder.name.normalize('NFC').toLowerCase() === key
+    )
+  ) {
+    throw new Error(`A workspace named "${name}" already exists in this project.`)
+  }
+  return name
+}
+
 export function normalizeFolderWorkspaces(
   value: unknown,
   projectGroups: readonly ProjectGroup[]

@@ -30,7 +30,6 @@ import type { SettingsProjectNavSection } from './SettingsProjectNavRow'
 export const SETTINGS_NAV_BASE_PADDING = 12
 export const SETTINGS_CHECKOUT_EXTRA_INDENT = 24
 
-const EMPTY_FOLDER_COUNTS: ReadonlyMap<string, number> = new Map()
 const EMPTY_SCRIPTS_ENTRIES: readonly SettingsProjectGroupScriptsEntry[] = []
 
 export type SettingsProjectGroupScriptsEntry = { sectionId: string; group: ProjectGroup }
@@ -188,19 +187,13 @@ export function buildSettingsProjectTree(args: {
   }
 
   const roots: SettingsProjectTreeNode[] = []
-  const groupStack: { depth: number; children: SettingsProjectTreeNode[] }[] = []
-  const appendAtDepth = (depth: number, node: SettingsProjectTreeNode): void => {
-    while (groupStack.length > 0 && (groupStack.at(-1)?.depth ?? -1) >= depth) {
-      groupStack.pop()
-    }
-    ;(groupStack.at(-1)?.children ?? roots).push(node)
-  }
-
   walkProjectGroupTree(
     {
       entries,
       projectGroups: args.projectGroups,
-      folderCountByGroupId: EMPTY_FOLDER_COUNTS,
+      folderCountByGroupId: new Map(
+        [...scriptsEntriesByGroupId].map(([id, scripts]) => [id, scripts.length])
+      ),
       hideEmptyGroups: false,
       projectOrderBy,
       repoOrder
@@ -214,13 +207,12 @@ export function buildSettingsProjectTree(args: {
           scriptsEntries: scriptsEntriesByGroupId.get(group.id) ?? EMPTY_SCRIPTS_ENTRIES,
           children: []
         }
-        appendAtDepth(depth, node)
-        groupStack.push({ depth, children: node.children })
+        roots.push(node)
         return true
       },
       projects: (projectEntries, depth) => {
         for (const [, entry] of projectEntries) {
-          appendAtDepth(depth, { kind: 'repo', section: entry.section, depth })
+          roots.push({ kind: 'repo', section: entry.section, depth })
         }
       }
     }

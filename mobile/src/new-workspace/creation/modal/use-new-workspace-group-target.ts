@@ -123,7 +123,7 @@ export function useGroupWorkspaceCreate(args: {
   const [creating, setCreating] = useState(false)
   async function create(): Promise<void> {
     const { group } = args
-    if (!group || creating) {
+    if (!group || !args.name.trim() || creating) {
       return
     }
     setCreating(true)

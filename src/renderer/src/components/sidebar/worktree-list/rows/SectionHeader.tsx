@@ -40,14 +40,8 @@ import {
   folderBackedProjectGroupOf,
   folderBackedProjectGroupPathStatus
 } from './section-header-folder-group'
-import {
-  ProjectGroupCreateWorkspaceButton,
-  ProjectGroupHeaderMenu
-} from './project-group-header-actions'
-import {
-  RepoHeaderCreateProjectGroupButton,
-  RepoHeaderProjectActionsMenu
-} from './repo-header-project-actions'
+import { ProjectGroupCreateWorkspaceButton } from './project-group-header-actions'
+import { RepoHeaderCreateMenu, RepoHeaderProjectActionsMenu } from './repo-header-project-actions'
 import { shouldIgnoreRepoHeaderToggle, toggleSectionHeaderCollapse } from './header-event-guards'
 import { SectionHeaderCollapseAffordance } from './SectionHeaderCollapseAffordance'
 import { getWorktreeOptionId } from './option-dom'
@@ -319,6 +313,7 @@ export function renderWorktreeSectionHeaderRow(
                 'cursor-grab active:cursor-grabbing'
             )}
           >
+            {isRepoHeader || isProjectGroupHeader ? collapseAffordance : null}
             {isPinnedHeader ? null : (
               <div
                 className={cn(
@@ -363,19 +358,7 @@ export function renderWorktreeSectionHeaderRow(
 
           {isPinnedHeader ? null : (
             <ProjectHeaderActions>
-              {collapseAffordance}
-
-              {isProjectGroupHeader && !row.repo && projectGroupIdForHeader ? (
-                <ProjectGroupHeaderMenu
-                  groupId={projectGroupIdForHeader}
-                  hostId={projectGroupHostIdForHeader}
-                  label={label}
-                  projectGroup={folderBackedProjectGroup}
-                  onRefreshProjectGroup={ctx.onRefreshProjectGroup}
-                  onRename={ctx.onRenameProjectGroup}
-                  onDelete={ctx.onDeleteProjectGroup}
-                />
-              ) : null}
+              {!isRepoHeader && !isProjectGroupHeader ? collapseAffordance : null}
 
               {folderBackedProjectGroup ? (
                 <ProjectGroupCreateWorkspaceButton
@@ -388,19 +371,23 @@ export function renderWorktreeSectionHeaderRow(
               ) : null}
 
               {row.repo && ctx.groupBy === 'repo' ? (
+                <RepoHeaderCreateMenu
+                  repo={row.repo}
+                  label={label}
+                  actions={ctx.projectActions}
+                  pinHost={isSingleHostProjectHeader(row)}
+                  hostLocalized={row.hostId !== undefined}
+                />
+              ) : null}
+              {row.repo && ctx.groupBy === 'repo' ? (
                 <RepoHeaderProjectActionsMenu
                   repo={row.repo}
                   hostRepos={row.hostRepos}
                   label={label}
-                  projectGroups={ctx.projectGroups}
                   pinHost={isSingleHostProjectHeader(row)}
                   hostLocalized={row.hostId !== undefined}
                   actions={ctx.projectActions}
                 />
-              ) : null}
-
-              {row.repo && ctx.groupBy === 'repo' ? (
-                <RepoHeaderCreateProjectGroupButton repo={row.repo} label={label} />
               ) : null}
             </ProjectHeaderActions>
           )}

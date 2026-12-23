@@ -2,7 +2,6 @@ import { settingsRead } from '../../../settings/mobile-settings-read-operations'
 import { createdWorkspaceWarning } from '../../../host-new-worktree-session-route'
 import { useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import type { PersistedTrustedOrcaHooks } from '../../../../../src/shared/workspace-setup/orca-yaml-hook-types'
-import type { RetiredNameRegistry } from '../../../../../src/shared/worktree/naming/retired-name-registry'
 import type { RpcClient } from '../../../transport/rpc/rpc-client-contract'
 import { folderCreateBusyMessage, uncertainCreateMessage } from './new-workspace-create-copy'
 import { triggerError, triggerSuccess } from '../../../platform/haptics/haptics'
@@ -47,7 +46,6 @@ import {
 } from '../../../../../src/shared/execution-host/execution-host'
 import { isRpcDeliveryUnknown } from '../../../transport/rpc/rpc-delivery-ambiguity'
 import type { NewWorktreeDrawerView } from '../modal/use-new-worktree-drawer-navigation'
-import { suggestCreatureNameForPaths as getSuggestedCreatureName } from '../../../../../src/shared/worktree/naming/worktree-name-suggestion'
 
 type Composer = ReturnType<typeof useMobileComposerSource>
 
@@ -65,8 +63,6 @@ export function useNewWorkspaceCreateSubmit(args: {
   sshGate: WorkspaceSshGate
   composer: Composer
   note: string
-  existingWorktreePaths?: readonly string[]
-  retiredWorktreeNames: RetiredNameRegistry
   setupCommand: string | null
   setupRunPolicy: SetupRunPolicy
   setupDecisionChoice: Exclude<WorkspaceCreateSetupDecision, 'inherit'> | null
@@ -109,7 +105,8 @@ export function useNewWorkspaceCreateSubmit(args: {
 
   async function create(options: CreateOptions = {}): Promise<void> {
     const { client, selectedRepo } = args
-    if (!client || !selectedRepo || createInFlightRef.current) {
+    const trimmedName = args.composer.name.trim()
+    if (!client || !selectedRepo || !trimmedName || createInFlightRef.current) {
       return
     }
     createInFlightRef.current = true
@@ -157,14 +154,6 @@ export function useNewWorkspaceCreateSubmit(args: {
         return
       }
 
-      const trimmedName = args.composer.name.trim()
-      const baseName =
-        trimmedName ||
-        getSuggestedCreatureName(
-          args.existingWorktreePaths ?? [],
-          undefined,
-          args.retiredWorktreeNames
-        )
       const composed = args.composer.createSelection
       // Resolve a PR/MR start point once, so the create checks out the source whose setup was shown.
       const selection =
@@ -230,7 +219,7 @@ export function useNewWorkspaceCreateSubmit(args: {
             setupDecision,
             approvedSetupHash: setupApproval?.approvedSetupHash,
             agent: { choice: normalizeWorkspaceAgent(args.selectedAgent.id) ?? 'blank' },
-            workspaceName: trimmedName || undefined,
+            workspaceName: trimmedName,
             note: trimmedNote,
             nameIsAutoManaged: args.composer.isNameAutoManaged,
             worktreeCreateIdempotency: args.getWorktreeCreateCutoverSupport(),
@@ -243,8 +232,8 @@ export function useNewWorkspaceCreateSubmit(args: {
         : await createBlankWorkspace({
             client,
             repoId: selectedRepo.id,
-            baseName,
-            nameWasGenerated: !trimmedName,
+            baseName: trimmedName,
+            nameWasGenerated: false,
             createdWithAgentId,
             comment: trimmedNote,
             setupDecision,

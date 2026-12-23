@@ -82,12 +82,12 @@ export function WorktreeCardSurface({ card }: { card: WorktreeCardController }):
     <div
       className={cn(
         WORKTREE_CARD_SURFACE_CLASS_NAME,
-        'flex flex-col',
+        '@container flex flex-col',
         // A bot's line is as tall as its chat's row.
         titleOnlyCard
           ? card.compactLine
             ? 'py-px'
-            : 'py-2'
+            : 'py-1.25'
           : newCardStyleV2
             ? 'py-1.5'
             : 'pt-1.25 pb-1.5',

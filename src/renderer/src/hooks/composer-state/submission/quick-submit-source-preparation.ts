@@ -8,7 +8,6 @@ type QuickSubmitSourcePreparationInput = Pick<
   | 'disabledTuiAgents'
   | 'effectiveLinkedPR'
   | 'decisions'
-  | 'fallbackCreatureName'
   | 'lastAutoNameRef'
   | 'linkedGitLabMR'
   | 'linkedWorkItem'
@@ -32,7 +31,6 @@ export function useQuickSubmitSourcePreparation(input: QuickSubmitSourcePreparat
     disabledTuiAgents,
     effectiveLinkedPR,
     decisions,
-    fallbackCreatureName,
     lastAutoNameRef,
     linkedGitLabMR,
     linkedWorkItem,
@@ -99,9 +97,6 @@ export function useQuickSubmitSourcePreparation(input: QuickSubmitSourcePreparat
         return null
       }
 
-      // Retire only Orca-generated names, not user-entered creature words; linked-item seeds require identity checks absent from mobile’s blank-name path. Keep both submit policies aligned.
-      const nameWasGenerated = !name.trim() && workspaceName === fallbackCreatureName
-
       const smartSubmitBaseBranch =
         smartGitHubResolution.kind === 'pr-start-point'
           ? smartGitHubResolution.baseBranch
@@ -140,7 +135,7 @@ export function useQuickSubmitSourcePreparation(input: QuickSubmitSourcePreparat
         nameIsAutoManaged,
         smartGitHubCreateNames,
         workspaceName,
-        nameWasGenerated,
+        nameWasGenerated: false,
         smartSubmitBaseBranch,
         submitCompareBaseRef,
         submitPushTarget,
@@ -152,7 +147,6 @@ export function useQuickSubmitSourcePreparation(input: QuickSubmitSourcePreparat
       branchNameOverride,
       disabledTuiAgents,
       effectiveLinkedPR,
-      fallbackCreatureName,
       linkedGitLabMR,
       isExplicitWorkspaceNameInput,
       linkedWorkItem,

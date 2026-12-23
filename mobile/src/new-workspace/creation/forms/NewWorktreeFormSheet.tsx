@@ -175,9 +175,9 @@ function NewWorktreeFormContent(props: Parameters<typeof NewWorktreeFormSheet>[0
           <SmartWorkspaceSourceField
             composer={props.composer}
             label={
-              props.selectedRepoIsGit
+              props.selectedRepoIsGit && props.composer.smartNameSelection
                 ? t('components.newWorktreeFormSheet.startFrom', 'Start from')
-                : t('components.newWorktreeFormSheet.workspaceName', 'Workspace name')
+                : `${t('components.newWorktreeFormSheet.workspaceName', 'Workspace name')} *`
             }
             disabled={gated}
             interactive={props.interactive}

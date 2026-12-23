@@ -1,5 +1,6 @@
 import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { callBotRpc } from '@/lib/bot-hosts'
+import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import { useFloatingProjectGroupHeaderDrag } from '@/components/sidebar/worktree-list/drag/use-floating-project-group-header-drag'
 import {
   ROOT_PROJECT_GROUP_HEADER_BUCKET,
@@ -58,6 +59,7 @@ export function SidebarBotsSection({
   const t = useTranslate()
   const hasRequests = useSharedBotRequests().length > 0
   const bots = useBots()
+  const hasProjects = useAppStore((s) => s.projects.length > 0)
   const savedCollapsed = useAppStore((s) => s.collapsedGroups.has(BOTS_GROUP_KEY))
   const toggleCollapsedGroup = useAppStore((s) => s.toggleCollapsedGroup)
   const activeWorkspaceId = useAppStore((s) =>
@@ -287,7 +289,7 @@ export function SidebarBotsSection({
               <BotSidebarNewMenu
                 open={newMenuOpen}
                 onOpenChange={setNewMenuOpen}
-                canCreateGroup={bots.length >= 2}
+                canCreateGroup={bots.length >= 2 || (hasProjects && !isPairedWebClientWindow())}
                 onNewBot={openNewBot}
                 onImport={() => setImportOpen(true)}
                 onNewGroup={() => setEditingGroup('new')}

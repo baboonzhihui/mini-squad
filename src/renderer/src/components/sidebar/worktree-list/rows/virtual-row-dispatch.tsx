@@ -30,7 +30,6 @@ import {
   renderPendingCreationVirtualRow
 } from './notice-rows'
 import { renderWorktreeItemRow, type WorktreeItemRowContext } from './item-row'
-import { LineageGuides } from './lineage-guides'
 import { renderWorktreeSectionHeaderRow } from './SectionHeader'
 import { ProjectBotGroupSidebarRow } from './ProjectBotGroupSidebarRow'
 import { getCollapsibleSectionHeaderKeys } from './header-event-guards'
@@ -217,9 +216,6 @@ export function renderWorktreeVirtualRow(
         )
       : 0) ?? 0
   const activeFamily = ctx.activeFamilyRoots.has(frame.root)
-  const familyHidden = ctx.hiddenDragRanges.some(
-    ({ start, end }) => frame.root >= start && frame.root <= end
-  )
 
   return (
     <div
@@ -258,14 +254,6 @@ export function renderWorktreeVirtualRow(
         data-worktree-lineage-row={frame.guides ? '' : undefined}
         style={{ paddingTop: frame.before, paddingBottom: frame.closing + frame.after }}
       >
-        {frame.guides && (
-          <LineageGuides
-            guides={frame.guides}
-            before={frame.before}
-            height={vItem.size}
-            hidden={guidesInDraggedRange || familyHidden}
-          />
-        )}
         <div className={cn('relative', sourceHidden && 'pointer-events-none opacity-0')}>
           {folder
             ? renderFolderWorkspaceOption({

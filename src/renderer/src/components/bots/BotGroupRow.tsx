@@ -7,15 +7,16 @@ import { createAgentStatusEpochSelector } from '@/lib/agent-status/evidence/agen
 import { useNow } from '@/lib/window-activity/use-now'
 import { useAppStore } from '@/store'
 import type { AppState } from '@/store/types'
-import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
+import { useTranslate } from '@/i18n/use-translate'
 import { openBotGroup } from '@/lib/bot-group-catalog'
 import type { Bot } from '../../../../shared/bot-types'
 import type { BotGroup } from '../../../../shared/bots/bot-group'
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
+import { ProjectItemBadge } from '@/components/sidebar/ProjectItemBadge'
 import { BotAvatar } from './BotAvatar'
-import { botRowLineAge, BotHoverLatestLine, BotRowLineView } from './BotRowActivityLine'
+import { BotHoverLatestLine } from './BotRowActivityLine'
 import type { BotRowLine } from './bot-row-activity-line'
 import { botGroupStatus } from '../../../../shared/bots/bot-group-status'
 import { botGroupRowLine } from '../../../../shared/bots/bot-sidebar-entries'
@@ -50,7 +51,6 @@ export function BotGroupRow({
   onDelete: () => void
   dragHandle?: boolean
 }): React.JSX.Element {
-  const intlLocale = useIntlLocale()
   const t = useTranslate()
   const workspaceId = folderWorkspaceKey(home.id)
   const now = useNow(60_000)
@@ -72,6 +72,7 @@ export function BotGroupRow({
         />
       }
       name={group.name}
+      nameMark={<ProjectItemBadge kind="group" />}
       workspaceId={workspaceId}
       hostId={LOCAL_EXECUTION_HOST_ID}
       status={status}
@@ -94,8 +95,12 @@ export function BotGroupRow({
           throw new Error(botErrorMessage(error))
         }
       }}
-      age={botRowLineAge(line, now, intlLocale)}
-      line={<BotRowLineView line={line} unread={home.isUnread} now={now} />}
+      age={String(group.members.length)}
+      line={
+        <span className="truncate text-xs text-muted-foreground">
+          {members.map((bot) => bot.name).join(', ')}
+        </span>
+      }
       hoverDetails={() => (
         <BotGroupHoverDetails
           group={group}

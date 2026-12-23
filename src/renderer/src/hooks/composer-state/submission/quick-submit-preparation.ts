@@ -29,7 +29,6 @@ export function useQuickSubmitPreparation(input: QuickSubmitPreparationInput) {
     enableIssueAutomation,
     isSubmissionCancelled,
     loadHookCheckForRepo,
-    name,
     note,
     prepareQuickSubmitSource,
     repoId,
@@ -39,7 +38,6 @@ export function useQuickSubmitPreparation(input: QuickSubmitPreparationInput) {
     selectedRepoHookContextKey,
     selectedRepoIsGit,
     revealSetupChoice,
-    settings,
     setupConfig,
     setupSupport,
     setupDecision,
@@ -63,7 +61,6 @@ export function useQuickSubmitPreparation(input: QuickSubmitPreparationInput) {
       }
       const {
         submitLinkedWorkItem,
-        agent,
         submitLinkedIssueNumber,
         submitTitleName,
         nameIsAutoManaged,
@@ -192,15 +189,6 @@ export function useQuickSubmitPreparation(input: QuickSubmitPreparationInput) {
           ? submitTitleName?.displayName
           : smartGitHubCreateNames.displayName
 
-      // Why: quick create shares the blank-name flow; the card needs an explicit marker, not a guess from the title.
-      const pendingFirstAgentMessageRename =
-        selectedRepoIsGit &&
-        settings?.autoRenameBranchFromWork === true &&
-        !name.trim() &&
-        Boolean(agent) &&
-        !effectiveBranchNameOverride &&
-        !createDisplayName
-
       const trimmedNote = note.trim()
 
       return Object.assign(source, {
@@ -217,7 +205,7 @@ export function useQuickSubmitPreparation(input: QuickSubmitPreparationInput) {
             : undefined,
         submitBaseBranch,
         createDisplayName,
-        pendingFirstAgentMessageRename,
+        pendingFirstAgentMessageRename: false,
         trimmedNote
       })
     },
@@ -229,7 +217,6 @@ export function useQuickSubmitPreparation(input: QuickSubmitPreparationInput) {
       enableIssueAutomation,
       isSubmissionCancelled,
       loadHookCheckForRepo,
-      name,
       note,
       prepareQuickSubmitSource,
       repoId,
@@ -239,7 +226,6 @@ export function useQuickSubmitPreparation(input: QuickSubmitPreparationInput) {
       selectedRepoHookContextKey,
       selectedRepoIsGit,
       revealSetupChoice,
-      settings,
       setupConfig,
       setupSupport,
       setupDecision,

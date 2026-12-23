@@ -17,19 +17,6 @@ const repo = (id: string, projectGroupId?: string): Repo => ({
   projectGroupId
 })
 
-const group = (id: string, parentGroupId: string | null): ProjectGroup => ({
-  id,
-  name: id,
-  parentPath: null,
-  parentGroupId,
-  createdFrom: 'manual',
-  tabOrder: 0,
-  isCollapsed: false,
-  color: null,
-  createdAt: 0,
-  updatedAt: 0
-})
-
 function isCollapsible(rows: readonly RenderRow[], key: string): boolean {
   return getCollapsibleSectionHeaderKeys(rows).has(key)
 }
@@ -60,12 +47,6 @@ describe('getCollapsibleSectionHeaderKeys', () => {
   it('counts a pending create under an empty project header, which its count excludes', () => {
     expect(isCollapsible(emptyProjectRows([repo('r1')]), 'repo:r1')).toBe(false)
     expect(isCollapsible(emptyProjectRows([repo('r1')], [], true), 'repo:r1')).toBe(true)
-  })
-
-  it('counts a nested group header under an empty project group but not a following sibling', () => {
-    const rows = emptyProjectRows([repo('r1')], [group('g1', null), group('g2', 'g1')])
-    expect(isCollapsible(rows, 'project-group:g1')).toBe(true)
-    expect(isCollapsible(rows, 'project-group:g2')).toBe(false)
   })
 
   it('lets an empty host copy collapse a project whose other host copy has rows', () => {

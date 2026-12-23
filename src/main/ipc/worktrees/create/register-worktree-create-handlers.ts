@@ -33,7 +33,7 @@ import type { WorktreeIpcContext } from '../worktree-ipc-context'
 import { beginWorkspaceCreateTelemetry } from '../../../workspaces/creation/workspace-create-telemetry'
 import { assertWslMoveRepoWritable } from '../../../persistence/moving-wsl-projects/quiescence/wsl-move-scope-guard'
 import { applyWorkspaceCreatePluginHook } from '../../../plugins/hooks/workspace-create-plugin-hook'
-import { withProjectWorktreeCreate } from '../../../workspaces/creation/worktree-create-in-flight'
+import { withNamedWorkspaceCreate } from '../../../workspaces/creation/named-workspace-create'
 import { createdWorktreeLifecycleIdentity } from '../../../runtime/workspaces/lifecycle/worktree-lifecycle-event'
 
 export function registerWorktreeCreateHandlers(
@@ -53,7 +53,7 @@ export function registerWorktreeCreateHandlers(
           throw new Error(`Repo not found: ${args.repoId}`)
         }
         assertWslMoveRepoWritable(store, repo)
-        return withProjectWorktreeCreate(repo, async () => {
+        return withNamedWorkspaceCreate(store, repo, args, async () => {
           const createArgs = await applyWorkspaceCreatePluginHook(args, repo)
 
           let result: CreateWorktreeResult

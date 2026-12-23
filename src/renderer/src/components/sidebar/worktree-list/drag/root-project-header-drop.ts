@@ -155,16 +155,16 @@ export function getRootProjectOrderForSidebarDrop(args: {
     return []
   }
   const groups = getDistinctProjectGroups(args.projectGroups)
-  const groupIds = new Set(groups.map((group) => group.id))
+  const visible = new Set(args.visibleKeys)
   const repos = new Map<string, Repo>()
   for (const repo of args.repos) {
-    if (!repos.has(repo.id) && (!repo.projectGroupId || !groupIds.has(repo.projectGroupId))) {
+    if (!repos.has(repo.id)) {
       repos.set(repo.id, repo)
     }
   }
   const entries: RootProjectEntry[] = [
     ...groups
-      .filter((group) => !group.parentGroupId || !groupIds.has(group.parentGroupId))
+      .filter((group) => visible.has(`group:${group.id}`))
       .map((group) => ({ kind: 'group' as const, group })),
     ...[...repos.values()].map((repo) => ({ kind: 'repo' as const, repo }))
   ]

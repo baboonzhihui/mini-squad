@@ -183,6 +183,7 @@ export function renderSmartWorkspaceNameInput(
       <Input
         ref={setInputNode}
         data-workspace-name-input="true"
+        required
         value={value}
         onPointerDown={() => {
           if (!disabled && mode !== 'text') {

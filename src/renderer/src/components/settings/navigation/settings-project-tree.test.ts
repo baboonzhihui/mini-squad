@@ -57,7 +57,7 @@ function flattenShape(nodes: readonly SettingsProjectTreeNode[]): unknown[] {
 }
 
 describe('Settings project group tree', () => {
-  it('mirrors sidebar nesting, root interleaving, Scripts rows, local collapse, and ancestor reveal', () => {
+  it('keeps folder scripts reachable without nesting projects under legacy groups', () => {
     const acme = makeGroup({
       id: 'acme',
       name: 'Acme',
@@ -104,25 +104,17 @@ describe('Settings project group tree', () => {
         group: 'acme',
         depth: 0,
         scripts: [acmeScriptsId],
-        children: [
-          { repo: 'web', id: 'repo-web', depth: 1 },
-          {
-            group: 'services',
-            depth: 1,
-            scripts: [],
-            children: [{ repo: 'api', id: 'repo-api', depth: 2 }]
-          }
-        ]
+        children: []
       },
-      { group: 'oss', depth: 0, scripts: [], children: [] },
+      { repo: 'web', id: 'repo-web', depth: 0 },
+      { repo: 'api', id: 'repo-api', depth: 0 },
       { repo: 'playground', id: 'repo-playground', depth: 0 },
-      { group: 'legacy', depth: 0, scripts: [], children: [] },
       { repo: 'notes', id: 'repo-notes', depth: 0 }
     ])
 
     const ancestors = buildSettingsProjectGroupAncestors(tree)
     expect(ancestors.get(acmeScriptsId)).toEqual(['acme'])
-    expect(ancestors.get('repo-api')).toEqual(['acme', 'services'])
+    expect(ancestors.get('repo-api')).toBeUndefined()
     expect(ancestors.get('repo-playground')).toBeUndefined()
   })
 
@@ -196,14 +188,10 @@ describe('Settings project group tree', () => {
         group: 'shared',
         depth: 0,
         scripts: [localScriptsId, remoteScriptsId],
-        children: [{ repo: 'app', id: 'repo-app', depth: 1 }]
+        children: []
       },
-      {
-        group: 'remote-only',
-        depth: 0,
-        scripts: [],
-        children: [{ repo: 'cli', id: 'repo-cli-box', depth: 1 }]
-      }
+      { repo: 'app', id: 'repo-app', depth: 0 },
+      { repo: 'cli', id: 'repo-cli-box', depth: 0 }
     ])
 
     const ancestors = buildSettingsProjectGroupAncestors(tree)
@@ -288,12 +276,6 @@ describe('Settings project group tree', () => {
     )
 
     expect(sidebarIds).toEqual(['repo-b', 'repo-shared-id'])
-    const groupNode = tree[0]
-    expect(groupNode?.kind).toBe('group')
-    if (groupNode?.kind === 'group') {
-      expect(
-        groupNode.children.map((child) => (child.kind === 'repo' ? child.section.id : ''))
-      ).toEqual(sidebarIds)
-    }
+    expect(tree.map((node) => (node.kind === 'repo' ? node.section.id : ''))).toEqual(sidebarIds)
   })
 })

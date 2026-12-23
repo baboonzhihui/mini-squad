@@ -22,11 +22,7 @@ import {
   WslMoveProjectMenuItem
 } from '@/components/wsl-move/WslMoveProjectMenuItem'
 import { WorktreeContextMenuDeleteItems } from './WorktreeContextMenuDeleteItems'
-import {
-  WorktreeCopySubMenu,
-  WorktreeLineageSubMenu,
-  WorktreeProjectGroupSubMenu
-} from './WorktreeContextMenuSubMenus'
+import { WorktreeCopySubMenu, WorktreeLineageSubMenu } from './WorktreeContextMenuSubMenus'
 import { shouldRevealWorktreeDeveloperMenu } from './worktree-context-menu-policy'
 import { WorktreeHandToBotMenuItem } from '@/components/bots/hand-to-bot/WorktreeHandToBotMenuItem'
 import {
@@ -205,7 +201,6 @@ export function WorktreeContextMenuPopup({
               />
               <WorktreeCopySubMenu model={model} />
               <WorktreeLineageSubMenu model={model} />
-              <WorktreeProjectGroupSubMenu model={model} />
               {folderWorkspaceId ? (
                 <WslMoveFolderWorkspaceMenuItem folderWorkspaceId={folderWorkspaceId} />
               ) : repo ? (

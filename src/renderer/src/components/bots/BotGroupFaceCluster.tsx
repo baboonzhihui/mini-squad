@@ -12,14 +12,17 @@ import { botRefKey } from '@/lib/bot-hosts'
 const POP = 'cubic-bezier(0.34, 1.56, 0.64, 1)'
 const SETTLE_MS = 420
 
-type Face = BotGroupFace<Bot> | { key: 'empty'; face: null; x: number; y: number; size: number }
+type MemberFace = Pick<Bot, 'hostId' | 'id' | 'name' | 'avatar' | 'avatarColor' | 'avatarOutfit'>
+type Face =
+  | BotGroupFace<MemberFace>
+  | { key: 'empty'; face: null; x: number; y: number; size: number }
 
 /** The group's picture as the sidebar will draw it; faces pop in and out as members change. */
 export function BotGroupFaceCluster({
   members,
   compact = false
 }: {
-  members: readonly Bot[]
+  members: readonly MemberFace[]
   compact?: boolean
 }): React.JSX.Element {
   const reduced = usePrefersReducedMotion()

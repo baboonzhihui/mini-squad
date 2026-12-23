@@ -16,6 +16,7 @@ import { slugifyForWorkspaceName } from '../../../../../shared/workspace/naming/
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../shared/workspace/identity/floating-workspace-id'
 import { getLocalProjectExecutionRuntimeContext } from '@/runtime/hosts/preflight/local-preflight-context'
 import { translate } from '@/i18n/i18n'
+import { workspaceNameConflict } from '@/hooks/composer-state/submission/workspace-name-conflict'
 import { planAgentSessionLaunch } from '@/lib/agent-session/launch/routing/agent-session-launch-plan'
 import { confirmWorkspaceSetupDecision } from '@/lib/workspace/creation/setup/workspace-setup-trust'
 import { pickApprovedSetupHashes } from '../../../../../shared/worktree/creation/approved-setup-hashes'
@@ -39,8 +40,17 @@ export type PreparedAgentSessionFork = {
   focusSource: () => void
 }
 
-function buildForkWorkspaceName(sourceName: string): string {
-  return slugifyForWorkspaceName(`${sourceName}-fork`) || 'session-fork'
+// Workspace names are unique per project, so a repeat fork takes the next number.
+function nextForkNames(repoId: string, sourceName: string): { name: string; displayName: string } {
+  const state = useAppStore.getState()
+  let n = 1
+  let displayName = `Fork of ${sourceName}`
+  while (workspaceNameConflict(state, { repoId }, displayName)) {
+    n += 1
+    displayName = `Fork of ${sourceName} ${n}`
+  }
+  const slug = slugifyForWorkspaceName(`${sourceName}-fork`) || 'session-fork'
+  return { name: n === 1 ? slug : `${slug}-${n}`, displayName }
 }
 
 function resolveTuiAgent(value: string | null | undefined): TuiAgent | null {
@@ -175,7 +185,6 @@ export async function startAgentSessionFork(fork: PreparedAgentSessionFork): Pro
     )
     return false
   }
-  const forkName = buildForkWorkspaceName(sourceWorktree.displayName || sourceBranch)
   const executionHostId = forkCreationHostId(store, fork.worktreeId)
   const confirmedSetup = await confirmWorkspaceSetupDecision(
     useAppStore.getState,
@@ -189,16 +198,17 @@ export async function startAgentSessionFork(fork: PreparedAgentSessionFork): Pro
   if (confirmedSetup === 'cancelled') {
     return false
   }
+  const forkNames = nextForkNames(sourceWorktree.repoId, sourceWorktree.displayName || sourceBranch)
   let created: Awaited<ReturnType<typeof store.createWorktree>>
   try {
     created = await store.createWorktree(
       sourceWorktree.repoId,
-      forkName,
+      forkNames.name,
       sourceBranch,
       confirmedSetup.setupDecision,
       undefined,
       'terminal_context_menu',
-      `Fork of ${sourceWorktree.displayName || forkName}`,
+      forkNames.displayName,
       undefined,
       undefined,
       undefined,

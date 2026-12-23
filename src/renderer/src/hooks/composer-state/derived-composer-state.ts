@@ -16,15 +16,12 @@ import { githubRepoIdentityKey } from '../../../../shared/github/repositories/re
 import { getWorkspaceSourceProvider } from '../../../../shared/new-workspace/workspace-source'
 import {
   canUseIssueCommandForLinkedItemProvider,
-  getWorkspaceSeedName,
   DEFAULT_ISSUE_COMMAND_TEMPLATE,
   renderIssueCommandTemplate
 } from '@/lib/workspace/creation/new-workspace'
 import { getSetupConfig } from '../../../../shared/workspace-setup/hooks/orca-hook-setup-config'
 import { deriveWorkspaceSetupState } from '@/lib/workspace/creation/setup/workspace-setup-preparation'
 import type { SparsePreset } from '../../../../shared/worktree/create-types'
-import { useRetiredWorktreeNames } from '@/hooks/composer-state/workspace-identity/useRetiredWorktreeNames'
-import { getSuggestedCreatureName } from '@/components/sidebar/workspace-creation/naming/worktree-name-suggestions'
 const EMPTY_SPARSE_PRESETS: SparsePreset[] = []
 
 export function useDerivedComposerState(input: DerivedComposerStateInput) {
@@ -53,7 +50,6 @@ export function useDerivedComposerState(input: DerivedComposerStateInput) {
     sparseEnabled,
     sparsePresetsByRepo,
     sparseSelectedPresetId,
-    worktreesByRepo,
     yamlHooks
   } = input
 
@@ -154,34 +150,7 @@ export function useDerivedComposerState(input: DerivedComposerStateInput) {
   )
   const linkedWorkItemProvider = linkedWorkItem ? getWorkspaceSourceProvider(linkedWorkItem) : null
 
-  // Blank unseeded names need globally unique creature names; exclude retired paths too.
-  const retiredNamesRefreshKey = useMemo(
-    () =>
-      (worktreesByRepo[repoId] ?? [])
-        .map((worktree) => worktree.path)
-        .sort()
-        .join('\0'),
-    [repoId, worktreesByRepo]
-  )
-
-  const retiredWorktreeNames = useRetiredWorktreeNames(repoId, retiredNamesRefreshKey)
-
-  const fallbackCreatureName = useMemo(
-    () => getSuggestedCreatureName(worktreesByRepo, undefined, retiredWorktreeNames),
-    [worktreesByRepo, retiredWorktreeNames]
-  )
-
-  const workspaceSeedName = useMemo(
-    () =>
-      getWorkspaceSeedName({
-        explicitName: name,
-        prompt: agentPrompt,
-        linkedIssueNumber: parsedLinkedIssueNumber,
-        linkedPR,
-        fallbackName: fallbackCreatureName
-      }),
-    [agentPrompt, fallbackCreatureName, linkedPR, name, parsedLinkedIssueNumber]
-  )
+  const workspaceSeedName = name.trim()
 
   // Why: Jira/Linear use sentinel numbers that are invalid in legacy {{issue}} templates.
   const shouldApplyLinkedOnlyTemplate =
@@ -260,9 +229,6 @@ export function useDerivedComposerState(input: DerivedComposerStateInput) {
     resolvedSetupDecision,
     isSetupCheckPending,
     shouldWaitForSetupCheck,
-    retiredNamesRefreshKey,
-    retiredWorktreeNames,
-    fallbackCreatureName,
     workspaceSeedName,
     shouldApplyLinkedOnlyTemplate,
     linkedOnlyTemplatePrompt,

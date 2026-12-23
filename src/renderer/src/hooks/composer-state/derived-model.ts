@@ -6,7 +6,6 @@ import type {
   SetupRunPolicy
 } from '../../../../shared/workspace-setup/orca-yaml-hook-types'
 import type { SparsePreset } from '../../../../shared/worktree/create-types'
-import type { RetiredNameRegistry } from '../../../../shared/worktree/naming/retired-name-registry'
 import type { GitHubLinkQuery } from '../../../../shared/new-workspace/github-links'
 import type { SetupConfig } from '../../../../shared/workspace-setup/hooks/orca-hook-setup-config'
 
@@ -29,9 +28,6 @@ export type ComposerDerivedModel = {
   resolvedSetupDecision: 'skip' | 'run' | null
   isSetupCheckPending: boolean
   shouldWaitForSetupCheck: boolean
-  retiredNamesRefreshKey: string
-  retiredWorktreeNames: RetiredNameRegistry
-  fallbackCreatureName: string
   workspaceSeedName: string
   shouldApplyLinkedOnlyTemplate: boolean
   linkedOnlyTemplatePrompt: string

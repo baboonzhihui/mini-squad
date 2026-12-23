@@ -1,20 +1,7 @@
 import { WorktreeRemoveParentMenuItem } from './WorktreeRemoveParentMenuItem'
-import {
-  CircleX,
-  Copy,
-  FolderPlus,
-  FolderTree,
-  Folders,
-  GitBranchPlus,
-  GitFork,
-  Workflow
-} from 'lucide-react'
+import { Copy, FolderTree, GitBranchPlus, GitFork, Workflow } from 'lucide-react'
 import {
   DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger
@@ -95,58 +82,6 @@ export function WorktreeLineageSubMenu({ model }: { model: WorktreeContextMenuMo
             onSelect={model.handleRemoveParentLink}
             disabled={isDeleting}
           />
-        ) : null}
-      </DropdownMenuSubContent>
-    </DropdownMenuSub>
-  )
-}
-
-// Kept here as well as the project header: that header menu only renders when grouping by project.
-export function WorktreeProjectGroupSubMenu({ model }: { model: WorktreeContextMenuModel }) {
-  const t = useTranslate()
-  const { repo, projectGroups, isDeleting } = model
-  if (!repo) {
-    return null
-  }
-  return (
-    <DropdownMenuSub>
-      <DropdownMenuSubTrigger disabled={isDeleting}>
-        <Folders className="size-3.5" />
-        {t('auto.components.sidebar.WorktreeContextMenu.projectGroupSubmenu', 'Project Group')}
-      </DropdownMenuSubTrigger>
-      <DropdownMenuSubContent>
-        <DropdownMenuItem onSelect={model.handleCreateGroupFromRepo} disabled={isDeleting}>
-          <FolderPlus className="size-3.5" />
-          {t('auto.components.sidebar.WorktreeContextMenu.503ec0f8e6', 'New group from project')}
-        </DropdownMenuItem>
-        {repo.projectGroupId ? (
-          <DropdownMenuItem onSelect={model.handleRemoveProjectFromGroup} disabled={isDeleting}>
-            <CircleX className="size-3.5" />
-            {t('auto.components.sidebar.WorktreeContextMenu.d35dfeae58', 'Remove from group')}
-          </DropdownMenuItem>
-        ) : null}
-        {projectGroups.length > 0 ? (
-          <>
-            <DropdownMenuSeparator />
-            <DropdownMenuLabel>
-              {t('auto.components.sidebar.WorktreeContextMenu.76865d827f', 'Move to group')}
-            </DropdownMenuLabel>
-            <DropdownMenuRadioGroup
-              value={repo.projectGroupId ?? ''}
-              onValueChange={model.handleMoveProjectToGroup}
-            >
-              {projectGroups.map((group) => (
-                <DropdownMenuRadioItem
-                  key={group.id}
-                  value={group.id}
-                  textValue={group.name}
-                  disabled={isDeleting || repo.projectGroupId === group.id}
-                >
-                  <span className="max-w-48 truncate">{group.name}</span>
-                </DropdownMenuRadioItem>
-              ))}
-            </DropdownMenuRadioGroup>
-          </>
         ) : null}
       </DropdownMenuSubContent>
     </DropdownMenuSub>

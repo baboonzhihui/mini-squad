@@ -24,11 +24,13 @@ export function BotPickFilter({
   value,
   onChange,
   onFocus,
+  placeholder,
   compact
 }: {
   value: string
   onChange: (value: string) => void
   onFocus?: () => void
+  placeholder?: string
   compact?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
@@ -47,8 +49,8 @@ export function BotPickFilter({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         onFocus={onFocus}
-        placeholder={t('bots.groups.filter', 'Filter bots')}
-        aria-label={t('bots.groups.filter', 'Filter bots')}
+        placeholder={placeholder ?? t('bots.groups.filter', 'Filter bots')}
+        aria-label={placeholder ?? t('bots.groups.filter', 'Filter bots')}
         autoComplete="off"
       />
     </div>
@@ -60,11 +62,13 @@ export function BotPickRows({
   role,
   labelledBy,
   compact,
+  expanded,
   children
 }: {
   /** Unset when a RadioGroup inside carries the role. */
   role?: 'group'
   labelledBy?: string
+  expanded?: boolean
   compact?: boolean
   children: React.ReactNode
 }): React.JSX.Element {
@@ -75,7 +79,7 @@ export function BotPickRows({
       className={cn(
         'scrollbar-sleek flex flex-col overflow-y-auto',
         compact
-          ? 'min-h-0 max-h-58 rounded-md border border-border p-1'
+          ? cn('min-h-0 rounded-md border border-border p-1', expanded ? 'max-h-69' : 'max-h-58')
           : '-mx-1.5 max-h-75 gap-0.5 px-1.5 py-0.5'
       )}
     >

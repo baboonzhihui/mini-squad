@@ -5,7 +5,10 @@ import type { PersistedState } from '../../../shared/orca-profiles/persisted-sta
 import type { Repo } from '../../../shared/repository/repo-types'
 import type { RepoHostTarget } from '../../../shared/repository/repo-host-identity'
 import { getRepoExecutionHostId } from '../../../shared/execution-host/execution-host'
-import { normalizeFolderWorkspaceName } from '../../../shared/folder-workspaces/folder-workspaces'
+import {
+  normalizeFolderWorkspaceName,
+  requireFolderWorkspaceName
+} from '../../../shared/folder-workspaces/folder-workspaces'
 import { getNextProjectGroupOrder } from '../../../shared/project/groups/project-groups'
 import { normalizeStoredTaskSourceContext } from '../../../shared/work-items/task-source-context'
 import { normalizeWorkspaceLinkedItem } from '../../../shared/workspace-attachments/workspace-linked-item'
@@ -72,6 +75,7 @@ export class FolderWorkspacePersistenceOperations {
     if (!group || !folderPath) {
       throw new Error('Folder-backed project group not found.')
     }
+    const name = requireFolderWorkspaceName(input, this.state.folderWorkspaces)
     const now = Date.now()
     const linkedTask = normalizeWorkspaceLinkedItem(input.linkedTask)
     const sourceContext = normalizeStoredTaskSourceContext(input.linkedTaskSourceContext)
@@ -86,7 +90,7 @@ export class FolderWorkspacePersistenceOperations {
     const workspace: FolderWorkspace = {
       id: randomUUID(),
       projectGroupId: group.id,
-      name: normalizeFolderWorkspaceName(input.name, `${group.name} workspace`),
+      name,
       folderPath,
       connectionId: input.connectionId ?? group.connectionId ?? null,
       ...(input.creatorProvenance ? { creatorProvenance: input.creatorProvenance } : {}),
@@ -103,9 +107,6 @@ export class FolderWorkspacePersistenceOperations {
       isPinned: false,
       sortOrder: now,
       ...(input.createdWithAgent ? { createdWithAgent: input.createdWithAgent } : {}),
-      ...(input.pendingFirstAgentMessageRename === true && input.createdWithAgent
-        ? { pendingFirstAgentMessageRename: true }
-        : {}),
       // Workspace creation establishes its first Recent stamp.
       lastActivityAt: ORCA_SIDEBAR_INPUTS_IS_MAIN ? now : 0,
       createdAt: now,

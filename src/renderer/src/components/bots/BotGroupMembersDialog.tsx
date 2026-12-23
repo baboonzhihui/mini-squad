@@ -1,9 +1,11 @@
 import { botErrorText } from './bot-presentation'
-import { translate } from '@/i18n/i18n'
 import { botRefKey } from '@/lib/bot-hosts'
-import { callBotGroupRpc } from '@/lib/bot-group-rpc'
 import { useTranslate } from '@/i18n/use-translate'
 import { useMemo, useState } from 'react'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { useAppStore } from '@/store'
+import { BotGroupRoleRows, GroupRoleReuse, useGroupRolePicker } from './BotGroupRolePicker'
+import { openCreatedGroup, saveBotGroupMembers } from './save-bot-group-members'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -16,7 +18,6 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useBots } from '@/lib/bot-catalog'
-import { openBotGroup } from '@/lib/bot-group-catalog'
 import { refreshBotGroups } from '@/lib/bot-group-list'
 import type { BotGroup } from '../../../../shared/bots/bot-group'
 import { botGroupBoundProjectId } from '../../../../shared/bots/bot-group-project'
@@ -28,12 +29,7 @@ import { useBotPurposes } from './use-bot-purposes'
 import { BotNameSuggestion, takeSuggestionOnTab } from './BotNameSuggestion'
 import { BotPickFilter, BotPickRows, FILTER_FROM, filterByName } from './BotPickList'
 import { BotGroupFaceCluster } from './BotGroupFaceCluster'
-import {
-  groupMemberKeys,
-  mixable,
-  remoteRoster,
-  withUnlistedMembers
-} from './bot-group-members-dialog-roster'
+import { groupMemberKeys, mixable, withUnlistedMembers } from './bot-group-members-dialog-roster'
 import {
   BOT_GROUP_NAME_MAX_LENGTH,
   botGroupMissing,
@@ -42,7 +38,6 @@ import {
 } from '../../../../shared/bots/bot-group-pick'
 import { missingText, suggestGroupName } from './bot-group-members-dialog-text'
 import { useBotGroupDelete } from './use-bot-group-delete'
-import { toast } from 'sonner'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 
 export function BotGroupMembersDialog({
@@ -77,6 +72,11 @@ export function BotGroupMembersDialog({
   const [name, setName] = useState(group?.name ?? '')
   // In pick order, by host-qualified key: the picture and the suggested name follow it.
   const [selected, setSelected] = useState<string[]>(savedKeys)
+  const hasProjects = useAppStore((s) => s.projects.length > 0)
+  const offerRoles = !group && canMix && (hasProjects || !!projectId)
+  const [source, setSource] = useState<'roles' | 'bots'>('roles')
+  const useRoles = offerRoles && source === 'roles'
+  const picker = useGroupRolePicker(offerRoles, projectId, allBots)
   const [query, setQuery] = useState('')
   const [filterUsed, setFilterUsed] = useState(false)
   const [popped, setPopped] = useState<string | null>(null)
@@ -97,12 +97,19 @@ export function BotGroupMembersDialog({
   const hostedHere = group ? group.hostId === LOCAL_EXECUTION_HOST_ID : pickHosts.size > 1
   const needsLocal =
     canMix && hostedHere && order.length > 0 && !pickHosts.has(LOCAL_EXECUTION_HOST_ID)
-  const suggestion = name ? null : suggestGroupName(picked.map((bot) => bot.name))
-  const missing = needsLocal
-    ? group
-      ? t('bots.groups.needsLocalBot', 'This group needs at least one bot on this computer.')
-      : t('bots.groups.pickLocalBot', 'Pick a bot on this computer')
-    : missingText(botGroupMissing(order.length, name, group !== undefined))
+  const faces = useRoles ? picker.faces : picked
+  const suggestion = name ? null : suggestGroupName(faces.map((bot) => bot.name))
+  const missing = useRoles
+    ? !projectId
+      ? t('bots.groups.roleProjectRequired', 'Select a project to create bots')
+      : faces.length < 2
+        ? t('bots.groups.pickTwoRoles', 'Pick at least 2 roles')
+        : missingText(botGroupMissing(faces.length, name, false))
+    : needsLocal
+      ? group
+        ? t('bots.groups.needsLocalBot', 'This group needs at least one bot on this computer.')
+        : t('bots.groups.pickLocalBot', 'Pick a bot on this computer')
+      : missingText(botGroupMissing(order.length, name, group !== undefined))
   // Editing saves only a real change: a new name, or other members or order.
   const unchanged =
     group !== undefined &&
@@ -110,7 +117,9 @@ export function BotGroupMembersDialog({
     projectId === savedProjectId
   const shownBots = filterByName(allBots, query, (bot) => bot.name)
   // Keep the controls from moving mid-click after the user has interacted with search.
-  const showFilter = allBots.length > FILTER_FROM || (!group && (query !== '' || filterUsed))
+  const showFilter =
+    (useRoles ? picker.choices.length : allBots.length) > FILTER_FROM ||
+    (!group && (query !== '' || filterUsed))
   const noMatches = shownBots.length === 0 && query.trim() !== ''
   // Keep each row under the same parent when a computer appears or goes offline.
   const shownByHost = group ? null : Map.groupBy(shownBots, (bot) => bot.hostId)
@@ -150,34 +159,10 @@ export function BotGroupMembersDialog({
     }
     setSaving(true)
     try {
-      // A group whose bots share a computer lives there; one spanning computers lives here.
-      const spans = pickHosts.size > 1 || (group?.remoteMembers?.length ?? 0) > 0
-      const host = group ?? (spans ? { hostId: LOCAL_EXECUTION_HOST_ID } : picked[0])
-      const local = picked.filter((bot) => bot.hostId === host.hostId)
-      const remoteBots =
-        canMix && host.hostId === LOCAL_EXECUTION_HOST_ID
-          ? remoteRoster(order, allBots, group)
-          : undefined
-      const roster = {
-        name: name.trim(),
-        botIds: local.map((bot) => bot.id),
-        // Sent only where a room spans computers, so a same-computer room's call is as before.
-        ...(spans && remoteBots ? { remoteBots } : {})
-      }
-      const showProjectField = !group || group.hostId === LOCAL_EXECUTION_HOST_ID
-      const { group: saved } = await callBotGroupRpc<{ group: BotGroup }>(
-        host,
-        group ? 'bots.groups.update' : 'bots.groups.create',
-        group
-          ? {
-              groupId: group.id,
-              revision: group.revision,
-              ...roster,
-              ...(showProjectField ? { projectId: projectId || null } : {})
-            }
-          : { ...roster, ...(showProjectField && projectId ? { projectId } : {}) }
-      )
-      await refreshBotGroups()
+      const saved = useRoles
+        ? await picker.create(name)
+        : await saveBotGroupMembers({ group, name, projectId, picked, order, allBots, canMix })
+      await refreshBotGroups().catch(() => {})
       onClose()
       if (!group) {
         openCreatedGroup(saved)
@@ -220,7 +205,7 @@ export function BotGroupMembersDialog({
         className={
           group
             ? 'sm:max-w-md'
-            : 'w-[calc(100%-2rem)] max-w-md grid-rows-[auto_auto_auto_minmax(3.5rem,1fr)] sm:max-w-md'
+            : 'w-[calc(100%-2rem)] max-w-md grid-rows-[auto_auto_auto_auto_minmax(3.5rem,1fr)] sm:max-w-md'
         }
         {...(!group && { 'aria-describedby': undefined })}
       >
@@ -245,7 +230,7 @@ export function BotGroupMembersDialog({
           <div className={group ? undefined : 'flex items-center gap-2'}>
             {!group ? (
               <div className="grid size-9.5 shrink-0 place-items-center rounded-md border border-input bg-input/30">
-                <BotGroupFaceCluster members={picked} compact />
+                <BotGroupFaceCluster members={faces} compact />
               </div>
             ) : null}
             <Label htmlFor="bot-group-name" className="sr-only">
@@ -255,6 +240,7 @@ export function BotGroupMembersDialog({
               id="bot-group-name"
               variant={group ? 'heading' : 'name'}
               autoFocus={!group}
+              disabled={saving}
               autoComplete="off"
               spellCheck={false}
               value={name}
@@ -283,15 +269,45 @@ export function BotGroupMembersDialog({
                   : 'flex items-center justify-between gap-2'
               }
             >
-              <Label id="bot-group-members">{t('bots.groups.members', 'Members')}</Label>
+              {offerRoles ? (
+                <ToggleGroup
+                  type="single"
+                  variant="segmented-pill"
+                  size="xs"
+                  id="bot-group-members"
+                  aria-label={t('bots.groups.members', 'Members')}
+                  value={useRoles ? 'roles' : 'bots'}
+                  disabled={saving}
+                  onValueChange={(value) => {
+                    if (value !== 'roles' && value !== 'bots') {
+                      return
+                    }
+                    setSource(value)
+                    setError(null)
+                    setQuery('')
+                    setFilterUsed(false)
+                  }}
+                >
+                  <ToggleGroupItem value="roles">
+                    {t('bots.groups.roleTemplates', 'Role templates')}
+                  </ToggleGroupItem>
+                  <ToggleGroupItem value="bots">
+                    {t('bots.groups.existingBots', 'Existing bots')}
+                  </ToggleGroupItem>
+                </ToggleGroup>
+              ) : (
+                <Label id="bot-group-members">{t('bots.groups.members', 'Members')}</Label>
+              )}
               <span className="text-xs text-muted-foreground tabular-nums">
-                {selected.length > 0
-                  ? t('bots.groups.picked', '{{count}} picked', { count: selected.length })
+                {faces.length > 0
+                  ? t('bots.groups.picked', '{{count}} picked', { count: faces.length })
                   : null}
               </span>
             </div>
+            {useRoles ? <GroupRoleReuse picker={picker} disabled={saving} /> : null}
             {showFilter ? (
               <BotPickFilter
+                placeholder={useRoles ? t('bots.groups.filterRoles', 'Filter roles') : undefined}
                 value={query}
                 onChange={setQuery}
                 onFocus={group ? undefined : () => setFilterUsed(true)}
@@ -299,28 +315,41 @@ export function BotGroupMembersDialog({
               />
             ) : null}
           </div>
-          <BotPickRows role="group" labelledBy="bot-group-members" compact={!group}>
-            {!group && showFilter ? (
-              <p
-                role="status"
-                aria-atomic="true"
-                className={noMatches ? 'px-2 py-1.5 text-xs text-muted-foreground' : 'sr-only'}
-              >
-                {noMatches ? t('bots.search.noMatches', 'No matches') : null}
-              </p>
-            ) : null}
-            {shownByHost
-              ? [...shownByHost].map(([hostId, bots]) => (
-                  <BotGroupMemberHostGroup
-                    key={hostId}
-                    hostId={hostId}
-                    showLabel={manyHosts}
-                    renderMembers={(hostLabel) => bots.map((bot) => renderMember(bot, hostLabel))}
-                  />
-                ))
-              : shownBots.map((bot) => renderMember(bot))}
+          <BotPickRows
+            role="group"
+            labelledBy="bot-group-members"
+            compact={!group}
+            expanded={useRoles}
+          >
+            {useRoles ? (
+              <BotGroupRoleRows picker={picker} query={query} disabled={saving} />
+            ) : (
+              <>
+                {!group && showFilter ? (
+                  <p
+                    role="status"
+                    aria-atomic="true"
+                    className={noMatches ? 'px-2 py-1.5 text-xs text-muted-foreground' : 'sr-only'}
+                  >
+                    {noMatches ? t('bots.search.noMatches', 'No matches') : null}
+                  </p>
+                ) : null}
+                {shownByHost
+                  ? [...shownByHost].map(([hostId, bots]) => (
+                      <BotGroupMemberHostGroup
+                        key={hostId}
+                        hostId={hostId}
+                        showLabel={manyHosts}
+                        renderMembers={(hostLabel) =>
+                          bots.map((bot) => renderMember(bot, hostLabel))
+                        }
+                      />
+                    ))
+                  : shownBots.map((bot) => renderMember(bot))}
+              </>
+            )}
           </BotPickRows>
-          {someElsewhere ? (
+          {!useRoles && someElsewhere ? (
             <p id="bot-group-same-computer" className="mt-2 text-xs text-muted-foreground">
               {canMix
                 ? t(
@@ -378,27 +407,5 @@ export function BotGroupMembersDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  )
-}
-
-/** Opens a group just made. It exists now, so a failed open is a toast with Retry: pressing
- *  Create again would make a second group. */
-function openCreatedGroup(group: BotGroup): void {
-  void openBotGroup(group).catch((error: unknown) =>
-    toast.error(
-      translate('bots.groups.createdNotOpened', 'Created “{{name}}”, but couldn’t open it.', {
-        name: group.name
-      }),
-      {
-        id: `bot-group-open:${group.id}`,
-        description: botErrorText(error),
-        // Time to read which computer and reach Retry.
-        duration: 10000,
-        action: {
-          label: translate('bots.groups.retryOpen', 'Retry'),
-          onClick: () => openCreatedGroup(group)
-        }
-      }
-    )
   )
 }

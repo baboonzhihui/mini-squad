@@ -37,6 +37,11 @@ export function normalizeLoadedWorkspaceDirSetting(
   defaults: GlobalSettings
 ): Partial<GlobalSettings> {
   const normalized = normalizeWorkspaceDirSetting(settings)
+  const previousDefault = normalizeRuntimePathForComparison(`${homedir()}/orca/workspaces`)
+  const path = settings.squadWorkspaceDirApplied ? undefined : normalized.workspaceDir
+  if (path && normalizeRuntimePathForComparison(path) === previousDefault) {
+    normalized.workspaceDir = defaults.workspaceDir
+  }
   if (normalized.workspaceDir === settings.workspaceDir) {
     return normalized
   }
@@ -64,12 +69,8 @@ export function buildWorkspaceDirHistoryForUpdate(
     return null
   }
 
-  const previousLayout = {
-    path: current.workspaceDir,
-    nestWorkspaces: current.nestWorkspaces
-  }
-  const existing = current.workspaceDirHistory ?? []
-  const next = [...existing]
+  const previousLayout = { path: current.workspaceDir, nestWorkspaces: current.nestWorkspaces }
+  const next = [...(current.workspaceDirHistory ?? [])]
   const previousKey = getWorkspaceLayoutHistoryKey(previousLayout)
   if (!next.some((layout) => getWorkspaceLayoutHistoryKey(layout) === previousKey)) {
     next.push(previousLayout)

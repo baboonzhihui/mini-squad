@@ -1,3 +1,4 @@
+import { workspaceNameConflict } from './workspace-name-conflict'
 import { projectGroupHookOwner } from '../../../../../shared/workspace-setup/hooks/workspace-hook-owner'
 import { getRepoExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { PROJECT_GROUP_FOLDER_SETUP_RUNTIME_CAPABILITY } from '../../../../../shared/remote-runtime/protocol/worktree-runtime-capabilities'
@@ -23,7 +24,6 @@ type FolderSubmitOrchestrationInput = Pick<
   | 'folderTargetIsRemote'
   | 'folderTargetRuntimeEnvironmentId'
   | 'isSubmissionCancelled'
-  | 'lastAutoNameRef'
   | 'linkedWorkItem'
   | 'name'
   | 'note'
@@ -63,7 +63,6 @@ export function useFolderSubmitOrchestration(input: FolderSubmitOrchestrationInp
     folderTargetIsRemote,
     folderTargetRuntimeEnvironmentId,
     isSubmissionCancelled,
-    lastAutoNameRef,
     linkedWorkItem,
     name,
     note,
@@ -81,7 +80,16 @@ export function useFolderSubmitOrchestration(input: FolderSubmitOrchestrationInp
 
   const submitFolderTarget = useCallback(
     async (requestedAgent: TuiAgent | null, options?: QuickSubmitOptions): Promise<void> => {
-      if (!selectedProjectGroup?.parentPath || folderCreateDisabled) {
+      if (!name.trim() || !selectedProjectGroup?.parentPath || folderCreateDisabled) {
+        return
+      }
+      const conflict = workspaceNameConflict(
+        useAppStore.getState(),
+        { folderId: selectedProjectGroup.id },
+        name
+      )
+      if (conflict) {
+        setCreateError(conflict)
         return
       }
       setCreateError(null)
@@ -163,7 +171,6 @@ export function useFolderSubmitOrchestration(input: FolderSubmitOrchestrationInp
           setupApproval,
           isCancelled: isSubmissionCancelled,
           name: smartGitHubMetadata?.workspaceName ?? name,
-          lastAutoName: lastAutoNameRef.current,
           linkedWorkItem: submitLinkedWorkItem,
           linkedTaskSourceContext: taskSourceContext,
           note,
@@ -171,7 +178,6 @@ export function useFolderSubmitOrchestration(input: FolderSubmitOrchestrationInp
           launchChoice: options?.launchChoice,
           launchInputs: options?.launchInputs,
           legacyLaunchInputs: options?.legacyLaunchInputs,
-          autoRenameBranchFromWork: settings?.autoRenameBranchFromWork,
           settings: settings ?? undefined,
           agentCmdOverrides: settings?.agentCmdOverrides,
           terminalWindowsShell: settings?.terminalWindowsShell,
@@ -236,7 +242,6 @@ export function useFolderSubmitOrchestration(input: FolderSubmitOrchestrationInp
       settings,
       taskSourceContext,
       telemetrySource,
-      lastAutoNameRef,
       setCreateError,
       setCreating
     ]

@@ -1,14 +1,21 @@
 import { useTranslation } from 'react-i18next'
 import React, { useState } from 'react'
-import { Ellipsis, Plus } from 'lucide-react'
+import { Ellipsis, Plus, Users, Terminal } from 'lucide-react'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import { useLatchedOpen } from '@/app-shell/root-surfaces/use-latched-open'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { DropdownMenu, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem
+} from '@/components/ui/dropdown-menu'
+import { useRepoSshGate } from '@/lib/workspace/catalog/use-repo-ssh-gate'
+import { getRepoHeaderCreateState } from './repo-header-create-state'
+import { stopRepoHeaderMenuEvent } from './header-event-guards'
 import { useTranslate } from '@/i18n/use-translate'
 import { openNewProjectGroupDialog } from '@/components/bots/new-project-group-dialog'
-import type { ProjectGroup } from '../../../../../../shared/project/groups/project-group-types'
 import type {
   Repo,
   WorktreeVisibilityDefaults
@@ -45,7 +52,6 @@ export const RepoHeaderProjectActionsMenu = React.memo(function RepoHeaderProjec
   repo,
   hostRepos,
   label,
-  projectGroups,
   pinHost = false,
   hostLocalized = false,
   actions
@@ -54,7 +60,6 @@ export const RepoHeaderProjectActionsMenu = React.memo(function RepoHeaderProjec
   /** A header spanning hosts: every copy it shows, which Hide hides together. */
   hostRepos?: ReadonlyMap<string, Repo>
   label: string
-  projectGroups: readonly ProjectGroup[]
   pinHost?: boolean
   hostLocalized?: boolean
   actions: RepoHeaderProjectActions
@@ -99,7 +104,6 @@ export const RepoHeaderProjectActionsMenu = React.memo(function RepoHeaderProjec
             repo={repo}
             hostRepos={hostRepos}
             label={label}
-            projectGroups={projectGroups}
             pinHost={pinHost}
             hostLocalized={hostLocalized}
             actions={actions}
@@ -110,48 +114,65 @@ export const RepoHeaderProjectActionsMenu = React.memo(function RepoHeaderProjec
   )
 })
 
-export const RepoHeaderCreateProjectGroupButton = React.memo(
-  function RepoHeaderCreateProjectGroupButton({
-    repo,
-    label
-  }: {
-    repo: Repo
-    label: string
-  }): React.JSX.Element {
-    const t = useTranslate()
-    // Memoized: subscribe so a language change still repaints its labels.
-    useTranslation()
-    const projectIdByRepoId = useProjectIdByRepoId()
-    const createLabel = t(
-      'bots.groups.newProjectGroupForRepo',
-      'New project group for {{value0}}',
-      { value0: label }
-    )
-    return (
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-xs"
-            className={REPO_HEADER_ACTION_BUTTON_CLASS}
-            data-repo-header-action=""
-            aria-label={createLabel}
-            onKeyDown={stopRepoHeaderKeyboardToggle}
-            onPointerDown={handleRepoHeaderActionPointerDown}
-            onClick={(event) => {
-              event.preventDefault()
-              event.stopPropagation()
-              openNewProjectGroupDialog(projectIdByRepoId.get(repo.id) ?? repo.id)
-            }}
-          >
-            <Plus className="size-3" />
-          </Button>
-        </TooltipTrigger>
-        <TooltipContent side="bottom" sideOffset={6}>
-          {createLabel}
-        </TooltipContent>
-      </Tooltip>
-    )
-  }
-)
+export function RepoHeaderCreateMenu({
+  repo,
+  label,
+  actions,
+  pinHost,
+  hostLocalized
+}: {
+  repo: Repo
+  label: string
+  actions: RepoHeaderProjectActions
+  pinHost: boolean
+  hostLocalized: boolean
+}): React.JSX.Element {
+  const t = useTranslate()
+  const projectIdByRepoId = useProjectIdByRepoId()
+  const sshGate = useRepoSshGate(repo)
+  const createState = getRepoHeaderCreateState({ repo, label, sshGate }, t)
+  return (
+    <DropdownMenu modal={false}>
+      <DropdownMenuTrigger asChild>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-xs"
+          className={REPO_HEADER_ACTION_BUTTON_CLASS}
+          data-repo-header-action=""
+          aria-label={t('bots.groups.createInProject', 'Create in {{name}}', { name: label })}
+          onKeyDown={stopRepoHeaderKeyboardToggle}
+          onPointerDown={handleRepoHeaderActionPointerDown}
+          onClick={stopRepoHeaderMenuEvent}
+        >
+          <Plus className="size-3.5" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        align="end"
+        sideOffset={6}
+        onPointerDown={stopRepoHeaderMenuEvent}
+        onMouseDown={stopRepoHeaderMenuEvent}
+        onPointerUp={stopRepoHeaderMenuEvent}
+        onMouseUp={stopRepoHeaderMenuEvent}
+        onClick={stopRepoHeaderMenuEvent}
+        onKeyDown={stopRepoHeaderMenuEvent}
+      >
+        <DropdownMenuItem
+          onSelect={() => openNewProjectGroupDialog(projectIdByRepoId.get(repo.id) ?? repo.id)}
+        >
+          <Users className="size-3.5" />
+          {t('bots.groups.newGroup', 'New group')}
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          disabled={createState.disabled}
+          title={createState.disabled ? createState.tooltip : undefined}
+          onSelect={() => actions.onCreateForRepo(repo, { pinHost, hostLocalized })}
+        >
+          <Terminal className="size-3.5" />
+          {t('auto.components.sidebar.repoHeaderProjectActions.newWorkspace', 'New workspace')}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}

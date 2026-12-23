@@ -26,7 +26,7 @@ export function SmartWorkspaceAdvancedFields({ composer, selectedRepoIsGit }: Pr
       {selection ? (
         <View>
           <Text style={newWorktreeFormStyles.fieldLabel}>
-            {t('components.smartWorkspaceAdvancedFields.name', 'Name')}
+            {t('components.smartWorkspaceAdvancedFields.name', 'Name')} *
           </Text>
           <TextField
             value={composer.name}

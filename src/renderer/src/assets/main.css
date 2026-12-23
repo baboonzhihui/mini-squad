@@ -145,6 +145,10 @@
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-worktree-sidebar: var(--worktree-sidebar);
+  --color-sidebar-group-chat: var(--color-teal-500);
+  --color-sidebar-group-chat-foreground: var(--sidebar-group-chat-foreground);
+  --color-sidebar-workspace: var(--color-indigo-500);
+  --color-sidebar-workspace-foreground: var(--sidebar-workspace-foreground);
   --color-shell-frame: var(--shell-frame);
   --color-worktree-sidebar-foreground: var(--worktree-sidebar-foreground);
   --color-worktree-sidebar-accent: var(--worktree-sidebar-accent);
@@ -419,6 +423,8 @@
   --chart-4: var(--color-blue-700);
   --chart-5: var(--color-blue-800);
   --worktree-sidebar: #efece5;
+  --sidebar-group-chat-foreground: var(--color-teal-800);
+  --sidebar-workspace-foreground: var(--color-indigo-800);
   --worktree-sidebar-foreground: #151821;
   --worktree-sidebar-accent: rgba(180, 120, 22, 0.1);
   --worktree-sidebar-accent-foreground: #b87914;
@@ -606,6 +612,8 @@
   --chart-5: var(--color-blue-800);
   /* Obsidian Atelier sidebar surfaces */
   --worktree-sidebar: #0f1219;
+  --sidebar-group-chat-foreground: var(--color-teal-300);
+  --sidebar-workspace-foreground: var(--color-indigo-300);
   --worktree-sidebar-foreground: #f3f5f8;
   --worktree-sidebar-accent: rgba(229, 169, 60, 0.11);
   --worktree-sidebar-accent-foreground: #e5a93c;

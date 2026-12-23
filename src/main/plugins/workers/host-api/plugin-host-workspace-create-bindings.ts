@@ -79,21 +79,18 @@ export const PLUGIN_WORKSPACE_CREATE_HANDLERS = {
     }
     const existing = await projectWorktrees(call, project)
     const open = params.open === true
-    // A creature no workspace of the project uses; a later clash gets a suffix from the host.
-    const name =
-      params.name?.trim() ||
-      (
-        await import('../../../../shared/worktree/naming/worktree-name-suggestion')
-      ).suggestCreatureNameForPaths(existing.map((w) => w.path))
+    const name = params.name?.trim()
+    if (!name) {
+      throw new PluginHostCallError('action_failed', 'A workspace name is required.')
+    }
     // Never `run`, an approved setup hash or a startup command: those approve or run repository
     // code the person has not. Absent, setup follows the project's settings and approvals.
     const create = {
       repo: `id:${project.id}`,
       ...(project.hostId ? { repoHostId: project.hostId } : {}),
       name,
-      ...(params.name
-        ? { displayName: name, displayNameKind: 'user' }
-        : { nameWasGenerated: true, displayNameKind: 'generated' }),
+      displayName: name,
+      displayNameKind: 'user',
       ...(params.baseBranch ? { baseBranch: params.baseBranch } : {}),
       setupDecision: params.setup === 'skip' ? 'skip' : 'inherit',
       activate: open,

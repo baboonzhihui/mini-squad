@@ -100,10 +100,6 @@ export function buildSidebarOccurrenceSections(args: {
   const sections: SidebarOccurrenceSection[] = []
   for (let i = 0; i < groups.length; i += 1) {
     const [key, group] = groups[i]
-    const revealPath =
-      groupBy === 'repo' && key !== PINNED_GROUP_KEY && group.repo?.projectGroupId
-        ? projectGroupPaths.get(group.repo.projectGroupId)
-        : undefined
     const orderedItems =
       groupBy === 'repo' && key !== PINNED_GROUP_KEY
         ? orderMainWorktreeFirst(group.items, sortBy)
@@ -119,7 +115,7 @@ export function buildSidebarOccurrenceSections(args: {
       placement: key === PINNED_GROUP_KEY ? 'pinned' : 'natural',
       // Folder rows follow the lane's worktrees, as their rows always have.
       items: folderRows.length > 0 ? [...items, ...folderRows] : items,
-      revealPath: { key, parent: revealPath }
+      revealPath: { key }
     })
   }
   const folderLaneSections = getFolderLaneSections(folderBound, projectGroupPaths)

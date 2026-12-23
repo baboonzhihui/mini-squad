@@ -37,9 +37,7 @@ export async function saveRootProjectOrderForSidebarDrop(args: {
     }
     const repoId = update.entry.repo.id
     const order = update.rootProjectOrder
-    return getIndexedReposById(state.repos, repoId)
-      .filter((repo) => !repo.projectGroupId || !groupCopiesById.has(repo.projectGroupId))
-      .map((repo) => ({ repo, order }))
+    return getIndexedReposById(state.repos, repoId).map((repo) => ({ repo, order }))
   })
   const targets = groupUpdates.flatMap((update) => {
     const target = ipcOrRuntimeTargetForHostId(getRepoExecutionHostId(update.group))

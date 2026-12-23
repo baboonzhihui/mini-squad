@@ -79,6 +79,7 @@ export async function launchFederatedWorkerAgent(args: {
         if (startupAgent === undefined) {
           throw new Error(TERMINAL_ONLY_MESSAGE)
         }
+        const name = resolveWorkerWorktreeName(params.name)
         const { repo } = params
         if (!repo) {
           // Validation refuses this before the attachment exists; this only narrows the types.
@@ -105,7 +106,7 @@ export async function launchFederatedWorkerAgent(args: {
             })
           },
           repoSelector: repo,
-          ...(await resolveWorkerWorktreeName(runtime, repo, params.name)),
+          name,
           baseBranch: params.baseBranch,
           displayName: params.displayName,
           displayNameKind: params.displayNameKind,

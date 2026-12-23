@@ -19,7 +19,7 @@ export const LINEAGE_CHILDREN_INLINE_OFFSET =
   LINEAGE_IMMEDIATE_PARENT_STEP - FLUSH_CARD_MIN_CONTENT_INSET
 export const LEGACY_STATUS_LANE_CENTER = 8
 // Why: header icon+gap (22) vs. card margin+border+legacy lane+gap (23) minus pullback lands the title on the header label.
-const GROUPED_CARD_TITLE_HEADER_LABEL_OFFSET = 3
+const GROUPED_CARD_TITLE_HEADER_LABEL_OFFSET = SIDEBAR_TREE_INDENT + 3
 export const PROJECT_GROUP_HEADER_BASE_PADDING = 10
 // Why: shared with project headers so titles don't shift when grouping mode changes.
 export const WORKTREE_SECTION_HEADER_PADDING_LEFT = PROJECT_GROUP_HEADER_BASE_PADDING
@@ -138,7 +138,9 @@ export function getFolderWorkspaceRowGeometry(args: {
 export function getWorktreeCardSurfaceInsetDirect(isGrouped: boolean, groupDepth: number): number {
   // Why: steps with group headers so each card edge keeps the same offset from its header icon.
   return isGrouped
-    ? getProjectGroupHeaderPaddingLeft(groupDepth) - PROJECT_GROUP_HEADER_BASE_PADDING
+    ? getProjectGroupHeaderPaddingLeft(groupDepth) -
+        PROJECT_GROUP_HEADER_BASE_PADDING +
+        SIDEBAR_TREE_INDENT
     : 0
 }
 

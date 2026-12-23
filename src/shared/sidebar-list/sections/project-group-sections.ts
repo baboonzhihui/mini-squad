@@ -56,7 +56,7 @@ export function appendProjectGroupSections(
         // The group's folders, with whatever is nested under them, precede its projects.
         appendWorktreeRows(result, ctx.repoOf, ctx.occurrencePlan, {
           collapsedGroups,
-          groupDepth: depth + 1,
+          groupDepth: depth,
           sectionKey: getFolderLaneSectionKey(projectGroup.id),
           hostContextLabelByWorktreeIdentity: ctx.mixedWorktreeHostContextLabels,
           folderPairByIdentity: ctx.folderPairByIdentity
@@ -68,26 +68,10 @@ export function appendProjectGroupSections(
   )
 }
 
-/** The same group parents used by section emission, including missing-parent roots. */
 export function getProjectGroupOccurrencePaths(projectGroups: readonly ProjectGroup[]) {
-  const groupsById = new Map(projectGroups.map((group) => [group.id, group]))
   const paths = new Map<string, OccurrenceSectionPath>()
   for (const group of getDistinctProjectGroups(projectGroups)) {
-    const pending: ProjectGroup[] = []
-    const seen = new Set<string>()
-    let current: ProjectGroup | undefined = group
-    while (current && !paths.has(current.id) && !seen.has(current.id)) {
-      seen.add(current.id)
-      pending.push(current)
-      current = current.parentGroupId ? groupsById.get(current.parentGroupId) : undefined
-    }
-    let parent = current ? paths.get(current.id) : undefined
-    for (let index = pending.length - 1; index >= 0; index -= 1) {
-      const entry = pending[index]
-      const path: OccurrenceSectionPath = { key: getProjectGroupHeaderKey(entry.id), parent }
-      paths.set(entry.id, path)
-      parent = path
-    }
+    paths.set(group.id, { key: getProjectGroupHeaderKey(group.id) })
   }
   return paths
 }

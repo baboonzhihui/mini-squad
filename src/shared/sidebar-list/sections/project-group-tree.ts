@@ -1,4 +1,3 @@
-// The sidebar's project-group tree: which groups and projects show, in what order and depth.
 // The desktop sidebar and the paired phone both list through this walk.
 import type { ProjectGroup } from '../../project/groups/project-group-types'
 import type { ProjectSectionEntry, ProjectSectionRepo } from './project-section-grouping'
@@ -40,24 +39,9 @@ export function walkProjectGroupTree<V extends GroupedProjectEntry>(
   },
   visit: ProjectGroupTreeVisitor<V>
 ): void {
-  const {
-    entries,
-    projectGroups,
-    folderCountByGroupId,
-    hideEmptyGroups,
-    projectOrderBy,
-    repoOrder
-  } = args
+  const { entries, projectGroups, folderCountByGroupId, projectOrderBy, repoOrder } = args
 
-  const groupByProjectGroupId = new Map<string | null, [string, V][]>()
-  for (const entry of entries) {
-    const projectGroupId = entry[1].repo?.projectGroupId ?? null
-    const list = groupByProjectGroupId.get(projectGroupId) ?? []
-    list.push(entry)
-    groupByProjectGroupId.set(projectGroupId, list)
-  }
-
-  const sortRepoEntriesWithinGroup = (list: [string, V][]): [string, V][] => {
+  const sortProjects = (list: [string, V][]): [string, V][] => {
     if (projectOrderBy === 'recent') {
       if (list.length < 2) {
         return [...list]
@@ -75,73 +59,18 @@ export function walkProjectGroupTree<V extends GroupedProjectEntry>(
     })
   }
 
-  const projectGroupsById = new Map(projectGroups.map((group) => [group.id, group]))
-  const childGroupsByParentId = new Map<string | null, ProjectGroup[]>()
-  // Why distinct: membership is id-keyed, so a same-id copy's header would sit empty (#30045).
-  for (const group of getDistinctProjectGroups(projectGroups)) {
-    const parentId =
-      group.parentGroupId && projectGroupsById.has(group.parentGroupId) ? group.parentGroupId : null
-    const children = childGroupsByParentId.get(parentId) ?? []
-    children.push(group)
-    childGroupsByParentId.set(parentId, children)
-  }
-  for (const groups of childGroupsByParentId.values()) {
-    groups.sort(
+  // A legacy folder may own workspaces directly. Keep its stable identity as a folder project.
+  const folderProjects = getDistinctProjectGroups(projectGroups)
+    .filter((group) => (folderCountByGroupId.get(group.id) ?? 0) > 0)
+    .sort(
       (left, right) =>
         left.tabOrder - right.tabOrder ||
         compareSidebarText(left.name, right.name) ||
-        compareCodePoints(left.executionHostId ?? '', right.executionHostId ?? '') ||
         compareCodePoints(left.id, right.id)
     )
-  }
-
-  const subtreeCountByGroupId = new Map<string, number>()
-  const getProjectGroupSubtreeCount = (groupId: string): number => {
-    const cached = subtreeCountByGroupId.get(groupId)
-    if (cached !== undefined) {
-      return cached
-    }
-    // Seed before recursing so a malformed parent cycle cannot loop forever.
-    subtreeCountByGroupId.set(groupId, 0)
-    const directCount = groupByProjectGroupId.get(groupId)?.length ?? 0
-    const folderWorkspaceCount = folderCountByGroupId.get(groupId) ?? 0
-    const children = childGroupsByParentId.get(groupId) ?? []
-    const total = children.reduce(
-      (count, child) => count + getProjectGroupSubtreeCount(child.id),
-      directCount + folderWorkspaceCount
-    )
-    subtreeCountByGroupId.set(groupId, total)
-    return total
-  }
-
-  const walkProjectGroup = (projectGroup: ProjectGroup, depth: number): void => {
-    const count = getProjectGroupSubtreeCount(projectGroup.id)
-    if (hideEmptyGroups && count === 0) {
-      return
-    }
-    const repoEntries = sortRepoEntriesWithinGroup(groupByProjectGroupId.get(projectGroup.id) ?? [])
-    if (visit.group(projectGroup, depth, count)) {
-      visit.projects(withRepoSectionDisplayLabels(repoEntries), depth + 1)
-      for (const childGroup of childGroupsByParentId.get(projectGroup.id) ?? []) {
-        walkProjectGroup(childGroup, depth + 1)
-      }
-    }
-    groupByProjectGroupId.delete(projectGroup.id)
-  }
-
-  const remainingRepoEntries = [...(groupByProjectGroupId.get(null) ?? [])]
-  for (const [projectGroupId, list] of groupByProjectGroupId) {
-    if (projectGroupId === null || projectGroupsById.has(projectGroupId)) {
-      continue
-    }
-    // Keep repos visible while host project-group metadata is still loading.
-    remainingRepoEntries.push(...list)
-  }
   const rootEntries: ({ projectGroup: ProjectGroup } | { repoEntry: [string, V] })[] = [
-    ...(childGroupsByParentId.get(null) ?? []).map((projectGroup) => ({ projectGroup })),
-    ...withRepoSectionDisplayLabels(sortRepoEntriesWithinGroup(remainingRepoEntries)).map(
-      (repoEntry) => ({ repoEntry })
-    )
+    ...folderProjects.map((projectGroup) => ({ projectGroup })),
+    ...withRepoSectionDisplayLabels(sortProjects([...entries])).map((repoEntry) => ({ repoEntry }))
   ]
   if (projectOrderBy === 'manual') {
     rootEntries.sort((left, right) => {
@@ -164,7 +93,7 @@ export function walkProjectGroupTree<V extends GroupedProjectEntry>(
   }
   for (const entry of rootEntries) {
     if ('projectGroup' in entry) {
-      walkProjectGroup(entry.projectGroup, 0)
+      visit.group(entry.projectGroup, 0, folderCountByGroupId.get(entry.projectGroup.id) ?? 0)
     } else {
       visit.projects([entry.repoEntry], 0)
     }

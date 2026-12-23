@@ -55,6 +55,8 @@ export type GlobalSettings = GlobalSettingsBase & {
   hostSettingOverrides?: Partial<Record<ExecutionHostId, HostSettingOverrides>>
   nestWorkspaces: boolean
   workspaceDirHistory?: OrcaWorkspaceLayout[]
+  /** Set once the old ~/orca/workspaces default has been moved, so choosing it again sticks. */
+  squadWorkspaceDirApplied?: boolean
   refreshLocalBaseRefOnWorktreeCreate: boolean
   /** Permanently dismisses the suggestion to enable local base refresh. */
   localBaseRefSuggestionDismissed: boolean

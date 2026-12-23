@@ -1,3 +1,4 @@
+import { workspaceNameConflict } from './workspace-name-conflict'
 import {
   getRepoWorkspaceCreationTargetHint,
   type WorkspaceCreationTargetHint
@@ -9,7 +10,6 @@ import type { WorktreeCreationRequest } from '@/lib/workspace/creation/pending-w
 import type { QuickSubmitOptions } from './quick-creation-request'
 import { findPendingLinkedWorkItemCreationId } from '@/lib/workspace/creation/pending-worktree-creation'
 import { useAppStore } from '@/store/index'
-import { getWorkspaceSeedName } from '@/lib/workspace/creation/new-workspace'
 import { settleComposerSubmit } from '@/lib/workspace/creation/composer-submit-cancellation'
 import {
   formatWorkspaceCreateError,
@@ -25,10 +25,8 @@ type QuickSubmitActionInput = Pick<
   ComposerModel,
   | 'effectiveLinkedPR'
   | 'executeQuickCreation'
-  | 'fallbackCreatureName'
   | 'isProjectGroupTarget'
   | 'isSubmissionCancelled'
-  | 'linkedPR'
   | 'linkedWorkItem'
   | 'name'
   | 'onCreated'
@@ -56,10 +54,8 @@ export function useQuickSubmitAction(input: QuickSubmitActionInput) {
   const {
     effectiveLinkedPR,
     executeQuickCreation,
-    fallbackCreatureName,
     isProjectGroupTarget,
     isSubmissionCancelled,
-    linkedPR,
     linkedWorkItem,
     name,
     onCreated,
@@ -90,13 +86,7 @@ export function useQuickSubmitAction(input: QuickSubmitActionInput) {
         return
       }
 
-      const workspaceNameSeed = getWorkspaceSeedName({
-        explicitName: name,
-        prompt: '',
-        linkedIssueNumber: parsedLinkedIssueNumber,
-        linkedPR,
-        fallbackName: fallbackCreatureName
-      })
+      const workspaceNameSeed = name.trim()
 
       if (!repoId || !selectedRepo) {
         showProjectRequiredError()
@@ -143,6 +133,12 @@ export function useQuickSubmitAction(input: QuickSubmitActionInput) {
         liveStore.setActiveView('terminal')
         liveStore.setSidebarOpen(true)
         onCreated?.()
+        return
+      }
+
+      const conflict = workspaceNameConflict(liveStore, { repoId }, workspaceNameSeed)
+      if (conflict) {
+        setCreateError(conflict)
         return
       }
 
@@ -254,10 +250,8 @@ export function useQuickSubmitAction(input: QuickSubmitActionInput) {
     [
       effectiveLinkedPR,
       executeQuickCreation,
-      fallbackCreatureName,
       isProjectGroupTarget,
       isSubmissionCancelled,
-      linkedPR,
       linkedWorkItem,
       name,
       onCreated,
