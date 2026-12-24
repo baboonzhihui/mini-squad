@@ -60,3 +60,40 @@ describe('file references beside quoted prose', () => {
     ])
   })
 })
+
+describe('Chinese mentions', () => {
+  const squad = [
+    { id: 'pm', name: '产品经理' },
+    { id: 'pm-2', name: '产品经理 2', handle: '产品经理' },
+    { id: 'be', name: '后端工程师', templateId: 'squad-backend' },
+    { id: 'data', name: '数据分析师', handle: '数据' }
+  ]
+  const room: Pick<BotGroup, 'members' | 'replyMode'> = {
+    members: squad.map(({ id }) => ({ botId: id, sessionId: `session-${id}` })),
+    replyMode: { kind: 'bot', botId: 'pm' }
+  }
+
+  it.each([
+    ['@后端工程师，只回复"收到"', ['be']],
+    ['@后端工程师只回复"收到"', ['be']],
+    ['@后端 只回复"收到"', ['be']],
+    ['@数据：看一下', ['data']],
+    ['请让@后端工程师，只回复"收到"', ['be']],
+    ['@后端工程师，@数据。一起看', ['be', 'data']],
+    ['@产品经理 看一下', ['pm']],
+    ['@产品经理 2，看一下', ['pm-2']],
+    ['升级 @types/node 这个包', ['pm']]
+  ])('%s reaches %j', (text, ids) => {
+    expect(botGroupAudience(text, room, squad)).toEqual(ids)
+  })
+
+  it.each(['@设计师 看一下', '请让@设计师，看一下'])('refuses an unknown member: %s', (text) => {
+    expect(() => botGroupAudience(text, room, squad)).toThrow()
+  })
+
+  it('hands a reply off by handle, with no space after the name', () => {
+    expect(botGroupReplyMentions('已完成。@后端请接着做', room, squad, 'pm')).toEqual([
+      { id: 'be', start: 4 }
+    ])
+  })
+})

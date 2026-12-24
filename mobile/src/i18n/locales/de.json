@@ -640,6 +640,7 @@
       "youAnswered": "Du hast <tool>{{tool}}</tool> beantwortet: <answer>{{answer}}</answer>"
     },
     "sessionOptionCopy": {
+      "effortDefault": "Standard",
       "none": "Keine",
       "ultracode": "Ultracode",
       "availableAfterSessionStarts": "Nach dem Sitzungsstart verfügbar.",

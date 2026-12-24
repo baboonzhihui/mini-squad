@@ -129,8 +129,12 @@ export function useFloatingWorkspacePanel() {
 
   const shouldMountPanel = enabled && (open || (enabledInSettings && visibleTabCount > 0))
   // The status bar has no launcher when the saved setting is off.
+  // The manager page fills the window with text to its edges, so nowhere there is clear for it.
+  const crowdedOut = useAppStore((state) => state.activeView === 'squad-manager') && !open
   const showToggleButton =
-    enabled && (!enabledInSettings || triggerLocation === 'floating-button' || !statusBarVisible)
+    enabled &&
+    !crowdedOut &&
+    (!enabledInSettings || triggerLocation === 'floating-button' || !statusBarVisible)
   // Stable identity lets memoized root surfaces skip the App render each workspace switch causes.
   return useMemo(
     () => ({

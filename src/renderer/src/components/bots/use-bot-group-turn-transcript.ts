@@ -20,7 +20,10 @@ import {
   useNativeChatOpenSubagent,
   type NativeChatSubagentView
 } from '../native-chat/subagents/native-chat-open-subagent'
-import { parseSquadHandoffFromText } from '../../../../shared/squad/handoff-protocol'
+import {
+  splitSquadHandoff,
+  type SquadHandoffPayload
+} from '../../../../shared/squad/handoff-protocol'
 
 export const EMPTY_EXPANDED_KEYS = new Set<string>()
 
@@ -45,6 +48,29 @@ function filterGroupDialogueMessages(messages: readonly NativeChatMessage[]): Na
     }
   }
   return visible
+}
+
+/** The dialogue with its hand-off block taken out for the card, so its fields show once. */
+function withoutHandoffBlock(messages: NativeChatMessage[]): {
+  shown: NativeChatMessage[]
+  handoffPayload: SquadHandoffPayload | null
+} {
+  for (const [index, message] of messages.entries()) {
+    for (const [at, block] of message.blocks.entries()) {
+      const split =
+        message.role === 'assistant' && block.type === 'text' ? splitSquadHandoff(block.text) : null
+      if (split) {
+        const blocks = message.blocks.toSpliced(
+          at,
+          1,
+          ...(split.rest ? [{ type: 'text' as const, text: split.rest }] : [])
+        )
+        const kept = blocks.length > 0 ? [{ ...message, blocks }] : []
+        return { shown: messages.toSpliced(index, 1, ...kept), handoffPayload: split.payload }
+      }
+    }
+  }
+  return { shown: messages, handoffPayload: null }
 }
 
 export function useBotGroupTurnTranscript({
@@ -78,25 +104,7 @@ export function useBotGroupTurnTranscript({
       ),
     [projected.conversation, turn.operationId, turn.answer, turn.reply]
   )
-  const handoffPayload = useMemo(() => {
-    const candidateText =
-      turn.reply ??
-      messages
-        .filter((msg) => msg.role === 'assistant')
-        .flatMap((msg) =>
-          msg.blocks
-            .filter(
-              (block): block is Extract<typeof block, { type: 'text' }> => block.type === 'text'
-            )
-            .map((block) => block.text)
-        )
-        .join('\n')
-    if (!candidateText.trim()) {
-      return null
-    }
-    const parsed = parseSquadHandoffFromText(candidateText)
-    return parsed.ok ? parsed.payload : null
-  }, [turn.reply, messages])
+  const { shown, handoffPayload } = useMemo(() => withoutHandoffBlock(messages), [messages])
   // Each room turn opens its subagents in place, as a chat pane does, keyed to this turn.
   const subagentKey = `bot-group-turn:${turn.operationId}`
   const openId = useNativeChatOpenSubagent(subagentKey)?.agentId ?? null
@@ -111,7 +119,7 @@ export function useBotGroupTurnTranscript({
   )
   const scope = useNativeChatSubagentScope({
     view: subagentView,
-    conversation: messages,
+    conversation: shown,
     subagentRows: projected.subagentRows,
     roster: session?.subagentRoster,
     journalItems: items,

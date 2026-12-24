@@ -27,8 +27,7 @@ async function sendBotGroupPost({
   text,
   images,
   setSending,
-  onSent,
-  onError
+  onSent
 }: {
   group: BotGroup
   threadId: string | undefined
@@ -36,8 +35,7 @@ async function sendBotGroupPost({
   images: readonly string[]
   setSending: (sending: boolean) => void
   onSent: (message: BotGroupMessage) => void
-  onError: (error: string | null) => void
-}): Promise<boolean> {
+}): Promise<true | { refused: string }> {
   setSending(true)
   try {
     const { message } = await callBotRpc<{ message: BotGroupMessage }>(group, 'bots.groups.send', {
@@ -49,11 +47,9 @@ async function sendBotGroupPost({
       ...(images.length > 0 ? { images } : {})
     })
     onSent(message)
-    onError(null)
     return true
   } catch (error) {
-    onError(botErrorText(error))
-    return false
+    return { refused: botErrorText(error) }
   } finally {
     setSending(false)
   }
@@ -120,8 +116,7 @@ export function useBotGroupComposerTransport({
         return false
       }
       if (attachments.length > 0 && !hostTakesAttachments) {
-        onError(hostTooOldNotice)
-        return false
+        return { refused: hostTooOldNotice }
       }
       return sendBotGroupPost({
         group,
@@ -129,8 +124,7 @@ export function useBotGroupComposerTransport({
         text,
         images: attachments.map(({ path }) => path),
         setSending,
-        onSent,
-        onError
+        onSent
       })
     },
     dispatchCommand: async (text) =>

@@ -80,6 +80,9 @@ export async function dispatchNativeChatStructuredComposerText(
   const requiresSession =
     attachments.length > 0 || intent.prepareAttachments !== undefined || skills.length > 0
   const accepted = await admission
+  if (typeof accepted === 'object') {
+    return { accepted: false, error: accepted.refused, revealsTranscript: false }
+  }
   return {
     accepted: accepted !== false,
     error:

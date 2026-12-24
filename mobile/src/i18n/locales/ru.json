@@ -643,6 +643,7 @@
       "answeredCount_other": "Вы ответили на <answer>{{count}} вопроса</answer>"
     },
     "sessionOptionCopy": {
+      "effortDefault": "По умолчанию",
       "none": "Нет",
       "availableAfterSessionStarts": "Доступно после запуска сессии.",
       "chooseInAgentPicker": "Выбрать в списке агентов…",

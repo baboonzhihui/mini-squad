@@ -140,8 +140,18 @@ export const BotGroupMessageSchema = lazyZodSchema(() =>
     handoffs: z.number().int().nonnegative().optional(),
     /** Woken by an `@Name` in the requester's reply. */
     mentioned: z.literal(true).optional(),
-    /** Legacy: the paused line older builds saved after a hand-off cap; it starts no turn. */
+    /** The line shown when the hand-off cap stops a chain; it starts no turn. */
     pausedAfter: z.number().int().positive().optional(),
+    /** Beside `pausedAfter`: the members the cap held back and the turn that named them, until the
+     *  person resumes. Lines saved by older builds have none. */
+    pausedHandoff: z
+      .object({
+        operationId: z.string(),
+        botIds: z.array(z.string()),
+        resumed: z.literal(true).optional()
+      })
+      .optional()
+      .catch(undefined),
     /** A member's line for a change to its items made outside the room, such as the owner's answer: a
      *  request of its own, like a person's post, that hand-offs, peer mail and Stop attach to. */
     fromItems: z.literal(true).optional(),

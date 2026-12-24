@@ -5,6 +5,7 @@ import { useLatestHandler } from '@/lib/use-latest-handler'
 import { botRefKey } from '@/lib/bot-hosts'
 import type { Bot } from '../../../../shared/bot-types'
 import type { BotGroup } from '../../../../shared/bots/bot-group'
+import { botMentionNames } from '../../../../shared/bots/bot-mention-names'
 import { botGroupSingleRecipient } from '../../../../shared/bots/bot-group-mentions'
 import type { NativeChatComposerRoom } from '../native-chat/composer/native-chat-composer-types'
 import { subscribeToNativeChatComposerDraft } from '../native-chat/drafts/native-chat-composer-draft-store'
@@ -51,7 +52,7 @@ export function useBotGroupComposerRoom(
     [bots, group]
   )
   // Keyed by the names so transcript markdown keeps its extension across transcript polls.
-  const namesKey = memberBots.map((bot) => bot.name).join('\n')
+  const namesKey = memberBots.flatMap(botMentionNames).join('\n')
   const mentionNames = useMemo(() => (namesKey ? namesKey.split('\n') : []), [namesKey])
   const changeGroup = useLatestHandler(onGroupChange)
   const room = useMemo<NativeChatComposerRoom | undefined>(

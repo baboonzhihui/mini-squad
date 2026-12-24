@@ -634,6 +634,7 @@
       "youAnswered": "<tool>{{tool}}</tool> için yanıtınız: <answer>{{answer}}</answer>"
     },
     "sessionOptionCopy": {
+      "effortDefault": "Varsayılan",
       "none": "Yok",
       "availableAfterSessionStarts": "Oturum başladıktan sonra kullanılabilir.",
       "chooseInAgentPicker": "Ajan seçicisinden seç…",

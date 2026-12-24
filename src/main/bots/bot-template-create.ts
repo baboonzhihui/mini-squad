@@ -77,8 +77,9 @@ export function botTemplateCreation(
 
 export async function createBotFromTemplate(
   deps: BotTemplateCreateDeps,
-  input: BotTemplateCreateParams
+  input: BotTemplateCreateParams,
+  origin?: BotOrigin
 ): Promise<Bot> {
   const made = botTemplateCreation(deps, input)
-  return made.finish(await deps.bots.create(made.params, made.origin))
+  return made.finish(await deps.bots.create(made.params, { ...made.origin, ...origin }))
 }

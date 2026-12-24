@@ -44,6 +44,8 @@ export function mobileNativeChatSessionOptionSay(t: Translate): NativeChatSessio
         return t('chat.sessionOptionCopy.xhighShort', 'XHigh')
       case 'fast':
         return t('chat.sessionOptionCopy.fast', 'Fast')
+      case 'effortDefault':
+        return t('chat.sessionOptionCopy.effortDefault', 'Default')
       case 'noEffortLevels':
         return t('chat.sessionOptionCopy.noEffortLevels', 'No effort levels')
       case 'notSet':

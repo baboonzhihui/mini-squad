@@ -27,6 +27,7 @@ const PIECES: Record<NativeChatSessionOptionCopyId, (values?: { value0: string }
   mediumShort: () => translate('components.native-chat.composer.optionValueShort.medium', 'Med'),
   xhighShort: () => translate('components.native-chat.composer.optionValueShort.xhigh', 'XHigh'),
   fast: () => translate('components.native-chat.composer.optionValue.fast', 'Fast'),
+  effortDefault: () => translate('settings.sourceControl.actionModel.effortDefault', 'Default'),
   noEffortLevels: () =>
     translate('components.native-chat.composer.noEffortLevels', 'No effort levels'),
   notSet: () => translate('components.native-chat.composer.notSet', 'Not set'),

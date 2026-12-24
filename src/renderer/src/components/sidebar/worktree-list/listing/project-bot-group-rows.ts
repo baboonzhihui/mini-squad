@@ -1,6 +1,9 @@
 import type { Bot } from '../../../../../../shared/bot-types'
 import type { BotGroup } from '../../../../../../shared/bots/bot-group'
-import { botGroupBoundProjectId } from '../../../../../../shared/bots/bot-group-project'
+import {
+  botGroupBoundProjectId,
+  currentProjectId
+} from '../../../../../../shared/bots/bot-group-project'
 import type { FolderWorkspace } from '../../../../../../shared/folder-workspaces/folder-workspace-types'
 import type { HostSectionRow } from '../../../../../../shared/sidebar-list/hosts/host-section-rows'
 import type { ProjectBotGroupRow } from '../../../../../../shared/sidebar-list/row-types'
@@ -32,7 +35,8 @@ export function insertProjectBotGroupRows(
   const homeById = new Map(homes.map((home) => [home.id, home]))
   const rowsByProjectId = new Map<string, ProjectBotGroupRow[]>()
   for (const group of groups) {
-    const projectId = botGroupBoundProjectId(group, bots)
+    const bound = botGroupBoundProjectId(group, bots)
+    const projectId = bound && (currentProjectId(bound, projectIdOfRepoId) ?? bound)
     const home = homeById.get(group.folderWorkspaceId)
     if (!projectId || !home) {
       continue

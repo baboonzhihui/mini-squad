@@ -2,7 +2,8 @@ import { useMemo } from 'react'
 import { GitBranch } from 'lucide-react'
 import type { Bot } from '../../../../shared/bot-types'
 import type { BotGroup } from '../../../../shared/bots/bot-group'
-import { botGroupBoundProjectId } from '../../../../shared/bots/bot-group-project'
+import { botGroupBoundProjectId, currentProjectId } from '../../../../shared/bots/bot-group-project'
+import { useProjectIdByRepoId } from '../sidebar/worktree-list/listing/use-project-bot-group-rows'
 import { useAppStore } from '@/store'
 import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 
@@ -11,6 +12,7 @@ export function useBotGroupBoundBranch(
   bots: readonly Bot[]
 ): string | null {
   const worktreesByRepo = useAppStore(selectWorktreesByRepo)
+  const projectIdOfRepoId = useProjectIdByRepoId()
   return useMemo(() => {
     if (!group) {
       return null
@@ -18,7 +20,7 @@ export function useBotGroupBoundBranch(
     const projectIds = new Set<string>()
     const boundProjectId = botGroupBoundProjectId(group, bots)
     if (boundProjectId) {
-      projectIds.add(boundProjectId)
+      projectIds.add(currentProjectId(boundProjectId, projectIdOfRepoId) ?? boundProjectId)
     } else {
       for (const member of group.members) {
         const bot = bots.find(
@@ -47,7 +49,7 @@ export function useBotGroupBoundBranch(
       }
     }
     return null
-  }, [group, bots, worktreesByRepo])
+  }, [group, bots, projectIdOfRepoId, worktreesByRepo])
 }
 
 export function BotGroupHeaderBar({

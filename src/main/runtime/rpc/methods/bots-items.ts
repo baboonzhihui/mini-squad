@@ -1,5 +1,6 @@
 // `bots.items.*`: a bot's items over RPC. Reads take `--bot` (whose list) or the calling chat's or
 // run's bot; writes live in bots-items-write-methods, the owner's panel in bots-items-owner-methods.
+import { roomChatOf } from '../../../bots/bot-group-room-chat'
 import {
   BOT_ITEM_LIMITS,
   BOT_ITEM_OPEN_STATUSES,
@@ -130,7 +131,8 @@ async function resolveBotReassignTarget(
   runtime: OrcaRuntimeService,
   item: BotItemRecord,
   bot: Bot,
-  requestedChat?: string
+  requestedChat?: string,
+  writerSessionId?: string
 ): Promise<Extract<BotItemReassignTarget, { kind: 'bot' }>> {
   if (requestedChat === undefined && bot.id === item.ownerBotId) {
     return { kind: 'bot', botId: bot.id, name: bot.name }
@@ -138,7 +140,7 @@ async function resolveBotReassignTarget(
   const raw =
     requestedChat !== undefined
       ? await botChatAddress(runtime, `bot:${bot.id}`, requestedChat)
-      : await botHomeMailSession(runtime, bot)
+      : (roomChatOf(runtime, writerSessionId, bot.id) ?? (await botHomeMailSession(runtime, bot)))
   const sid = raw.replace(/^orca_session_id:/, '')
   if (requestedChat !== undefined) {
     const s = readAgentSessionRecordStore()
@@ -241,7 +243,13 @@ const REASSIGN = defineMethod({
           `${targetBot.name} is paused, so reassigning to it cannot wake it until its owner unpauses it.`
         )
       }
-      target = await resolveBotReassignTarget(runtime, item, targetBot, params.chat)
+      target = await resolveBotReassignTarget(
+        runtime,
+        item,
+        targetBot,
+        params.chat,
+        writer.sessionId
+      )
     }
     return runReassign(
       context,

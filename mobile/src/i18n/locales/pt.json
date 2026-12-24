@@ -650,6 +650,7 @@
       "youAnswered": "Você respondeu a <tool>{{tool}}</tool>: <answer>{{answer}}</answer>"
     },
     "sessionOptionCopy": {
+      "effortDefault": "Padrão",
       "none": "Nenhum",
       "availableAfterSessionStarts": "Disponível após a sessão começar.",
       "chooseInAgentPicker": "Escolha no seletor de agente…",

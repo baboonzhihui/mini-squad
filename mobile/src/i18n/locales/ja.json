@@ -640,6 +640,7 @@
       "youAnswered": "あなたが <tool>{{tool}}</tool> に回答しました: <answer>{{answer}}</answer>"
     },
     "sessionOptionCopy": {
+      "effortDefault": "デフォルト",
       "none": "なし",
       "ultracode": "Ultracode",
       "availableAfterSessionStarts": "セッション開始後に利用できます。",

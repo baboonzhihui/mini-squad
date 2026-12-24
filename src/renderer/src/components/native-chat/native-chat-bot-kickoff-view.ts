@@ -106,9 +106,9 @@ export function useNativeChatBotKickoffView(
       firstKickoffId,
       send: (text) =>
         Promise.resolve()
-          .then(() => latestTransport.current.send(text, []))
+          .then(async () => latestTransport.current.send(text, []))
           .then(
-            (sent) => sent !== false,
+            (sent) => sent !== false && typeof sent !== 'object',
             () => false
           ),
       sendBlockedReason: () => latestTransport.current.sendBlockedReason

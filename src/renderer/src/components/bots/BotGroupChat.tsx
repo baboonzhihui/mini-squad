@@ -256,11 +256,20 @@ export function BotGroupChat({
         return
       }
       try {
-        await callBotRpc<{ ok: boolean }>(group, 'squad.handoff.resetCircuitBreaker', {
-          groupId: group.id,
-          rootRequestId: message.rootRequestId ?? message.id
-        })
-        toast.success('已解除自动交接熔断，回复或 @成员 即可继续流转')
+        const { woken } = await callBotRpc<{ woken?: string[] }>(
+          group,
+          'squad.handoff.resetCircuitBreaker',
+          {
+            groupId: group.id,
+            rootRequestId: message.rootRequestId ?? message.id,
+            pausedMessageId: message.id
+          }
+        )
+        if (woken?.length) {
+          toast.success(`已继续，由 ${woken.join('、')} 接手`)
+          return
+        }
+        toast.success('已解除自动交接限制，回复或 @成员 即可继续')
         composerRef.current?.focus()
       } catch (err: unknown) {
         toast.error(String(err))

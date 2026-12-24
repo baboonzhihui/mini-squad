@@ -27,6 +27,7 @@ export const NATIVE_CHAT_SESSION_OPTION_COPY = {
   mediumShort: 'Med',
   xhighShort: 'XHigh',
   fast: 'Fast',
+  effortDefault: 'Default',
   noEffortLevels: 'No effort levels',
   notSet: 'Not set',
   toggleOption: 'Toggle {{value0}}',
@@ -120,6 +121,9 @@ export function nativeChatSessionChoiceLabel(
   // `default` is only Standard inside a speed choice; other selects may use the value.
   if (optionId === 'serviceTier' && choice.value === 'default') {
     return say('standard')
+  }
+  if (optionId === 'effort' && choice.value === 'default') {
+    return say('effortDefault')
   }
   const id = levelId(LEVEL_IDS, choice.value)
   return id ? say(id) : choice.label

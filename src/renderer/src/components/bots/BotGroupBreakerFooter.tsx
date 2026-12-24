@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useKeepFloatingTerminalTriggerClear } from '@/components/floating-terminal/trigger/floating-terminal-trigger-keep-clear'
 import { callBotRpc } from '@/lib/bot-hosts'
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import type { BotGroup } from '../../../../shared/bots/bot-group'
@@ -17,6 +18,9 @@ export function BotGroupBreakerFooter({
     hopCount: number
     tripped: boolean
   }>({ maxHops: 8, hopCount: 0, tripped: false })
+
+  const footer = useRef<HTMLDivElement>(null)
+  useKeepFloatingTerminalTriggerClear(footer)
 
   useEffect(() => {
     let cancelled = false
@@ -51,7 +55,10 @@ export function BotGroupBreakerFooter({
   )
 
   return (
-    <div className="shrink-0 space-y-2 border-t border-border bg-worktree-sidebar/60 px-3.5 py-3">
+    <div
+      ref={footer}
+      className="shrink-0 space-y-2 border-t border-border bg-worktree-sidebar/60 px-3.5 py-3"
+    >
       <div className="flex items-center justify-between text-[11px]">
         <span className="text-muted-foreground">本群小队</span>
         <span className="font-mono text-foreground">

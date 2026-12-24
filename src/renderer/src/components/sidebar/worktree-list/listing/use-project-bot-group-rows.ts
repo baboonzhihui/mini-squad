@@ -2,7 +2,10 @@ import { useMemo } from 'react'
 import { useAppStore } from '@/store'
 import { useBots, useBotHomeWorkspaces } from '@/lib/bot-catalog'
 import { useBotGroups } from '@/lib/bot-group-list'
-import { botGroupBoundProjectId } from '../../../../../../shared/bots/bot-group-project'
+import {
+  botGroupBoundProjectId,
+  currentProjectId
+} from '../../../../../../shared/bots/bot-group-project'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { HostSectionRow } from '../../../../../../shared/sidebar-list/hosts/host-section-rows'
 import type { RenderRow } from './render-row'
@@ -47,7 +50,7 @@ export function useProjectBotGroupRepoIds(repos: readonly Repo[]): ReadonlySet<s
     for (const group of groups) {
       const projectId = botGroupBoundProjectId(group, bots)
       if (projectId && homeIds.has(group.folderWorkspaceId)) {
-        boundProjectIds.add(projectId)
+        boundProjectIds.add(currentProjectId(projectId, projectIdByRepoId) ?? projectId)
       }
     }
     if (boundProjectIds.size === 0) {

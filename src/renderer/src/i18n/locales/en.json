@@ -31085,7 +31085,8 @@
       "deliveryUnconfirmed": "Delivery unconfirmed",
       "starting": "Starting…",
       "notStarted": "Not started",
-      "renameThreadNeedsHostUpdate": "Update Squad on {{host}} to rename threads."
+      "renameThreadNeedsHostUpdate": "Update Squad on {{host}} to rename threads.",
+      "turnStopped": "Stopped"
     },
     "google": {
       "turnOn": {

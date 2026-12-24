@@ -17,17 +17,14 @@ export function BotGroupPeerRequestLine({
   const t = useTranslate()
   useUiLanguageRevision()
   const [resuming, setResuming] = useState(false)
-  const [resumed, setResumed] = useState(false)
+  const [released, setReleased] = useState(false)
+  const resumed = released || message.pausedHandoff?.resumed === true
   const line = botGroupPeerLine(message)
 
   if (line.kind === 'paused') {
     const noticeText =
       message.text.trim() ||
-      t(
-        'bots.groups.handoffsPaused',
-        'Paused after {{count}} hand-offs. Reply to continue.',
-        line
-      )
+      t('bots.groups.handoffsPaused', 'Paused after {{count}} hand-offs. Reply to continue.', line)
     return (
       <div
         data-group-peer-request
@@ -48,19 +45,19 @@ export function BotGroupPeerRequestLine({
             onClick={() => {
               setResuming(true)
               void Promise.resolve(onResumeCircuitBreaker(message))
-                .then(() => setResumed(true))
+                .then(() => setReleased(true))
                 .finally(() => setResuming(false))
             }}
           >
             {resumed ? (
               <>
                 <Check className="size-3 text-emerald-500" />
-                已解除熔断
+                {message.pausedHandoff ? '已继续' : '已解除限制'}
               </>
             ) : (
               <>
                 <Play className="size-3" />
-                {resuming ? '重置中…' : '继续执行'}
+                {resuming ? '处理中…' : message.pausedHandoff ? '继续执行' : '解除限制'}
               </>
             )}
           </Button>

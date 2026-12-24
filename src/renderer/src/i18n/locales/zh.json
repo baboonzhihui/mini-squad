@@ -1394,7 +1394,17 @@
       "muteNotificationsDescription": "不再发送系统通知。未读圆点仍会显示",
       "teamDisabled": "你的团队已关闭 Bots",
       "askRemoveAccess": "移除访问权限前询问",
-      "askRemoveAccessDescription": "在与你共享 bot 的人失去访问权限之前进行确认"
+      "askRemoveAccessDescription": "在与你共享 bot 的人失去访问权限之前进行确认",
+      "permissionDefaultShort": "默认",
+      "permissionDefaultTooltip": "来自 设置 → 智能体",
+      "permissionDefaultTooltipOnHost": "来自 {{host}} 的 设置 → 智能体",
+      "permissionDefaultTooltipFallback": "来自 设置 → 智能体。{{agent}} 没有 {{configured}}，因此以 {{mode}} 启动",
+      "permissionDefaultTooltipFallbackOnHost": "来自 {{host}} 的 设置 → 智能体。{{agent}} 没有 {{configured}}，因此以 {{mode}} 启动",
+      "permissionOwnDescription": "使用 {{agent}} 自己的权限设置",
+      "permissionPinned": "{{name}} 始终以 {{mode}} 启动",
+      "permissionReset": "恢复默认",
+      "permissionHostOffline": "{{host}} 离线",
+      "permissionUnknown": "未知"
     },
     "automaticUpdates": {
       "title": "自动更新",
@@ -20731,7 +20741,30 @@
         "sessionAttachmentsStarting": "{{agent}} 聊天仍在打开中，请等待其打开后再重新附加文件",
         "moreControls": "更多聊天控件",
         "exitPlanMode": "退出计划模式",
-        "uploadStalled": "上传停滞 — 请检查网络连接后重试"
+        "uploadStalled": "上传停滞 — 请检查网络连接后重试",
+        "mcpSkillConnecting": "连接中… 就绪后会显示它的技能",
+        "mcpSkillNeedsSignIn": "需要登录。请在 /mcp 中登录后使用它的技能",
+        "mcpSkillSignInNotShared": "聊天无法检查此服务器的技能：登录信息由 Claude Code 保管",
+        "noEffortLevels": "没有可选的强度",
+        "notSet": "未设置",
+        "convertingImage": "正在将 {{name}} 转换为 JPEG…",
+        "imageConversionFailed": "无法将 {{files}} 转换为 JPEG，已作为文件附加。图片可能已损坏",
+        "conversionHoldsSend": "{{name}} 转换为 JPEG 后才能发送",
+        "imageConversionPages": "{{files}} 有多页，已作为文件附加，而不是转换为一张 JPEG",
+        "codeLanguageSearch": "语言",
+        "codeLanguageNone": "未找到语言",
+        "codeLanguagePlain": "纯文本",
+        "codeLanguagePick": "代码块语言",
+        "retryUpload": "重新上传",
+        "uploadFailed": "上传失败",
+        "uploadingLabel": "上传中",
+        "waitingForUpload": "正在等待上传完成…",
+        "pasteSaving": "正在保存粘贴的文本…",
+        "mentionUnavailable": "无法发送到此聊天",
+        "mentionChecking": "正在检查 bot 的聊天…",
+        "clearingHold": "正在清空此聊天…",
+        "sendingPreviousMessage": "正在发送上一条消息…",
+        "sendTemporarilyBlocked": "暂时无法发送，请等待当前操作完成"
       },
       "tool": {
         "result": "结果",
@@ -27359,7 +27392,17 @@
     "effortDefault": "默认",
     "chatChoicesNote": "没有 CLI 标志的 {{agent}} 模型或推理力度选项适用于聊天",
     "composedChoicesNote": "{{agent}} 的推理力度和速度选项包含在模型参数中",
-    "searchAgents": "搜索智能体…"
+    "searchAgents": "搜索智能体…",
+    "useAgentDefault": "{{agent}} 默认",
+    "searchAllModelsAndAgents": "搜索所有模型和智能体",
+    "searchAllModelsAndAgentsEllipsis": "搜索所有模型和智能体…",
+    "searchAllModelsAndAgentsPlaceholder": "搜索所有智能体和模型…",
+    "clearSearch": "清除搜索",
+    "legacyTag": "旧版",
+    "fewerModels": "收起部分模型",
+    "openIn": "打开方式",
+    "surfaceChat": "聊天",
+    "surfaceTerminal": "终端"
   },
   "wslMove": {
     "entry": {
@@ -28926,7 +28969,14 @@
       "wslWaking": "正在唤醒 {{distro}}…",
       "hostWaking": "正在唤醒…",
       "offerUnavailable": "无法在 {{host}} 上接受该提议。请在该主机上检查其名称、智能体和账户",
-      "staysBehind": "留在发起提议的主机上"
+      "staysBehind": "留在发起提议的主机上",
+      "linkProject": "关联项目",
+      "removeProject": "移除项目",
+      "searchProjects": "搜索项目…",
+      "noProjectsMatch": "没有匹配的项目",
+      "projectStandalone": "无（独立）",
+      "addProject": "添加项目…",
+      "manageProjects": "管理项目"
     },
     "googleSetup": {
       "otherAccount": "切换账号",
@@ -29242,7 +29292,24 @@
       "runningNamed": "正在运行 {{name}}",
       "nextAt": "下次 {{when}}",
       "runsOn": "在 {{host}} 上运行",
-      "disconnected": "已断开连接"
+      "disconnected": "已断开连接",
+      "projectRepoCount": "{{count}} 个仓库",
+      "linkedProjectSubtitle": "关联项目的上下文",
+      "contextRepos": "仓库",
+      "contextNoRepos": "独立项目（还没有仓库）",
+      "contextEnvVars": "环境变量",
+      "contextEnvCount": "继承 {{count}} 个",
+      "contextNone": "无",
+      "contextSecrets": "项目密钥",
+      "contextSecretsGranted": "已授权 {{granted}}/{{total}} 个",
+      "contextSkills": "项目技能",
+      "contextSkillsLinked": "已关联",
+      "contextInstructions": "指令",
+      "contextMcp": "项目 MCP 服务器",
+      "contextEnabled": "已启用",
+      "manageInBotSettings": "在 Bot 设置中管理",
+      "openProjectSettings": "打开项目设置",
+      "projectSection": "项目"
     },
     "needs": {
       "chat": "你与 {{name}} 的聊天",
@@ -29381,7 +29448,10 @@
         "waitExpired": "等待 {{name}} 未唤醒即已过期",
         "waitCancelled": "等待 {{name}} 已取消",
         "openChat": "打开聊天",
-        "onPr": "PR #{{number}}"
+        "onPr": "PR #{{number}}",
+        "startedAfterActor": "开始了：",
+        "reassignedFrom": "将此事项从 {{from}} 转交给",
+        "reassignedTo": "将此事项转交给"
       },
       "cancel": {
         "confirmMany": "取消 {{count}} 项",
@@ -29461,7 +29531,8 @@
         "description": "描述",
         "doneMeans": "完成标准",
         "doneMeansLower": "完成标准",
-        "title": "标题"
+        "title": "标题",
+        "assignee": "责任人"
       },
       "filter": {
         "clearAll": "清除筛选",
@@ -29588,7 +29659,10 @@
         "heldTextLimit": "你的回答会作为一条评论发送，一条评论最多包含 {{max}} 个字符。请缩短某个回答后重试",
         "answeredSkippedCount": "已回答 {{count}} 题，已跳过 {{skipped}} 题",
         "skip": "跳过",
-        "skipQuestion": "跳过此问题"
+        "skipQuestion": "跳过此问题",
+        "answered": "已回答",
+        "answeredCount": "已回答 {{count}}/{{total}}",
+        "change": "更改"
       },
       "readMoreClosedFailed": "无法读取更多已关闭的条目",
       "wait": {
@@ -29597,6 +29671,13 @@
         "placeholder": "在等待…",
         "titleMany": "{{count}} 个事项在等待什么？",
         "titleOne": "{{title}} 在等待什么？"
+      },
+      "chatDeletedFallback": "原聊天已删除，将打开主聊天",
+      "commentTextLimit": "评论最多 {{max}} 个字符，请缩短后重试",
+      "assignee": {
+        "you": "你",
+        "pick": "责任人：{{name}}",
+        "paused": "已暂停"
       }
     },
     "usageLimit": {
@@ -29695,7 +29776,11 @@
       "tryAgain": "重试",
       "subtitle": "你的新 bot · 由你的 {{agent}} 驱动",
       "reading": "正在了解你的工作环境…",
-      "read": "了解你的工作环境"
+      "read": "了解你的工作环境",
+      "notSignedInOnHost": "{{agent}} 未在 {{host}} 上登录",
+      "notSignedInOnBotComputer": "{{agent}} 未在运行此 bot 的电脑上登录",
+      "notSignedInOnWindows": "{{agent}} 未在 Windows 上登录。如果是在 WSL 中登录的，请改为在 WSL 主机上创建 bot",
+      "notSignedInHere": "{{agent}} 未在这台电脑上登录"
     },
     "chat": {
       "emptySubtitle": "向 {{name}} 提出任何问题。它会在各个聊天之间记住重要的事",
@@ -30427,7 +30512,8 @@
       "starting": "正在启动…",
       "notStarted": "尚未启动",
       "renameThreadNeedsHostUpdate": "需要先更新 {{host}} 上的 Squad，才能重命名话题",
-      "pickLocalBot": "请选择此电脑上的 bot"
+      "pickLocalBot": "请选择此电脑上的 bot",
+      "turnStopped": "已停止"
     },
     "settingsView": {
       "project": "项目",
@@ -30720,7 +30806,10 @@
       "sortManualDescription": "拖动 bots 进行排列。新 bots 会放在最上方",
       "sortSmartDescription": "需要你处理的 bots 优先，其次按最近活动排序",
       "hidePaused": "隐藏已暂停的 bots",
-      "hideSleepingBotsAria": "隐藏没有运行中任务、没有待你处理事项、也没有未读内容的 bots"
+      "hideSleepingBotsAria": "隐藏没有运行中任务、没有待你处理事项、也没有未读内容的 bots",
+      "hideShared": "隐藏共享的智能体",
+      "hideSleepingBots": "隐藏休眠的 bots",
+      "noneMatch": "没有符合这些筛选条件的 bots"
     },
     "lookSteps": {
       "slackThread": "Slack 话题",
@@ -31550,8 +31639,8 @@
       "groupImageNotStored": "群组消息中只能放粘贴或附加的图片",
       "groupAttachmentsUnavailable": "这台电脑现在无法接收附件。请稍后再发送",
       "groupAttachFailed": "无法附加文件。请稍后再发送",
-      "groupMentionAmbiguous": "请先修正有歧义的机器人提及，再发送",
-      "groupMentionUnavailable": "请先修正不可用或有歧义的机器人提及，再发送",
+      "groupMentionAmbiguous": "@ 的名称对应多个成员，请写成员全名后再发送",
+      "groupMentionUnavailable": "群里没有 @ 的这个成员，请检查成员名称后再发送",
       "groupReplierNotMember": "请在“房间回复”中选择一位当前的房间成员",
       "groupMailNeverStarted": "这封邮件从未开始一轮对话",
       "groupRemoteUnreachable": "无法连接 {{host}}。{{detail}}",

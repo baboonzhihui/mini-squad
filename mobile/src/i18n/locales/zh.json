@@ -637,6 +637,7 @@
       "youAnswered": "你回答了 <tool>{{tool}}</tool>：<answer>{{answer}}</answer>"
     },
     "sessionOptionCopy": {
+      "effortDefault": "默认",
       "none": "无",
       "availableAfterSessionStarts": "会话开始后可用",
       "chooseInAgentPicker": "在智能体选择器中选择…",
@@ -8133,8 +8134,8 @@
       "groupImageNotStored": "群组消息中只能放粘贴或附加的图片",
       "groupAttachmentsUnavailable": "这台电脑现在无法接收附件。请稍后再发送",
       "groupAttachFailed": "无法附加文件。请稍后再发送",
-      "groupMentionAmbiguous": "请先修正有歧义的机器人提及，再发送",
-      "groupMentionUnavailable": "请先修正不可用或有歧义的机器人提及，再发送",
+      "groupMentionAmbiguous": "@ 的名称对应多个成员，请写成员全名后再发送",
+      "groupMentionUnavailable": "群里没有 @ 的这个成员，请检查成员名称后再发送",
       "groupReplierNotMember": "请在“房间回复”中选择一位当前的房间成员",
       "groupMailNeverStarted": "这封邮件从未开始一轮对话",
       "groupRemoteUnreachable": "无法连接 {{host}}。{{detail}}",

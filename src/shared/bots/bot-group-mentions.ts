@@ -3,11 +3,12 @@ import { replaceImageReferences } from '../native-chat/attachments/native-chat-i
 import { NATIVE_CHAT_QUOTED_FILE_REFERENCE } from '../native-chat/input/composer/agent-image-paste'
 import type { BotGroup, BotGroupRemoteMember } from './bot-group-schema'
 import { BotFailureError } from './bot-failure-copy'
+import { botMentionNames, type MentionNamed } from './bot-mention-names'
 
 type Room = Pick<BotGroup, 'members' | 'replyMode'> & {
   remoteMembers?: readonly Pick<BotGroupRemoteMember, 'environmentId' | 'botId' | 'name'>[]
 }
-type Named = Pick<Bot, 'id' | 'name'>
+type Named = Pick<Bot, 'id'> & MentionNamed
 
 export type BotGroupMention = {
   start: number
@@ -19,9 +20,12 @@ export type BotGroupMention = {
 }
 
 const EVERYONE = '@everyone'
-const MENTION_START = /(^|[^\p{L}\p{N}_.@])@/gu
-const MENTION_END = /^(?:$|[\s,:;!?)]|\.(?:\s|$))/u
-const LEADING_GAP = /^[\s,:!?]*$/u
+// Chinese puts no space before an `@`, and no address part ends in Han.
+const MENTION_START = /(^|[^\p{L}\p{N}_.@]|\p{Script=Han})@/gu
+// Fullwidth and CJK punctuation ends a name as its ASCII form does.
+const MENTION_END =
+  /^(?:$|[\s,:;!?)\u3001-\u3003\u3008-\u301f\uff01-\uff0f\uff1a-\uff20\uff3b-\uff3d\uff5b-\uff65\u2014\u2018-\u201d\u2026]|\.(?:\s|$))/u
+const LEADING_GAP = /^[\s,:!?\u3001\u3002\uff01\uff0c\uff1a\uff1b\uff1f]*$/u
 // A member's reply addresses `@Name` wherever the name is not run into more word characters.
 const REPLY_MENTION_END = /^(?![\p{L}\p{N}_])/u
 const QUOTED_ROOM_HISTORY = /<quoted_room_history>[\s\S]*?(?:<\/quoted_room_history>|(?![\s\S]))/gu
@@ -39,6 +43,11 @@ const withFileReferences = (unaddressed: RegExp) =>
   new RegExp(`@(?:[\\\\/~]|[a-zA-Z]:[\\\\/])\\S*|${unaddressed.source}`, 'gmu')
 const UNADDRESSED_TEXT = withFileReferences(UNADDRESSED_PROSE)
 const UNADDRESSED_REPLY = withFileReferences(QUOTED_STRINGS)
+const HAN_START = /^\p{Script=Han}/u
+const HAN_END = /\p{Script=Han}$/u
+// Chinese runs on without spaces, so a name ending in Han also ends where the next Han word starts.
+const endsName = (name: string, after: string, nameEnd: RegExp) =>
+  nameEnd.test(after) || (HAN_END.test(name) && HAN_START.test(after))
 const blank = (span: string) => ' '.repeat(span.length)
 
 /** Every `@` in `text` that could address someone: the longest member name it spells, `@everyone`,
@@ -59,13 +68,20 @@ export function botGroupMentions(
     }
     const rest = text.slice(start)
     const leading: boolean = leadingEnd !== null && LEADING_GAP.test(text.slice(leadingEnd, start))
-    const named = members.filter(
-      (bot) =>
-        rest.slice(1, 1 + bot.name.length).toLocaleLowerCase() === bot.name.toLocaleLowerCase() &&
-        nameEnd.test(rest.slice(1 + bot.name.length))
+    const named = members.flatMap((bot) =>
+      botMentionNames(bot)
+        .filter(
+          (name) =>
+            rest.slice(1, 1 + name.length).toLocaleLowerCase() === name.toLocaleLowerCase() &&
+            endsName(name, rest.slice(1 + name.length), nameEnd)
+        )
+        .map((name) => ({ id: bot.id, length: name.length, own: name === bot.name }))
     )
-    const longest = Math.max(0, ...named.map((bot) => bot.name.length))
-    const best = named.filter((bot) => bot.name.length === longest)
+    const longest = Math.max(0, ...named.map((spelled) => spelled.length))
+    const spelled = named.filter(({ length }) => length === longest)
+    // A member's own name wins over the same handle on another.
+    const own = spelled.filter((candidate) => candidate.own)
+    const best = own.length > 0 ? own : spelled
     const broadcast = /^@everyone/iu.test(rest) && nameEnd.test(rest.slice(EVERYONE.length))
     // A member name spelled here (`Everyone Helper`) wins; one named exactly `Everyone` is ambiguous.
     const clash = broadcast && longest === EVERYONE.length - 1
@@ -194,14 +210,22 @@ export function botGroupReplyDraft(
   return bot ? `@${bot.name} ${draft}` : draft
 }
 
+/** An `@` meant for a member that names none: any in the leading address list, and later ones in
+ *  Chinese, which are names. A later ASCII `@word` is as often a package or a decorator. */
+function misnamesMember(text: string, mention: BotGroupMention): boolean {
+  return (
+    mention.match === 'none' && (mention.leading || HAN_START.test(text.slice(mention.start + 1)))
+  )
+}
+
 /** A leading address list must name members; a later member `@` also addresses it, and an unknown
- *  `@word` past the leading list stays plain text. */
+ *  ASCII `@word` past the leading list stays plain text. */
 export function botGroupAudience(text: string, group: Room, bots: readonly Named[]): string[] {
   const mentions = roomMentions(text, group, bots)
   if (mentions.some((mention) => mention.match === 'ambiguous')) {
     throw new BotFailureError('groupMentionAmbiguous')
   }
-  if (mentions.some((mention) => mention.leading && mention.match === 'none')) {
+  if (mentions.some((mention) => misnamesMember(text, mention))) {
     throw new BotFailureError('groupMentionUnavailable')
   }
   const targets = unique(mentions)
@@ -226,11 +250,7 @@ export function botGroupDraftAudience(
   const mentions = roomMentions(prose, group, bots).filter(
     (mention) => !(mention.match === 'none' && mention.end === prose.length)
   )
-  if (
-    mentions.some(
-      (mention) => mention.match === 'ambiguous' || (mention.leading && mention.match === 'none')
-    )
-  ) {
+  if (mentions.some((mention) => mention.match === 'ambiguous' || misnamesMember(prose, mention))) {
     return 'invalid'
   }
   const ids = unique(mentions)

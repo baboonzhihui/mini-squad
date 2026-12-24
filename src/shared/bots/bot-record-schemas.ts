@@ -284,6 +284,8 @@ export const BotSchema = lazyZodSchema(() =>
     importedFrom: BotImportedFromSchema.optional().catch(undefined),
     /** The shared link it was made from. */
     sharedFrom: BotSharedFromSchema.optional().catch(undefined),
+    /** The short name its role goes by, which `@` in a group also finds. Older hosts drop it. */
+    handle: z.string().min(1).max(BOT_NAME_MAX_LENGTH).optional().catch(undefined),
     /** The built-in template it was made from. */
     templateId: z.string().max(64).optional().catch(undefined),
     /** System-owned bots (such as the Squad manager) stay out of the ordinary bot list and roster. */

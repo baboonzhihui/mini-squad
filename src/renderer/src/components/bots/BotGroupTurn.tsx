@@ -211,14 +211,18 @@ export const BotGroupTurn = memo(function BotGroupTurn({
         : savedEnded
           ? t('components.agentChildRow.ended', 'Ended')
           : undefined
-  const noReplyKind =
-    !settledLifecycle && !rejection && messages.length === 0
-      ? botGroupSavedTurnNoReplyKind(turn)
-      : null
-  const noReplyLabel =
-    noReplyKind === 'stopped'
-      ? t('components.native-chat.subagents.stoppedBeforeReply', 'Stopped before replying')
-      : noReplyKind === 'no-reply'
+  const endKind =
+    working || rejection
+      ? null
+      : botGroupSavedTurnNoReplyKind(
+          settledLifecycle ? { reply: null, outcome: status.verdict } : turn
+        )
+  const endLabel =
+    endKind === 'stopped'
+      ? messages.length > 0
+        ? t('bots.groups.turnStopped', 'Stopped')
+        : t('components.native-chat.subagents.stoppedBeforeReply', 'Stopped before replying')
+      : endKind === 'no-reply' && !settledLifecycle && messages.length === 0
         ? t('components.native-chat.subagents.noReply', 'Ended without a reply')
         : null
   if (quiet) {
@@ -229,7 +233,7 @@ export const BotGroupTurn = memo(function BotGroupTurn({
     name: turn.botName
   })
   const openMemberChat = (): void => openGroupTurnMemberChat(hostId, turn)
-  const hasVisibleBody = Boolean(rejection || noReplyLabel || rows.length > 0 || handoffPayload)
+  const hasVisibleBody = Boolean(rejection || endLabel || rows.length > 0 || handoffPayload)
   const liveStatusText = working
     ? t('components.native-chat.status.responding', 'Responding…')
     : pendingLabel
@@ -322,15 +326,13 @@ export const BotGroupTurn = memo(function BotGroupTurn({
                   {rejection}
                 </p>
               ) : null}
-              {noReplyLabel ? (
-                <p className="text-sm text-chat-foreground-faint">{noReplyLabel}</p>
-              ) : null}
               {rows.length > 0 ? (
                 <NativeChatBotAnswerContext value>
                   <NativeChatTranscriptRowStack slots={rows} context={context} />
                 </NativeChatBotAnswerContext>
               ) : null}
               {handoffPayload ? <SquadHandoffCard payload={handoffPayload} /> : null}
+              {endLabel ? <p className="text-sm text-chat-foreground-faint">{endLabel}</p> : null}
             </div>
           ) : null}
         </section>

@@ -1,5 +1,4 @@
 // A member's reply that names other members as @Name wakes them under the same person's post.
-import type { Nodes } from 'mdast'
 import {
   BOT_GROUP_CONTEXT_MAX,
   fitBotGroupContext,
@@ -9,77 +8,11 @@ import {
 import { botGroupReplyMentions } from '../../shared/bots/bot-group-mentions'
 import { startsBotGroupRequest } from '../../shared/bots/bot-group-schema'
 import { runKeyedSerializedOperation } from '../../shared/concurrency/keyed-serialized-operations'
-import { HandoffCircuitBreaker } from '../../shared/squad/handoff-protocol'
 import { deliverTurn } from './bot-group-delivery'
+import { groupHandoffBreaker } from './bot-group-handoff-breaker'
+import { blankMarkdownCode } from './bot-group-reply-prose'
 import { reserveGroupTurns } from './bot-group-turn-reservation'
 import type { BotGroupRuntime } from './bot-group-runtime'
-
-const groupHandoffCircuitBreaker = new HandoffCircuitBreaker()
-
-export function resetGroupHandoffCircuitBreaker(groupId: string, rootRequestId: string): void {
-  groupHandoffCircuitBreaker.reset(groupId, rootRequestId)
-}
-
-export function getGroupHandoffCircuitBreakerStatus(groupId: string): {
-  maxHops: number
-  hopCount: number
-  tripped: boolean
-} {
-  return groupHandoffCircuitBreaker.getGroupStatus(groupId)
-}
-
-type MarkdownParser = { parse(value: string): Nodes }
-let markdownLoader: Promise<MarkdownParser> | null = null
-
-// GFM, as replies render: table cells end inline code at a pipe.
-function loadMarkdownParser(): Promise<MarkdownParser> {
-  markdownLoader ??= Promise.all([import('unified'), import('remark-parse'), import('remark-gfm')])
-    .then(([{ unified }, { default: remarkParse }, { default: remarkGfm }]) =>
-      unified().use(remarkParse).use(remarkGfm)
-    )
-    .catch((error: unknown) => {
-      markdownLoader = null
-      throw error
-    })
-  return markdownLoader
-}
-
-/** `reply` with its Markdown code (fenced, indented, inline) and block quotes blanked in place,
- *  lines and offsets kept; text with no `@` has nothing to blank. */
-export async function blankMarkdownCode(reply: string): Promise<string> {
-  if (!reply.includes('@')) {
-    return reply
-  }
-  const markdown = await loadMarkdownParser()
-  const ranges: [number, number][] = []
-  const pending: Nodes[] = [markdown.parse(reply)]
-  for (let node = pending.pop(); node; node = pending.pop()) {
-    const { start, end } = node.position ?? {}
-    const masked = node.type === 'code' || node.type === 'inlineCode' || node.type === 'blockquote'
-    if (masked && start?.offset !== undefined && end?.offset !== undefined) {
-      ranges.push([start.offset, end.offset])
-    } else if ('children' in node) {
-      for (const child of node.children) {
-        pending.push(child)
-      }
-    }
-  }
-  // Masked nodes never nest (their children are not walked), so one pass in source order builds it.
-  const parts: string[] = []
-  let cursor = 0
-  for (const [start, end] of ranges.toSorted((left, right) => left[0] - right[0])) {
-    // One space per UTF-16 unit, so masked offsets index the original reply.
-    const blank = reply
-      .slice(start, end)
-      .split('\n')
-      .map((line) => ' '.repeat(line.length))
-      .join('\n')
-    parts.push(reply.slice(cursor, start), blank)
-    cursor = end
-  }
-  parts.push(reply.slice(cursor))
-  return parts.join('')
-}
 
 /** A finished member turn's reply: whole, as mentions read it, and as saved for room history. */
 export type GroupMemberReply = { full: string; saved: string }
@@ -127,96 +60,162 @@ export async function handOffGroupMentions(
             active(id) && !mailed.has(id) && bots.some((bot) => bot.id === id && !bot.paused)
         )
       : []
-    let trippedDecision: { hopCount: number; summary: string } | null = null
-    const allowedNamed = named.filter(({ id }) => {
-      const decision = groupHandoffCircuitBreaker.recordAndCheck(
-        groupId,
-        rootRequestId,
-        turn.botId,
-        id
-      )
-      if (!decision.allowed && trippedDecision === null) {
-        trippedDecision = { hopCount: decision.hopCount, summary: decision.summary }
+    const held: { ids: string[]; hopCount: number; summary: string } = {
+      ids: [],
+      hopCount: 0,
+      summary: ''
+    }
+    const allowed = named.filter(({ id }) => {
+      const decision = groupHandoffBreaker.recordAndCheck(groupId, rootRequestId, turn.botId, id)
+      if (!decision.allowed) {
+        held.ids.push(id)
+        held.hopCount = decision.hopCount
+        held.summary = decision.summary
       }
       return decision.allowed
     })
-    const targets = allowedNamed.map(({ id }) => id)
-    if (targets.length === 0) {
-      // Saved empty too: a replay after a named member resumes or joins still wakes no one.
-      // When the circuit breaker tripped, append a native `pausedAfter` notice so the user sees why auto-handoff stopped.
-      groups.store.transaction(() => {
-        markHandedOff(groups, message.id, turn.operationId, [])
-        if (trippedDecision) {
-          groups.store.append({
-            groupId,
-            ...(threadId ? { threadId } : {}),
-            rootRequestId,
-            rootSequence,
-            id: `handoff-paused:${turn.operationId}`,
-            author: { kind: 'bot' as const, id: turn.botId, name: turn.botName },
-            text: trippedDecision.summary,
-            createdAt: Date.now(),
-            pausedAfter: Math.max(1, trippedDecision.hopCount),
-            turns: []
-          })
-        }
+    // Saved empty too: a replay after a named member resumes or joins still wakes no one.
+    const stored = await wakeNamed(groups, message, turn, reply, allowed)
+    if (held.ids.length > 0) {
+      groups.store.append({
+        groupId,
+        ...(threadId ? { threadId } : {}),
+        rootRequestId,
+        rootSequence,
+        id: `handoff-paused:${turn.operationId}`,
+        author: { kind: 'bot' as const, id: turn.botId, name: turn.botName },
+        text: held.summary,
+        createdAt: Date.now(),
+        pausedAfter: Math.max(1, held.hopCount),
+        pausedHandoff: { operationId: turn.operationId, botIds: held.ids },
+        turns: []
       })
-      if (trippedDecision) {
-        groups.changed(groupId)
-      }
-      return []
+      groups.changed(groupId)
     }
-    const { turns, contexts } = await reserveGroupTurns(
-      groups,
-      room,
-      threadId,
-      bots,
-      targets,
-      undefined,
-      rootRequestId
-    )
-    // Each woken member sees the part of the reply that named it, however long the reply or late
-    // its history was taken.
-    for (const woken of turns) {
-      const start = allowedNamed.find(({ id }) => id === woken.botId)?.start ?? 0
-      const context = contexts.get(woken.operationId)
-      if (context !== undefined) {
-        contexts.set(woken.operationId, withNamingReply(context, turn, reply, start))
-      }
-    }
-    const place = { groupId, ...(threadId ? { threadId } : {}), rootRequestId, rootSequence }
-    const speaker = { kind: 'bot' as const, id: turn.botId, name: turn.botName }
-    const stored: BotGroupMessage[] = []
-    // The marker and each woken line with its owed delivery commit together.
-    groups.store.transaction(() => {
-      markHandedOff(groups, message.id, turn.operationId, targets)
-      for (const woken of turns) {
-        stored.push(
-          groups.store.append(
-            {
-              ...place,
-              id: `handoff:${turn.operationId}:${woken.botId}`,
-              author: speaker,
-              // Room history for the other members; the room line renders from `requester`.
-              text: `${turn.botName} asked ${woken.botName}`,
-              createdAt: Date.now(),
-              requester: { id: turn.botId, name: turn.botName },
-              mentioned: true,
-              turns: [woken]
-            },
-            contexts
-          )
-        )
-      }
-    })
-    groups.changed(groupId)
     return stored
   })
-  for (const line of woken) {
+  deliverWoken(groups, woken)
+}
+
+function deliverWoken(groups: BotGroupRuntime, lines: readonly BotGroupMessage[]): void {
+  for (const line of lines) {
     for (const wokenTurn of line.turns) {
       void deliverTurn(groups, line, wokenTurn)
     }
   }
+}
+
+/** Wakes `named` under the post `message` serves, on a line each, and marks the turn handed off. */
+async function wakeNamed(
+  groups: BotGroupRuntime,
+  message: BotGroupMessage,
+  turn: BotGroupTurn,
+  reply: GroupMemberReply,
+  named: readonly { id: string; start: number }[]
+): Promise<BotGroupMessage[]> {
+  const targets = named.map(({ id }) => id)
+  if (targets.length === 0) {
+    markHandedOff(groups, message.id, turn.operationId, [])
+    return []
+  }
+  const { groupId, threadId } = message
+  const rootRequestId = message.rootRequestId ?? message.id
+  const rootSequence = message.rootSequence ?? message.sequence
+  const { turns, contexts } = await reserveGroupTurns(
+    groups,
+    groups.store.room(groupId, threadId),
+    threadId,
+    groups.runtime.bots.list(),
+    targets,
+    undefined,
+    rootRequestId
+  )
+  // Each woken member sees the part of the reply that named it, however long the reply or late
+  // its history was taken.
+  for (const woken of turns) {
+    const start = named.find(({ id }) => id === woken.botId)?.start ?? 0
+    const context = contexts.get(woken.operationId)
+    if (context !== undefined) {
+      contexts.set(woken.operationId, withNamingReply(context, turn, reply, start))
+    }
+  }
+  const stored: BotGroupMessage[] = []
+  // The marker and each woken line with its owed delivery commit together.
+  groups.store.transaction(() => {
+    markHandedOff(groups, message.id, turn.operationId, targets)
+    for (const woken of turns) {
+      stored.push(
+        groups.store.append(
+          {
+            groupId,
+            ...(threadId ? { threadId } : {}),
+            rootRequestId,
+            rootSequence,
+            id: `handoff:${turn.operationId}:${woken.botId}`,
+            author: { kind: 'bot' as const, id: turn.botId, name: turn.botName },
+            // Room history for the other members; the room line renders from `requester`.
+            text: `${turn.botName} asked ${woken.botName}`,
+            createdAt: Date.now(),
+            requester: { id: turn.botId, name: turn.botName },
+            mentioned: true,
+            turns: [woken]
+          },
+          contexts
+        )
+      )
+    }
+  })
+  groups.changed(groupId)
+  return stored
+}
+
+/** The person let a paused chain go on: its count starts over and the members the cap held back
+ *  are woken as the reply asked. Returns the names woken. */
+export async function resumeGroupHandoffs(
+  groups: BotGroupRuntime,
+  groupId: string,
+  rootRequestId: string,
+  pausedMessageId: string | undefined
+): Promise<string[]> {
+  groupHandoffBreaker.reset(groupId, rootRequestId)
+  const woken = await runKeyedSerializedOperation(groups.queues, groupId, async () => {
+    const paused = pausedMessageId ? groups.store.message(pausedMessageId) : null
+    const held = paused?.pausedHandoff
+    const source = held ? groups.store.operationMessage(held.operationId) : null
+    const turn = source?.turns.find((candidate) => candidate.operationId === held?.operationId)
+    if (!paused || !held || held.resumed || !source || !turn || paused.groupId !== groupId) {
+      return []
+    }
+    const room = groups.store.room(groupId, source.threadId)
+    const bots = groups.runtime.bots.list()
+    const rootSequence = source.rootSequence ?? source.sequence
+    const ready = held.botIds.filter(
+      (id) =>
+        room.members.some(
+          (member) => member.botId === id && (member.stoppedThroughSequence ?? 0) < rootSequence
+        ) && bots.some((bot) => bot.id === id && !bot.paused)
+    )
+    if (ready.length === 0) {
+      return []
+    }
+    const text = turn.reply ?? ''
+    const named = botGroupReplyMentions(await blankMarkdownCode(text), room, bots, turn.botId)
+    const stored = await wakeNamed(
+      groups,
+      source,
+      turn,
+      { full: text, saved: text },
+      ready.map((id) => ({ id, start: named.find((entry) => entry.id === id)?.start ?? 0 }))
+    )
+    for (const id of ready) {
+      groupHandoffBreaker.recordAndCheck(groupId, rootRequestId, turn.botId, id)
+    }
+    groups.store.update({ ...paused, pausedHandoff: { ...held, resumed: true } })
+    groups.changed(groupId)
+    return stored
+  })
+  deliverWoken(groups, woken)
+  return woken.flatMap((line) => line.turns.map((turn) => turn.botName))
 }
 
 /** Records that a member's turn sent a peer request to `botId`; a send from no room turn has none. */
@@ -250,7 +249,9 @@ function markHandedOff(
     groups.store.update({
       ...source,
       turns: source.turns.map((turn) =>
-        turn.operationId === operationId ? { ...turn, handedOff } : turn
+        turn.operationId === operationId
+          ? { ...turn, handedOff: [...(turn.handedOff ?? []), ...handedOff] }
+          : turn
       )
     })
   }

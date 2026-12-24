@@ -85,10 +85,11 @@ export async function createSquadMemberBot(
   }
   const template = role.source === 'builtin' ? botTemplate(role.id) : null
   if (template) {
-    const created = await createBotFromTemplate(deps, {
-      ...base,
-      fromTemplate: { id: template.id, skills: [...member.skills] }
-    })
+    const created = await createBotFromTemplate(
+      deps,
+      { ...base, fromTemplate: { id: template.id, skills: [...member.skills] } },
+      { handle: member.handle }
+    )
     const templateSkills = new Set<string>(template.skills)
     const extraSkills = squadRoleSkillSeeds(
       role,
@@ -96,7 +97,7 @@ export async function createSquadMemberBot(
     )
     return applyBotOwnSkillFiles(deps, created, extraSkills)
   }
-  const created = await runtime.bots.create(base)
+  const created = await runtime.bots.create(base, { handle: member.handle })
   const skills = squadRoleSkillSeeds(role, member.skills)
   return skills.length > 0 ? applyBotOwnSkills(deps, created, skills) : created
 }

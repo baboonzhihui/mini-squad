@@ -1,6 +1,10 @@
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import type { BotGroup } from '../../shared/bots/bot-group-schema'
-import { botGroupBoundProjectId } from '../../shared/bots/bot-group-project'
+import {
+  botGroupBoundProjectId,
+  currentProjectId,
+  projectIdsByRepoId
+} from '../../shared/bots/bot-group-project'
 import {
   getRepoExecutionHostId,
   getRepoRoutingConnectionId,
@@ -42,12 +46,14 @@ export function resolveBotGroupProjectScope(
   if (!projectId) {
     return null
   }
-  const project = runtime.listProjects().find((entry) => entry.id === projectId)
+  const projects = runtime.listProjects()
+  const current = currentProjectId(projectId, projectIdsByRepoId(projects))
+  const project = projects.find((entry) => entry.id === current)
   if (!project) {
     return null
   }
   const path = primaryLocalRepoPath(project, runtime.listRepos())
-  return path ? { projectId, name: project.displayName, path } : null
+  return path ? { projectId: project.id, name: project.displayName, path } : null
 }
 
 /** A private chat's owner turn hears the project groups its bot belongs to, never another room's text. */

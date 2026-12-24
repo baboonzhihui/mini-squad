@@ -94,51 +94,6 @@ export function useSquadManagerChat(args: {
     }
   }
 
-  const loadSession = async (): Promise<void> => {
-    const token = ++loadTokenRef.current
-    setBooting(true)
-    setInitError(null)
-    try {
-      const { status: nextStatus, boot } = await h.fetchSquadManagerBootstrap()
-      if (!mountedRef.current || token !== loadTokenRef.current) {
-        return
-      }
-      setStatus(nextStatus)
-      serverSetupRef.current = { agent: boot.engine, launch: boot.launch }
-      const initial = h.pickInitialManagerSetup(nextStatus.agents, boot.engine, boot.launch)
-      setupRef.current = initial
-      setSetup(initial)
-      if (!boot.available) {
-        activateFallback(boot.fallbackReason ?? '')
-      } else {
-        setFallbackReason(null)
-        setMessages(boot.messages)
-        resetTransient()
-        if (boot.lastProposal || boot.lastRoleAction) {
-          depsRef.current.onIncomingCards({
-            proposal: boot.lastProposal ?? undefined,
-            roleAction: boot.lastRoleAction ?? undefined
-          })
-        }
-        if (boot.answering !== null) {
-          void watchManagerTurn(boot.answering, true)
-        } else if (boot.unanswered !== null) {
-          setSendError({ prompt: boot.unanswered, message: '这条消息没有收到回复，可点击重试' })
-        }
-      }
-    } catch (err) {
-      if (mountedRef.current && token === loadTokenRef.current) {
-        setInitError(squadManagerErrorMessage(err))
-      }
-    }
-    if (mountedRef.current && token === loadTokenRef.current) {
-      setBooting(false)
-    }
-  }
-
-  const loadSessionOnMount = useEffectEvent(() => void loadSession())
-  useEffect(() => void loadSessionOnMount(), [])
-
   const sendFallbackPrompt = (prompt: string, appendUser = true): void =>
     h.applyFallbackPrompt({
       prompt,
@@ -217,6 +172,51 @@ export function useSquadManagerChat(args: {
       onClose: () => setSendError({ prompt: text, message: 'AI 连接已断开，请重试' })
     })
   }
+
+  const loadSession = async (): Promise<void> => {
+    const token = ++loadTokenRef.current
+    setBooting(true)
+    setInitError(null)
+    try {
+      const { status: nextStatus, boot } = await h.fetchSquadManagerBootstrap()
+      if (!mountedRef.current || token !== loadTokenRef.current) {
+        return
+      }
+      setStatus(nextStatus)
+      serverSetupRef.current = { agent: boot.engine, launch: boot.launch }
+      const initial = h.pickInitialManagerSetup(nextStatus.agents, boot.engine, boot.launch)
+      setupRef.current = initial
+      setSetup(initial)
+      if (!boot.available) {
+        activateFallback(boot.fallbackReason ?? '')
+      } else {
+        setFallbackReason(null)
+        setMessages(boot.messages)
+        resetTransient()
+        if (boot.lastProposal || boot.lastRoleAction) {
+          depsRef.current.onIncomingCards({
+            proposal: boot.lastProposal ?? undefined,
+            roleAction: boot.lastRoleAction ?? undefined
+          })
+        }
+        if (boot.answering !== null) {
+          void watchManagerTurn(boot.answering, true)
+        } else if (boot.unanswered !== null) {
+          setSendError({ prompt: boot.unanswered, message: '这条消息没有收到回复，可点击重试' })
+        }
+      }
+    } catch (err) {
+      if (mountedRef.current && token === loadTokenRef.current) {
+        setInitError(squadManagerErrorMessage(err))
+      }
+    }
+    if (mountedRef.current && token === loadTokenRef.current) {
+      setBooting(false)
+    }
+  }
+
+  const loadSessionOnMount = useEffectEvent(() => void loadSession())
+  useEffect(() => void loadSessionOnMount(), [])
 
   const sendText = (rawText: string): boolean => {
     const text = rawText.trim()

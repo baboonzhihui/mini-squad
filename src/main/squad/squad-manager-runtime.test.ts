@@ -48,8 +48,8 @@ const mock = vi.hoisted(() => ({
   emitToolCallOnTurn: new Set<number>(),
   syncCalls: [] as { botId: string; agent: string; priorSetup?: unknown }[],
   permissionSyncCalls: [] as string[],
-  held: null as Promise<void> | null,
-  cancelled: [] as string[],
+  held: Promise.resolve(),
+  cancelled: new Array<string>(),
   onCancel: () => {}
 }))
 
@@ -233,7 +233,7 @@ beforeEach(() => {
   mock.emitToolCallOnTurn = new Set()
   mock.syncCalls = []
   mock.permissionSyncCalls = []
-  mock.held = null
+  mock.held = Promise.resolve()
   mock.cancelled = []
   mock.choices = {
     agents: ['claude'],

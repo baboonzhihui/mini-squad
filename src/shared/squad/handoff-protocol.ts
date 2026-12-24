@@ -48,47 +48,98 @@ const FIELD_LABEL_MAP: readonly { field: SquadHandoffField; labels: readonly str
   { field: 'acceptanceCriteria', labels: ['验收标准', 'acceptanceCriteria', 'acceptance_criteria'] }
 ]
 
-/**
- * 从 Bot 回复中解析 6 字段交接块：
- * 1) 优先解析 ```squad-handoff 或 ```json 代码块中的 JSON；
- * 2) 退而解析 Markdown 列表项（如 `- 目标：...` / `**目标**：...`）。
- */
-export function parseSquadHandoffFromText(text: string): SquadHandoffValidationResult {
-  const fenced = text.match(/```(?:squad-handoff|json)\s*\n([\s\S]*?)\n```/i)
-  if (fenced?.[1]) {
-    try {
-      const parsedJson: unknown = JSON.parse(fenced[1])
-      return validateSquadHandoff(parsedJson)
-    } catch {
-      // Fall through to Markdown key-value parser.
-    }
-  }
+const LIST_MARK = /^\s*(?:[-*+]|\d+[.、)])\s+/u
+const FILE_PATH =
+  /^[^\s\u3000-\u303f\uff00-\uffef\p{Script=Han}]*[./\\][^\s\u3000-\u303f\uff00-\uffef]*$/u
 
-  const extracted: Record<string, unknown> = {}
-  const lines = text.split(/\r?\n/)
-  for (const rawLine of lines) {
-    const cleaned = rawLine
-      .trim()
-      .replace(/^[-*+]\s+/, '')
-      .replace(/^\*\*(.+?)\*\*/, '$1')
-    for (const { field, labels } of FIELD_LABEL_MAP) {
-      for (const label of labels) {
-        const pattern = new RegExp(`^${label}\\s*[：:]\\s*(.+)$`, 'i')
-        const match = cleaned.match(pattern)
-        if (match?.[1]) {
-          const value = match[1].trim()
-          extracted[field] =
-            field === 'changedFiles'
-              ? value
-                  .split(/[,，、;；]/)
-                  .map((entry) => entry.trim().replace(/^`|`$/g, ''))
-                  .filter(Boolean)
-              : value
-        }
+/** 每行一项；只有整行都是路径时才按逗号拆开，带说明的文字保持原样。 */
+function changedFileEntries(value: string): string[] {
+  return value.split('\n').flatMap((line) => {
+    const text = line.replace(LIST_MARK, '').trim()
+    const parts = text
+      .split(/[,，、;；]/)
+      .map((part) => part.trim().replace(/^`([^`]+)`$/, '$1'))
+      .filter(Boolean)
+    return parts.length > 0 && parts.every(isSquadHandoffPath) ? parts : text ? [text] : []
+  })
+}
+
+export function isSquadHandoffPath(entry: string): boolean {
+  return FILE_PATH.test(entry)
+}
+
+/** 该行若是某个字段的开头，返回字段与同一行里的内容。 */
+function handoffFieldLine(line: string): { field: SquadHandoffField; value: string } | null {
+  const cleaned = line.replace(LIST_MARK, '').trim().replace(/\*\*/g, '')
+  for (const { field, labels } of FIELD_LABEL_MAP) {
+    for (const label of labels) {
+      const match = new RegExp(`^${label}\\s*[：:]\\s*(.*)$`, 'i').exec(cleaned)
+      if (match) {
+        // 只去掉标签上的加粗，正文里的保留。
+        const plain = line.replace(LIST_MARK, '').trim()
+        const value = plain.replace(/^(?:\*\*)?[^：:]*[：:](?:\*\*)?\s*/, '')
+        return { field, value: value.trim() }
       }
     }
   }
-  return validateSquadHandoff(extracted)
+  return null
+}
+
+/** 解析交接块，并返回去掉交接块后剩下的正文，避免同一内容显示两遍。 */
+export function splitSquadHandoff(
+  text: string
+): { payload: SquadHandoffPayload; rest: string } | null {
+  const fenced = /```(?:squad-handoff|json)\s*\n([\s\S]*?)\n```/i.exec(text)
+  if (fenced?.[1]) {
+    try {
+      const parsed = validateSquadHandoff(JSON.parse(fenced[1]))
+      return parsed.ok
+        ? { payload: parsed.payload, rest: text.replace(fenced[0], '').trim() }
+        : null
+    } catch {
+      // 不是合法 JSON 时按 Markdown 列表解析。
+    }
+  }
+  const values = new Map<SquadHandoffField, string[]>()
+  const rest: string[] = []
+  let open: string[] | null = null
+  for (const line of text.split(/\r?\n/)) {
+    const found = handoffFieldLine(line)
+    if (found) {
+      open = found.value ? [found.value] : []
+      values.set(found.field, open)
+    } else if (open && /^\s+\S/.test(line)) {
+      open.push(line.trim())
+    } else {
+      open = null
+      rest.push(line)
+    }
+  }
+  const candidate = Object.fromEntries(
+    [...values].map(([field, lines]) => {
+      const value = lines.join('\n')
+      return [field, field === 'changedFiles' ? changedFileEntries(value) : value]
+    })
+  )
+  const parsed = validateSquadHandoff(candidate)
+  return parsed.ok ? { payload: parsed.payload, rest: rest.join('\n').trim() } : null
+}
+
+/**
+ * 从 Bot 回复中解析 6 字段交接块：优先 ```squad-handoff / ```json 代码块，
+ * 其次 Markdown 列表项（如 `- 目标：...` / `**目标**：...`，可带缩进的续行）。
+ */
+export function parseSquadHandoffFromText(text: string): SquadHandoffValidationResult {
+  const split = splitSquadHandoff(text)
+  if (split) {
+    return { ok: true, payload: split.payload }
+  }
+  const given = new Set(text.split(/\r?\n/).map((line) => handoffFieldLine(line)?.field))
+  const missingFields = SQUAD_HANDOFF_FIELDS.filter((field) => !given.has(field))
+  return {
+    ok: false,
+    missingFields: missingFields.length > 0 ? missingFields : [...SQUAD_HANDOFF_FIELDS]
+  }
 }
 
 function findSquadHandoffField(key: PropertyKey | undefined): SquadHandoffField | undefined {
@@ -175,11 +226,8 @@ export class HandoffCircuitBreaker {
     toBotId: string
   ): CircuitBreakerDecision {
     const chainKey = this.key(groupId, rootRequestId)
-    let state = this.chains.get(chainKey)
-    if (!state) {
-      state = { hops: 0, edgeCounts: new Map(), tripped: false }
-      this.chains.set(chainKey, state)
-    }
+    this.begin(groupId, rootRequestId)
+    const state = this.chains.get(chainKey)!
 
     if (state.tripped || state.hops >= this.maxHops) {
       state.tripped = true
@@ -216,20 +264,22 @@ export class HandoffCircuitBreaker {
     return this.chains.get(this.key(groupId, rootRequestId))?.hops ?? 0
   }
 
+  /** 新请求从零计数，群状态随之切换到它。 */
+  begin(groupId: string, rootRequestId: string): void {
+    const chainKey = this.key(groupId, rootRequestId)
+    if (!this.chains.has(chainKey)) {
+      this.chains.set(chainKey, { hops: 0, edgeCounts: new Map(), tripped: false })
+    }
+  }
+
+  /** 本群最新一条请求的状态；更早请求的熔断不再影响它。 */
   getGroupStatus(groupId: string): { maxHops: number; hopCount: number; tripped: boolean } {
     const prefix = `${groupId}::`
-    let hopCount = 0
-    let tripped = false
-    for (const [chainKey, chainState] of this.chains.entries()) {
-      if (chainKey.startsWith(prefix)) {
-        if (chainState.hops > hopCount) {
-          hopCount = chainState.hops
-        }
-        if (chainState.tripped) {
-          tripped = true
-        }
-      }
+    const latest = [...this.chains].findLast(([chainKey]) => chainKey.startsWith(prefix))?.[1]
+    return {
+      maxHops: this.maxHops,
+      hopCount: latest?.hops ?? 0,
+      tripped: latest?.tripped ?? false
     }
-    return { maxHops: this.maxHops, hopCount, tripped }
   }
 }

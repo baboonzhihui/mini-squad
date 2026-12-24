@@ -638,6 +638,7 @@
       "youAnswered": "你已回答 <tool>{{tool}}</tool>：<answer>{{answer}}</answer>"
     },
     "sessionOptionCopy": {
+      "effortDefault": "預設",
       "none": "無",
       "ultracode": "Ultracode",
       "availableAfterSessionStarts": "工作階段開始後可用。",
