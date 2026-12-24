@@ -191,8 +191,13 @@ export function readSquadManagerStreamFrame(value: unknown): SquadManagerStreamF
   return null
 }
 
-export async function subscribeSquadManagerSend(
-  params: { text: string; agent?: BotAgent; launch?: BotLaunch | null },
+export async function stopSquadManagerTurn(): Promise<void> {
+  await callBotRpc(localSquadManagerHost, 'squad.manager.stop', {})
+}
+
+/** Sends a message and watches its answer; without one, watches the answer already under way. */
+export async function subscribeSquadManagerTurn(
+  message: { text: string; agent?: BotAgent; launch?: BotLaunch | null } | null,
   handlers: {
     onFrame: (frame: SquadManagerStreamFrame) => void
     onError: (error: unknown) => void
@@ -201,12 +206,8 @@ export async function subscribeSquadManagerSend(
 ): Promise<{ unsubscribe: () => void }> {
   return subscribeRuntimeRpc(
     ownBotHost().target,
-    'squad.manager.send',
-    {
-      text: params.text,
-      ...(params.agent ? { agent: params.agent } : {}),
-      ...(params.launch !== undefined ? { launch: params.launch } : {})
-    },
+    message ? 'squad.manager.send' : 'squad.manager.follow',
+    message ?? {},
     {
       onEvent: (result) => {
         const frame = readSquadManagerStreamFrame(result)

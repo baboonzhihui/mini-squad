@@ -22,7 +22,7 @@ const mocks = vi.hoisted(() => ({
   fetchSquadManagerStatus: vi.fn(),
   fetchSquadManagerHistory: vi.fn(),
   resetSquadManagerSession: vi.fn(),
-  subscribeSquadManagerSend: vi.fn(),
+  subscribeSquadManagerTurn: vi.fn(),
   openBotGroup: vi.fn(),
   refreshBotGroups: vi.fn(),
   toastSuccess: vi.fn(),
@@ -140,7 +140,7 @@ vi.mock('./squad-manager-contract', async (importOriginal) => {
     fetchSquadManagerStatus: mocks.fetchSquadManagerStatus,
     fetchSquadManagerHistory: mocks.fetchSquadManagerHistory,
     resetSquadManagerSession: mocks.resetSquadManagerSession,
-    subscribeSquadManagerSend: mocks.subscribeSquadManagerSend
+    subscribeSquadManagerTurn: mocks.subscribeSquadManagerTurn
   }
 })
 
@@ -228,7 +228,7 @@ beforeEach(() => {
   })
   mocks.refreshBotGroups.mockResolvedValue(undefined)
   mocks.openBotGroup.mockResolvedValue(undefined)
-  mocks.subscribeSquadManagerSend.mockImplementation(
+  mocks.subscribeSquadManagerTurn.mockImplementation(
     async (_params: unknown, handlers: SendHandlers) => {
       sendHandlers = handlers
       return { unsubscribe: vi.fn() }
@@ -398,7 +398,7 @@ describe('SquadManagerPage', () => {
     expect(await screen.findByText('可编辑建队方案')).toBeTruthy()
     expect(screen.getByText('关键词降级方案 · 待确认')).toBeTruthy()
     expect(screen.getByText('非 AI 生成，仅供模板参考')).toBeTruthy()
-    expect(mocks.subscribeSquadManagerSend).not.toHaveBeenCalled()
+    expect(mocks.subscribeSquadManagerTurn).not.toHaveBeenCalled()
     expect(mocks.applySquadProposal).not.toHaveBeenCalled()
 
     cleanup()
@@ -414,8 +414,8 @@ describe('SquadManagerPage', () => {
     const textarea = screen.getByPlaceholderText(/告诉管理员/) as HTMLTextAreaElement
     fireEvent.change(textarea, { target: { value: '帮我组个队' } })
     fireEvent.click(screen.getByRole('button', { name: '发送建队需求' }))
-    await waitFor(() => expect(mocks.subscribeSquadManagerSend).toHaveBeenCalledTimes(1))
-    expect(mocks.subscribeSquadManagerSend.mock.calls[0]![0]).toEqual({
+    await waitFor(() => expect(mocks.subscribeSquadManagerTurn).toHaveBeenCalledTimes(1))
+    expect(mocks.subscribeSquadManagerTurn.mock.calls[0]![0]).toEqual({
       text: '帮我组个队',
       agent: 'claude'
     })
@@ -435,8 +435,8 @@ describe('SquadManagerPage', () => {
     expect(await screen.findByText(/管理员回复失败：模型暂时不可用/)).toBeTruthy()
 
     fireEvent.click(screen.getByRole('button', { name: /重试/ }))
-    await waitFor(() => expect(mocks.subscribeSquadManagerSend).toHaveBeenCalledTimes(2))
-    expect(mocks.subscribeSquadManagerSend.mock.calls[1]![0]).toEqual({
+    await waitFor(() => expect(mocks.subscribeSquadManagerTurn).toHaveBeenCalledTimes(2))
+    expect(mocks.subscribeSquadManagerTurn.mock.calls[1]![0]).toEqual({
       text: '帮我组个队',
       agent: 'claude'
     })
@@ -465,7 +465,7 @@ describe('SquadManagerPage', () => {
       target: { value: '需要 PM 和后端' }
     })
     fireEvent.click(screen.getByRole('button', { name: '发送建队需求' }))
-    await waitFor(() => expect(mocks.subscribeSquadManagerSend).toHaveBeenCalledTimes(1))
+    await waitFor(() => expect(mocks.subscribeSquadManagerTurn).toHaveBeenCalledTimes(1))
     act(() => {
       sendHandlers!.onFrame({ type: 'start', sessionId: 'session-1', agent: 'codex' })
       sendHandlers!.onFrame({ type: 'progress', text: '正在整理方案\n```squad-proposal\n{"a":1}' })
@@ -675,8 +675,8 @@ describe('SquadManagerPage', () => {
     const textarea = screen.getByPlaceholderText(/告诉管理员/) as HTMLTextAreaElement
     fireEvent.change(textarea, { target: { value: '测试引擎切换' } })
     fireEvent.click(screen.getByRole('button', { name: '发送建队需求' }))
-    await waitFor(() => expect(mocks.subscribeSquadManagerSend).toHaveBeenCalledTimes(1))
-    expect(mocks.subscribeSquadManagerSend.mock.calls[0]![0]).toEqual({
+    await waitFor(() => expect(mocks.subscribeSquadManagerTurn).toHaveBeenCalledTimes(1))
+    expect(mocks.subscribeSquadManagerTurn.mock.calls[0]![0]).toEqual({
       text: '测试引擎切换',
       agent: 'codex',
       launch: { model: 'gpt-5.4', options: { effort: 'high' } }

@@ -1,11 +1,13 @@
 // Streams one manager turn through the native-chat host: progress frames, turn-end result and cleanup.
 import { randomUUID } from 'node:crypto'
+import { setTimeout as sleep } from 'node:timers/promises'
 import type { Bot } from '../../shared/bot-types'
 import type { SquadManagerStreamFrame } from '../../shared/bots/squad-manager'
 import type { AgentSessionSubscribeEvent } from '../../shared/agent-session/agent-session-wire'
 import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-host'
 import type { Delivered } from '../bots/bot-chat-delivery'
 import { watchBotTurnEnds, type BotTurnEnd } from '../bots/bot-run-turn-watch'
+import { cancelBotSessionTurn } from '../bots/bot-session-cancel'
 import { mintAgentSessionOperationId } from '../runtime/orchestration/mailbox/structured-pointer/structured-pointer-operation-id'
 import { publicSquadErrorText } from './squad-public-error'
 import {
@@ -16,6 +18,8 @@ import {
 
 export const SQUAD_MANAGER_SEND_TIMEOUT_MS = 10 * 60 * 1000
 const SNAPSHOT_WAIT_MS = 1_500
+const STOP_WAIT_MS = 10_000
+const NOTICE_WAIT_STEPS = 15
 
 export type SquadManagerTurnChats = {
   sendToChat: (
@@ -85,11 +89,42 @@ async function awaitTurnEnd(
   })
 }
 
+const cancelledFrame: SquadManagerStreamFrame = {
+  type: 'error',
+  code: 'cancelled',
+  message: '已取消本次管理员 AI 请求。'
+}
+
+/** Stops the turn and waits for it to end, so the next message starts a turn of its own. */
+async function stopTurn(
+  host: StructuredAgentSessionHost,
+  sessionId: string,
+  ended: Promise<unknown>
+): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  try {
+    await cancelBotSessionTurn(host, 'squad-manager-stop', sessionId)
+    await Promise.race([
+      ended.catch(() => undefined),
+      new Promise<void>((resolve) => {
+        timer = setTimeout(resolve, STOP_WAIT_MS)
+      })
+    ])
+  } catch (error) {
+    console.warn('[squad-manager] stopping the turn failed:', error)
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 /** Sends the formatted turn (including live context) and waits for its completed reply. */
 export async function runSquadManagerTurn(
   input: SquadManagerTurnInput
 ): Promise<SquadManagerTurnResult> {
   const { host, chats, bot, sessionId, turnText, emit, signal } = input
+  if (signal?.aborted) {
+    return { ok: false, frame: cancelledFrame }
+  }
   let unsubscribe = (): void => {}
   let baselineSequence = 0
   let snapshotSeen = false
@@ -99,6 +134,8 @@ export async function runSquadManagerTurn(
   })
   const liveByItem = new Map<string, { sequence: number; text: string }>()
   let lastProgress = ''
+  // An engine often says why it failed, such as a spent quota, only in a notice of its own.
+  let lastNotice = ''
   const announceProgress = (text: string): void => {
     if (text && text !== lastProgress) {
       lastProgress = text
@@ -120,6 +157,9 @@ export async function runSquadManagerTurn(
       return
     }
     if (event.type === 'batch') {
+      for (const { body } of event.batch.items) {
+        lastNotice = body.kind === 'status' ? body.text : lastNotice
+      }
       announceProgress(latestAssistantText(event.batch.items, liveByItem, baselineSequence + 1))
     }
   }
@@ -173,29 +213,28 @@ export async function runSquadManagerTurn(
       }
     }
     const clientMessageId = sendOutcome.clientMessageId ?? messageId
+    const turnSessionId = delivered.sessionId || sessionId
+    const ended = watch.next({
+      sessionId: turnSessionId,
+      clientMessageId,
+      fingerprint: delivered.fingerprint
+    })
     const outcome = await awaitTurnEnd(
-      () =>
-        watch.next({
-          sessionId: delivered.sessionId || sessionId,
-          clientMessageId,
-          fingerprint: delivered.fingerprint
-        }),
+      () => ended,
       input.timeoutMs ?? SQUAD_MANAGER_SEND_TIMEOUT_MS,
       signal
     )
+    if (outcome.kind === 'timeout' || outcome.kind === 'aborted') {
+      await stopTurn(host, turnSessionId, ended)
+    }
     if (outcome.kind === 'timeout') {
-      watch.dispose()
       return {
         ok: false,
         frame: { type: 'error', code: 'timeout', message: '管理员 AI 回复超时，请稍后重试。' }
       }
     }
     if (outcome.kind === 'aborted') {
-      watch.dispose()
-      return {
-        ok: false,
-        frame: { type: 'error', code: 'cancelled', message: '已取消本次管理员 AI 请求。' }
-      }
+      return { ok: false, frame: cancelledFrame }
     }
     if (outcome.kind === 'watch-error') {
       return {
@@ -219,15 +258,17 @@ export async function runSquadManagerTurn(
       }
     }
     if (end.outcome !== 'success') {
+      const reason = end.error || end.message || (end.refusal ? refusalText(end.refusal) : '')
+      // The notice lands just after the turn it explains.
+      for (let wait = 0; !reason && !lastNotice && wait < NOTICE_WAIT_STEPS; wait += 1) {
+        await sleep(100)
+      }
       return {
         ok: false,
         frame: {
           type: 'error',
           code: 'turn_failed',
-          message: publicSquadErrorText(
-            end.error || end.message || (end.refusal ? refusalText(end.refusal) : ''),
-            'AI 回复失败，请重试。'
-          )
+          message: publicSquadErrorText(reason || lastNotice, 'AI 回复失败，请重试。')
         }
       }
     }

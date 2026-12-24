@@ -16,6 +16,8 @@ import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { botHomeFolder, botsRootFolder } from '../bots/bot-home'
 import { SquadManagerHistoryStore } from './squad-manager-history'
 import { buildSquadManagerSystemPrompt, formatSquadManagerUserTurn } from './squad-manager-prompt'
+import { followSquadManagerTurn } from './squad-manager-follow'
+import { stopSquadManagerTurns } from './squad-manager-live-turn'
 import {
   readSquadManagerHistory,
   readSquadManagerStatus,
@@ -45,7 +47,10 @@ const mock = vi.hoisted(() => ({
   >(),
   emitToolCallOnTurn: new Set<number>(),
   syncCalls: [] as { botId: string; agent: string; priorSetup?: unknown }[],
-  permissionSyncCalls: [] as string[]
+  permissionSyncCalls: [] as string[],
+  held: null as Promise<void> | null,
+  cancelled: [] as string[],
+  onCancel: () => {}
 }))
 
 vi.mock('../bots/bot-home-permission-sync', () => ({
@@ -167,6 +172,11 @@ vi.mock('../bots/bot-chat-session', () => ({
 
 vi.mock('../bots/bot-structured-host', () => ({
   requireStructuredHost: async () => ({
+    deps: { store: { requireWritableRecord: () => ({ lease: { runtimeFence: 1 } }) } },
+    cancel: async (_caller: unknown, { envelope }: { envelope: { sessionId: string } }) => {
+      mock.cancelled.push(envelope.sessionId)
+      mock.onCancel()
+    },
     subscribe: async ({ emit }: { emit: (event: unknown) => void }) => {
       mock.emit = emit
       emit({
@@ -186,6 +196,7 @@ vi.mock('../bots/bot-run-turn-watch', () => ({
   watchBotTurnEnds: () => ({
     next: async () => {
       mock.turns += 1
+      await mock.held
       const queued = mock.turnQueue.shift()
       if (queued) {
         return queued
@@ -197,6 +208,13 @@ vi.mock('../bots/bot-run-turn-watch', () => ({
     }
   })
 }))
+
+/** Keeps turns running until the returned call. */
+function holdTurn(): () => void {
+  const { promise, resolve } = Promise.withResolvers<void>()
+  mock.held = promise
+  return resolve
+}
 
 let root = ''
 
@@ -215,6 +233,8 @@ beforeEach(() => {
   mock.emitToolCallOnTurn = new Set()
   mock.syncCalls = []
   mock.permissionSyncCalls = []
+  mock.held = null
+  mock.cancelled = []
   mock.choices = {
     agents: ['claude'],
     defaultAgent: 'claude',
@@ -421,7 +441,7 @@ describe('squad manager runtime', () => {
       message: {
         role: 'assistant',
         displayText: '方案如下，请确认：',
-        proposal: { proposalId: 'team_manager_001' }
+        proposal: { groupName: proposal.groupName }
       }
     })
     expect(mock.turns).toBe(1)
@@ -458,7 +478,10 @@ describe('squad manager runtime', () => {
     expect(history.sessionId).toBe('manager-session')
     expect(history.agent).toBe('claude')
     expect(history.messages.map((message) => message.role)).toEqual(['user', 'assistant'])
-    expect(history.messages[1]?.proposal).toEqual(proposal)
+    const saved = history.messages[1]?.proposal
+    expect({ ...saved, proposalId: proposal.proposalId }).toEqual(proposal)
+    // Minted here: the model repeats its ids, and a repeated one reads as already applied.
+    expect(saved?.proposalId).not.toBe(proposal.proposalId)
   })
 
   it('builds a stable system prompt and keeps live context in the user turn', () => {
@@ -595,6 +618,36 @@ describe('squad manager runtime', () => {
     expect(mock.resetCalls).toBe(1)
   })
 
+  it('keeps the conversation when the engine changes, and tells the new one until it answers', async () => {
+    mock.choices = {
+      agents: ['claude', 'codex'],
+      defaultAgent: 'claude',
+      newChatAgents: [{ agent: 'claude' }, { agent: 'codex' }],
+      unavailable: {}
+    }
+    const runtime = fakeRuntime()
+    const historyStore = new SquadManagerHistoryStore(join(root, 'manager-history.json'))
+    const options = { historyStore, roleLibrary: new SquadRoleLibrary(join(root, 'roles')) }
+    const send = (text: string, agent: 'claude' | 'codex') =>
+      sendSquadManagerMessage(runtime, { text, agent }, () => {}, undefined, options)
+    mock.reply = '已记下暗号蓝鲸'
+    await send('记住暗号', 'claude')
+    mock.turnQueue = [{ unavailable: 'unread' }]
+    await send('暗号是什么', 'codex')
+    await send('暗号是什么', 'codex')
+    await send('再说一次', 'codex')
+    expect(mock.sentTexts.map((text) => text.includes('已记下暗号蓝鲸'))).toEqual([
+      false,
+      true,
+      true,
+      false
+    ])
+    const { messages } = await readSquadManagerHistory(runtime, options)
+    expect(messages.map(({ role }) => role).join()).toBe(
+      'user,assistant,user,assistant,user,assistant'
+    )
+  })
+
   it('mints an operation id accepted by the structured agent-session ledger', async () => {
     const now = 1_800_000_000_000
     vi.useFakeTimers({ toFake: ['Date'], now })
@@ -660,12 +713,13 @@ describe('squad manager runtime', () => {
       message: {
         role: 'assistant',
         displayText: '已生成角色模板变更，请确认：',
-        roleAction
+        roleAction: { operations: roleAction.operations }
       }
     })
     const history = await readSquadManagerHistory(runtime, { historyStore })
     expect(history.messages.map((message) => message.role)).toEqual(['user', 'assistant'])
-    expect(history.messages[1]?.roleAction).toEqual(roleAction)
+    expect(history.messages[1]?.roleAction?.operations).toEqual(roleAction.operations)
+    expect(history.messages[1]?.roleAction?.actionId).not.toBe(roleAction.actionId)
   })
 
   it('upgrades a legacy manager bot to full-access with host MCP servers and syncs its Home chat', async () => {
@@ -692,7 +746,7 @@ describe('squad manager runtime', () => {
     expect(mock.sentTexts).toHaveLength(1)
   })
 
-  it('reports a readable Chinese error and does not orphan user history when a turn is unreadable', async () => {
+  it('reports a readable Chinese error and keeps the question when a turn is unreadable', async () => {
     const runtime = fakeRuntime()
     const historyStore = new SquadManagerHistoryStore(join(root, 'manager-history.json'))
     const roleLibrary = new SquadRoleLibrary(join(root, 'roles'))
@@ -715,6 +769,52 @@ describe('squad manager runtime', () => {
       expect(last.message).not.toContain('unread')
     }
     const history = await readSquadManagerHistory(runtime, { historyStore })
-    expect(history.messages).toEqual([])
+    expect(history.messages.map(({ role, text }) => [role, text])).toEqual([
+      ['user', '帮我整理角色职责']
+    ])
+  })
+
+  it('keeps answering after the page closes, and Stop cancels the turn itself', async () => {
+    const runtime = fakeRuntime()
+    const historyStore = new SquadManagerHistoryStore(join(root, 'manager-history.json'))
+    const roleLibrary = new SquadRoleLibrary(join(root, 'roles'))
+    const options = { historyStore, roleLibrary }
+    mock.reply = '整理好了'
+    const page = new AbortController()
+    let finish = holdTurn()
+    const left = sendSquadManagerMessage(
+      runtime,
+      { text: '整理角色' },
+      () => {},
+      page.signal,
+      options
+    )
+    await vi.waitFor(() => expect(mock.turns).toBe(1))
+    page.abort()
+    expect((await readSquadManagerHistory(runtime, options)).answering).toBe('整理角色')
+    const frames: SquadManagerStreamFrame[] = []
+    const back = followSquadManagerTurn(runtime, (frame) => frames.push(frame), undefined, options)
+    finish()
+    await Promise.all([left, back])
+    expect(frames.at(-1)).toMatchObject({ type: 'done', message: { text: '整理好了' } })
+    expect(mock.cancelled).toEqual([])
+
+    finish = holdTurn()
+    const stopped = sendSquadManagerMessage(
+      runtime,
+      { text: '再来一次' },
+      (frame) => frames.push(frame),
+      undefined,
+      options
+    )
+    await vi.waitFor(() => expect(mock.turns).toBe(2))
+    mock.onCancel = finish
+    expect(stopSquadManagerTurns(runtime)).toBe(true)
+    await stopped
+    expect(mock.cancelled).toEqual(['manager-session'])
+    expect(frames.at(-1)).toMatchObject({ type: 'error', code: 'cancelled' })
+    const history = await readSquadManagerHistory(runtime, options)
+    expect(history.answering).toBeUndefined()
+    expect(history.messages.map(({ text }) => text)).toEqual(['整理角色', '整理好了', '再来一次'])
   })
 })

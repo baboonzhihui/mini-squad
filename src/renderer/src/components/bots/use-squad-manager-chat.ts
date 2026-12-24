@@ -7,6 +7,7 @@ import type {
   SquadProposal,
   SquadRoleAction
 } from './squad-manager-contract'
+import { stopSquadManagerTurn } from './squad-manager-contract'
 import { squadManagerErrorMessage } from './squad-manager-errors'
 import { connectSquadManagerStream } from './squad-manager-send-stream'
 import * as h from './squad-manager-chat-session'
@@ -119,6 +120,11 @@ export function useSquadManagerChat(args: {
             roleAction: boot.lastRoleAction ?? undefined
           })
         }
+        if (boot.answering !== null) {
+          void watchManagerTurn(boot.answering, true)
+        } else if (boot.unanswered !== null) {
+          setSendError({ prompt: boot.unanswered, message: '这条消息没有收到回复，可点击重试' })
+        }
       }
     } catch (err) {
       if (mountedRef.current && token === loadTokenRef.current) {
@@ -151,7 +157,8 @@ export function useSquadManagerChat(args: {
       setupRef.current.launch
     )
 
-  const runManagerSend = async (text: string): Promise<void> => {
+  /** Sends `text`, or picks up its answer already under way when the page comes back to it. */
+  const watchManagerTurn = async (text: string, underWay = false): Promise<void> => {
     if (sendingRef.current) {
       return
     }
@@ -163,7 +170,7 @@ export function useSquadManagerChat(args: {
     const requested = setupRef.current
     let resolvedAgent = requested.engine
     await connectSquadManagerStream({
-      text,
+      text: underWay ? null : text,
       agent: requested.engine,
       launch: launchParam(),
       token: ++streamTokenRef.current,
@@ -225,7 +232,7 @@ export function useSquadManagerChat(args: {
       sendFallbackPrompt(text)
     } else {
       setMessages((prev) => [...prev, h.createUserUiMessage(text)])
-      void runManagerSend(text)
+      void watchManagerTurn(text)
     }
     return true
   }
@@ -239,7 +246,7 @@ export function useSquadManagerChat(args: {
       sendFallbackPrompt(sendError.prompt, false)
       return
     }
-    void runManagerSend(sendError.prompt)
+    void watchManagerTurn(sendError.prompt)
   }
 
   const cancelSending = (): void => {
@@ -247,6 +254,7 @@ export function useSquadManagerChat(args: {
       return
     }
     stopStream()
+    void stopSquadManagerTurn().catch((err: unknown) => toast.error(squadManagerErrorMessage(err)))
     sendingRef.current = false
     setSending(false)
     setStreamingText(null)

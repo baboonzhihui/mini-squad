@@ -96,6 +96,9 @@ export function SquadManagerChatTimeline({
                     该建队方案已应用，不会再次作为待确认方案提交。
                   </div>
                 ) : null}
+                {message.proposalDismissed ? (
+                  <div className="ml-0.5 text-[11px] text-muted-foreground">该建队方案已取消。</div>
+                ) : null}
                 {message.proposalError ? (
                   <div
                     role="alert"
@@ -107,6 +110,11 @@ export function SquadManagerChatTimeline({
                 {message.roleActionApplied ? (
                   <div className="ml-0.5 text-[11px] text-muted-foreground">
                     该角色模板变更已应用，不会再次作为待确认操作提交。
+                  </div>
+                ) : null}
+                {message.roleActionDismissed ? (
+                  <div className="ml-0.5 text-[11px] text-muted-foreground">
+                    该角色模板变更已取消。
                   </div>
                 ) : null}
                 {message.roleActionError ? (

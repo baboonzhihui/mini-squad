@@ -47,7 +47,9 @@ export const SquadHandoffValidateParams = lazyZodSchema(() =>
 export const SquadHandoffResetCircuitBreakerParams = lazyZodSchema(() =>
   z.object({
     groupId: z.string().trim().min(1),
-    rootRequestId: z.string().trim().min(1)
+    rootRequestId: z.string().trim().min(1),
+    /** The paused line whose held members should be woken; older clients only reset the count. */
+    pausedMessageId: z.string().trim().min(1).optional()
   })
 )
 
@@ -87,6 +89,8 @@ export const SquadProposalApplyParams = lazyZodSchema(() =>
 
 export const SquadManagerStatusParams = lazyZodSchema(emptyParams)
 export const SquadManagerHistoryParams = lazyZodSchema(emptyParams)
+export const SquadManagerFollowParams = lazyZodSchema(emptyParams)
+export const SquadManagerStopParams = lazyZodSchema(emptyParams)
 
 export const SquadManagerResetParams = lazyZodSchema(() =>
   z

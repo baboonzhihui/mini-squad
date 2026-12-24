@@ -146,9 +146,10 @@ export function interpretBootstrap(
   messages: SquadUiMessage[]
   lastProposal: SquadProposal | null
   lastRoleAction: SquadRoleAction | null
+  answering: string | null
+  unanswered: string | null
 } {
-  const agents = status.agents ?? []
-  const engine = status.engine ?? status.defaultAgent ?? agents[0] ?? null
+  const engine = status.engine ?? status.defaultAgent ?? status.agents?.[0] ?? null
   const launch =
     engine !== null && status.engine === engine
       ? (status.launch ?? (history.agent === engine ? history.launch : undefined))
@@ -161,10 +162,17 @@ export function interpretBootstrap(
       launch,
       messages: [],
       lastProposal: null,
-      lastRoleAction: null
+      lastRoleAction: null,
+      answering: null,
+      unanswered: null
     }
   }
   const loaded = history.messages.map(uiMessageFromHistory)
+  const answering = history.answering ?? null
+  const last = loaded.at(-1)
+  if (answering !== null && (last?.role !== 'user' || last.text !== answering)) {
+    loaded.push(createUserUiMessage(answering))
+  }
   const messages = loaded.length > 0 ? loaded : [createWelcomeMessage(false)]
   return {
     available: true,
@@ -173,7 +181,9 @@ export function interpretBootstrap(
     launch,
     messages,
     lastProposal: lastProposalOf(messages),
-    lastRoleAction: lastRoleActionOf(messages)
+    lastRoleAction: lastRoleActionOf(messages),
+    answering,
+    unanswered: answering === null && last?.role === 'user' ? last.text : null
   }
 }
 

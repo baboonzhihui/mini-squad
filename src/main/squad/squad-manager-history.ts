@@ -1,9 +1,12 @@
 // Persistent transcript for the single system Squad manager conversation.
+import { randomUUID } from 'node:crypto'
 import { lstat, mkdir, readFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import * as z from 'zod'
+import { BOT_AGENTS, type BotAgent } from '../../shared/bot-types'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import type { SquadManagerHistoryMessage } from '../../shared/bots/squad-manager'
+import { parseSquadManagerReply } from '../../shared/bots/squad-manager-reply'
 import { SquadProposalSchema } from '../../shared/bots/squad-proposal'
 import { SquadRoleActionSchema } from '../../shared/bots/squad-role-action'
 import { durableWriteTempPath, writeFileDurable } from '../filesystem/durable-file-write'
@@ -23,6 +26,7 @@ const HistoryMessageSchema = lazyZodSchema(() =>
     role: z.enum(['user', 'assistant']),
     text: z.string().max(100_000),
     createdAt: z.number(),
+    agent: z.enum(BOT_AGENTS).optional().catch(undefined),
     displayText: z.string().max(100_000).optional(),
     proposal: SquadProposalSchema.optional(),
     proposalError: z.string().max(4_000).optional(),
@@ -110,8 +114,56 @@ export class SquadManagerHistoryStore {
     return messages
   }
 
+  /**
+   * Files the owner's question before it is answered, and returns what came before it. Retrying an
+   * unanswered question keeps its place.
+   */
+  async fileQuestion(text: string): Promise<SquadManagerHistoryMessage[]> {
+    const messages = await this.load()
+    const last = messages.at(-1)
+    if (last?.role === 'user' && last.text === text) {
+      return messages.slice(0, -1)
+    }
+    await this.append({ id: randomUUID(), role: 'user', text, createdAt: Date.now() })
+    return messages
+  }
+
   async clear(): Promise<void> {
     await this.save([])
+  }
+}
+
+/** The saved conversation `agent` knows none of until it has answered in it. */
+export function unheardBy(
+  agent: BotAgent,
+  earlier: readonly SquadManagerHistoryMessage[]
+): readonly SquadManagerHistoryMessage[] {
+  const engine = earlier.findLast((message) => message.role === 'assistant')?.agent
+  return engine === undefined || engine === agent ? [] : earlier
+}
+
+/** A finished reply as the conversation keeps it, with the cards it carried. */
+export function squadManagerReplyMessage(
+  agent: BotAgent,
+  replyText: string
+): SquadManagerHistoryMessage {
+  const parsed = parseSquadManagerReply(replyText)
+  return {
+    id: randomUUID(),
+    role: 'assistant',
+    text: replyText,
+    createdAt: Date.now(),
+    agent: agent,
+    displayText: parsed.displayText,
+    // The model repeats ids, some copied from the prompt's own example, so they are minted here.
+    ...(parsed.proposal
+      ? { proposal: { ...parsed.proposal, proposalId: `team-${randomUUID()}` } }
+      : {}),
+    ...(parsed.proposalError ? { proposalError: parsed.proposalError } : {}),
+    ...(parsed.roleAction
+      ? { roleAction: { ...parsed.roleAction, actionId: `role-${randomUUID()}` } }
+      : {}),
+    ...(parsed.roleActionError ? { roleActionError: parsed.roleActionError } : {})
   }
 }
 

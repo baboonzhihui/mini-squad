@@ -1,13 +1,13 @@
 import type { BotAgent } from '../../../../shared/bot-types'
 import {
-  subscribeSquadManagerSend,
+  subscribeSquadManagerTurn,
   type BotLaunch,
   type SquadManagerHistoryMessage
 } from './squad-manager-contract'
 import { squadManagerErrorCode, squadManagerErrorMessage } from './squad-manager-errors'
 
-/** Subscribes to one `squad.manager.send` stream, settling at most once. */
-export async function streamSquadManagerSend({
+/** Subscribes to one manager turn, settling at most once; a null `text` follows the one under way. */
+export async function streamSquadManagerTurn({
   text,
   agent,
   launch,
@@ -18,7 +18,7 @@ export async function streamSquadManagerSend({
   onError,
   onClose
 }: {
-  text: string
+  text: string | null
   agent: BotAgent | null
   launch?: BotLaunch | null
   isCurrent: () => boolean
@@ -37,12 +37,14 @@ export async function streamSquadManagerSend({
     fn()
   }
   try {
-    return await subscribeSquadManagerSend(
-      {
-        text,
-        ...(agent ? { agent } : {}),
-        ...(launch !== undefined ? { launch } : {})
-      },
+    return await subscribeSquadManagerTurn(
+      text === null
+        ? null
+        : {
+            text,
+            ...(agent ? { agent } : {}),
+            ...(launch !== undefined ? { launch } : {})
+          },
       {
         onFrame: (frame) => {
           if (!isCurrent()) {
@@ -109,7 +111,7 @@ export async function connectSquadManagerStream({
   onError,
   onClose
 }: {
-  text: string
+  text: string | null
   agent: BotAgent | null
   launch?: BotLaunch | null
   token: number
@@ -133,7 +135,7 @@ export async function connectSquadManagerStream({
       onFinish()
     }
   }
-  const subscription = await streamSquadManagerSend({
+  const subscription = await streamSquadManagerTurn({
     text,
     agent,
     launch,

@@ -28,6 +28,8 @@ export type SquadManagerHistoryMessage = {
   role: 'user' | 'assistant'
   text: string
   createdAt: number
+  /** The engine that wrote this reply. */
+  agent?: BotAgent
   /** Assistant reply with proposal / role-action blocks stripped, when the reply had any. */
   displayText?: string
   proposal?: SquadProposal
@@ -41,6 +43,8 @@ export type SquadManagerHistory = {
   agent: BotAgent | null
   launch?: BotLaunch
   messages: SquadManagerHistoryMessage[]
+  /** The question being answered right now; `squad.manager.follow` watches it. */
+  answering?: string
 }
 
 export type SquadManagerStreamFrame =

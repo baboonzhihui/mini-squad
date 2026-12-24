@@ -4,10 +4,12 @@ import {
   SquadHandoffResetCircuitBreakerParams,
   SquadHandoffStatusParams,
   SquadHandoffValidateParams,
+  SquadManagerFollowParams,
   SquadManagerHistoryParams,
   SquadManagerResetParams,
   SquadManagerSendParams,
   SquadManagerStatusParams,
+  SquadManagerStopParams,
   SquadProposalApplyParams,
   SquadRolesDeleteParams,
   SquadRolesListParams,
@@ -19,6 +21,8 @@ import {
 } from '../../../../shared/rpc-contract/squad-params'
 import { defaultSquadRoleLibrary } from '../../../squad/squad-role-library'
 import { applySquadProposal } from '../../../squad/squad-proposal-apply'
+import { stopSquadManagerTurns } from '../../../squad/squad-manager-live-turn'
+import { followSquadManagerTurn } from '../../../squad/squad-manager-follow'
 import {
   readSquadManagerHistory,
   readSquadManagerStatus,
@@ -26,10 +30,9 @@ import {
   sendSquadManagerMessage
 } from '../../../squad/squad-manager-runtime'
 import { defineMethod, defineStreamingMethod, InvalidArgumentError, type RpcContext } from '../core'
-import {
-  getGroupHandoffCircuitBreakerStatus,
-  resetGroupHandoffCircuitBreaker
-} from '../../../bots/bot-group-mention-handoffs'
+import { groupHandoffBreaker } from '../../../bots/bot-group-handoff-breaker'
+import { resumeGroupHandoffs } from '../../../bots/bot-group-mention-handoffs'
+import { runtimeBotGroups } from '../../../bots/bot-group-runtime'
 import { sharedRepoWriteLockQueue } from '../../../squad/write-lock-queue'
 import {
   sharedTempWorktreeManager,
@@ -128,17 +131,22 @@ export const SQUAD_METHODS = [
     permission: 'workspace',
     share: 'not-shared',
     params: SquadHandoffResetCircuitBreakerParams,
-    handler: (params) => {
-      resetGroupHandoffCircuitBreaker(params.groupId, params.rootRequestId)
-      return { ok: true }
-    }
+    handler: async (params, context) => ({
+      ok: true,
+      woken: await resumeGroupHandoffs(
+        runtimeBotGroups(context.runtime),
+        params.groupId,
+        params.rootRequestId,
+        params.pausedMessageId
+      )
+    })
   }),
   defineMethod({
     name: 'squad.handoff.status',
     permission: 'workspace',
     share: 'not-shared',
     params: SquadHandoffStatusParams,
-    handler: (params) => getGroupHandoffCircuitBreakerStatus(params.groupId)
+    handler: (params) => groupHandoffBreaker.getGroupStatus(params.groupId)
   }),
   defineMethod({
     name: 'squad.roles.list',
@@ -224,6 +232,26 @@ export const SQUAD_METHODS = [
         (frame) => emitFrame(frame),
         context.signal
       )
+    }
+  }),
+  defineStreamingMethod({
+    name: 'squad.manager.follow',
+    permission: 'workspace',
+    share: 'not-shared',
+    params: SquadManagerFollowParams,
+    handler: async (_params, context, emitFrame) => {
+      assertSquadOwner(context)
+      await followSquadManagerTurn(context.runtime, (frame) => emitFrame(frame), context.signal)
+    }
+  }),
+  defineMethod({
+    name: 'squad.manager.stop',
+    permission: 'workspace',
+    share: 'not-shared',
+    params: SquadManagerStopParams,
+    handler: async (_params, context) => {
+      assertSquadOwner(context)
+      return { stopped: stopSquadManagerTurns(context.runtime) }
     }
   })
 ]

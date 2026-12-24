@@ -18,82 +18,64 @@ export type SquadUiMessage = {
   proposalError?: string
   /** Set when this reply's proposal was already applied; never restored as a pending card. */
   proposalApplied?: boolean
+  proposalDismissed?: boolean
   roleAction?: SquadRoleAction
   roleActionError?: string
   /** Set when this reply's role action was already applied; never restored as a pending card. */
   roleActionApplied?: boolean
+  roleActionDismissed?: boolean
 }
 
 const FALLBACK_STORAGE_KEY = 'mini-squad:squad-manager:fallback:v1'
 const APPLIED_PROPOSALS_KEY = 'mini-squad:squad-manager:applied-proposals:v1'
 const APPLIED_ROLE_ACTIONS_KEY = 'mini-squad:squad-manager:applied-role-actions:v1'
+const DISMISSED_CARDS_KEY = 'mini-squad:squad-manager:dismissed-cards:v1'
 const FALLBACK_HISTORY_LIMIT = 60
-const APPLIED_PROPOSALS_LIMIT = 200
+const SETTLED_IDS_LIMIT = 200
 
-export function readAppliedProposalIds(): Set<string> {
+function readSettledIds(key: string): Set<string> {
   try {
-    const raw = localStorage.getItem(APPLIED_PROPOSALS_KEY)
-    if (!raw) {
-      return new Set()
-    }
-    const parsed: unknown = JSON.parse(raw)
-    if (!Array.isArray(parsed)) {
-      return new Set()
-    }
-    return new Set(parsed.filter((id): id is string => typeof id === 'string'))
+    const parsed: unknown = JSON.parse(localStorage.getItem(key) ?? '[]')
+    return new Set(
+      Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === 'string') : []
+    )
   } catch {
     return new Set()
+  }
+}
+
+function markSettled(key: string, id: string): void {
+  try {
+    const ids = readSettledIds(key).add(id)
+    localStorage.setItem(key, JSON.stringify([...ids].slice(-SETTLED_IDS_LIMIT)))
+  } catch {
+    // Storage can be unavailable; applying the same card again stays idempotent on the host.
   }
 }
 
 export function isSquadProposalApplied(proposalId: string): boolean {
-  return readAppliedProposalIds().has(proposalId)
+  return readSettledIds(APPLIED_PROPOSALS_KEY).has(proposalId)
 }
 
 export function markSquadProposalApplied(proposalId: string): void {
-  try {
-    const ids = readAppliedProposalIds()
-    ids.add(proposalId)
-    localStorage.setItem(
-      APPLIED_PROPOSALS_KEY,
-      JSON.stringify([...ids].slice(-APPLIED_PROPOSALS_LIMIT))
-    )
-  } catch {
-    // Storage can be unavailable; the backend proposalId stays idempotent regardless.
-  }
-}
-
-export function readAppliedRoleActionIds(): Set<string> {
-  try {
-    const raw = localStorage.getItem(APPLIED_ROLE_ACTIONS_KEY)
-    if (!raw) {
-      return new Set()
-    }
-    const parsed: unknown = JSON.parse(raw)
-    if (!Array.isArray(parsed)) {
-      return new Set()
-    }
-    return new Set(parsed.filter((id): id is string => typeof id === 'string'))
-  } catch {
-    return new Set()
-  }
+  markSettled(APPLIED_PROPOSALS_KEY, proposalId)
 }
 
 export function isSquadRoleActionApplied(actionId: string): boolean {
-  return readAppliedRoleActionIds().has(actionId)
+  return readSettledIds(APPLIED_ROLE_ACTIONS_KEY).has(actionId)
 }
 
 export function markSquadRoleActionApplied(actionId: string): void {
-  try {
-    const ids = readAppliedRoleActionIds()
-    ids.add(actionId)
-    localStorage.setItem(
-      APPLIED_ROLE_ACTIONS_KEY,
-      JSON.stringify([...ids].slice(-APPLIED_PROPOSALS_LIMIT))
-    )
-  } catch {
-    // Storage can be unavailable; applying the same role profile remains idempotent.
-  }
+  markSettled(APPLIED_ROLE_ACTIONS_KEY, actionId)
+}
+
+function isCardDismissed(id: string): boolean {
+  return readSettledIds(DISMISSED_CARDS_KEY).has(id)
+}
+
+/** The owner cancelled this proposal or role change, so it never comes back as a pending card. */
+export function markSquadCardDismissed(id: string): void {
+  markSettled(DISMISSED_CARDS_KEY, id)
 }
 
 export function createWelcomeMessage(fallback: boolean): SquadUiMessage {
@@ -124,15 +106,20 @@ export function uiMessageFromHistory(message: SquadManagerHistoryMessage): Squad
     }
   }
   const parsed = parseSquadManagerReply(message.text)
-  const proposal = parsed.proposal ?? message.proposal
+  // The host mints the card's id; the block in the text still carries the model's own.
+  const proposal = message.proposal ?? parsed.proposal
   const proposalError =
     parsed.proposalError ?? (parsed.proposal ? undefined : message.proposalError)
   const proposalApplied = proposal ? isSquadProposalApplied(proposal.proposalId) : false
+  const proposalDismissed =
+    proposal !== undefined && !proposalApplied && isCardDismissed(proposal.proposalId)
 
-  const roleAction = parsed.roleAction ?? message.roleAction
+  const roleAction = message.roleAction ?? parsed.roleAction
   const roleActionError =
     parsed.roleActionError ?? (parsed.roleAction ? undefined : message.roleActionError)
   const roleActionApplied = roleAction ? isSquadRoleActionApplied(roleAction.actionId) : false
+  const roleActionDismissed =
+    roleAction !== undefined && !roleActionApplied && isCardDismissed(roleAction.actionId)
 
   return {
     id: message.id,
@@ -140,33 +127,32 @@ export function uiMessageFromHistory(message: SquadManagerHistoryMessage): Squad
     text: message.text,
     displayText: parsed.displayText || message.displayText || '',
     createdAt,
-    ...(proposal && !proposalApplied ? { proposal } : {}),
+    ...(proposal && !proposalApplied && !proposalDismissed ? { proposal } : {}),
     ...(proposalApplied ? { proposalApplied: true } : {}),
+    ...(proposalDismissed ? { proposalDismissed: true } : {}),
     ...(proposalError ? { proposalError } : {}),
-    ...(roleAction && !roleActionApplied ? { roleAction } : {}),
+    ...(roleAction && !roleActionApplied && !roleActionDismissed ? { roleAction } : {}),
     ...(roleActionApplied ? { roleActionApplied: true } : {}),
+    ...(roleActionDismissed ? { roleActionDismissed: true } : {}),
     ...(roleActionError ? { roleActionError } : {})
   }
 }
 
+/** The newest proposal while it still waits; a settled one never uncovers an older draft. */
 export function lastProposalOf(messages: readonly SquadUiMessage[]): SquadProposal | null {
-  for (let index = messages.length - 1; index >= 0; index -= 1) {
-    const proposal = messages[index]?.proposal
-    if (proposal) {
-      return proposal
-    }
-  }
-  return null
+  return (
+    messages.findLast(
+      (message) => message.proposal || message.proposalApplied || message.proposalDismissed
+    )?.proposal ?? null
+  )
 }
 
 export function lastRoleActionOf(messages: readonly SquadUiMessage[]): SquadRoleAction | null {
-  for (let index = messages.length - 1; index >= 0; index -= 1) {
-    const roleAction = messages[index]?.roleAction
-    if (roleAction) {
-      return roleAction
-    }
-  }
-  return null
+  return (
+    messages.findLast(
+      (message) => message.roleAction || message.roleActionApplied || message.roleActionDismissed
+    )?.roleAction ?? null
+  )
 }
 
 export function readFallbackMessages(): SquadUiMessage[] {
@@ -198,14 +184,21 @@ export function readFallbackMessages(): SquadUiMessage[] {
       const applied =
         record.proposalApplied === true ||
         (proposalResult?.success === true && isSquadProposalApplied(proposalResult.data.proposalId))
+      const dismissed =
+        !applied &&
+        (record.proposalDismissed === true ||
+          (proposalResult?.success === true && isCardDismissed(proposalResult.data.proposalId)))
       messages.push({
         id: record.id,
         role: record.role,
         text: typeof record.text === 'string' ? record.text : record.displayText,
         displayText: record.displayText,
         createdAt: record.createdAt,
-        ...(proposalResult?.success && !applied ? { proposal: proposalResult.data } : {}),
+        ...(proposalResult?.success && !applied && !dismissed
+          ? { proposal: proposalResult.data }
+          : {}),
         ...(applied ? { proposalApplied: true } : {}),
+        ...(dismissed ? { proposalDismissed: true } : {}),
         ...(typeof record.proposalError === 'string' ? { proposalError: record.proposalError } : {})
       })
     }

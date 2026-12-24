@@ -20,7 +20,11 @@ import {
   SQUAD_MAX_MEMBERS,
   validateSquadProposal
 } from './squad-manager-model'
-import { isSquadProposalApplied, markSquadProposalApplied } from './squad-manager-messages'
+import {
+  isSquadProposalApplied,
+  markSquadCardDismissed,
+  markSquadProposalApplied
+} from './squad-manager-messages'
 
 function checkedRoleTemplate(
   member: SquadProposal['members'][number],
@@ -213,6 +217,9 @@ export function useSquadManagerProposal({
   const cancelProposal = (): void => {
     if (applyingRef.current) {
       return
+    }
+    if (proposal) {
+      markSquadCardDismissed(proposal.proposalId)
     }
     setProposal(null)
     setProposalNotice(null)

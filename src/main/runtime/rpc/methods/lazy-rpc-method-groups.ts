@@ -13,7 +13,7 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
   ...LAZY_INTEGRATION_RPC_METHOD_GROUPS,
   ...LAZY_HOST_RPC_METHOD_GROUPS,
   group(['squad.'], async () => (await import('./squad')).SQUAD_METHODS, {
-    streamingNames: ['squad.manager.send']
+    streamingNames: ['squad.manager.send', 'squad.manager.follow']
   }),
   group(['ssh.'], async () => (await import('./ssh/ssh')).SSH_METHODS),
   group(['plugins.'], async () => {

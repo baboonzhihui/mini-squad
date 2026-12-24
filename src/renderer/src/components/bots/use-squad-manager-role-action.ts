@@ -8,7 +8,11 @@ import {
   type SquadRoleProfile
 } from './squad-manager-contract'
 import { squadManagerErrorMessage } from './squad-manager-errors'
-import { isSquadRoleActionApplied, markSquadRoleActionApplied } from './squad-manager-messages'
+import {
+  isSquadRoleActionApplied,
+  markSquadCardDismissed,
+  markSquadRoleActionApplied
+} from './squad-manager-messages'
 
 export type RoleActionValidation = {
   valid: boolean
@@ -114,6 +118,9 @@ export function useSquadManagerRoleAction({
   }
 
   const removeOperation = (index: number): void => {
+    if (roleAction?.operations.length === 1) {
+      markSquadCardDismissed(roleAction.actionId)
+    }
     setRoleAction((prev) => {
       if (!prev) {
         return prev
@@ -181,6 +188,9 @@ export function useSquadManagerRoleAction({
   const cancelRoleAction = (): void => {
     if (applyingRef.current) {
       return
+    }
+    if (roleAction) {
+      markSquadCardDismissed(roleAction.actionId)
     }
     resetRoleAction()
   }

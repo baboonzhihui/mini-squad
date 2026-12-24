@@ -1,8 +1,7 @@
 import { botGroupRemoteKey, botGroupRoom } from '../../shared/bots/bot-group'
-import { structuredAgentSessionPayloadFingerprint } from '../../shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
 import { runKeyedSerializedOperation } from '../../shared/concurrency/keyed-serialized-operations'
-import { mintAgentSessionOperationId } from '../runtime/orchestration/mailbox/structured-pointer/structured-pointer-operation-id'
 import { requireStructuredHost } from './bot-chat-session'
+import { cancelBotSessionTurn } from './bot-session-cancel'
 import type { BotGroupRuntime } from './bot-group-runtime'
 import { BotFailureError } from '../../shared/bots/bot-failure-copy'
 import { recordTurnError } from './bot-group-delivery'
@@ -54,22 +53,7 @@ export function stopBotGroup(
     const stopped = previous.members.filter(stopping)
     const cancelled = await Promise.all(
       stopped.map(({ sessionId }) =>
-        host.cancel(
-          { callerKey: `bot-group-stop:${groupId}` },
-          {
-            envelope: {
-              sessionId,
-              clientOperationId: mintAgentSessionOperationId(Date.now()),
-              expectedRuntimeFence:
-                host.deps.store.requireWritableRecord(sessionId).lease.runtimeFence,
-              payloadFingerprint: structuredAgentSessionPayloadFingerprint({
-                method: 'agentSession.cancel',
-                sessionId,
-                fields: {}
-              })
-            }
-          }
-        )
+        cancelBotSessionTurn(host, `bot-group-stop:${groupId}`, sessionId)
       )
     )
     await returnStoppedQueuedCards(
