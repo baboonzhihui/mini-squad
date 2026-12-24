@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it, vi } from 'vitest'
 import { runProcess } from '@orca/process-host'
+import type { Repo } from '../../../../shared/repository/repo-types'
 import { removeTree } from '../../../../shared/file-write/windows-transient-lock-removal'
 import { installRealWorkerThreadChildProcesses } from '../../../worker-thread-child-process/worker-thread-child-process-real.test-fixtures'
 import { listWorktreesStrict } from '../../../git/worktrees/catalog/worktree-listing'
@@ -51,7 +52,15 @@ async function initReplacementFixture() {
   ])
   await git(['worktree', 'add', '-qb', 'feature', path])
   const canonicalPath = (await listWorktreesStrict(repoPath))[1].path
-  const repo = { id: 'owner', path: repoPath, displayName: 'repo', badgeColor: '', addedAt: 1 }
+  const repo: Repo = {
+    id: 'owner',
+    path: repoPath,
+    displayName: 'repo',
+    badgeColor: '',
+    addedAt: 1,
+    // Plain Git made this checkout, and a hidden one has no worktree.ps row to read.
+    externalWorktreeVisibility: 'show'
+  }
   return { scratch, repoPath, path, canonicalPath, repo, git }
 }
 

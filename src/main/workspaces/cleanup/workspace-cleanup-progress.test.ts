@@ -60,10 +60,12 @@ function commit(cwd: string, file: string): string {
 /** A worktree whose one commit landed on the base as a squash, so the merged rule matches it. */
 function createMergedWorktree(): { repo: Repo; worktree: Worktree } {
   const repoPath = join(root, 'repo')
-  const worktreePath = join(root, 'wt')
+  const checkout = join(root, 'wt')
   execFileSync('git', ['init', '-b', 'main', repoPath])
   commit(repoPath, 'base.txt')
-  git(repoPath, ['worktree', 'add', '-b', 'feature', worktreePath, 'main'])
+  git(repoPath, ['worktree', 'add', '-b', 'feature', checkout, 'main'])
+  // Worktree ids carry Git's spelling, which uses forward slashes on Windows.
+  const worktreePath = git(checkout, ['rev-parse', '--show-toplevel'])
   const head = commit(worktreePath, 'work.txt')
   git(repoPath, ['merge', '--squash', 'feature'])
   git(repoPath, ['commit', '-m', 'squash'])

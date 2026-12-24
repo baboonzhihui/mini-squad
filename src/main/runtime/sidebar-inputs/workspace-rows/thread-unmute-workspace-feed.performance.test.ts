@@ -42,6 +42,7 @@ it.each([
     })
     const folders = Array.from({ length: folderCount }, (_, i) =>
       store.createFolderWorkspace({
+        name: `Folder ${i}`,
         projectGroupId: project.id,
         folderPath: join(dir, `folder-${i}`)
       })
