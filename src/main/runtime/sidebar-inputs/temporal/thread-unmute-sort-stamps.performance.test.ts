@@ -36,7 +36,11 @@ it.each([100, 1_000])(
       parentGroupId: null,
       createdFrom: 'manual'
     })
-    const folder = store.createFolderWorkspace({ projectGroupId: project.id, folderPath: dir })
+    const folder = store.createFolderWorkspace({
+      name: 'Bot home',
+      projectGroupId: project.id,
+      folderPath: dir
+    })
     const workspace = { worktreeId: folderWorkspaceKey(folder.id), sshHostId: null }
     const thread = { source: 'slack', externalId: 'T1:C1:1800000000.000100:U0BOT' } as const
     writeLink(store, workspace, {
