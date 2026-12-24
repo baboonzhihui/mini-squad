@@ -3,56 +3,20 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import { useTranslate } from '@/i18n/use-translate'
+import { useAppStore } from '@/store'
 import type { Bot } from '../../../../shared/bot-types'
-import { mascotAvatar } from '../../../../shared/bot-avatar'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import { BotAvatar } from './BotAvatar'
 import { BotPickRow, filterByName } from './BotPickList'
-import {
-  applySquadProposal,
-  type SquadProposal,
-  type SquadRoleProfile
-} from './squad-manager-contract'
+import { groupRoleChoices, type GroupRoleChoice } from './bot-group-role-choices'
+import { applySquadProposal, type SquadProposal } from './squad-manager-contract'
 import { addMemberFromRole, SQUAD_MAX_MEMBERS } from './squad-manager-proposal-edit'
 import { newSquadProposalId } from './squad-manager-model'
 import { useSquadRoles } from './use-squad-roles'
 
-function groupRoleChoices(
-  roles: readonly SquadRoleProfile[],
-  bots: readonly Bot[],
-  projectId: string
-) {
-  const local = bots.filter(
-    (bot) =>
-      projectId &&
-      bot.hostId === LOCAL_EXECUTION_HOST_ID &&
-      bot.projectId === projectId &&
-      !bot.systemRole &&
-      !bot.paused
-  )
-  return roles.map((role) => {
-    const matches = local.filter((bot) =>
-      role.source === 'builtin'
-        ? bot.templateId === role.id
-        : !bot.templateId && bot.name === role.name
-    )
-    const existing = matches.length === 1 ? matches[0] : undefined
-    const face = {
-      id: `role:${role.id}`,
-      hostId: LOCAL_EXECUTION_HOST_ID,
-      name: role.name,
-      avatar: role.mascot ? mascotAvatar(role.mascot) : null
-    } as const
-    return { role, existing, face }
-  })
-}
-
-type Choice = ReturnType<typeof groupRoleChoices>[number]
-
 function groupRoleProposal(
   name: string,
   projectId: string,
-  choices: Choice[],
+  choices: GroupRoleChoice[],
   reuse: boolean
 ): SquadProposal {
   let proposal: SquadProposal = {
@@ -62,8 +26,9 @@ function groupRoleProposal(
     projectId,
     members: []
   }
-  for (const { role } of choices) {
-    proposal = addMemberFromRole(proposal, role)
+  for (const { role, existing, newName } of choices) {
+    const name = reuse && existing ? role.name : newName
+    proposal = addMemberFromRole(proposal, { ...role, name })
   }
   return {
     ...proposal,
@@ -80,15 +45,22 @@ function groupRoleProposal(
 
 export function useGroupRolePicker(enabled: boolean, projectId: string, bots: readonly Bot[]) {
   const library = useSquadRoles(enabled)
+  const projects = useAppStore((state) => state.projects)
   const [ids, setIds] = useState<string[]>([])
   const [reuse, setReuse] = useState(true)
   const retry = useRef<{ key: string; proposal: SquadProposal } | null>(null)
-  const choices = groupRoleChoices(library.roles, bots, projectId)
+  const choices = groupRoleChoices(library.roles, bots, projects, projectId)
   const selected = ids.flatMap((id) => choices.find((choice) => choice.role.id === id) ?? [])
   const faces = selected.map(({ existing, face }) => (reuse && existing ? existing : face))
   const toggle = (id: string) =>
     setIds((current) =>
       current.includes(id) ? current.filter((key) => key !== id) : [...current, id]
+    )
+  const pickAll = (shown: readonly string[], on: boolean) =>
+    setIds((current) =>
+      on
+        ? [...new Set([...current, ...shown])].slice(0, SQUAD_MAX_MEMBERS)
+        : current.filter((id) => !shown.includes(id))
     )
   const create = async (name: string) => {
     // A partial attempt can change the roster. Replay its original staffing to resume safely.
@@ -98,25 +70,53 @@ export function useGroupRolePicker(enabled: boolean, projectId: string, bots: re
     }
     return (await applySquadProposal(retry.current.proposal)).group
   }
-  return { library, choices, ids, faces, toggle, reuse, setReuse, create }
+  return { library, choices, ids, faces, toggle, pickAll, reuse, setReuse, create }
 }
 
 type Picker = ReturnType<typeof useGroupRolePicker>
 
-export function GroupRoleReuse({ picker, disabled }: { picker: Picker; disabled: boolean }) {
+/** The reuse switch, and picking every listed role at once (following the filter). */
+export function GroupRoleBar({
+  picker,
+  query,
+  disabled
+}: {
+  picker: Picker
+  query: string
+  disabled: boolean
+}) {
   const t = useTranslate()
-  if (!picker.choices.some((choice) => choice.existing)) {
+  const { library, choices, ids, pickAll, reuse, setReuse } = picker
+  const shown = filterByName(choices, query, ({ role }) => role.name).map(({ role }) => role.id)
+  if (library.loading || library.error || choices.length === 0) {
     return null
   }
+  const full = ids.length >= SQUAD_MAX_MEMBERS && shown.some((id) => ids.includes(id))
+  const all = full || (shown.length > 0 && shown.every((id) => ids.includes(id)))
   return (
-    <Label variant="dialog-muted">
-      <Checkbox
-        checked={picker.reuse}
-        disabled={disabled}
-        onCheckedChange={(checked) => picker.setReuse(checked === true)}
-      />
-      {t('bots.groups.reuseProjectRoles', 'Reuse matching bots in this project')}
-    </Label>
+    <div className="flex items-center gap-2">
+      {choices.some((choice) => choice.existing) ? (
+        <Label variant="dialog-muted">
+          <Checkbox
+            checked={reuse}
+            disabled={disabled}
+            onCheckedChange={(checked) => setReuse(checked === true)}
+          />
+          {t('bots.groups.reuseProjectRoles', 'Reuse matching bots')}
+        </Label>
+      ) : null}
+      <Button
+        variant="ghost"
+        size="xs"
+        className="ml-auto"
+        disabled={disabled || shown.length === 0}
+        onClick={() => pickAll(shown, !all)}
+      >
+        {all
+          ? t('bots.groups.clearRoles', 'Deselect all')
+          : t('bots.groups.pickAllRoles', 'Select all')}
+      </Button>
+    </div>
   )
 }
 
@@ -158,7 +158,7 @@ export function BotGroupRoleRows({
       </p>
     )
   }
-  return shown.map(({ role, existing, face }) => {
+  return shown.map(({ role, existing, newName, face }) => {
     const checked = ids.includes(role.id)
     const bot = reuse ? existing : undefined
     return (
@@ -176,7 +176,9 @@ export function BotGroupRoleRows({
           <span className="max-w-28 truncate text-xs text-muted-foreground">
             {bot
               ? t('bots.groups.reuseRoleBot', 'Reuse {{name}}', { name: bot.name })
-              : t('bots.groups.newRoleBot', 'New')}
+              : newName === role.name
+                ? t('bots.groups.newRoleBot', 'New')
+                : t('bots.groups.newRoleBotNamed', 'New: {{name}}', { name: newName })}
           </span>
         }
         onMouseDown={(event) => event.preventDefault()}

@@ -4,7 +4,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { useMemo, useState } from 'react'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useAppStore } from '@/store'
-import { BotGroupRoleRows, GroupRoleReuse, useGroupRolePicker } from './BotGroupRolePicker'
+import { BotGroupRoleRows, GroupRoleBar, useGroupRolePicker } from './BotGroupRolePicker'
 import { openCreatedGroup, saveBotGroupMembers } from './save-bot-group-members'
 import { Button } from '@/components/ui/button'
 import {
@@ -304,7 +304,7 @@ export function BotGroupMembersDialog({
                   : null}
               </span>
             </div>
-            {useRoles ? <GroupRoleReuse picker={picker} disabled={saving} /> : null}
+            {useRoles ? <GroupRoleBar picker={picker} query={query} disabled={saving} /> : null}
             {showFilter ? (
               <BotPickFilter
                 placeholder={useRoles ? t('bots.groups.filterRoles', 'Filter roles') : undefined}
