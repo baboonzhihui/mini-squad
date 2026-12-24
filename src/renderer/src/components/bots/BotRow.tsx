@@ -2,7 +2,7 @@ import React, { useEffect, useId } from 'react'
 import { ChevronDown, Server } from 'lucide-react'
 import StatusIndicator from '@/components/sidebar/workspace-card/surface/StatusIndicator'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
-import { openBotWorkspace, updateBot } from '@/lib/bot-catalog'
+import { openBotHomeTab, updateBot } from '@/lib/bot-catalog'
 import {
   endSharedBotPendingOpen,
   rememberSharedBotOpen,
@@ -195,7 +195,7 @@ export function BotRow({
 let rowOpenClick = 0
 
 function startSidebarBotOpen(bot: Bot, onOpened: () => void, current?: () => boolean): void {
-  void openBotWorkspace(bot, current ? { current } : undefined)
+  void openBotHomeTab(bot, current ? { current } : undefined)
     .then((opened) => {
       if (opened) {
         onOpened()
@@ -206,7 +206,7 @@ function startSidebarBotOpen(bot: Bot, onOpened: () => void, current?: () => boo
     })
 }
 
-/** Opens the bot's workspace on its last active tab (falling back to Home if none); `onOpened` runs once opened. */
+/** Opens the bot's main chat, whatever tab its page last showed; `onOpened` runs once opened. */
 export function openBotFromSidebar(bot: Bot, onOpened: () => void): boolean {
   endSharedBotPendingOpen()
   rowOpenClick += 1
@@ -221,7 +221,7 @@ export function openBotFromSidebar(bot: Bot, onOpened: () => void): boolean {
     return true
   }
   // A shared agent its host hasn't listed has no home to open yet: it opens once listed.
-  if (rememberSharedBotOpen(bot, (listed, current) => openBotWorkspace(listed, { current }))) {
+  if (rememberSharedBotOpen(bot, (listed, current) => openBotHomeTab(listed, { current }))) {
     onOpened()
     return true
   }

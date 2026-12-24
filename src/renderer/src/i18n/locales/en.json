@@ -30964,7 +30964,14 @@
       "noDeadline": "No deadline",
       "until": "Until {{time}}"
     },
+    "projectGroups": {
+      "title": "Groups",
+      "standalone": "Standalone group",
+      "openChat": "Open {{bot}}'s chat in {{group}}",
+      "openRoom": "Open group chat"
+    },
     "groups": {
+      "openMemberChat": "Open {{name}}'s chat in this group",
       "needsYou": "· Needs you",
       "stopCouldNotBeConfirmed": "Stop could not be confirmed.",
       "useEachBotSNativeSessionForCommands": "Use each bot’s native session for commands.",

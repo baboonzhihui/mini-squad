@@ -1,4 +1,7 @@
-import { activateAiVaultStructuredSession } from '@/lib/agent-session/open/activate-ai-vault-structured-session'
+import {
+  activateAiVaultStructuredSession,
+  openDesktopStructuredSession
+} from '@/lib/agent-session/open/activate-ai-vault-structured-session'
 import { focusOpenSessionInTwinRow } from '@/lib/agent-session/open/twin-row-session-focus'
 import { cancelPendingBotThreadOpen } from '@/lib/agent-session/open/bot-thread-open-lifecycle'
 import { targetBotChatLatest } from '@/lib/agent-session/open/bot-link-item-target'
@@ -85,6 +88,37 @@ function clickBotOpen(): ChatOpenIntent {
   return watchChatOpenIntent()
 }
 
+/** Whether the bot's home is ready for one of its chats; a home that did not load says so. */
+async function openHomeForChat(
+  bot: BotHome,
+  intent: ChatOpenIntent,
+  retry: () => Promise<boolean>
+): Promise<boolean> {
+  // The home switch below is this open's own move; nothing past it is watched.
+  const home = await admitServerBotHome(bot, intent).finally(intent.stop)
+  if (home === 'refused') {
+    showChatOpenUnavailable({
+      message: homeDidNotLoad(),
+      retry: () => void retry().catch(() => {})
+    })
+  }
+  // A thread link opened since the click is newer; this open would cancel it, so it yields.
+  return home === 'opened' && !intent.linkOpened()
+}
+
+/** Opens the bot's own chat in one of its groups as a tab on the bot's page, not the room itself. */
+export async function openBotGroupMemberChat(bot: BotHome, sessionId: string): Promise<boolean> {
+  if (!(await openHomeForChat(bot, clickBotOpen(), () => openBotGroupMemberChat(bot, sessionId)))) {
+    return false
+  }
+  const workspaceId = folderWorkspaceKey(bot.folderWorkspaceId)
+  const result = await openDesktopStructuredSession(
+    { kind: 'history', structuredSession: { sessionId, workspaceId } },
+    { target: botTarget(bot), retry: 'open', memberChat: true }
+  )
+  return result.kind === 'opened'
+}
+
 /**
  * Opens one of the bot's chats as a focused tab, on the host that runs the bot. `intent` starts at the
  * user's click (a new chat's starts before the host made it); absent, the click is now. Retry is a
@@ -117,19 +151,7 @@ export async function openBotChatTab(
       botTarget(bot)
     )
   }
-  // The home switch below is this open's own move; nothing past it is watched.
-  const home = await admitServerBotHome(bot, intent).finally(intent.stop)
-  if (home !== 'opened') {
-    if (home === 'refused') {
-      showChatOpenUnavailable({
-        message: homeDidNotLoad(),
-        retry: () => void retry().catch(() => {})
-      })
-    }
-    return false
-  }
-  // A thread link opened since the click is newer; this open would cancel it, so it yields.
-  if (intent.linkOpened()) {
+  if (!(await openHomeForChat(bot, intent, retry))) {
     return false
   }
   const target = botTarget(bot)

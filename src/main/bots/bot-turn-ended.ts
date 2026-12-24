@@ -41,12 +41,13 @@ export function botTurnEnded(
     })
 }
 
-/** A bot session's reply is final: raise its group room and note the reply there. */
+/** A bot session's reply is final: its group room, if the turn was the room's, takes it. */
 function botTurnReplied(runtime: OrcaRuntimeService, sessionId: string, turnId: string): void {
-  markBotGroupRoomUnread(runtime, sessionId)
-  void noteBotGroupMemberReply(runtime, sessionId, turnId).catch((error: unknown) =>
-    console.warn('[bot-groups] could not note a reply for the sidebar', error)
-  )
+  void noteBotGroupMemberReply(runtime, sessionId, turnId)
+    .then((inRoom) => inRoom && markBotGroupRoomUnread(runtime, sessionId))
+    .catch((error: unknown) =>
+      console.warn('[bot-groups] could not note a reply for the sidebar', error)
+    )
 }
 
 /** Bot session work the runtime base needs but only the whole runtime can do. */

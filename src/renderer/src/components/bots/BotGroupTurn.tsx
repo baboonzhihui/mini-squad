@@ -6,7 +6,7 @@ import { useBotGroupTurnRows } from './use-bot-group-turn-rows'
 import { EMPTY_EXPANDED_KEYS, useBotGroupTurnTranscript } from './use-bot-group-turn-transcript'
 import { Reply, Square } from 'lucide-react'
 import { BotGroupDetailsButton } from './BotGroupDetailsButton'
-import { openBotExecutionDetails } from './bot-project-group-focus'
+import { openGroupTurnMemberChat } from './bot-group-member-chat'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/class-names'
 import { BotAvatarTile } from './BotAvatar'
@@ -225,6 +225,10 @@ export const BotGroupTurn = memo(function BotGroupTurn({
     return null
   }
   const isRight = align === 'right'
+  const memberChatLabel = t('bots.groups.openMemberChat', "Open {{name}}'s chat in this group", {
+    name: turn.botName
+  })
+  const openMemberChat = (): void => openGroupTurnMemberChat(hostId, turn)
   const hasVisibleBody = Boolean(rejection || noReplyLabel || rows.length > 0 || handoffPayload)
   const liveStatusText = working
     ? t('components.native-chat.status.responding', 'Responding…')
@@ -250,21 +254,13 @@ export const BotGroupTurn = memo(function BotGroupTurn({
           <div className={cn('flex max-w-[85%] items-center gap-2', isRight && 'flex-row-reverse')}>
             <button
               type="button"
-              title={t('bots.groups.openExecutionDetails', 'Open @{{name}} execution details', {
-                name: turn.botName
-              })}
-              aria-label={t(
-                'bots.groups.openExecutionDetails',
-                'Open @{{name}} execution details',
-                {
-                  name: turn.botName
-                }
-              )}
+              title={memberChatLabel}
+              aria-label={memberChatLabel}
               className={cn(
                 'inline-flex cursor-pointer items-center gap-2 rounded-md py-0.5 transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                 isRight && 'flex-row-reverse'
               )}
-              onClick={() => openBotExecutionDetails(hostId, turn.botId, groupId)}
+              onClick={openMemberChat}
             >
               <span role="img" aria-label={turn.botName} className="shrink-0">
                 <BotAvatarTile
@@ -309,12 +305,7 @@ export const BotGroupTurn = memo(function BotGroupTurn({
               >
                 <Reply className="size-3.5" />
               </Button>
-              <BotGroupDetailsButton
-                hostId={hostId}
-                botId={turn.botId}
-                botName={turn.botName}
-                groupId={groupId}
-              />
+              <BotGroupDetailsButton label={memberChatLabel} onOpen={openMemberChat} />
             </div>
           </div>
           {hasVisibleBody ? (

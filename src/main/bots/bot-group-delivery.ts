@@ -1,5 +1,6 @@
 import { BotFailureError } from '../../shared/bots/bot-failure-copy'
 import type { z } from 'zod'
+import type { AgentJournalMessageItem } from '../../shared/agent-session/journal/agent-session-journal-types'
 import {
   isBotGroupMemberSession,
   type BotGroupMessage,
@@ -156,13 +157,19 @@ function titleThread(groups: BotGroupRuntime, threadId: string, message: BotGrou
 export function assertGroupQueuedMessageAllowed(
   groups: BotGroupRuntime,
   sessionId: string,
-  operationId: string
+  operationId: string,
+  body?: Pick<AgentJournalMessageItem, 'typedBy'>
 ): void {
   if (!isBotGroupMemberSession(sessionId)) {
     return
   }
   const found = groupOperationTurn(groups, sessionId, operationId)
   if (!found) {
+    // Typed in the member's own chat, so no room post stands behind it.
+    const typist = body?.typedBy?.by
+    if ((typist === 'host' || typist === 'device') && groups.store.memberOf(sessionId)) {
+      return
+    }
     throw new BotFailureError('groupRequestUnverifiable')
   }
   try {

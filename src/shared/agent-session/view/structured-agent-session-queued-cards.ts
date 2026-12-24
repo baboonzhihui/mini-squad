@@ -2,6 +2,7 @@
 
 import { personTypistOf, type PersonTypist } from '../journal/agent-journal-typed-by'
 import { agentMessageDisplayText } from './messages/agent-message-display-text'
+import { botGroupRoomPostOfPrompt } from '../../bots/bot-group-room-prompt'
 import { readAutomationRunMessage } from '../../automations/automation-run-message'
 import { queuedMessageEditableText } from '../../native-chat/input/queued-messages/queued-message-edit'
 import {
@@ -181,7 +182,9 @@ export function projectQueuedMessageCards(
       get displayText() {
         return (
           run?.automation.name ??
-          (from ? (agentMessageDisplayText(message.body.blocks, from) ?? text) : undefined)
+          (from
+            ? (agentMessageDisplayText(message.body.blocks, from) ?? text)
+            : botGroupRoomPostOfPrompt(text)?.text)
         )
       },
       ...queuedMessageCardImages(message.body),

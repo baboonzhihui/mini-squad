@@ -3,6 +3,13 @@ import { orchestrationMailNotice } from '../../../../shared/agent-session/journa
 import type { QueuedMessageOwed } from '../../agent-session-journal/queued-messages/queued-message-consume-error'
 import type { StructuredAgentSessionHostDeps } from '../host/structured-agent-session-host-types'
 
+/** Throws when a queued card may not be handed to the agent. */
+export type QueuedMessageAdmission = (
+  sessionId: string,
+  messageId: string,
+  body: Pick<AgentJournalMessageItem, 'typedBy'>
+) => void
+
 type OwedDeps = Pick<StructuredAgentSessionHostDeps, 'queuedAgentMessageOwed'>
 
 /** A mail card asks whether it is still owed when it is handed over; anything else always is, and
@@ -30,7 +37,7 @@ export function admitQueuedMessage(
 ): (() => QueuedMessageOwed) | undefined {
   const owed = queuedMessageOwed(deps, sessionId, body)
   if (!owed || owed() !== 'stale') {
-    deps.assertQueuedMessageAllowed?.(sessionId, messageId)
+    deps.assertQueuedMessageAllowed?.(sessionId, messageId, body)
   }
   return owed
 }

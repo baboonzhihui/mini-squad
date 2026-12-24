@@ -1,4 +1,5 @@
 import type { z } from 'zod'
+import type { AgentJournalMessageItem } from '../../shared/agent-session/journal/agent-session-journal-types'
 import type { BotGroupRead, BotGroupTurnRows } from '../../shared/bots/bot-group-command-schemas'
 import type {
   BotGroup,
@@ -145,10 +146,11 @@ export function botMailOwner(runtime: OrcaRuntimeService): StructuredMailOwner {
 export function assertBotGroupQueuedMessageAllowed(
   runtime: OrcaRuntimeService,
   sessionId: string,
-  messageId: string
+  messageId: string,
+  body?: Pick<AgentJournalMessageItem, 'typedBy'>
 ): void {
   if (isBotGroupMemberSession(sessionId)) {
-    runtimeBotGroups(runtime).assertQueuedMessageAllowed(sessionId, messageId)
+    runtimeBotGroups(runtime).assertQueuedMessageAllowed(sessionId, messageId, body)
   }
 }
 
@@ -275,8 +277,11 @@ export class BotGroupRuntime {
   stop = (groupId: string, botId?: string, threadId?: string) =>
     stopBotGroup(this, groupId, botId, threadId)
   resumePending = () => resumePendingGroupDeliveries(this)
-  assertQueuedMessageAllowed = (sessionId: string, operationId: string) =>
-    assertGroupQueuedMessageAllowed(this, sessionId, operationId)
+  assertQueuedMessageAllowed = (
+    sessionId: string,
+    operationId: string,
+    body?: Pick<AgentJournalMessageItem, 'typedBy'>
+  ) => assertGroupQueuedMessageAllowed(this, sessionId, operationId, body)
   peerScope = (
     sessionId: string,
     targetBotId: string,

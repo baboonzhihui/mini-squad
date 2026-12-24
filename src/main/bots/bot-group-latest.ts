@@ -24,16 +24,17 @@ function current(groups: BotGroupRuntime): boolean {
 }
 
 /** A member's turn `turnId` ended: if it finished with a reply, that reply is the room's newest
- *  post, unless a post saved after the turn ended is newer. */
+ *  post, unless a post saved after the turn ended is newer. False for a turn that was not the
+ *  room's, such as one typed in the member's own chat. */
 export async function noteBotGroupMemberReply(
   runtime: OrcaRuntimeService,
   sessionId: string,
   turnId: string
-): Promise<void> {
+): Promise<boolean> {
   const groups = isBotGroupMemberSession(sessionId) ? runtimeBotGroups(runtime) : null
   const owner = groups?.store.memberOf(sessionId)
   if (!groups || !owner) {
-    return
+    return false
   }
   const intent: BotGroupReplyIntent = {
     sessionId,
@@ -46,10 +47,11 @@ export async function noteBotGroupMemberReply(
   }
   const saved = groups.store.reserveReplyIntent(intent)
   try {
-    await settleReply(groups, saved ?? intent, !!saved, false)
+    const inRoom = await settleReply(groups, saved ?? intent, !!saved, false)
     if (saved && current(groups)) {
       groups.store.deleteReplyIntent(saved.reply)
     }
+    return inRoom
   } catch (error) {
     const owner = owners.get(groups)
     if (saved && owner) {
@@ -138,7 +140,7 @@ async function settleReply(
   intent: BotGroupReplyIntent,
   saved: boolean,
   restoring: boolean
-): Promise<void> {
+): Promise<boolean> {
   const { sessionId, turnId, groupId, threadId, after, reply, endedAt } = intent
   const wakeOperation = endedAt === 0 ? turnId.slice(5) : undefined
   // The turn this end names, and the rows that place it: a later turn may have ended since.
@@ -185,7 +187,7 @@ async function settleReply(
     message.threadId !== threadId ||
     (restoring && !message.mailFollowUp)
   ) {
-    return
+    return false
   }
   const rawFinished = ended.completed
     ? botGroupCompletedReply(botGroupTurnItems(snapshot, operationId, turn.workerDispatchIds))
@@ -200,7 +202,7 @@ async function settleReply(
         )
       : undefined
   if (!current(groups)) {
-    return
+    return false
   }
   const place =
     anchor === undefined
@@ -254,4 +256,5 @@ async function settleReply(
   if (finished) {
     await handOffGroupMentions(groups, message, turn, { full: finished.full, saved: finished.text })
   }
+  return true
 }

@@ -8,6 +8,7 @@ import { botStructuredSessionWiring, type WiredBot } from '../bots/bot-structure
 import { botChatJournal } from '../bots/bot-chat-reads'
 import type { RuntimeStore } from './construction/runtime-store-contract'
 import type { AdmittedMessage } from '../native-chat/agent-session-wire/host/structured-agent-session-host-types'
+import type { QueuedMessageAdmission } from '../native-chat/agent-session-wire/delivery/structured-agent-session-queued-mail'
 import { isStructuredAttentionMuted } from './agent-session/lifecycle/structured-agent-session-mobile-attention'
 import { readHostBotWorkspacePlace } from '../bots/bot-workspace-place'
 import { loadedBotGroupHomeFolderIds } from '../bots/bot-group-runtime'
@@ -24,7 +25,9 @@ export abstract class OrcaRuntimeWithBotSessionHost extends OrcaRuntimeWithBots 
   protected abstract scrubBotToolSecrets(bot: WiredBot): Promise<void>
 
   /** A bot session's gate on a queued message; the runtime overrides it. */
-  protected assertStructuredQueuedMessageAllowed(_sessionId: string, _messageId: string): void {}
+  protected assertStructuredQueuedMessageAllowed(
+    ..._message: Parameters<QueuedMessageAdmission>
+  ): void {}
 
   private readonly wiredBotLookup = createBotLookupIndex(() => this.wiredBots())
 
@@ -68,8 +71,8 @@ export abstract class OrcaRuntimeWithBotSessionHost extends OrcaRuntimeWithBots 
         clientName: (installationId) => listeningClients(this, installationId)[0]?.name ?? null,
         scrubToolSecrets: (bot) => this.scrubBotToolSecrets(bot)
       }),
-      assertQueuedMessageAllowed: (sessionId: string, messageId: string) =>
-        this.assertStructuredQueuedMessageAllowed(sessionId, messageId),
+      assertQueuedMessageAllowed: (...message: Parameters<QueuedMessageAdmission>) =>
+        this.assertStructuredQueuedMessageAllowed(...message),
       onMessageAdmitted: (message: AdmittedMessage) => this.onChatMessageAdmitted(message),
       teammateListsChat: (sessionId: string, workspaceId: string) =>
         this.teammateListsChat(sessionId, workspaceId),

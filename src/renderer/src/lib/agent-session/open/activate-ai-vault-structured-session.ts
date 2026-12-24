@@ -157,6 +157,8 @@ type DesktopStructuredSessionOpenOptions = {
   locate?: StructuredSessionOpenDeps['locate']
   feedback?: StructuredSessionOpenFeedback
   retry?: 'open' | (() => Promise<unknown>)
+  /** Opens a group member's own chat instead of the room it talks in. */
+  memberChat?: true
 }
 
 export async function openDesktopStructuredSession(
@@ -180,7 +182,7 @@ async function openDesktopStructuredSessionWhileCurrent(
   options: DesktopStructuredSessionOpenOptions,
   current: () => boolean
 ): Promise<StructuredSessionOpenResult> {
-  const { target, deps, locate, feedback, retry } = options
+  const { target, deps, locate, feedback, retry, memberChat } = options
   // Read when the open starts: the selection may move before it settles.
   const pairedHostId = openingPairedHostId(source, target)
   const retryOpen = retry === 'open' ? () => openDesktopStructuredSession(source, options) : retry
@@ -191,9 +193,7 @@ async function openDesktopStructuredSessionWhileCurrent(
     deps,
     current,
     locate,
-    onGroupMember: (found) => {
-      groupMember = found
-    },
+    onGroupMember: memberChat ? undefined : (found) => (groupMember = found),
     present: (answer, owner) => {
       if (groupMember) {
         return

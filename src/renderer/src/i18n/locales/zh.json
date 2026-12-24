@@ -30302,7 +30302,14 @@
       }
     },
     "sideChatsWith": "与 {{name}} 的支线聊天",
+    "projectGroups": {
+      "title": "所属群组",
+      "standalone": "未绑定项目",
+      "openChat": "打开 {{bot}} 在「{{group}}」的对话",
+      "openRoom": "打开群聊"
+    },
     "groups": {
+      "openMemberChat": "打开 {{name}} 在本群的对话",
       "needsYou": "· 需要你",
       "stopCouldNotBeConfirmed": "无法确认是否已停止",
       "useEachBotSNativeSessionForCommands": "请在各个 bot 自己的会话中使用命令",

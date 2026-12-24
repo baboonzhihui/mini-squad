@@ -1,3 +1,4 @@
+import type { QueuedMessageAdmission } from '../delivery/structured-agent-session-queued-mail'
 import type { AgentJournalMessageItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import type * as usageLimitAccounts from '../recovery/structured-agent-session-usage-limit-account-types'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
@@ -260,7 +261,7 @@ export type StructuredAgentSessionHostDeps = {
     /** Lowers a provider's switch floor if needed so the user's explicit switch pick covers this cut. */
     allowSwitchForCut?: (provider: string | undefined, turnEndedAt?: number) => void
   }
-  assertQueuedMessageAllowed?: (sessionId: string, messageId: string) => void
+  assertQueuedMessageAllowed?: QueuedMessageAdmission
   startupLimits?: Partial<StructuredAgentSessionStartupLimits>
   /** Absent means no dispatch ownership. */
   hasOpenDispatch?: (

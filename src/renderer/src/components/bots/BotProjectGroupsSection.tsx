@@ -1,63 +1,124 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { ChevronDown, ChevronRight, ExternalLink, Terminal } from 'lucide-react'
+import React, { useMemo, useState } from 'react'
+import { MessageSquare, Users } from 'lucide-react'
+import { AgentStateDot } from '@/components/agent/status/AgentStateDot'
 import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/class-names'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
-import { useAppStore } from '@/store'
+import { createAgentStatusEpochSelector } from '@/lib/agent-status/evidence/agent-status-epoch-selector'
 import { useBots } from '@/lib/bot-catalog'
+import { openBotGroupRoom } from '@/lib/bot-group-catalog'
 import { useBotGroups } from '@/lib/bot-group-list'
-import { openBotGroup } from '@/lib/bot-group-catalog'
+import { botGroupRoomLabel } from '@/lib/bot-group-room-label'
+import { cn } from '@/lib/class-names'
+import { useAppStore } from '@/store'
+import type { AppState } from '@/store/types'
+import { selectFrontTab } from '@/store/slices/tabs/active-tab-selection'
 import type { Bot } from '../../../../shared/bot-types'
-import type { BotGroup } from '../../../../shared/bots/bot-group'
+import type { BotGroup, BotGroupMember } from '../../../../shared/bots/bot-group'
 import { botGroupBoundProjectId } from '../../../../shared/bots/bot-group-project'
-import { BotGroupMemberExecutionTrace } from './BotGroupMemberExecutionTrace'
-import { useBotProjectGroupFocus } from './bot-project-group-focus'
-import { openBotChatTab } from './bot-session-open'
+import { botGroupStatus } from '../../../../shared/bots/bot-group-status'
+import { BotPanelSection } from './BotPanelSection'
+import { openBotGroupMemberChat } from './bot-session-open'
 
-function projectPathForGroup(
-  projectId: string | undefined,
-  projects: readonly { id: string; sourceRepoIds: string[]; members?: { repoId?: string }[] }[],
-  repos: readonly { id: string; path: string }[]
-): string | null {
-  if (!projectId) {
-    return null
-  }
-  const project = projects.find((candidate) => candidate.id === projectId)
-  if (!project) {
-    return null
-  }
-  const repoId =
-    project.sourceRepoIds[0] ?? project.members?.find((member) => member.repoId)?.repoId
-  return repoId ? (repos.find((repo) => repo.id === repoId)?.path ?? null) : null
+type BotGroupChat = {
+  group: BotGroup
+  /** The room's tab: the group's id, or a thread's. */
+  roomId: string
+  threadId: string | undefined
+  member: BotGroupMember
 }
 
-/** An employee's project groups; clicking a group opens its execution detail tab beside Main chat. */
+/** The bot's own chat in every room it is a member of: each group's original room, then its threads. */
+function botGroupChats(groups: readonly BotGroup[], bot: Bot): BotGroupChat[] {
+  return groups
+    .filter((group) => group.hostId === bot.hostId)
+    .flatMap((group) =>
+      [{ id: undefined, members: group.members }, ...(group.threads ?? [])].flatMap((room) => {
+        const member = room.members.find((candidate) => candidate.botId === bot.id)
+        return member ? [{ group, roomId: room.id ?? group.id, threadId: room.id, member }] : []
+      })
+    )
+}
+
+const createMemberStatusSelector = () =>
+  createAgentStatusEpochSelector((state: AppState, member: BotGroupMember) =>
+    botGroupStatus({ members: [member] }, state.agentStatusByPaneKey, Date.now())
+  )
+
+function BotGroupChatRow({
+  bot,
+  chat,
+  place
+}: {
+  bot: Bot
+  chat: BotGroupChat
+  /** Where the chat is from: the group's project, or a thread's group. */
+  place: string
+}): React.JSX.Element {
+  const t = useTranslate()
+  const { group, roomId, threadId, member } = chat
+  const [selectStatus] = useState(createMemberStatusSelector)
+  const status = useAppStore((state) => selectStatus(state, member))
+  const active = useAppStore((state) => selectFrontTab(state)?.entityId === member.sessionId)
+  const name = botGroupRoomLabel(group, threadId)
+  const roomLabel = t('bots.projectGroups.openRoom', 'Open group chat')
+  return (
+    <div
+      className={cn(
+        'flex items-center gap-1 rounded-sm pr-1 transition-colors hover:bg-accent',
+        active && 'bg-accent'
+      )}
+    >
+      <button
+        type="button"
+        data-bot-group-chat={member.sessionId}
+        aria-current={active ? 'page' : undefined}
+        title={t('bots.projectGroups.openChat', "Open {{bot}}'s chat in {{group}}", {
+          bot: bot.name,
+          group: name
+        })}
+        className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-sm px-2 py-1 text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+        onClick={() => void openBotGroupMemberChat(bot, member.sessionId)}
+      >
+        <span className="flex h-5 w-4 shrink-0 items-center justify-center">
+          {status ? (
+            <AgentStateDot state={status} />
+          ) : (
+            <MessageSquare className="size-3.5 text-muted-foreground" />
+          )}
+        </span>
+        <span className="min-w-0 truncate text-[13px] leading-5 text-foreground">{name}</span>
+        <span className="min-w-0 shrink truncate text-xs leading-5 text-muted-foreground">
+          {place}
+        </span>
+      </button>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            aria-label={roomLabel}
+            onClick={() => void openBotGroupRoom(group, roomId, name)}
+          >
+            <Users />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent side="bottom" sideOffset={4}>
+          {roomLabel}
+        </TooltipContent>
+      </Tooltip>
+    </div>
+  )
+}
+
+/** The bot's groups, each opening its own chat there. */
 export function BotProjectGroupsSection({ bot }: { bot: Bot }): React.JSX.Element | null {
   const t = useTranslate()
   const groups = useBotGroups()
   const bots = useBots()
-  const projects = useAppStore((s) => s.projects)
-  const repos = useAppStore((s) => s.repos)
-  const focusedGroupId = useBotProjectGroupFocus(bot.hostId, bot.id)
-  const [expandedId, setExpandedId] = useState<string | null>(null)
-  const openedFocusRef = useRef<string | null>(null)
-  const memberGroups = useMemo(
-    () => groups.filter((group) => group.members.some((member) => member.botId === bot.id)),
-    [groups, bot.id]
-  )
-  useEffect(() => {
-    if (!focusedGroupId || openedFocusRef.current === focusedGroupId) {
-      return
-    }
-    const targetGroup = memberGroups.find((group) => group.id === focusedGroupId)
-    const member = targetGroup?.members.find((candidate) => candidate.botId === bot.id)
-    if (!targetGroup || !member) {
-      return
-    }
-    openedFocusRef.current = focusedGroupId
-    void openBotChatTab(bot, member.sessionId)
-  }, [focusedGroupId, memberGroups, bot])
-  if (memberGroups.length === 0) {
+  const projects = useAppStore((state) => state.projects)
+  const chats = useMemo(() => botGroupChats(groups, bot), [groups, bot])
+  if (chats.length === 0) {
     return null
   }
   const projectName = (group: BotGroup): string => {
@@ -67,77 +128,16 @@ export function BotProjectGroupsSection({ bot }: { bot: Bot }): React.JSX.Elemen
       t('bots.projectGroups.standalone', 'Standalone group')
     )
   }
-  const openExecutionTab = (group: BotGroup): void => {
-    const member = group.members.find((candidate) => candidate.botId === bot.id)
-    if (member) {
-      void openBotChatTab(bot, member.sessionId)
-    }
-  }
   return (
-    <section
-      className="px-0.5 pt-1"
-      data-bot-project-groups={bot.id}
-      aria-label={t('bots.projectGroups.title', 'Project groups')}
-    >
-      <div className="px-2 pb-1 text-xs font-medium text-muted-foreground">
-        {t('bots.projectGroups.title', '所属群组')}
-      </div>
-      <div className="flex flex-col gap-1">
-        {memberGroups.map((group) => {
-          const expanded = expandedId === group.id
-          const projectId = botGroupBoundProjectId(group, bots)
-          const path = projectPathForGroup(projectId, projects, repos)
-          return (
-            <div
-              key={`${group.hostId}/${group.id}`}
-              className="rounded-md border border-border/60 bg-card/40"
-            >
-              <div className="flex items-center gap-1 px-1.5 py-1">
-                <button
-                  type="button"
-                  title="在主聊天旁打开该群组的运行细节"
-                  className="flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded-sm p-1 text-left text-xs outline-none hover:bg-sidebar-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                  onClick={() => openExecutionTab(group)}
-                >
-                  <Terminal className="size-3.5 shrink-0 text-primary" />
-                  <span className="min-w-0 flex-1 truncate">
-                    <span className="font-medium text-foreground">{group.name}</span>
-                    <span className="ml-1.5 text-2xs text-muted-foreground">
-                      {projectName(group)}
-                      {path ? ` · ${path}` : ''}
-                    </span>
-                  </span>
-                </button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-xs"
-                  aria-label="展开内联执行摘要"
-                  aria-expanded={expanded}
-                  onClick={() => setExpandedId(expanded ? null : group.id)}
-                >
-                  {expanded ? (
-                    <ChevronDown className="size-3 text-muted-foreground" />
-                  ) : (
-                    <ChevronRight className="size-3 text-muted-foreground" />
-                  )}
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="xs"
-                  className={cn('shrink-0')}
-                  onClick={() => void openBotGroup(group)}
-                >
-                  <ExternalLink className="size-3" />
-                  {t('bots.projectGroups.openGroup', 'Open group')}
-                </Button>
-              </div>
-              {expanded ? <BotGroupMemberExecutionTrace bot={bot} group={group} /> : null}
-            </div>
-          )
-        })}
-      </div>
-    </section>
+    <BotPanelSection title={t('bots.projectGroups.title', 'Groups')}>
+      {chats.map((chat) => (
+        <BotGroupChatRow
+          key={chat.member.sessionId}
+          bot={bot}
+          chat={chat}
+          place={chat.threadId ? chat.group.name : projectName(chat.group)}
+        />
+      ))}
+    </BotPanelSection>
   )
 }

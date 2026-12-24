@@ -19,7 +19,7 @@ import {
 import { preparePaletteQuery } from '../../../../shared/palette-match/palette-query'
 import { useNow } from '@/lib/window-activity/use-now'
 import { useTranslate } from '@/i18n/use-translate'
-import { openBotWorkspace, useBotHomeWorkspaces, useBots, useBotsEnabled } from '@/lib/bot-catalog'
+import { openBotHomeTab, useBotHomeWorkspaces, useBots, useBotsEnabled } from '@/lib/bot-catalog'
 import { readBotWaits, subscribeToBotChanges } from '@/lib/bot-catalog-snapshot'
 import { openBotGroup } from '@/lib/bot-group-catalog'
 import { useBotGroups } from '@/lib/bot-group-list'
@@ -269,7 +269,7 @@ function botRow(
     ),
     onSelect: () => {
       const generation = currentBotPaletteGeneration()
-      openBotWorkspace(bot)
+      openBotHomeTab(bot)
         .then((opened) => {
           if (!opened) {
             toast.error(botErrorMessage(undefined))

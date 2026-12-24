@@ -16,6 +16,7 @@ import { isAgentSessionProviderSwitchReleased } from '../../../../../../shared/a
 import { readsQueuedImageCards } from '../attachments/structured-agent-session-queued-image-capability'
 import { recordMobileChatSend } from '../../../../../telemetry/mobile-client-telemetry'
 import { typedByOf } from '../../../callers/rpc-caller-typed-by'
+import { isBotGroupOwnerCaller } from '../../../../../bots/bot-group-session-access'
 
 /** Older clients wait past acceptance until handoff/rejection because they cannot show later failure.
  * Command-queued replies avoid request timeout; clients predating pending replies still wait for provider response. */
@@ -25,7 +26,8 @@ export async function sendStructuredAgentSessionForClient(
   },
   context: RpcContext
 ) {
-  if (params.envelope.sessionId.startsWith('bot-group-')) {
+  // Bots reach a member only through its room; its owner may also type in the member's own chat.
+  if (params.envelope.sessionId.startsWith('bot-group-') && !isBotGroupOwnerCaller(context)) {
     throw new Error('Send through the group conversation to preserve its audience and provenance.')
   }
   const host = requireStructuredSessionHost(context, params.envelope.sessionId)

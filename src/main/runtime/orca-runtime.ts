@@ -1,4 +1,5 @@
 import { announceAgentCliUpdatesFinished } from '../agent-cli-update/agent-cli-update-events'
+import type { QueuedMessageAdmission } from '../native-chat/agent-session-wire/delivery/structured-agent-session-queued-mail'
 import type { AgentMessageSource } from '../../shared/agent-session/journal/agent-session-message-source'
 import { chatMailPlace } from '../external-conversations/external-conversation-links'
 import * as botGroups from '../bots/bot-group-runtime'
@@ -68,8 +69,10 @@ import { publishEveryonesActivityMarkChanges } from './client/activity-marks/tea
 
 // oxlint-disable-next-line typescript/no-unsafe-declaration-merging -- SAFETY: The existing Linear installer supplies the canonical prototype surface.
 class OrcaRuntimeService extends OrcaRuntimeWithClosedTabReopen {
-  protected override assertStructuredQueuedMessageAllowed(sessionId: string, messageId: string) {
-    botGroups.assertBotGroupQueuedMessageAllowed(this, sessionId, messageId)
+  protected override assertStructuredQueuedMessageAllowed(
+    ...message: Parameters<QueuedMessageAdmission>
+  ) {
+    botGroups.assertBotGroupQueuedMessageAllowed(this, ...message)
   }
 
   // Bot rules only for bot sessions; lazy, as the base builds its mail delivery first.

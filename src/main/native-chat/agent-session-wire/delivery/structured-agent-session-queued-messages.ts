@@ -16,12 +16,15 @@ import { AgentSessionJournalError } from '../../agent-session-journal/writing/jo
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import { QUEUED_MESSAGE_PAUSED_SEND_FAILED } from '../../../../shared/agent-session/requests/agent-session-queued-message-wire'
 import { BotFailureError } from '../../../../shared/bots/bot-failure-copy'
-import { admitQueuedMessage } from './structured-agent-session-queued-mail'
+import {
+  admitQueuedMessage,
+  type QueuedMessageAdmission
+} from './structured-agent-session-queued-mail'
 import type { AgentJournalMessageItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 export { maybeQueueStructuredAgentSessionSend } from './structured-agent-session-send-admission'
 
 export type QueuedMessageDrainDeps = {
-  assertQueuedMessageAllowed?: (sessionId: string, messageId: string) => void
+  assertQueuedMessageAllowed?: QueuedMessageAdmission
   getRecord: (sessionId: string) => AgentSessionRecord | null
   sessions: ReadonlyMap<string, StructuredAgentSessionHostSession>
   serialize: <T>(sessionId: string, task: () => Promise<T>) => Promise<T>

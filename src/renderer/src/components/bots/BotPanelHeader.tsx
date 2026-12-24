@@ -21,7 +21,7 @@ import { useBotGroups } from '@/lib/bot-group-list'
 import { useAppStore } from '@/store'
 import { selectFolderWorkspaceOnHost } from '@/store/folder-workspaces/folder-workspace-record-index'
 import type { Bot } from '../../../../shared/bot-types'
-import { openBotChatTab } from './bot-session-open'
+import { openBotGroupMemberChat } from './bot-session-open'
 import type { BotNow } from '../../../../shared/bots/bot-now'
 import { lookedDay } from '../../../../shared/bots/bot-look-around'
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
@@ -88,18 +88,19 @@ export function botQuietLine(
   }
 }
 
-/** The bot's first group membership, whose run details its status line opens. */
-function groupSessionOf(
+/** The bot's only group, whose chat its status line opens; with several, the line may be any one's. */
+function onlyGroupSessionOf(
   groups: ReturnType<typeof useBotGroups>,
-  botId: string
+  bot: Bot
 ): { groupName: string; sessionId: string } | null {
-  for (const group of groups) {
-    const member = group.members.find((candidate) => candidate.botId === botId)
-    if (member) {
-      return { groupName: group.name, sessionId: member.sessionId }
-    }
-  }
-  return null
+  const memberships = groups.flatMap((group) => {
+    const member =
+      group.hostId === bot.hostId
+        ? group.members.find((candidate) => candidate.botId === bot.id)
+        : undefined
+    return member ? [{ groupName: group.name, sessionId: member.sessionId }] : []
+  })
+  return memberships.length === 1 ? memberships[0] : null
 }
 
 /** The bot's row line, as its sidebar row and the phone say it; else its automations' line. */
@@ -116,8 +117,9 @@ function BotNowLine({
   needsYou: number
   offline: boolean
 }): React.JSX.Element {
+  const t = useTranslate()
   const groups = useBotGroups()
-  const primaryGroupSession = groupSessionOf(groups, bot.id)
+  const primaryGroupSession = onlyGroupSessionOf(groups, bot)
   // Paused and an asking chat's words still come first; its count is the Items tab's.
   const rowLine = useBotRowLine(bot, home, needsYou)
   const { line, now } = rowLine
@@ -133,9 +135,12 @@ function BotNowLine({
       return (
         <button
           type="button"
-          title={`在主聊天旁打开「${primaryGroupSession.groupName}」运行细节`}
+          title={t('bots.projectGroups.openChat', "Open {{bot}}'s chat in {{group}}", {
+            bot: bot.name,
+            group: primaryGroupSession.groupName
+          })}
           className="block w-full cursor-pointer rounded-sm text-left transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          onClick={() => void openBotChatTab(bot, primaryGroupSession.sessionId)}
+          onClick={() => void openBotGroupMemberChat(bot, primaryGroupSession.sessionId)}
         >
           {content}
         </button>
