@@ -28228,16 +28228,13 @@
       "chat": "チャット"
     },
     "workspaces": {
-      "showMore": "さらに {{count}} 個を表示",
-      "showFewer": "表示数を減らす",
       "moreAgents_other": "ほか {{count}} 個の Agent",
       "hideBotWorkspaces": "ボットのワークスペースを非表示",
       "hideBotWorkspacesAria": "ボットが作成または引き継いだワークスペースを、プロジェクト内ではなくボットの下にのみ表示します",
       "madeBy": "作成: {{name}}",
       "botHeader": "ボット",
       "moveToProject": "プロジェクトに移動",
-      "moreAgents": "ほか {{count}} 個の Agent",
-      "heading": "ワークスペース · {{total}}"
+      "moreAgents": "ほか {{count}} 個の Agent"
     },
     "connectorSetup": {
       "pill": {
@@ -29103,9 +29100,7 @@
       "sortName": "名前",
       "sortManualDescription": "ボットをドラッグして並べ替えます。新規ボットは先頭に追加されます。",
       "sortSmartDescription": "対応が必要なボットを先頭に、続いてアクティビティが新しい順に並べます。",
-      "hidePaused": "一時停止中のボットを隠す",
-      "hideSleepingWorkers": "スリープ中のワーカーを隠す",
-      "hideSleepingWorkersAria": "ボットのワーカーワークスペースのうち、何も実行していないものを非表示にする"
+      "hidePaused": "一時停止中のボットを隠す"
     },
     "new": {
       "agentClaude": "Claude Code",
@@ -29871,7 +29866,6 @@
       "older": "古い{{count}}件を表示",
       "moreMatches_other": "ほかに {{count}} 件が一致しています。名前をもう少し長く入力すると絞り込めます。",
       "searchFailed": "このボットのチャットを検索できませんでした。",
-      "hideOlder": "古い項目を隠す",
       "personHome": "{{name}} の Home",
       "noMessages": "まだメッセージはありません",
       "searchPerson": "{{name}} のチャットを検索",
@@ -29946,9 +29940,7 @@
       "expand": "Botsを展開",
       "collapse": "Botsを折りたたむ",
       "summary": "{{action}}、ボット {{total}} 件、対応が必要 {{attention}} 件、未読 {{unread}} 件、作業中 {{working}} 件",
-      "new": "新規ボットまたはグループ",
-      "expandAll": "すべてのボットを展開",
-      "collapseAll": "すべてのボットを折りたたむ"
+      "new": "新規ボットまたはグループ"
     },
     "errors": {
       "nameTaken": "その名前はすでに別のボットが使っています。",

@@ -1,5 +1,5 @@
 import React from 'react'
-import { GitBranch, Moon, Pause, Users } from 'lucide-react'
+import { Moon, Pause, Users } from 'lucide-react'
 import { DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 import { FilterToggleRow } from '@/components/sidebar/worktree-list/controls/FilterToggleRow'
 import { OptionChoiceSubmenu } from '@/components/sidebar/worktree-list/controls/OptionChoiceSubmenu'
@@ -91,8 +91,12 @@ export function BotSidebarOptionsMenu({
   const setView = useAppStore((s) => s.setBotSidebarView)
   const hostFiltered = useAppStore((s) => s.botsVisibleHostIds !== null)
   const activeFilterCount =
-    countActiveBotSidebarFilters(sharingOffered ? view : { ...view, hideSharedBots: false }) +
-    Number(hostFiltered)
+    countActiveBotSidebarFilters({
+      ...view,
+      // Only a paired phone lists worker workspaces under a bot.
+      hideSleepingWorkers: false,
+      ...(sharingOffered ? {} : { hideSharedBots: false })
+    }) + Number(hostFiltered)
   // Only while team sharing is offered and something is shared with this account (or on to undo).
   const showHideShared = sharingOffered && (anyShared || view.hideSharedBots)
   const title = t('bots.options.title', 'Bot options')
@@ -144,16 +148,6 @@ export function BotSidebarOptionsMenu({
         label={t('bots.options.hidePaused', 'Hide paused bots')}
         checked={view.hidePausedBots}
         onChange={(hidePausedBots) => setView({ hidePausedBots })}
-      />
-      <FilterToggleRow
-        icon={<GitBranch className="size-3.5" />}
-        label={t('bots.options.hideSleepingWorkers', 'Hide sleeping workers')}
-        ariaLabel={t(
-          'bots.options.hideSleepingWorkersAria',
-          "Hide a bot's worker workspaces that have nothing running"
-        )}
-        checked={view.hideSleepingWorkers}
-        onChange={(hideSleepingWorkers) => setView({ hideSleepingWorkers })}
       />
       {showHideShared ? (
         <FilterToggleRow

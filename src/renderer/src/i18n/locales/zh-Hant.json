@@ -28125,16 +28125,13 @@
       "chat": "聊天"
     },
     "workspaces": {
-      "showMore": "再顯示 {{count}} 個",
-      "showFewer": "顯示較少",
       "moreAgents_other": "另有 {{count}} 個代理程式",
       "hideBotWorkspaces": "隱藏機器人的工作區",
       "hideBotWorkspacesAria": "機器人建立或接手的工作區只列在該機器人底下，不列在其專案中",
       "madeBy": "由 {{name}} 建立",
       "botHeader": "機器人",
       "moveToProject": "移至專案",
-      "moreAgents": "另有 {{count}} 個代理程式",
-      "heading": "工作區 · {{total}}"
+      "moreAgents": "另有 {{count}} 個代理程式"
     },
     "connectorSetup": {
       "pill": {
@@ -29000,9 +28997,7 @@
       "sortName": "名稱",
       "sortManualDescription": "拖曳機器人即可調整順序。新機器人會放在最上面。",
       "sortSmartDescription": "先顯示需要你處理的機器人，再依最近活動排序。",
-      "hidePaused": "隱藏已暫停的機器人",
-      "hideSleepingWorkers": "隱藏休眠中的工作者",
-      "hideSleepingWorkersAria": "隱藏機器人底下未在執行工作的工作者工作區"
+      "hidePaused": "隱藏已暫停的機器人"
     },
     "new": {
       "agentClaude": "Claude Code",
@@ -29663,7 +29658,6 @@
       "older": "顯示 {{count}} 個較早的",
       "moreMatches_other": "還有 {{count}} 個符合項目。請輸入更多名稱內容來縮小搜尋範圍。",
       "searchFailed": "無法搜尋此機器人的聊天。",
-      "hideOlder": "隱藏較早的",
       "personHome": "{{name}} 的 Home",
       "noMessages": "尚無訊息",
       "searchPerson": "搜尋 {{name}} 的聊天",
@@ -29738,9 +29732,7 @@
       "expand": "展開 Bots",
       "collapse": "收合 Bots",
       "summary": "{{action}}，共 {{total}} 個機器人，{{attention}} 個需要你，{{unread}} 個未讀，{{working}} 個工作中",
-      "new": "新機器人或群組",
-      "expandAll": "展開所有機器人",
-      "collapseAll": "收合所有機器人"
+      "new": "新機器人或群組"
     },
     "errors": {
       "nameTaken": "已有其他機器人使用該名稱。",

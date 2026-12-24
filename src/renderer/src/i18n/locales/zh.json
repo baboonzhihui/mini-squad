@@ -29313,7 +29313,6 @@
       "delete": "删除聊天",
       "open": "打开",
       "actions": "聊天操作",
-      "hideOlder": "隐藏更早的",
       "needsYouCount": "{{count}} 项需要你",
       "personHome": "{{name}} 的 Home",
       "noMessages": "暂无消息",
@@ -30718,9 +30717,7 @@
       "sortManualDescription": "拖动 bots 进行排列。新 bots 会放在最上方",
       "sortSmartDescription": "需要你处理的 bots 优先，其次按最近活动排序",
       "hidePaused": "隐藏已暂停的 bots",
-      "hideSleepingBotsAria": "隐藏没有运行中任务、没有待你处理事项、也没有未读内容的 bots",
-      "hideSleepingWorkers": "隐藏休眠的工作者",
-      "hideSleepingWorkersAria": "隐藏没有任何内容在运行的 bot 工作者工作区"
+      "hideSleepingBotsAria": "隐藏没有运行中任务、没有待你处理事项、也没有未读内容的 bots"
     },
     "lookSteps": {
       "slackThread": "Slack 话题",
@@ -31012,9 +31009,7 @@
       "expand": "展开特战小队",
       "collapse": "折叠特战小队",
       "summary": "{{action}}，{{total}} 个 bot，{{attention}} 个需要你，{{unread}} 个未读，{{working}} 个工作中",
-      "new": "新建 bot 或群组",
-      "expandAll": "展开所有 bots",
-      "collapseAll": "折叠所有 bots"
+      "new": "新建 bot 或群组"
     },
     "agentSwitch": {
       "title": "将 {{name}} 切换到 {{agent}}？",
@@ -31265,8 +31260,6 @@
       "addPeople": "添加人员"
     },
     "workspaces": {
-      "showMore": "再显示 {{count}} 个",
-      "showFewer": "收起",
       "moreAgents_one": "另有 {{count}} 个智能体",
       "moreAgents_other": "还有 {{count}} 个智能体",
       "hideBotWorkspaces": "隐藏 bot 工作区",
@@ -31274,8 +31267,7 @@
       "madeBy": "由 {{name}} 创建",
       "botHeader": "Bot",
       "moveToProject": "移至项目",
-      "moreAgents": "还有 {{count}} 个智能体",
-      "heading": "工作区 · {{total}}"
+      "moreAgents": "还有 {{count}} 个智能体"
     },
     "connector": {
       "howToAsk": "提问方式",

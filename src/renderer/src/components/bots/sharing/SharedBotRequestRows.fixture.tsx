@@ -93,22 +93,11 @@ const agentHome = makeFolderWorkspace({
 })
 
 // The Bots list's own padding (SidebarBotsSection), so the rows sit as they do in the sidebar.
-function AgentList({ folded }: { folded: boolean }): React.JSX.Element {
+function AgentList(): React.JSX.Element {
   return (
     <div className="relative flex w-[300px] flex-col rounded-lg border border-border bg-worktree-sidebar px-1 pt-1 pb-1 text-worktree-sidebar-foreground">
       <SharedBotRequestList requests={[BUILDER]} />
-      <BotRow
-        bot={AGENT}
-        home={agentHome}
-        isActive={false}
-        onOpen={() => {}}
-        fold={{
-          folded,
-          total: 2,
-          counts: { permission: 0, working: 0, failed: 0 },
-          onToggle: () => {}
-        }}
-      />
+      <BotRow bot={AGENT} home={agentHome} isActive={false} onOpen={() => {}} />
     </div>
   )
 }
@@ -141,18 +130,16 @@ function drawAlignmentGuides(frame: HTMLElement): void {
   }
 }
 
-/** An invite above an agent's row, folded and unfolded, with guides at the agent's picture and name. */
+/** An invite above an agent's row, with guides at the agent's picture and name. */
 export const besideAgentRow = defineFixture({
   width: 340,
   setup: () => publishBots([AGENT], { threadReplies: false, webhooks: undefined }),
   render: () => (
     <ConfirmationDialogProvider>
       <div className="flex flex-col gap-3 bg-background p-2">
-        {[true, false].map((folded) => (
-          <div key={String(folded)} data-agent-list="" className="flex flex-col gap-1">
-            <AgentList folded={folded} />
-          </div>
-        ))}
+        <div data-agent-list="" className="flex flex-col gap-1">
+          <AgentList />
+        </div>
       </div>
     </ConfirmationDialogProvider>
   ),

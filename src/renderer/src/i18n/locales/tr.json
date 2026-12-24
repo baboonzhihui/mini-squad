@@ -29517,7 +29517,6 @@
       "open": "Aç",
       "actions": "Sohbet işlemleri",
       "needsYouCount": "{{count}} sizi bekliyor",
-      "hideOlder": "Eski kayıtları gizle",
       "noMessages": "Henüz mesaj yok",
       "searchPerson": "{{name}} adlı kişinin sohbetlerinde ara",
       "searchOwn": "Sohbetlerinde ara",
@@ -30041,9 +30040,7 @@
       "expand": "Bots’u genişlet",
       "collapse": "Bots’u daralt",
       "summary": "{{action}}: {{total}} bot; {{attention}} bot sizden işlem bekliyor, {{unread}} okunmamış, {{working}} bot çalışıyor",
-      "new": "Yeni bot veya grup",
-      "expandAll": "Tüm botları genişlet",
-      "collapseAll": "Tüm botları daralt"
+      "new": "Yeni bot veya grup"
     },
     "settingsView": {
       "project": "Proje",
@@ -30987,8 +30984,6 @@
       "homeDidNotLoad": "Botun ana çalışma alanı yüklenemedi."
     },
     "workspaces": {
-      "showMore": "{{count}} tane daha göster",
-      "showFewer": "Daha az göster",
       "moreAgents_one": "{{count}} ajan daha",
       "moreAgents_other": "{{count}} ajan daha",
       "hideBotWorkspaces": "Botların çalışma alanlarını gizle",
@@ -30996,8 +30991,7 @@
       "madeBy": "Oluşturan: {{name}}",
       "botHeader": "Bot",
       "moveToProject": "Projeye taşı",
-      "moreAgents": "{{count}} ajan daha",
-      "heading": "Çalışma alanları · {{total}}"
+      "moreAgents": "{{count}} ajan daha"
     },
     "connectorSetup": {
       "pill": {
@@ -31507,9 +31501,7 @@
       "sortName": "Ad",
       "sortManualDescription": "Sıralamak için botları sürükleyin. Yeni botlar en üste eklenir.",
       "sortSmartDescription": "Önce sizden işlem bekleyen botlar, ardından en son etkin olanlar.",
-      "hidePaused": "Duraklatılan botları gizle",
-      "hideSleepingWorkers": "Uykudaki alt ajanları gizle",
-      "hideSleepingWorkersAria": "Botun alt ajanlarına ait çalışma alanlarında çalışan bir işlem yoksa bu alanları gizle"
+      "hidePaused": "Duraklatılan botları gizle"
     },
     "toolApp": {
       "address": "Adres",

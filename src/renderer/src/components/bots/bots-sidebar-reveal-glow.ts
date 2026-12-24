@@ -2,7 +2,7 @@
 import type { SidebarBotsRevealTarget } from '../../../../shared/sidebar-list/sidebar-reveal-target'
 import {
   clearRevealFlash,
-  findBotsRevealElement,
+  findBotsRevealRow,
   FLASH_MS,
   flashRevealedRow,
   keepRevealFlash
@@ -10,18 +10,17 @@ import {
 
 export type BotsRevealGlow = { end: () => void }
 
-/** Glows the row for its run. The row is named by what it is, not by element: a chat opening moves
- *  its worker lines, so React may swap the element or rewrite its class mid-glow, and the new one
- *  glows on. `end` stops early (another row takes the glow, or the section unmounts). */
+/** Glows the row for its run. The row is named by what it is, not by element: React may swap the
+ *  element or rewrite its class mid-glow, and the new one glows on. `end` stops early (another row
+ *  takes the glow, or the section unmounts). */
 export function startBotsRevealGlow(
   container: HTMLElement,
   target: SidebarBotsRevealTarget,
-  depth: 1 | 2 | 3,
   element: HTMLElement
 ): BotsRevealGlow {
   flashRevealedRow(element)
   const observer = new MutationObserver(() => {
-    const current = findBotsRevealElement(container, target, depth)
+    const current = findBotsRevealRow(container, target)
     if (current) {
       keepRevealFlash(current)
     }
@@ -40,7 +39,7 @@ export function startBotsRevealGlow(
     ended = true
     observer.disconnect()
     window.clearTimeout(timer)
-    const current = findBotsRevealElement(container, target, depth)
+    const current = findBotsRevealRow(container, target)
     if (current) {
       clearRevealFlash(current)
     }

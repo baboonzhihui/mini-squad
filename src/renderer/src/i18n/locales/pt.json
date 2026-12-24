@@ -30370,7 +30370,6 @@
       "needsYouCount": "{{count}} aguardando você",
       "searchRetry": "Tentar novamente",
       "older": "Mostrar {{count}} mais antigos",
-      "hideOlder": "Ocultar mais antigos",
       "replying": "Respondendo…",
       "replyingState": "Respondendo",
       "kindSlack": "Thread do Slack",
@@ -31136,9 +31135,7 @@
       "expand": "Expandir bots",
       "collapse": "Recolher bots",
       "summary": "{{action}}, {{total}} bots, {{attention}} precisam de você, {{unread}} não lidos, {{working}} trabalhando",
-      "new": "Novo bot ou grupo",
-      "expandAll": "Expandir todos os bots",
-      "collapseAll": "Recolher todos os bots"
+      "new": "Novo bot ou grupo"
     },
     "settingsView": {
       "project": "Projeto",
@@ -32075,8 +32072,6 @@
       "enterKey": "Inserir chave"
     },
     "workspaces": {
-      "showMore": "Mostrar mais {{count}}",
-      "showFewer": "Mostrar menos",
       "moreAgents_one": "{{count}} agente a mais",
       "moreAgents_other": "{{count}} agentes a mais",
       "moreAgents_many": "{{count}} agentes a mais",
@@ -32085,8 +32080,7 @@
       "madeBy": "Criado por {{name}}",
       "botHeader": "Bot",
       "moveToProject": "Mover para o projeto",
-      "moreAgents": "{{count}} agentes a mais",
-      "heading": "Espaços de trabalho · {{total}}"
+      "moreAgents": "{{count}} agentes a mais"
     },
     "paused": {
       "banner": "Pausado. Nada é executado para você até que você o reative.",
@@ -32185,9 +32179,7 @@
       "sortName": "Nome",
       "sortManualDescription": "Arraste bots para ordenar. Novos bots vão para o topo.",
       "sortSmartDescription": "Bots que precisam de você, depois atividade mais recente.",
-      "hidePaused": "Ocultar bots pausados",
-      "hideSleepingWorkers": "Ocultar workers inativos",
-      "hideSleepingWorkersAria": "Ocultar os espaços de trabalho de workers de um bot que não têm nada em execução"
+      "hidePaused": "Ocultar bots pausados"
     },
     "handToBot": {
       "cantMove": "Não é possível mover {{name}} para {{bot}} daqui.",

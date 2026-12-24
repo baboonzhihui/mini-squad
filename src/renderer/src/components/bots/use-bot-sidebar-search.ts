@@ -3,18 +3,10 @@ import { flushSync } from 'react-dom'
 import { toast } from 'sonner'
 import { openBotGroup } from '@/lib/bot-group-catalog'
 import { useAppStore } from '@/store'
-import {
-  BOTS_GROUP_KEY,
-  getLineageGroupKey
-} from '../../../../shared/sidebar-list/sections/group-keys'
-import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
+import { BOTS_GROUP_KEY } from '../../../../shared/sidebar-list/sections/group-keys'
 import { openBotFromSidebar } from './BotRow'
 import type { BotSearchEntry } from './BotSearchResultRow'
-import { pruneBotAutoUnfoldMemory } from './bot-auto-unfold-memory'
 import { botErrorMessage } from './bot-presentation'
-import { pruneBotSidebarChildren } from './bot-sidebar-child-presence'
-import { pruneBotSidebarPaging } from './bot-sidebar-paging'
-import { pruneBotSidebarOlderChats } from './use-bot-sidebar-older-chats'
 import { revealBotSidebarRow } from './reveal-bot-sidebar-row'
 
 export type BotSidebarSearchState = {
@@ -50,10 +42,7 @@ export function useBotSidebarSearch({
   onOpenBot
 }: {
   listRef: React.RefObject<HTMLDivElement | null>
-  savedEntries: readonly (
-    | { kind: 'bot'; home: { id: string }; id: string }
-    | { kind: 'group'; id: string }
-  )[]
+  savedEntries: readonly { kind: 'bot' | 'group' }[]
   onOpenBot: () => void
 }): BotSidebarSearchState {
   const [open, setOpen] = useState(false)
@@ -166,21 +155,6 @@ export function useBotSidebarSearch({
       setOpen(false)
     }
   }, [endSession, listRef])
-
-  // Forget what removed bots last saw, so the auto-unfold memory doesn't grow.
-  useEffect(() => {
-    const liveKeys = new Set(savedEntries.map((entry) => entry.id))
-    pruneBotSidebarChildren(liveKeys)
-    pruneBotSidebarPaging(liveKeys)
-    pruneBotSidebarOlderChats(liveKeys)
-    pruneBotAutoUnfoldMemory(
-      new Set(
-        savedEntries.flatMap((entry) =>
-          entry.kind === 'bot' ? [getLineageGroupKey(folderWorkspaceKey(entry.home.id))] : []
-        )
-      )
-    )
-  }, [savedEntries])
 
   return {
     open,

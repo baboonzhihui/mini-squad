@@ -5,7 +5,6 @@ import { publishBots, setBotHostListing, type BotHostListing } from '@/lib/bot-c
 import { useBots } from '@/lib/bot-catalog'
 import { makeFolderWorkspace } from '@/store/folder-workspaces/folder-workspace.test-fixture'
 import { createCompatibleRuntimeStatusResponse } from '@/runtime/rpc/testing/runtime-compatibility-test-fixture'
-import WorktreeCard from '@/components/sidebar/workspace-card/surface/WorktreeCard'
 import type { AgentStatusEntry } from '../../../../shared/agent-status/contracts/agent-status-types'
 import { mascotAvatar, type BotMascotId } from '../../../../shared/bot-avatar'
 import type { Bot } from '../../../../shared/bot-types'
@@ -13,12 +12,9 @@ import type { ExecutionHostId } from '../../../../shared/execution-host/executio
 import type { PublicKnownRuntimeEnvironment } from '../../../../shared/remote-runtime/host-catalog/runtime-environments'
 import type { RuntimeEnvironmentStatus } from '../../../../shared/remote-runtime/host-status/runtime-host-status'
 import type { Repo } from '../../../../shared/repository/repo-types'
-import type { Worktree } from '../../../../shared/worktree/types'
 import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import { ConfirmationDialogProvider } from '../dismiss/confirmation/confirmation-dialog'
 import { BotRow } from './BotRow'
-import { BOT_WORKSPACE_LINE_INDENT } from './BotSidebarEntry'
-import { botListsUnderRow } from '../../../../shared/bots/bot-sidebar-tree'
 import { chatPaneKey } from '../../../../shared/agent-session/view/structured-agent-session-projection'
 
 // The PR 2 mock's list: two bots here, two on Work Mac, one on linux 1, in the owner's order.
@@ -136,32 +132,9 @@ const REPOS = {
 
 type Line = {
   id: string
-  title: string
   repo: Repo
   agent: string
   state: AgentStatusEntry['state']
-}
-
-function worker({ id, title, repo: owner }: Line): Worktree {
-  return {
-    id,
-    displayName: title,
-    repoId: owner.id,
-    path: `${owner.path}/${id}`,
-    branch: id,
-    head: 'abc123',
-    isBare: false,
-    isMainWorktree: false,
-    comment: '',
-    linkedIssue: null,
-    linkedPR: null,
-    linkedLinearIssue: null,
-    isArchived: false,
-    isUnread: false,
-    isPinned: false,
-    sortOrder: 0,
-    lastActivityAt: 1
-  }
 }
 
 // Each line's own computer, not its bot's: a bot on Work Mac can start workers on linux 1 or here.
@@ -169,14 +142,12 @@ const WORKERS: Record<string, Line[]> = {
   release: [
     {
       id: 'notes',
-      title: 'Draft release notes',
       repo: REPOS.orcaM4,
       agent: 'codex',
       state: 'done'
     },
     {
       id: 'bump',
-      title: 'Bump version to 1.4.231',
       repo: REPOS.orcaHere,
       agent: 'codex',
       state: 'done'
@@ -185,31 +156,27 @@ const WORKERS: Record<string, Line[]> = {
   triage: [
     {
       id: 'flaky',
-      title: 'Fix flaky sidebar test',
       repo: REPOS.orcaM4,
       agent: 'claude',
       state: 'working'
     },
     {
       id: 'login',
-      title: 'Repro login redirect loop',
       repo: REPOS.webLinux,
       agent: 'claude',
       state: 'working'
     },
-    { id: 'label', title: 'Label new issues', repo: REPOS.orcaHere, agent: 'claude', state: 'done' }
+    { id: 'label', repo: REPOS.orcaHere, agent: 'claude', state: 'done' }
   ],
   builder: [
     {
       id: 'site',
-      title: 'Build docs site',
       repo: REPOS.docsLinux,
       agent: 'claude',
       state: 'working'
     },
     {
       id: 'links',
-      title: 'Check broken links',
       repo: REPOS.docsLinux,
       agent: 'claude',
       state: 'working'
@@ -250,7 +217,6 @@ function runtimeStatus(id: string, up: boolean): RuntimeEnvironmentStatus {
 type Scene = {
   width: number
   m4Down?: boolean
-  expanded?: readonly string[]
   active?: string
 }
 
@@ -264,9 +230,7 @@ function homeOf(owner: Bot) {
   })
 }
 
-const NONE: readonly string[] = []
-
-function Sidebar({ width, m4Down = false, expanded = NONE, active }: Scene) {
+function Sidebar({ width, m4Down = false, active }: Scene) {
   const stamped = useBots()
   const listed = BOTS.flatMap((owner) => stamped.find((entry) => entry.id === owner.id) ?? [])
   return (
@@ -275,10 +239,8 @@ function Sidebar({ width, m4Down = false, expanded = NONE, active }: Scene) {
       style={{ width }}
     >
       {listed.map((owner) => {
-        // A down host's bot is its row alone, as BotSidebarEntry draws it.
         const hostDown = m4Down && hostOf(owner) === M4
         const lines = hostDown ? [] : (WORKERS[owner.id] ?? [])
-        const open = botListsUnderRow({ folded: !expanded.includes(owner.id), hostDown })
         const downHost = (line: Line) => m4Down && line.repo.executionHostId === M4
         const live = lines.filter((line) => !downHost(line) && line.state === 'working').length
         return (
@@ -288,31 +250,8 @@ function Sidebar({ width, m4Down = false, expanded = NONE, active }: Scene) {
               home={homeOf(owner)}
               isActive={active === owner.id}
               onOpen={() => {}}
-              fold={
-                lines.length > 0
-                  ? {
-                      folded: !open,
-                      total: lines.length,
-                      counts: { permission: 0, working: live, failed: 0 },
-                      onToggle: () => {}
-                    }
-                  : null
-              }
+              workerCounts={hostDown ? null : { permission: 0, working: live, failed: 0 }}
             />
-            {open ? (
-              <div className="flex flex-col" style={{ marginLeft: BOT_WORKSPACE_LINE_INDENT }}>
-                {lines.map((line) => (
-                  <WorktreeCard
-                    key={line.id}
-                    worktree={worker(line)}
-                    repo={line.repo}
-                    isActive={false}
-                    compactLine
-                    lineOwnerHostId={owner.hostId}
-                  />
-                ))}
-              </div>
-            ) : null}
           </div>
         )
       })}
@@ -377,14 +316,8 @@ function scene(scenes: Scene[], options: { m4Down?: boolean; linuxOld?: boolean 
 /** 1 · One list for every computer: a server's bots carry its pill on their second line. */
 export const mixed = scene([{ width: 280 }, { width: 220 }])
 
-/** 2 · Work Mac disconnected: its bots dim in place; each worker line keeps its own computer's state. */
-export const disconnected = scene(
-  [
-    { width: 280, expanded: ['triage'] },
-    { width: 220, expanded: ['triage'] }
-  ],
-  { m4Down: true }
-)
+/** 2 · Work Mac disconnected: its bots dim in place. */
+export const disconnected = scene([{ width: 280 }, { width: 220 }], { m4Down: true })
 
 function triageRow(frame: HTMLElement): HTMLElement | undefined {
   return [...frame.querySelectorAll<HTMLElement>('[data-worktree-card-surface]')].find((element) =>
@@ -418,10 +351,10 @@ export const disconnectedMenu = defineFixture({
   }
 })
 
-/** 4 · Selected and expanded: each worker line names its computer when it isn't its bot's. */
-export const expanded = scene([
-  { width: 280, expanded: ['triage', 'release'], active: 'triage' },
-  { width: 220, expanded: ['triage', 'release'], active: 'triage' }
+/** 4 · Selected. */
+export const selected = scene([
+  { width: 280, active: 'triage' },
+  { width: 220, active: 'triage' }
 ])
 
 /** 5 · linux 1 runs an older Orca: its bots aren't listed; New bot's computer picker asks for the update. */

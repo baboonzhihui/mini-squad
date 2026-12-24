@@ -39,8 +39,6 @@ export type BotSidebarRowProps = {
   actionsDisabled?: boolean
   /** The Bots section's reorder: this row is where a drag starts. */
   dragHandle?: boolean
-  /** Set for a row that folds: whether it is unfolded. */
-  expanded?: boolean
   onOpen: (event: { detail: number; target: EventTarget; repeat?: boolean }) => void
   onRename: (name: string) => Promise<void>
   beginRename?: boolean
@@ -49,8 +47,7 @@ export type BotSidebarRowProps = {
   age: string | null
   /** The second line, under the name. */
   line: React.ReactNode
-  /** A column after both lines at the row's right edge, such as the fold toggle's strip. Given one,
-   *  it shows the row's working state; otherwise the row's end shows it. */
+  /** After both lines at the row's end. Given one, it shows the row's working state too. */
   trailing?: React.ReactNode
   /** What the hover card shows, rendered only while it is open. */
   hoverDetails: (keyboardFocus: boolean) => React.ReactNode
@@ -98,7 +95,6 @@ export function BotSidebarRow({
   stopTip = null,
   isUnread,
   isActive,
-  expanded,
   dimmed = false,
   actionsDisabled = false,
   dragHandle = false,
@@ -130,12 +126,10 @@ export function BotSidebarRow({
         <div
           data-worktree-card-surface="true"
           data-worktree-card-active={isActive ? 'primary' : undefined}
-          aria-expanded={expanded}
           data-project-group-header-drag-handle={dragHandle ? '' : undefined}
           className={cn(
             BOT_SIDEBAR_ROW_CLASS_NAME,
-            // A size container: the fold strip slims down in a narrow sidebar.
-            'group/bot-row @container/bot-row',
+            'group/bot-row',
             !isActive && 'worktree-sidebar-card-hover',
             dimmed && 'opacity-60'
           )}
@@ -160,7 +154,7 @@ export function BotSidebarRow({
             mark={<BotAvatarStatusBadge {...badge} />}
           />
           {/* Opens on pointer rest like Activity's cards, so sweeping across rows doesn't flash them.
-              The trigger runs to the row's end, fold toggle included, so the card always opens past
+              The trigger runs to the row's end, so the card always opens past
               the sidebar's edge as a workspace row's does. */}
           <ActivityThreadHoverCardRoot
             open={hoverOpen && !renaming}
@@ -213,7 +207,7 @@ export function BotSidebarRow({
                   </div>
                   {line}
                 </div>
-                {trailing ?? (status === 'working' ? <BotRowWorkingMark /> : null)}
+                {trailing ?? (status === 'working' ? <BotRowEndStatus status="working" /> : null)}
               </div>
             }
           >
@@ -243,18 +237,15 @@ export function BotSidebarRow({
   )
 }
 
-function BotRowWorkingMark(): React.JSX.Element {
-  const label = getWorktreeStatusLabel('working')
+/** The most urgent live state, at the row's end. */
+export function BotRowEndStatus({ status }: { status: WorktreeStatus }): React.JSX.Element {
   return (
-    // A chevron-wide slot follows it, so it lines up with the marks on fold rows' strips; a narrow
-    // row's slimmer strip ends 2px nearer the edge, so the mark does too.
     <span
       role="img"
-      aria-label={label}
-      className="flex shrink-0 items-center gap-0.5 can-hover:pointer-fine:@max-[15rem]/bot-row:-mr-0.5"
+      aria-label={getWorktreeStatusLabel(status)}
+      className="flex shrink-0 items-center self-center"
     >
-      <StatusIndicator status="working" showTooltip={false} aria-hidden />
-      <span className="size-4" />
+      <StatusIndicator status={status} showTooltip={false} aria-hidden />
     </span>
   )
 }

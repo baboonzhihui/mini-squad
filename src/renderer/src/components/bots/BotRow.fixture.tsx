@@ -12,7 +12,6 @@ import type { Worktree } from '../../../../shared/worktree/types'
 import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import { ConfirmationDialogProvider } from '../dismiss/confirmation/confirmation-dialog'
 import { BotRow } from './BotRow'
-import { BOT_WORKSPACE_LINE_INDENT } from './BotSidebarEntry'
 import { chatPaneKey } from '../../../../shared/agent-session/view/structured-agent-session-projection'
 
 const now = Date.now()
@@ -210,12 +209,7 @@ function home(owner: Bot, fields: Parameters<typeof makeFolderWorkspace>[0] = {}
   })
 }
 
-const fold = (folded: boolean, working = 1) => ({
-  folded,
-  total: 2,
-  counts: { permission: 0, working, failed: 0 },
-  onToggle: () => {}
-})
+const workers = (working: number) => ({ permission: 0, working, failed: 0 })
 
 function row(owner: Bot, fields: Partial<React.ComponentProps<typeof BotRow>> = {}) {
   return <BotRow bot={owner} home={home(owner)} isActive={false} onOpen={() => {}} {...fields} />
@@ -230,14 +224,14 @@ const releaseRow = row(release, {
   })
 })
 
-const replyingRow = (folded?: boolean) =>
+const replyingRow = (working = 0) =>
   row(replying, {
     home: home(replying, {
       externalConversations: [
         thread('slack-replying', 'slack', 'can you check the nightly?', '#bots')
       ]
     }),
-    fold: folded === undefined ? null : fold(folded)
+    workerCounts: workers(working)
   })
 
 const CASES: [string, number, React.ReactNode][] = [
@@ -257,21 +251,20 @@ const CASES: [string, number, React.ReactNode][] = [
   ],
   ['Slack thread, no status yet', 280, replyingRow()],
   ['Waiting on something', 280, row(waiting)],
-  ['No activity, says its purpose', 280, row(cos, { fold: fold(false) })],
+  ['No activity, says its purpose', 280, row(cos)],
   ['Long name, no activity', 280, row(quiet)],
   [
-    'Unread, workers folded, 3 new in Suggestions',
+    'Unread, a worker running, 3 new in Suggestions',
     280,
-    row(release, { home: home(release, { isUnread: true }), fold: fold(true) })
+    row(release, { home: home(release, { isUnread: true }), workerCounts: workers(1) })
   ],
-  ['Replying, workers folded', 280, replyingRow(true)],
-  ['Replying, workers unfolded', 280, replyingRow(false)],
+  ['Replying, a worker running', 280, replyingRow(1)],
   [
     'Workers: one agent, two kinds, five agents of four kinds',
     280,
     <>
-      {row(builder, { fold: fold(false) })}
-      <div className="flex flex-col" style={{ marginLeft: BOT_WORKSPACE_LINE_INDENT }}>
+      {row(builder)}
+      <div className="flex flex-col">
         <WorktreeCard
           worktree={worker('flaky', 'Fix flaky sidebar test')}
           repo={repo}
@@ -323,14 +316,14 @@ const CASES: [string, number, React.ReactNode][] = [
     196,
     <>
       {releaseRow}
-      {row(builder, { fold: fold(true) })}
+      {row(builder, { workerCounts: workers(1) })}
       {row(
         { ...triage, name: 'Triage for launch posts and weekly digest' },
-        { fold: fold(true, 0) }
+        { workerCounts: workers(0) }
       )}
-      {row(release, { fold: fold(false) })}
-      {row(cos, { fold: fold(false) })}
-      {replyingRow(false)}
+      {row(release)}
+      {row(cos)}
+      {replyingRow(1)}
       {replyingRow()}
     </>
   ]

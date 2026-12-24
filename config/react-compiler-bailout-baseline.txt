@@ -42,7 +42,6 @@
 1 src/renderer/src/components/bots/google/use-google-client-file.ts
 1 src/renderer/src/components/bots/linear/BotLinearSetupFlow.tsx
 1 src/renderer/src/components/bots/use-bot-group-transcript.ts
-1 src/renderer/src/components/bots/use-bot-workspace-order.ts
 1 src/renderer/src/components/bots/webhooks/WebhookRotateDialog.tsx
 1 src/renderer/src/components/bots/webhooks/WebhookSecretDialog.tsx
 1 src/renderer/src/components/bots/webhooks/use-webhook-actions.ts

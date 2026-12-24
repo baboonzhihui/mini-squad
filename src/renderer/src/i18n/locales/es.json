@@ -29049,8 +29049,6 @@
       "chat": "Chat"
     },
     "workspaces": {
-      "showMore": "Mostrar {{count}} más",
-      "showFewer": "Mostrar menos",
       "moreAgents_one": "{{count}} agente más",
       "moreAgents_other": "{{count}} agentes más",
       "moreAgents_many": "{{count}} agentes más",
@@ -29059,8 +29057,7 @@
       "madeBy": "Creado por {{name}}",
       "botHeader": "Bot",
       "moveToProject": "Mover al proyecto",
-      "moreAgents": "{{count}} agentes más",
-      "heading": "Espacios de trabajo · {{total}}"
+      "moreAgents": "{{count}} agentes más"
     },
     "connectorSetup": {
       "pill": {
@@ -29940,9 +29937,7 @@
       "sortName": "Nombre",
       "sortManualDescription": "Arrastra los bots para ordenarlos. Los bots nuevos van arriba.",
       "sortSmartDescription": "Primero los bots que te necesitan, luego los de actividad más reciente.",
-      "hidePaused": "Ocultar bots en pausa",
-      "hideSleepingWorkers": "Ocultar trabajadores inactivos",
-      "hideSleepingWorkersAria": "Ocultar los espacios de trabajo de trabajadores de un bot que no tienen nada en ejecución"
+      "hidePaused": "Ocultar bots en pausa"
     },
     "new": {
       "agentClaude": "Claude Code",
@@ -30735,7 +30730,6 @@
       "moreMatches_other": "{{count}} coincidencias más. Escribe más letras del nombre para acotar la búsqueda.",
       "moreMatches_many": "{{count}} coincidencias más. Escribe más letras del nombre para acotar la búsqueda.",
       "searchFailed": "No se pudieron buscar los chats de este bot.",
-      "hideOlder": "Ocultar anteriores",
       "personHome": "Home de {{name}}",
       "noMessages": "Aún no hay mensajes",
       "searchPerson": "Buscar en los chats de {{name}}",
@@ -30814,9 +30808,7 @@
       "expand": "Expandir Bots",
       "collapse": "Contraer Bots",
       "summary": "{{action}}, total de bots: {{total}}, requieren tu atención: {{attention}}, sin leer: {{unread}}, en actividad: {{working}}",
-      "new": "Nuevo bot o grupo",
-      "expandAll": "Expandir todos los bots",
-      "collapseAll": "Contraer todos los bots"
+      "new": "Nuevo bot o grupo"
     },
     "errors": {
       "nameTaken": "Otro bot ya tiene ese nombre.",

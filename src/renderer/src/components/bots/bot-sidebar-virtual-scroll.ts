@@ -1,5 +1,5 @@
 import type { SidebarBotsRevealTarget } from '../../../../shared/sidebar-list/sidebar-reveal-target'
-import { findBotsRevealElement } from './bots-sidebar-reveal-dom'
+import { findBotsRevealRow } from './bots-sidebar-reveal-dom'
 
 // Palette and sidebar reveal share the scroller associated with the mounted Bots list.
 export const botSidebarVirtualScrollers = new WeakMap<HTMLElement, (id: string) => boolean>()
@@ -12,7 +12,7 @@ export function seekDistantBotSidebarRow(
   if (!seek) {
     return false
   }
-  const row = findBotsRevealElement(list, target, 1)
+  const row = findBotsRevealRow(list, target)
   const distant =
     !row ||
     Math.abs(row.getBoundingClientRect().top - list.getBoundingClientRect().top) >

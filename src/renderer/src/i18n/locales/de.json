@@ -28426,8 +28426,6 @@
       "chat": "Chat"
     },
     "workspaces": {
-      "showMore": "{{count}} weitere anzeigen",
-      "showFewer": "Weniger anzeigen",
       "moreAgents_one": "{{count}} weiterer Agent",
       "moreAgents_other": "{{count}} weitere Agenten",
       "hideBotWorkspaces": "Arbeitsbereiche von Bots ausblenden",
@@ -28435,8 +28433,7 @@
       "madeBy": "Erstellt von {{name}}",
       "botHeader": "Bot",
       "moveToProject": "Ins Projekt verschieben",
-      "moreAgents": "{{count}} weitere Agenten",
-      "heading": "Arbeitsbereiche · {{total}}"
+      "moreAgents": "{{count}} weitere Agenten"
     },
     "connectorSetup": {
       "pill": {
@@ -29309,9 +29306,7 @@
       "sortName": "Name",
       "sortManualDescription": "Ziehe Bots, um sie anzuordnen. Neue Bots erscheinen oben.",
       "sortSmartDescription": "Bots, die dich brauchen, dann die zuletzt aktiven.",
-      "hidePaused": "Pausierte Bots ausblenden",
-      "hideSleepingWorkers": "Ruhende Worker ausblenden",
-      "hideSleepingWorkersAria": "Worker-Arbeitsbereiche eines Bots ausblenden, in denen nichts läuft"
+      "hidePaused": "Pausierte Bots ausblenden"
     },
     "new": {
       "agentAskedUnavailable": "{{bot}} hat {{agent}} angefordert. Dieser Computer kann den Agenten nicht ausführen.",
@@ -29985,7 +29980,6 @@
       "moreMatches_one": "{{count}} weiterer Treffer. Gib einen längeren Teil des Namens ein, um die Suche einzugrenzen.",
       "moreMatches_other": "{{count}} weitere Treffer. Gib einen längeren Teil des Namens ein, um die Suche einzugrenzen.",
       "searchFailed": "Die Chats dieses Bots konnten nicht durchsucht werden.",
-      "hideOlder": "Ältere ausblenden",
       "personHome": "Home von {{name}}",
       "noMessages": "Noch keine Nachrichten",
       "searchPerson": "Chats von {{name}} durchsuchen",
@@ -30061,9 +30055,7 @@
       "expand": "Bots ausklappen",
       "collapse": "Bots einklappen",
       "summary": "{{action}}, Bots insgesamt: {{total}}, Hilfe nötig: {{attention}}, ungelesen: {{unread}}, in Arbeit: {{working}}",
-      "new": "Neuer Bot oder neue Gruppe",
-      "expandAll": "Alle Bots ausklappen",
-      "collapseAll": "Alle Bots einklappen"
+      "new": "Neuer Bot oder neue Gruppe"
     },
     "errors": {
       "nameTaken": "Ein anderer Bot hat bereits diesen Namen.",

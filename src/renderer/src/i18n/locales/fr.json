@@ -29041,8 +29041,6 @@
       "chat": "Chat"
     },
     "workspaces": {
-      "showMore": "Afficher {{count}} de plus",
-      "showFewer": "Afficher moins",
       "moreAgents_one": "{{count}} agent de plus",
       "moreAgents_other": "{{count}} agents de plus",
       "moreAgents_many": "{{count}} agents de plus",
@@ -29051,8 +29049,7 @@
       "madeBy": "Créé par {{name}}",
       "botHeader": "Bot",
       "moveToProject": "Déplacer vers le projet",
-      "moreAgents": "{{count}} agents de plus",
-      "heading": "Espaces de travail · {{total}}"
+      "moreAgents": "{{count}} agents de plus"
     },
     "connectorSetup": {
       "pill": {
@@ -29699,9 +29696,7 @@
       "sortName": "Nom",
       "sortManualDescription": "Faites glisser les bots pour les organiser. Les nouveaux bots se placent en haut.",
       "sortSmartDescription": "Les bots qui ont besoin de vous passent en premier, puis le tri se fait par activité récente.",
-      "hidePaused": "Masquer les bots en pause",
-      "hideSleepingWorkers": "Masquer les workers en veille",
-      "hideSleepingWorkersAria": "Masquer les espaces de travail de workers d’un bot dans lesquels rien ne s’exécute"
+      "hidePaused": "Masquer les bots en pause"
     },
     "new": {
       "agentClaude": "Claude Code",
@@ -30491,7 +30486,6 @@
       "moreMatches_other": "{{count}} autres résultats. Saisissez davantage de caractères du nom pour affiner la recherche.",
       "moreMatches_many": "{{count}} autres résultats. Saisissez davantage de caractères du nom pour affiner la recherche.",
       "searchFailed": "Impossible de rechercher dans les chats de ce bot.",
-      "hideOlder": "Masquer les plus anciens",
       "delete": "Supprimer le chat",
       "open": "Ouvrir",
       "actions": "Actions du chat",
@@ -30574,9 +30568,7 @@
       "expand": "Déplier la section Bots",
       "collapse": "Replier la section Bots",
       "summary": "{{action}} · bots : {{total}} · à traiter : {{attention}} · non lus : {{unread}} · en activité : {{working}}",
-      "new": "Nouveau bot ou groupe",
-      "expandAll": "Développer tous les bots",
-      "collapseAll": "Réduire tous les bots"
+      "new": "Nouveau bot ou groupe"
     },
     "errors": {
       "nameTaken": "Un autre bot porte déjà ce nom.",

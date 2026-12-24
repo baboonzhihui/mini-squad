@@ -39,11 +39,8 @@ import {
   summarizeBotPreview
 } from '../../../../shared/bots/bot-collapsed-preview'
 import { BotSidebarSearchHost } from './BotSidebarSearch'
-import { useBotCollapseAll } from './use-bot-collapse-all'
 import { useBotSidebarSearch } from './use-bot-sidebar-search'
-import { BotsCollapseAllButton } from './BotsCollapseAllButton'
 import { useBotsSidebarReveal } from './bots-sidebar-reveal'
-import { BotsRevealProvider } from './bots-sidebar-reveal-context'
 import { SidebarBotsEmptyState } from './SidebarBotsEmptyState'
 import { BotSidebarVirtualRows } from './BotSidebarVirtualRows'
 import { botSidebarVirtualScrollers } from './bot-sidebar-virtual-scroll'
@@ -155,7 +152,6 @@ export function SidebarBotsSection({
   if (collapsed && newMenuOpen) {
     setNewMenuOpen(false)
   }
-  const collapseAll = useBotCollapseAll(entries, savedEntries)
   const facts = useMemo(() => {
     const factById = new Map(savedFacts.map((fact) => [botSidebarEntryKey(fact.bot), fact]))
     return entries.flatMap((entry) => factById.get(entry.id) ?? [])
@@ -208,7 +204,7 @@ export function SidebarBotsSection({
     getScrollContainer: () => listRef.current
   })
   const listShown = !collapsed && entries.length > 0
-  const reveal = useBotsSidebarReveal(listRef, listShown, savedEntries, search.endForReveal)
+  const revealId = useBotsSidebarReveal(listRef, listShown, search.endForReveal)
   const handleRenameFromPreview = useCallback(
     (entryKey: string) => {
       setPendingRenameKey(entryKey)
@@ -261,11 +257,6 @@ export function SidebarBotsSection({
           tooltip: collapseLabel,
           onToggle: toggleBots
         }}
-        titleAccessory={
-          !collapsed && collapseAll && !searchOpen ? (
-            <BotsCollapseAllButton collapseAll={collapseAll} />
-          ) : null
-        }
         summary={
           collapsed ? (
             <BotCollapsedPreview
@@ -311,66 +302,64 @@ export function SidebarBotsSection({
           onCancel: search.cancel
         }}
       >
-        <BotsRevealProvider value={reveal}>
-          <div
-            ref={listRef}
-            data-bot-sidebar-list=""
-            className={cn(
-              'bot-sidebar-scrollbar relative flex min-h-0 flex-col overflow-y-auto overscroll-y-contain [overflow-anchor:none]',
-              (entries.length > 0 || hasRequests) && 'pb-1 px-1',
-              collapsed && 'hidden'
-            )}
-          >
-            {/* Shares offered to this account sit first, where each agent will join the list. */}
-            {collapsed ? null : <SharedBotRequestRows />}
-            {/* A room kept after its last bot went still lists, so it can be opened or deleted. */}
-            {savedEntries.length > 0 && entries.length === 0 ? (
-              collapsed ? null : (
-                <div className="px-4 text-xs text-muted-foreground">
-                  {t('bots.options.noneMatch', 'No bots match these filters.')}
-                </div>
-              )
-            ) : entries.length === 0 ? (
-              collapsed || hasRequests || !knownNoBot ? null : (
-                <SidebarBotsEmptyState onNewBot={openNewBot} />
-              )
-            ) : collapsed ? null : (
-              <>
-                <BotSidebarVirtualRows
-                  entries={entries}
-                  draggingId={drag.state.draggingGroupId}
-                  revealId={pendingRenameKey ?? reveal.request?.target.entryKey}
-                  renderEntry={(entry, index) => {
-                    const entryDrag: BotSidebarEntryDrag | undefined = draggable
-                      ? {
-                          index,
-                          dragging: drag.state.draggingGroupId === entry.id,
-                          settling: drag.state.draggingGroupId !== null,
-                          offset: drag.state.previewOffsetsById?.get(entry.id) ?? 0,
-                          onPointerDown: (event) => drag.onHandlePointerDown(event, entry.id)
-                        }
-                      : undefined
-                    return (
-                      <BotSidebarVirtualEntryRow
-                        entry={entry}
-                        entryDrag={entryDrag}
-                        activeWorkspaceId={activeWorkspaceId}
-                        pendingRenameKey={pendingRenameKey}
-                        onOpenBot={onOpenBot}
-                        onClearRename={(entryId) =>
-                          setPendingRenameKey((current) => (current === entryId ? null : current))
-                        }
-                      />
-                    )
-                  }}
-                />
-                {drag.state.draggingGroupId !== null && drag.state.dropIndicatorY !== null ? (
-                  <WorktreeSidebarDropIndicator y={drag.state.dropIndicatorY} />
-                ) : null}
-              </>
-            )}
-          </div>
-        </BotsRevealProvider>
+        <div
+          ref={listRef}
+          data-bot-sidebar-list=""
+          className={cn(
+            'bot-sidebar-scrollbar relative flex min-h-0 flex-col overflow-y-auto overscroll-y-contain [overflow-anchor:none]',
+            (entries.length > 0 || hasRequests) && 'pb-1 px-1',
+            collapsed && 'hidden'
+          )}
+        >
+          {/* Shares offered to this account sit first, where each agent will join the list. */}
+          {collapsed ? null : <SharedBotRequestRows />}
+          {/* A room kept after its last bot went still lists, so it can be opened or deleted. */}
+          {savedEntries.length > 0 && entries.length === 0 ? (
+            collapsed ? null : (
+              <div className="px-4 text-xs text-muted-foreground">
+                {t('bots.options.noneMatch', 'No bots match these filters.')}
+              </div>
+            )
+          ) : entries.length === 0 ? (
+            collapsed || hasRequests || !knownNoBot ? null : (
+              <SidebarBotsEmptyState onNewBot={openNewBot} />
+            )
+          ) : collapsed ? null : (
+            <>
+              <BotSidebarVirtualRows
+                entries={entries}
+                draggingId={drag.state.draggingGroupId}
+                revealId={pendingRenameKey ?? revealId ?? undefined}
+                renderEntry={(entry, index) => {
+                  const entryDrag: BotSidebarEntryDrag | undefined = draggable
+                    ? {
+                        index,
+                        dragging: drag.state.draggingGroupId === entry.id,
+                        settling: drag.state.draggingGroupId !== null,
+                        offset: drag.state.previewOffsetsById?.get(entry.id) ?? 0,
+                        onPointerDown: (event) => drag.onHandlePointerDown(event, entry.id)
+                      }
+                    : undefined
+                  return (
+                    <BotSidebarVirtualEntryRow
+                      entry={entry}
+                      entryDrag={entryDrag}
+                      activeWorkspaceId={activeWorkspaceId}
+                      pendingRenameKey={pendingRenameKey}
+                      onOpenBot={onOpenBot}
+                      onClearRename={(entryId) =>
+                        setPendingRenameKey((current) => (current === entryId ? null : current))
+                      }
+                    />
+                  )
+                }}
+              />
+              {drag.state.draggingGroupId !== null && drag.state.dropIndicatorY !== null ? (
+                <WorktreeSidebarDropIndicator y={drag.state.dropIndicatorY} />
+              ) : null}
+            </>
+          )}
+        </div>
       </BotSidebarSearchHost>
       <SidebarBotsDialogs
         newBotOpen={newBotOpen}

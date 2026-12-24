@@ -31016,7 +31016,6 @@
       "open": "Открыть",
       "actions": "Действия с чатом",
       "needsYouCount": "Требуется ваше внимание: {{count}}",
-      "hideOlder": "Скрыть старые",
       "personHome": "Home ({{name}})",
       "noMessages": "Сообщений пока нет",
       "searchPerson": "Поиск в чатах {{name}}",
@@ -31547,9 +31546,7 @@
       "expand": "Развернуть «Bots»",
       "collapse": "Свернуть «Bots»",
       "summary": "{{action}}, ботов: {{total}}, требуют вас: {{attention}}, непрочитанных: {{unread}}, работают: {{working}}",
-      "new": "Новый бот или группа",
-      "expandAll": "Развернуть всех ботов",
-      "collapseAll": "Свернуть всех ботов"
+      "new": "Новый бот или группа"
     },
     "slack": {
       "setup": {
@@ -31767,8 +31764,6 @@
       "homeDidNotLoad": "Не удалось загрузить домашнее рабочее пространство бота."
     },
     "workspaces": {
-      "showMore": "Показать ещё: {{count}}",
-      "showFewer": "Показать меньше",
       "moreAgents_one": "Ещё {{count}} агент",
       "moreAgents_other": "Ещё {{count}} агента",
       "moreAgents_few": "Ещё {{count}} агента",
@@ -31778,8 +31773,7 @@
       "madeBy": "Создал {{name}}",
       "botHeader": "Бот",
       "moveToProject": "Переместить в проект",
-      "moreAgents": "Ещё агентов: {{count}}",
-      "heading": "Рабочие пространства · {{total}}"
+      "moreAgents": "Ещё агентов: {{count}}"
     },
     "connectorSetup": {
       "pill": {
@@ -33015,8 +33009,6 @@
       "sortManualDescription": "Перетаскивайте ботов, чтобы расставить их. Новые боты попадают наверх.",
       "sortSmartDescription": "Сначала боты, которые ждут вас, затем по недавней активности.",
       "hidePaused": "Скрыть приостановленных ботов",
-      "hideSleepingWorkers": "Скрыть спящих исполнителей",
-      "hideSleepingWorkersAria": "Скрыть рабочие пространства исполнителей бота, в которых ничего не запущено",
       "hideShared": "Скрыть агентов с общим доступом",
       "hideSleepingBots": "Скрыть спящие Bots",
       "hideSleepingBotsAria": "Скрыть Bots, у которых нет запущенных задач, запросов к вам или непрочитанных событий",

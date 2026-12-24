@@ -1,6 +1,5 @@
-// "Reveal current" for the Bots section: unfold the path to the row, then scroll it into view
-// and flash it once the deepest row it can reach has mounted.
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+// "Reveal current" for the Bots section: unfold it, then scroll the bot's row into view and flash it.
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store'
@@ -10,199 +9,95 @@ import {
 } from '@/lib/workspace/navigation/scroll-to-current-workspace-status'
 import { revealElementInScrollContainer } from '@/components/sidebar/worktree-list/navigation/worktree-sidebar-reveal'
 import { readSidebarRevealTarget } from '@/components/sidebar/sidebar-reveal-target-state'
+import { BOTS_GROUP_KEY } from '../../../../shared/sidebar-list/sections/group-keys'
 import {
-  BOTS_GROUP_KEY,
-  getLineageGroupKey,
-  getWorktreeLineageGroupKey
-} from '../../../../shared/sidebar-list/sections/group-keys'
-import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
-import {
-  botWorkerLineRowKey,
-  sidebarRevealTargetKey
+  sidebarRevealTargetKey,
+  type SidebarBotsRevealTarget
 } from '../../../../shared/sidebar-list/sidebar-reveal-target'
-import { findBotsRevealElement, wantedDepth } from './bots-sidebar-reveal-dom'
+import { findBotsRevealRow } from './bots-sidebar-reveal-dom'
 import { startBotsRevealGlow, type BotsRevealGlow } from './bots-sidebar-reveal-glow'
-import type { BotsRevealContextValue, BotsRevealRequest } from './bots-sidebar-reveal-context'
 import { seekDistantBotSidebarRow } from './bot-sidebar-virtual-scroll'
 
-/** Long enough for a paired server's chat read; past it, the bot row stands as the reveal. */
-export const BOTS_REVEAL_MAX_WAIT_MS = 10_000
+/** Past it, a row that never mounted (filtered out meanwhile) ends the request. */
+const BOTS_REVEAL_MAX_WAIT_MS = 10_000
+
+type BotsRevealRequest = {
+  target: SidebarBotsRevealTarget
+  /** "Reveal current" glows its row; an activation's reveal only scrolls to it. */
+  glow: boolean
+}
 
 type LiveRequest = {
   request: BotsRevealRequest
-  /** Deepest depth revealed so far, 0 for none. */
-  revealedDepth: 0 | 1 | 2 | 3
-  revealedElement: HTMLElement | null
-  /** "Reveal current" glows its row; an activation's reveal only scrolls to it. */
-  glow: boolean
-  settled: boolean
   sought: boolean
-  frames: number[]
-  timers: number[]
+  frame: number | null
+  timer: number
 }
 
-/** The Bots section's side of "Reveal current": listens for the request, unfolds the path, and
- *  reveals the deepest mounted row, holding the bot row as the reveal until its chat read answers.
- *  `listShown`: the section is unfolded and has rows. `entries`: each row's home, for its fold. */
+/** The Bots section's side of "Reveal current". `listShown`: the section is unfolded and has rows.
+ *  Returns the entry being revealed, which the virtual list keeps mounted. */
 export function useBotsSidebarReveal(
   listRef: React.RefObject<HTMLDivElement | null>,
   listShown: boolean,
-  entries: readonly { id: string; home: { id: string } }[],
   /** Runs as a request starts: a search hiding the list ends, so the revealed row shows. */
   beforeReveal: () => void
-): BotsRevealContextValue {
+): string | null {
   const [request, setRequest] = useState<BotsRevealRequest | null>(null)
   const live = useRef<LiveRequest | null>(null)
   const glow = useRef<BotsRevealGlow | null>(null)
-  const nonceRef = useRef(0)
-  const entriesRef = useRef(entries)
   const beforeRevealRef = useRef(beforeReveal)
   useLayoutEffect(() => {
-    entriesRef.current = entries
     beforeRevealRef.current = beforeReveal
   })
 
-  const stop = useCallback((entry: LiveRequest | null) => {
+  const finish = useCallback((entry: LiveRequest | null) => {
     if (!entry) {
       return
     }
-    entry.frames.forEach((frame) => window.cancelAnimationFrame(frame))
-    entry.timers.forEach((timer) => window.clearTimeout(timer))
+    if (entry.frame !== null) {
+      window.cancelAnimationFrame(entry.frame)
+    }
+    window.clearTimeout(entry.timer)
     if (live.current === entry) {
       live.current = null
     }
+    setRequest((current) => (current === entry.request ? null : current))
   }, [])
 
-  const finish = useCallback(
-    (entry: LiveRequest) => {
-      if (live.current !== entry) {
-        return
-      }
-      const { request: finished, revealedDepth } = entry
-      stop(entry)
-      setRequest((current) => (current?.nonce === finished.nonce ? null : current))
-      if (!finished.beginRename) {
-        return
-      }
-      if (finished.target.worker && revealedDepth === 3) {
-        const { worker } = finished.target
-        useAppStore.getState().setRenamingWorktreeId({
-          worktreeId: worker.id,
-          rowKey: botWorkerLineRowKey(worker.identity)
-        })
-      } else {
-        toast.info(
-          translate(
-            'sidebar.revealCurrent.renameUnlisted',
-            'This workspace isn’t listed in the sidebar right now, so it can’t be renamed there.'
-          )
-        )
-      }
-    },
-    [stop]
-  )
-
-  const reveal = useCallback(
-    (entry: LiveRequest, element: HTMLElement, depth: 1 | 2 | 3) => {
-      const container = listRef.current
-      if (!container || live.current !== entry) {
-        return
-      }
-      if (element !== entry.revealedElement) {
-        revealElementInScrollContainer(container, element, 'smooth')
-        // One glow at a time: a deeper row taking over ends the bot row's.
-        glow.current?.end()
-        glow.current = entry.glow
-          ? startBotsRevealGlow(container, entry.request.target, depth, element)
-          : null
-        entry.revealedElement = element
-      }
-      entry.revealedDepth = depth
-    },
-    [listRef]
-  )
-
-  // One pass over what has mounted: the deepest row wins; the bot row waits a frame for it.
   const attempt = useCallback(
-    (entry: LiveRequest, last = false) => {
+    (entry: LiveRequest) => {
       const container = listRef.current
       if (!container || live.current !== entry) {
         return
       }
       const { target } = entry.request
-      if (!entry.sought && !last) {
+      if (!entry.sought) {
         entry.sought = seekDistantBotSidebarRow(container, target)
       }
-      const wanted = wantedDepth(target)
-      if (wanted > 1) {
-        const deep = findBotsRevealElement(container, target, wanted)
-        if (deep) {
-          reveal(entry, deep, wanted)
-          // A worker line can move under a chat once the read lands; done only once it has.
-          if (wanted === 2 || entry.settled) {
-            finish(entry)
-          }
-          return
-        }
-      }
-      if (entry.revealedDepth > 0) {
+      if (entry.frame !== null) {
         return
       }
-      const revealRow = (): void => {
-        if (live.current !== entry || entry.revealedDepth > 0) {
-          return
-        }
-        const row = findBotsRevealElement(container, target, 1)
+      // A frame later, once the virtual list has placed the row it sought.
+      entry.frame = window.requestAnimationFrame(() => {
+        entry.frame = null
+        const row = live.current === entry ? findBotsRevealRow(container, target) : null
         if (!row) {
           return
         }
-        reveal(entry, row, 1)
-        if (wanted === 1) {
-          finish(entry)
-        }
-      }
-      if (last) {
-        revealRow()
-        return
-      }
-      const frame = window.requestAnimationFrame(() => {
-        entry.frames = entry.frames.filter((id) => id !== frame)
-        revealRow()
+        revealElementInScrollContainer(container, row, 'smooth')
+        glow.current?.end()
+        glow.current = entry.request.glow ? startBotsRevealGlow(container, target, row) : null
+        finish(entry)
       })
-      entry.frames.push(frame)
     },
-    [finish, listRef, reveal]
-  )
-
-  const settle = useCallback(
-    (nonce: number) => {
-      const entry = live.current
-      if (!entry || entry.request.nonce !== nonce || entry.settled) {
-        return
-      }
-      entry.settled = true
-      // Two frames: a chat fold the request opens commits before the last look.
-      const first = window.requestAnimationFrame(() => {
-        const second = window.requestAnimationFrame(() => {
-          if (live.current !== entry) {
-            return
-          }
-          attempt(entry, true)
-          finish(entry)
-        })
-        entry.frames.push(second)
-      })
-      entry.frames.push(first)
-    },
-    [attempt, finish]
+    [finish, listRef]
   )
 
   useEffect(() => {
     const onRequest = (event: Event): void => {
-      const detail =
-        event instanceof CustomEvent
-          ? (event.detail as ScrollToCurrentWorkspaceRevealRequestDetail | undefined)
-          : undefined
+      const detail:
+        | (ScrollToCurrentWorkspaceRevealRequestDetail & { beginRename?: boolean })
+        | undefined = event instanceof CustomEvent ? event.detail : undefined
       if (detail?.target?.type === 'sidebar-row') {
         return
       }
@@ -211,84 +106,45 @@ export function useBotsSidebarReveal(
         return
       }
       beforeRevealRef.current()
-      const store = useAppStore.getState()
-      const toUnfold = new Set<string>([BOTS_GROUP_KEY])
-      const wanted = wantedDepth(target)
-      const homeId =
-        entriesRef.current.find((candidate) => candidate.id === target.entryKey)?.home.id ?? null
-      if (wanted > 1 && homeId) {
-        toUnfold.add(getLineageGroupKey(folderWorkspaceKey(homeId)))
+      const { collapsedGroups, toggleCollapsedGroup } = useAppStore.getState()
+      if (collapsedGroups.has(BOTS_GROUP_KEY)) {
+        toggleCollapsedGroup(BOTS_GROUP_KEY)
       }
-      if (wanted === 3) {
-        for (const ancestor of target.worker?.ancestors ?? []) {
-          toUnfold.add(getWorktreeLineageGroupKey(ancestor))
-        }
+      if (detail?.beginRename === true && target.worker) {
+        toast.info(
+          translate(
+            'sidebar.revealCurrent.renameUnlisted',
+            'This workspace isn’t listed in the sidebar right now, so it can’t be renamed there.'
+          )
+        )
       }
-      for (const key of toUnfold) {
-        if (store.collapsedGroups.has(key)) {
-          store.toggleCollapsedGroup(key)
-        }
-      }
-      stop(live.current)
-      nonceRef.current += 1
-      const next: BotsRevealRequest = {
-        target,
-        nonce: nonceRef.current,
-        beginRename:
-          (detail as { beginRename?: boolean } | undefined)?.beginRename === true &&
-          target.worker !== undefined
-      }
+      finish(live.current)
       const entry: LiveRequest = {
-        request: next,
-        revealedDepth: 0,
-        revealedElement: null,
-        glow: detail?.highlight !== false,
-        // Nothing lists under a down host's row, and a bot-only target needs nothing below it.
-        settled: wanted === 1,
+        request: { target, glow: detail?.highlight !== false },
         sought: false,
-        frames: [],
-        timers: []
+        frame: null,
+        timer: window.setTimeout(() => finish(entry), BOTS_REVEAL_MAX_WAIT_MS)
       }
       live.current = entry
-      entry.timers.push(
-        window.setTimeout(() => {
-          attempt(entry, true)
-          finish(entry)
-        }, BOTS_REVEAL_MAX_WAIT_MS)
-      )
-      setRequest(next)
+      setRequest(entry.request)
     }
     window.addEventListener(SCROLL_TO_CURRENT_WORKSPACE_REVEAL_REQUEST_EVENT, onRequest)
     return () => {
       window.removeEventListener(SCROLL_TO_CURRENT_WORKSPACE_REVEAL_REQUEST_EVENT, onRequest)
     }
-  }, [attempt, finish, stop])
+  }, [finish])
 
-  // Rows mount as folds open and reads land: look again on each change to the list.
+  // The row mounts as the section unfolds or the list scrolls: look again on each change to it.
   useEffect(() => {
     const entry = live.current
     const container = listRef.current
-    if (!request || !entry || entry.request.nonce !== request.nonce || !container) {
+    if (!request || entry?.request !== request || !container) {
       return
     }
     attempt(entry)
-    let frame: number | null = null
-    const observer = new MutationObserver(() => {
-      if (frame !== null) {
-        return
-      }
-      frame = window.requestAnimationFrame(() => {
-        frame = null
-        attempt(entry)
-      })
-    })
+    const observer = new MutationObserver(() => attempt(entry))
     observer.observe(container, { childList: true, subtree: true })
-    return () => {
-      observer.disconnect()
-      if (frame !== null) {
-        window.cancelAnimationFrame(frame)
-      }
-    }
+    return () => observer.disconnect()
   }, [request, listShown, attempt, listRef])
 
   // What is in front moved (another workspace, tab or view): the request is stale; drop it.
@@ -298,25 +154,23 @@ export function useBotsSidebarReveal(
     }
     const key = sidebarRevealTargetKey(request.target)
     return useAppStore.subscribe(() => {
-      const entry = live.current
       if (
-        entry?.request.nonce === request.nonce &&
+        live.current?.request === request &&
         sidebarRevealTargetKey(readSidebarRevealTarget()) !== key
       ) {
-        stop(entry)
-        setRequest((current) => (current?.nonce === request.nonce ? null : current))
+        finish(live.current)
       }
     })
-  }, [request, stop])
+  }, [request, finish])
 
   useEffect(
     () => () => {
-      stop(live.current)
+      finish(live.current)
       glow.current?.end()
       glow.current = null
     },
-    [stop]
+    [finish]
   )
 
-  return useMemo(() => ({ request, settle }), [request, settle])
+  return request?.target.entryKey ?? null
 }
