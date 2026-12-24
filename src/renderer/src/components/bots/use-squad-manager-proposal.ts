@@ -135,7 +135,7 @@ export function useSquadManagerProposal({
       toast.success(
         t(
           'bots.manager.groupCreated',
-          '已创建项目群「{{name}}」：新建 {{created}} 个成员，复用 {{reused}} 个成员',
+          'Created project group “{{name}}”: {{created}} new members, {{reused}} reused',
           { name: result.group.name, created: result.created, reused: result.reused }
         )
       )

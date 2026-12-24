@@ -29965,7 +29965,8 @@
       "folderNotOwned": "Couldn't verify this bot's folder.",
       "avatarInvalid": "That picture could not be used. Pick a PNG or JPG image.",
       "avatarTooBusy": "That image has too much detail to send. Try a simpler one.",
-      "unsavedDrafts": "Its folder has unsaved editor changes. Save or close them, then delete again."
+      "unsavedDrafts": "Its folder has unsaved editor changes. Save or close them, then delete again.",
+      "connectFailed": "Could not connect."
     },
     "slack": {
       "setup": {
@@ -33633,6 +33634,10 @@
         "diagnosticsCopyFailed": "Could not copy diagnostics to clipboard",
         "removeFailed": "Could not remove {{service}}. Try again."
       }
+    },
+    "manager": {
+      "chooseFolder": "Choose folder…",
+      "groupCreated": "Created project group “{{name}}”: {{created}} new members, {{reused}} reused"
     }
   },
   "plugins": {
