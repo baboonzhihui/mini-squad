@@ -61,14 +61,11 @@ export function useBotShareLink(
   read: LinkRead
   setLink: (link: BotShareLink | null) => void
   reread: () => void
-  /** The owner has live links for other bots too (as of the last read). */
-  otherLinks: boolean
 } {
   const { hostId, id: botId } = bot
   const [read, setRead] = useState<LinkRead>(
     signedOut || known === undefined ? { kind: 'loading' } : { kind: 'read', link: known }
   )
-  const [otherLinks, setOtherLinks] = useState(false)
   const [version, setVersion] = useState(signedOut || known === undefined ? 1 : 0)
   const selectedShareId = shareId ?? known?.shareId
   useEffect(() => {
@@ -83,9 +80,7 @@ export function useBotShareLink(
           return
         }
         if (!selectedShareId) {
-          const link = botShareLinkOf(botShareStatusOf(shares, botId))
-          setOtherLinks(shares.some((share) => share.id !== link?.shareId))
-          setRead({ kind: 'read', link })
+          setRead({ kind: 'read', link: botShareLinkOf(botShareStatusOf(shares, botId)) })
           return
         }
         const selected = shares.find((share) => share.id === selectedShareId)
@@ -119,7 +114,6 @@ export function useBotShareLink(
   }, [hostId, botId, selectedShareId, version, signedOut])
   return {
     read: signedOut ? { kind: 'signIn' } : read,
-    otherLinks,
     setLink: useCallback((link) => setRead({ kind: 'read', link }), []),
     reread: useCallback(() => {
       setRead({ kind: 'loading' })

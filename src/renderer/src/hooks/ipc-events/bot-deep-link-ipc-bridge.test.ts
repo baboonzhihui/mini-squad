@@ -59,12 +59,12 @@ afterEach(() => {
 })
 
 describe('the "Open Orca" fallback of Sign in with Slack', () => {
-  it('says Slack linked and opens the linked accounts', async () => {
+  it('says Slack linked and opens the bots', async () => {
     mocks.redeem.mockResolvedValue({ ok: true, value: {} })
     await openConnectorLink('slack')
     expect(mocks.redeem).toHaveBeenCalledWith('slack', 't')
     expect(mocks.success).toHaveBeenCalledWith('Slack linked.')
-    expect(mocks.openSettingsTarget).toHaveBeenCalledWith({ pane: 'orca-account', repoId: null })
+    expect(mocks.openSettingsTarget).toHaveBeenCalledWith({ pane: 'bots', repoId: null })
   })
 
   it("explains Slack's own failure, never GitHub's", async () => {

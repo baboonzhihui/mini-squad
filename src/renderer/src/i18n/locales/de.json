@@ -5415,7 +5415,6 @@
             "checks": "Umgebung prüfen",
             "checksFailed": "Die VM läuft, aber die Prüfungen ihrer Umgebung sind fehlgeschlagen",
             "create": "Arbeitsbereich erstellen",
-            "editRecipe": "Rezept bearbeiten",
             "fixWithAgent": "Mit Agent beheben",
             "openAnyway": "Trotzdem öffnen",
             "openAnywayHint": "„Trotzdem öffnen“ behält diese VM und erstellt den Arbeitsbereich unverändert darauf. „Schließen“ löscht die VM.",
@@ -7352,7 +7351,6 @@
           "releaseNotesVersion": "Versionshinweise",
           "releaseNotesOptional": "Versionshinweise hinzufügen (optional)",
           "releaseNotesFirst": "Diese Version beschreiben",
-          "manageLinks": "Link verwalten",
           "noExecutableContent": "Keine Skripte oder ausführbaren Dateien",
           "newVersionDescriptionPlain": "Fügt dem bestehenden Link eine neue Version hinzu.",
           "accessSummaryPlain": "Nicht gelisteter Link — wer ihn hat, kann dies installieren.",
@@ -13983,8 +13981,7 @@
         },
         "CloudVmSetupGuide": {
           "cardTitle": "Cloud-VMs",
-          "cardDescription": "Werden für jeden Arbeitsbereich aus einem Umgebungsrezept erstellt.",
-          "setUpRecipes": "Rezepte einrichten"
+          "cardDescription": "Werden für jeden Arbeitsbereich aus einem Umgebungsrezept erstellt."
         },
         "ReleaseBuildPicker": {
           "build": "Version",
@@ -14726,7 +14723,6 @@
           "loopbackTip": "Eine 127.0.0.1-Adresse funktioniert nur über einen SSH-Tunnel.",
           "lastSeen": "Zuletzt gesehen {{when}}",
           "retry": "Erneut versuchen",
-          "cloudVm": "Cloud-VM",
           "addDescriptionShort": "Den Zugriffslink aus „Diesen Computer freigeben“ auf dem anderen Rechner einfügen.",
           "installHostPlaceholder": "Einen SSH-Host ohne Orca auswählen",
           "oneActiveLink": "1 aktiver Link",
@@ -17206,13 +17202,12 @@
             "searchLinear": "Linear-Issues suchen",
             "workspaceName": "Name des Arbeitsbereichs",
             "loadingJira": "Jira-Issue wird geladen…",
-            "jiraDisconnected": "Jira in den Einstellungen verbinden, um dieses Issue zu verknüpfen",
+            "jiraDisconnected": "Jira verbinden, um dieses Issue zu verknüpfen",
             "jiraSiteNotConnected": "Diese Jira-Website ist nicht verbunden",
             "jiraRuntimeUpdate": "Entfernte Laufzeitumgebung aktualisieren, um Jira zu verknüpfen",
             "jiraReadFailed": "Dieses Jira-Issue konnte nicht geladen werden",
             "chooseJiraAccount": "Jira-Konto auswählen",
             "jiraLoaded": "Jira-Issue geladen",
-            "openSettings": "Einstellungen",
             "retryJira": "Erneut versuchen",
             "searchJira": "Jira-Issues suchen oder eine Issue-URL einfügen",
             "jiraMode": "Jira",
@@ -20608,14 +20603,11 @@
           "moreAvailableCopy": "Zum Fortfahren die nächste Seite laden.",
           "loadMoreFailed": "Weitere Artefakte konnten nicht geladen werden.",
           "publishingOff": "Veröffentlichen ist deaktiviert",
-          "publishingOffCopy": "Auf diesem Gerät können noch keine öffentlichen Artefakt-Links erstellt werden. Das Veröffentlichen unter Einstellungen → Artefakte erlauben. Anschließend eine geöffnete HTML- oder Markdown-Datei teilen oder den Agenten darum bitten.",
-          "openArtifactsSettings": "Artefakteinstellungen",
           "retry": "Erneut versuchen",
           "reconnectHeading": "Erneut bei Orca anmelden",
           "reconnectCopy": "Erneut anmelden, um die über das Konto geteilten Artefakte anzuzeigen und zu verwalten.",
           "signInAgainAction": "Erneut anmelden",
           "unconfiguredCopy": "Die Anmeldung mit einem Orca-Konto ist auf diesem Computer noch nicht eingerichtet.",
-          "openAccountSettings": "Kontoeinstellungen öffnen",
           "deleteManyDescription_one": "{{count}} Artefakt wird unter seinem öffentlichen Link nicht mehr verfügbar sein.",
           "deleteManyDescription_other": "{{count}} Artefakte werden unter ihren öffentlichen Links nicht mehr verfügbar sein.",
           "deleteNamedFailed": "„{{name}}“ konnte nicht gelöscht werden.",
@@ -20657,8 +20649,6 @@
           "signInAgain": "Erneut anmelden",
           "signIn": "Anmelden",
           "publishingOffTitle": "Teilen von Artefakten ist deaktiviert",
-          "publishingOffDescription": "Informationen zu öffentlichen Links ansehen und das Teilen in den Einstellungen aktivieren.",
-          "openSettings": "Artefakt-Einstellungen öffnen",
           "sharing": "Wird geteilt…",
           "sharePublicLink": "Link erstellen",
           "shareAnyway": "Trotzdem teilen",
@@ -30090,7 +30080,6 @@
         "update": "In Slack aktualisieren",
         "installedBy": "installiert von {{installer}}",
         "removeFromTitle": "{{name}} aus {{place}} entfernen?",
-        "signIn": "Anmelden",
         "updatePermissions": "Slack-Berechtigungen aktualisieren…"
       },
       "token": {
@@ -31184,8 +31173,7 @@
       },
       "shareBot": "Bot teilen…",
       "manageSharing": "Freigabe verwalten…",
-      "isShared": "{{name}} ist geteilt",
-      "manageLinks": "Links verwalten"
+      "isShared": "{{name}} ist geteilt"
     },
     "host": {
       "errors": {
@@ -31687,7 +31675,6 @@
       "linkActions": "Link-Aktionen",
       "changeIncluded": "Inhalt ändern…",
       "stopSharing": "Teilen beenden…",
-      "allYourLinks": "Alle deine Links",
       "alreadyUpToDate": "Der Link ist bereits aktuell"
     },
     "discord": {

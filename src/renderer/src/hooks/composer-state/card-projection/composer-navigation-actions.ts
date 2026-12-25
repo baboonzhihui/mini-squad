@@ -15,6 +15,7 @@ type ComposerNavigationActionsInput = Pick<
 >
 
 import { useCallback } from 'react'
+import { useAppStore } from '@/store'
 import { getTaskSourceRuntimeSettings } from '../../../../../shared/work-items/task-source-context'
 
 export function useComposerNavigationActions(input: ComposerNavigationActionsInput) {
@@ -46,17 +47,10 @@ export function useComposerNavigationActions(input: ComposerNavigationActionsInp
       if (!selected) {
         return
       }
-      openSettingsTarget({ pane: 'integrations', repoId: null })
-      openSettingsPage()
+      useAppStore.getState().openTaskPage({ taskSource: 'jira' })
       closeModal()
     })
-  }, [
-    closeModal,
-    openSettingsPage,
-    openSettingsTarget,
-    setActiveRuntimeEnvironmentPreference,
-    smartNameJiraSourceContext
-  ])
+  }, [closeModal, setActiveRuntimeEnvironmentPreference, smartNameJiraSourceContext])
 
   const folderCreateDisabled =
     creating ||

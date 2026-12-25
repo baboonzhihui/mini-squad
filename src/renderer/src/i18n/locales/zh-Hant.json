@@ -5408,7 +5408,6 @@
             "checks": "檢查環境",
             "checksFailed": "虛擬機器已啟動，但環境檢查失敗",
             "create": "建立工作區",
-            "editRecipe": "編輯環境範本",
             "fixWithAgent": "用代理程式修復",
             "openAnyway": "仍要開啟",
             "openAnywayHint": "「仍要開啟」會保留此虛擬機器，並直接在上面建立工作區。「關閉」會銷毀此虛擬機器。",
@@ -7280,7 +7279,6 @@
           "releaseNotesVersion": "發行說明",
           "releaseNotesOptional": "新增發行說明（選填）",
           "releaseNotesFirst": "描述此版本",
-          "manageLinks": "管理連結",
           "noExecutableContent": "沒有指令碼或執行檔",
           "newVersionDescriptionPlain": "將新版本新增至現有連結。",
           "accessSummaryPlain": "未列出的連結 - 任何擁有它的人都可以安裝它。",
@@ -13861,8 +13859,7 @@
         },
         "CloudVmSetupGuide": {
           "cardTitle": "雲端虛擬機器",
-          "cardDescription": "依據環境範本，為每個工作區各自建立。",
-          "setUpRecipes": "設定環境範本"
+          "cardDescription": "依據環境範本，為每個工作區各自建立。"
         },
         "ReleaseBuildPicker": {
           "build": "版本",
@@ -14590,7 +14587,6 @@
           "loopbackTip": "127.0.0.1 位址只能透過 SSH 通道使用。",
           "lastSeen": "上次上線：{{when}}",
           "retry": "重試",
-          "cloudVm": "雲端虛擬機器",
           "addDescriptionShort": "請貼上另一台電腦上「共用此電腦」提供的存取連結。",
           "installHostPlaceholder": "選擇尚未安裝 Orca 的 SSH 主機",
           "oneActiveLink": "1 個有效連結",
@@ -17031,13 +17027,12 @@
             "searchLinear": "搜尋 Linear 議題",
             "workspaceName": "工作區名稱",
             "loadingJira": "正在載入 Jira 議題…",
-            "jiraDisconnected": "請在「設定」中連線 Jira 以關聯此議題",
+            "jiraDisconnected": "請連線 Jira 以關聯此議題",
             "jiraSiteNotConnected": "此 Jira 網站尚未連線",
             "jiraRuntimeUpdate": "請更新遠端執行環境以關聯 Jira",
             "jiraReadFailed": "無法載入此 Jira 議題",
             "chooseJiraAccount": "選擇 Jira 帳戶",
             "jiraLoaded": "Jira 議題已載入",
-            "openSettings": "設定",
             "retryJira": "重試",
             "searchJira": "搜尋 Jira 議題或貼上議題 URL",
             "jiraMode": "Jira",
@@ -20392,14 +20387,11 @@
           "moreAvailableCopy": "載入下一頁以繼續。",
           "loadMoreFailed": "無法載入更多成品。",
           "publishingOff": "發布功能已停用",
-          "publishingOffCopy": "此裝置目前無法建立公開成品連結。請在「設定」→「成品」允許發布，再從已開啟的 HTML 或 Markdown 檔案分享，或請代理程式分享。",
-          "openArtifactsSettings": "成品設定",
           "retry": "重試",
           "reconnectHeading": "重新登入 Orca",
           "reconnectCopy": "重新登入即可檢視及管理透過你的帳戶分享的成品。",
           "signInAgainAction": "重新登入",
           "unconfiguredCopy": "尚未在此電腦設定 Orca 帳戶登入。",
-          "openAccountSettings": "開啟帳戶設定",
           "deleteManyDescription_other": "{{count}} 個成品將無法再透過其公開連結存取。",
           "deleteNamedFailed": "無法刪除「{{name}}」。",
           "deleteBatchStopped_other": "無法刪除「{{name}}」。另有 {{count}} 個未刪除。",
@@ -20438,8 +20430,6 @@
           "signInAgain": "重新登入",
           "signIn": "登入",
           "publishingOffTitle": "成品分享已停用",
-          "publishingOffDescription": "瞭解公開連結，並在「設定」中啟用分享。",
-          "openSettings": "開啟成品設定",
           "sharing": "正在分享…",
           "sharePublicLink": "產生連結",
           "shareAnyway": "仍要分享",
@@ -29767,7 +29757,6 @@
         "update": "在 Slack 中更新",
         "installedBy": "由 {{installer}} 安裝",
         "removeFromTitle": "要將 {{name}} 從 {{place}} 中移除嗎？",
-        "signIn": "登入",
         "updatePermissions": "更新 Slack 權限…"
       },
       "token": {
@@ -30818,8 +30807,7 @@
       },
       "shareBot": "分享機器人…",
       "manageSharing": "管理分享…",
-      "isShared": "{{name}} 已分享",
-      "manageLinks": "管理連結"
+      "isShared": "{{name}} 已分享"
     },
     "host": {
       "errors": {
@@ -31316,7 +31304,6 @@
       "linkActions": "連結操作",
       "changeIncluded": "變更包含的內容…",
       "stopSharing": "停止分享…",
-      "allYourLinks": "你的所有連結",
       "alreadyUpToDate": "連結已是最新"
     },
     "discord": {

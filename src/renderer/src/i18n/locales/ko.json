@@ -4601,7 +4601,6 @@
             "checks": "환경 확인",
             "checksFailed": "VM은 실행 중이지만 환경 확인에 실패했습니다",
             "create": "워크스페이스 만들기",
-            "editRecipe": "레시피 편집",
             "fixWithAgent": "에이전트로 수정",
             "openAnyway": "무시하고 열기",
             "openAnywayHint": "무시하고 열기를 선택하면 이 VM을 유지한 채 그대로 워크스페이스를 만듭니다. 닫기를 선택하면 VM이 삭제됩니다.",
@@ -6554,7 +6553,6 @@
           "releaseNotesVersion": "릴리스 노트",
           "releaseNotesOptional": "출시 노트 추가(선택사항)",
           "releaseNotesFirst": "이번 릴리스 설명",
-          "manageLinks": "링크 관리",
           "noExecutableContent": "스크립트나 실행 파일 없음",
           "newVersionDescriptionPlain": "기존 링크에 새 버전을 추가합니다.",
           "accessSummaryPlain": "비공개 링크 — 링크가 있는 사람은 누구나 설치할 수 있습니다.",
@@ -13232,8 +13230,7 @@
         },
         "CloudVmSetupGuide": {
           "cardTitle": "Cloud VM",
-          "cardDescription": "환경 레시피로 워크스페이스마다 생성됩니다.",
-          "setUpRecipes": "레시피 설정"
+          "cardDescription": "환경 레시피로 워크스페이스마다 생성됩니다."
         },
         "GlobalWorktreeVisibilitySourcesSetting": {
           "saveFailed": "가시성 기본값을 저장할 수 없습니다.",
@@ -13975,7 +13972,6 @@
           "loopbackTip": "127.0.0.1 주소는 SSH 터널을 통해서만 작동합니다.",
           "lastSeen": "마지막 확인 {{when}}",
           "retry": "다시 시도",
-          "cloudVm": "클라우드 VM",
           "addDescriptionShort": "다른 컴퓨터의 '이 컴퓨터 공유'에서 만든 액세스 링크를 붙여 넣으세요.",
           "installHostPlaceholder": "Orca가 없는 SSH 호스트 선택",
           "oneActiveLink": "활성 링크 1개",
@@ -16379,13 +16375,12 @@
             "searchLinear": "Linear 이슈 검색",
             "workspaceName": "워크스페이스 이름",
             "loadingJira": "Jira 이슈 불러오는 중…",
-            "jiraDisconnected": "이 이슈를 연결하려면 설정에서 Jira를 연결하세요",
+            "jiraDisconnected": "이 이슈를 연결하려면 Jira를 연결하세요",
             "jiraSiteNotConnected": "이 Jira 사이트는 연결되어 있지 않습니다",
             "jiraRuntimeUpdate": "Jira를 연결하려면 원격 런타임을 업데이트하세요",
             "jiraReadFailed": "이 Jira 이슈를 불러오지 못했습니다",
             "chooseJiraAccount": "Jira 계정 선택",
             "jiraLoaded": "Jira 이슈를 불러왔습니다",
-            "openSettings": "설정",
             "retryJira": "다시 시도",
             "searchJira": "Jira 이슈 검색 또는 이슈 URL 붙여넣기",
             "jiraMode": "Jira",
@@ -19761,14 +19756,11 @@
           "moreAvailableCopy": "계속하려면 다음 페이지를 로드하세요.",
           "loadMoreFailed": "더 많은 아티팩트를 로드할 수 없습니다.",
           "publishingOff": "게시가 사용 중지되었습니다.",
-          "publishingOffCopy": "이 기기에서는 아직 공개 아티팩트 링크를 생성할 수 있는 항목이 없습니다. 설정 → 아티팩트에서 게시를 허용한 다음 열려 있는 HTML 또는 Markdown 파일에서 공유하거나 에이전트에게 문의하세요.",
-          "openArtifactsSettings": "아티팩트 설정",
           "retry": "다시 시도",
           "reconnectHeading": "Orca에 다시 로그인하세요.",
           "reconnectCopy": "계정을 통해 공유된 아티팩트를 보고 관리하려면 다시 로그인하세요.",
           "signInAgainAction": "다시 로그인",
           "unconfiguredCopy": "Orca 계정 로그인이 이 컴퓨터에 아직 구성되지 않았습니다.",
-          "openAccountSettings": "계정 설정 열기",
           "deleteManyDescription_other": "아티팩트 {{count}}개를 공개 링크에서 더 이상 사용할 수 없습니다.",
           "deleteNamedFailed": "“{{name}}”을(를) 삭제할 수 없습니다.",
           "deleteBatchStopped_other": "“{{name}}”을(를) 삭제할 수 없습니다. 나머지 {{count}}개는 삭제되지 않았습니다.",
@@ -19783,8 +19775,6 @@
           "signInAgain": "다시 로그인",
           "signIn": "로그인",
           "publishingOffTitle": "아티팩트 공유가 꺼져 있습니다",
-          "publishingOffDescription": "공개 링크에 대해 알아보고 설정에서 공유를 활성화하세요.",
-          "openSettings": "아티팩트 설정 열기",
           "sharing": "공유 중…",
           "sharePublicLink": "링크 생성",
           "shareAnyway": "그래도 공유",
@@ -30346,7 +30336,6 @@
         "update": "Slack에서 업데이트",
         "installedBy": "{{installer}}이(가) 설치함",
         "removeFromTitle": "{{place}}에서 {{name}}을(를) 제거할까요?",
-        "signIn": "로그인",
         "updatePermissions": "Slack 권한 업데이트…"
       },
       "token": {
@@ -31323,8 +31312,7 @@
       },
       "shareBot": "봇 공유…",
       "manageSharing": "공유 관리…",
-      "isShared": "{{name}} 공유 중",
-      "manageLinks": "링크 관리"
+      "isShared": "{{name}} 공유 중"
     },
     "host": {
       "errors": {
@@ -31826,7 +31814,6 @@
       "linkActions": "링크 작업",
       "changeIncluded": "포함 항목 변경…",
       "stopSharing": "공유 중지…",
-      "allYourLinks": "내 링크 전체",
       "alreadyUpToDate": "링크가 이미 최신 상태입니다"
     },
     "discord": {

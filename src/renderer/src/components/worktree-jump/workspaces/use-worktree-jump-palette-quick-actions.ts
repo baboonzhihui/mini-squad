@@ -48,12 +48,11 @@ type WorktreeJumpPaletteQuickActionsInput = WorktreeJumpPaletteStoreState &
   Pick<WorktreeJumpPaletteLocalState, 'activeGroupSnapshotRef' | 'deferredQuery'> &
   WorktreeJumpPaletteProjectTargets &
   Pick<WorktreeJumpPaletteWorktrees, 'isLoading'> &
-  Pick<WorktreeJumpPaletteOpenTabs, never>
+  Pick<WorktreeJumpPaletteOpenTabs, never> & { onAddQuickCommand: () => void }
 
 export function useWorktreeJumpPaletteQuickActions({
   openModal,
-  openSettingsPage,
-  openSettingsTarget,
+  onAddQuickCommand,
   activeGroupSnapshotRef,
   openNewBrowserTabInActiveWorkspace,
   openNewMarkdownInActiveWorkspace,
@@ -138,10 +137,6 @@ export function useWorktreeJumpPaletteQuickActions({
       intent: { kind: 'url' }
     })
   }, [])
-  const openAddQuickCommandAction = useCallback(() => {
-    openSettingsTarget({ pane: 'quick-commands', repoId: null, intent: 'add-quick-command' })
-    openSettingsPage()
-  }, [openSettingsPage, openSettingsTarget])
   const buildQuickActionContext = useCallback(
     () =>
       buildCmdJQuickActionContext({
@@ -153,12 +148,12 @@ export function useWorktreeJumpPaletteQuickActions({
         openNewTerminalTab: openNewTerminalTabInActiveWorkspace,
         openCreateWorkspace: openCreateWorkspaceAction,
         deleteActiveWorkspace: deleteActiveWorkspaceAction,
-        openAddQuickCommand: openAddQuickCommandAction
+        openAddQuickCommand: onAddQuickCommand
       }),
     [
       activeGroupSnapshotRef,
       deleteActiveWorkspaceAction,
-      openAddQuickCommandAction,
+      onAddQuickCommand,
       openBrowserUrlAction,
       openCreateWorkspaceAction,
       openNewBrowserTabInActiveWorkspace,

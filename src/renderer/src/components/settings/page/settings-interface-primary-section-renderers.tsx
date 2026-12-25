@@ -58,10 +58,7 @@ export function renderQuickCommandsSettingsSection(
     >
       {view.isSectionMounted('quick-commands') ? (
         <SettingsGroup bodyClassName="py-4">
-          <QuickCommandsPane
-            settings={model.settings}
-            addCommandIntentSignal={model.quickCommandAddIntentSignal}
-          />
+          <QuickCommandsPane settings={model.settings} />
         </SettingsGroup>
       ) : null}
     </SettingsSection>

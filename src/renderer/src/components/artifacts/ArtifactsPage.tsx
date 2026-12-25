@@ -40,8 +40,6 @@ export default function ArtifactsPage(): React.JSX.Element {
   const closePage = useAppStore((state) => state.closeArtifactsPage)
   const authStatus = useAppStore((state) => state.orcaProfileAuthStatus)
   const refreshAuth = useAppStore((state) => state.refreshCurrentOrcaProfileAuth)
-  const openSettingsPage = useAppStore((state) => state.openSettingsPage)
-  const openSettingsTarget = useAppStore((state) => state.openSettingsTarget)
   const settings = useAppStore((state) => state.settings)
   // Claim publishing is blocked only after settings load; sharing requires explicit capability opt-in.
   const publishingBlockedByTeam = useOrcaTeamFeatureBlocked(
@@ -51,10 +49,6 @@ export default function ArtifactsPage(): React.JSX.Element {
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null)
   const signedIn = authStatus?.state === 'connected'
   const needsReconnect = authStatus?.state === 'reconnect-required'
-  const openAccountSettings = (): void => {
-    openSettingsTarget({ pane: 'orca-account', repoId: null })
-    openSettingsPage()
-  }
   const {
     accountIdentity,
     artifacts,
@@ -158,7 +152,6 @@ export default function ArtifactsPage(): React.JSX.Element {
           <ArtifactsPageAuthState
             needsReconnect={needsReconnect}
             configured={authStatus?.configured === true}
-            onOpenAccountSettings={openAccountSettings}
           />
         </>
       ) : loading && artifacts.length === 0 ? (
@@ -175,10 +168,6 @@ export default function ArtifactsPage(): React.JSX.Element {
             publishingBlocked={publishingBlocked}
             publishingBlockedByTeam={publishingBlockedByTeam}
             onLoadMore={() => void loadMoreArtifacts()}
-            onOpenArtifactsSettings={() => {
-              openSettingsTarget({ pane: 'artifacts', repoId: null })
-              openSettingsPage()
-            }}
           />
         </>
       ) : (

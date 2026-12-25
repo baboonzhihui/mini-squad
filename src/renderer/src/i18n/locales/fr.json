@@ -5133,7 +5133,6 @@
             "checks": "Vérifier l'environnement",
             "checksFailed": "La VM est démarrée, mais les vérifications de son environnement ont échoué",
             "create": "Créer l'espace de travail",
-            "editRecipe": "Modifier la recette",
             "fixWithAgent": "Corriger avec un agent",
             "openAnyway": "Ouvrir quand même",
             "openAnywayHint": "« Ouvrir quand même » conserve cette VM et y crée l'espace de travail en l'état. « Ignorer » détruit la VM.",
@@ -7120,7 +7119,6 @@
           "releaseNotesVersion": "Notes de version",
           "releaseNotesOptional": "Ajouter des notes de version (facultatif)",
           "releaseNotesFirst": "Décrivez cette version",
-          "manageLinks": "Gérer le lien",
           "noExecutableContent": "Aucun script ni exécutable",
           "newVersionDescriptionPlain": "Ajoute une nouvelle version au lien existant.",
           "accessSummaryPlain": "Lien non répertorié — toute personne qui le possède peut l'installer.",
@@ -13861,8 +13859,7 @@
         },
         "CloudVmSetupGuide": {
           "cardTitle": "Cloud VM",
-          "cardDescription": "Créées pour chaque espace de travail à partir d’une recette d’environnement.",
-          "setUpRecipes": "Configurer les recettes"
+          "cardDescription": "Créées pour chaque espace de travail à partir d’une recette d’environnement."
         },
         "ReleaseChannelSection": {
           "switchFailed": "Impossible de passer à cette version.",
@@ -14622,7 +14619,6 @@
           "loopbackTip": "Une adresse 127.0.0.1 ne fonctionne que via un tunnel SSH.",
           "lastSeen": "Vu pour la dernière fois {{when}}",
           "retry": "Réessayer",
-          "cloudVm": "Cloud VM",
           "addDescriptionShort": "Collez le lien d’accès de « Partager cet ordinateur » sur l’autre machine.",
           "installHostPlaceholder": "Choisissez un hôte SSH sans Orca",
           "oneActiveLink": "1 lien actif",
@@ -17092,13 +17088,12 @@
             "searchLinear": "Rechercher des issues Linear",
             "workspaceName": "Nom de l'espace de travail",
             "loadingJira": "Chargement de l'issue Jira…",
-            "jiraDisconnected": "Connectez Jira dans les réglages pour associer cette issue",
+            "jiraDisconnected": "Connectez Jira pour associer cette issue",
             "jiraSiteNotConnected": "Ce site Jira n'est pas connecté",
             "jiraRuntimeUpdate": "Mettez à jour le runtime distant pour associer Jira",
             "jiraReadFailed": "Impossible de charger cette issue Jira",
             "chooseJiraAccount": "Choisir un compte Jira",
             "jiraLoaded": "Issue Jira chargée",
-            "openSettings": "Paramètres",
             "retryJira": "Réessayer",
             "searchJira": "Recherchez des issues Jira ou collez l'URL d'une issue",
             "jiraMode": "Jira",
@@ -20534,14 +20529,11 @@
           "moreAvailableCopy": "Chargez la page suivante pour continuer.",
           "loadMoreFailed": "Impossible de charger davantage d'artifacts.",
           "publishingOff": "La publication est désactivée",
-          "publishingOffCopy": "Rien sur cet appareil ne peut encore créer de lien d'artifact public. Autorisez la publication dans Paramètres → Artifacts, puis partagez depuis un fichier HTML ou Markdown ouvert, ou demandez à votre agent.",
-          "openArtifactsSettings": "Paramètres des artefacts",
           "retry": "Réessayer",
           "reconnectHeading": "Se reconnecter à Orca",
           "reconnectCopy": "Reconnectez-vous pour voir et gérer les artifacts partagés via votre compte.",
           "signInAgainAction": "Se reconnecter",
           "unconfiguredCopy": "La connexion au compte Orca n'est pas encore configurée sur cette machine.",
-          "openAccountSettings": "Ouvrir les paramètres du compte",
           "deleteManyDescription_one": "{{count}} artefact ne sera plus disponible via son lien public.",
           "deleteManyDescription_other": "{{count}} artefacts ne seront plus disponibles via leurs liens publics.",
           "deleteManyDescription_many": "{{count}} artefacts ne seront plus disponibles via leurs liens publics.",
@@ -20586,8 +20578,6 @@
           "signInAgain": "Se reconnecter",
           "signIn": "Se connecter",
           "publishingOffTitle": "Le partage d'artifacts est désactivé",
-          "publishingOffDescription": "Découvrez les liens publics et activez le partage dans les paramètres.",
-          "openSettings": "Ouvrir les paramètres Artifacts",
           "sharing": "Partage…",
           "sharePublicLink": "Partager le lien public",
           "shareAnyway": "Partager quand même",
@@ -31259,8 +31249,7 @@
       },
       "shareBot": "Partager le bot…",
       "manageSharing": "Gérer le partage…",
-      "isShared": "{{name}} est partagé",
-      "manageLinks": "Gérer les liens"
+      "isShared": "{{name}} est partagé"
     },
     "host": {
       "errors": {
@@ -31994,7 +31983,6 @@
         "update": "Mettre à jour dans Slack",
         "installedBy": "installée par {{installer}}",
         "removeFromTitle": "Retirer {{name}} de {{place}} ?",
-        "signIn": "Se connecter",
         "updatePermissions": "Mettre à jour les autorisations Slack…"
       },
       "token": {
@@ -32325,7 +32313,6 @@
       "linkActions": "Actions du lien",
       "changeIncluded": "Modifier le contenu inclus…",
       "stopSharing": "Arrêter le partage…",
-      "allYourLinks": "Tous vos liens",
       "alreadyUpToDate": "Le lien est déjà à jour"
     },
     "discord": {

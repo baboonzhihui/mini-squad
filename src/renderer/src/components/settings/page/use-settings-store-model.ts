@@ -175,7 +175,6 @@ export function useSettingsStoreModel() {
   const [highlightedSettingsTarget, setHighlightedSettingsTarget] = useState<{ id: string } | null>(
     null
   )
-  const [quickCommandAddIntentSignal, setQuickCommandAddIntentSignal] = useState(0)
   const [sshHostAddIntentSignal, setSshHostAddIntentSignal] = useState(0)
   const [remoteServerAddIntentSignal, setRemoteServerAddIntentSignal] = useState(0)
   const [hasUnsavedCommitPromptChanges, setHasUnsavedCommitPromptChanges] = useState(false)
@@ -282,8 +281,6 @@ export function useSettingsStoreModel() {
     setPendingNavRequestTick,
     highlightedSettingsTarget,
     setHighlightedSettingsTarget,
-    quickCommandAddIntentSignal,
-    setQuickCommandAddIntentSignal,
     sshHostAddIntentSignal,
     setSshHostAddIntentSignal,
     remoteServerAddIntentSignal,

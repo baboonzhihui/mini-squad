@@ -4571,7 +4571,6 @@
             "checks": "環境をチェック",
             "checksFailed": "VM は起動しましたが、環境チェックに失敗しました",
             "create": "ワークスペースを作成",
-            "editRecipe": "レシピを編集",
             "fixWithAgent": "Agent で修正",
             "openAnyway": "このまま開く",
             "openAnywayHint": "「このまま開く」を選ぶと、この VM を残し、現状のままワークスペースを作成します。「閉じる」を選ぶと VM を破棄します。",
@@ -6471,7 +6470,6 @@
           "releaseNotesVersion": "リリースノート",
           "releaseNotesOptional": "リリースノートを追加する (オプション)",
           "releaseNotesFirst": "このリリースについて説明する",
-          "manageLinks": "リンクを管理",
           "noExecutableContent": "スクリプトや実行可能ファイルはありません",
           "newVersionDescriptionPlain": "新規バージョンを既存のリンクに追加します。",
           "accessSummaryPlain": "リストにないリンク — これを持っている人は誰でもこれをインストールできます。",
@@ -13109,8 +13107,7 @@
         },
         "CloudVmSetupGuide": {
           "cardTitle": "クラウド VM",
-          "cardDescription": "環境レシピからワークスペースごとに作成されます。",
-          "setUpRecipes": "レシピを設定"
+          "cardDescription": "環境レシピからワークスペースごとに作成されます。"
         },
         "GlobalWorktreeVisibilitySourcesSetting": {
           "saveFailed": "表示設定のデフォルトを保存できませんでした。",
@@ -13851,7 +13848,6 @@
           "loopbackTip": "127.0.0.1 のアドレスは SSH トンネル経由でのみ機能します。",
           "lastSeen": "最終確認 {{when}}",
           "retry": "再試行",
-          "cloudVm": "クラウド VM",
           "addDescriptionShort": "もう一方のマシンの「このコンピューターを共有」で作成したアクセスリンクを貼り付けます。",
           "installHostPlaceholder": "Orca のない SSH ホストを選択",
           "oneActiveLink": "有効なリンク 1 件",
@@ -16218,13 +16214,12 @@
             "searchLinear": "Linear Issue を検索",
             "workspaceName": "ワークスペース名",
             "loadingJira": "Jira Issue を読み込み中…",
-            "jiraDisconnected": "この Issue をリンクするには、設定で Jira に接続してください",
+            "jiraDisconnected": "この Issue をリンクするには、Jira に接続してください",
             "jiraSiteNotConnected": "この Jira サイトは接続されていません",
             "jiraRuntimeUpdate": "Jira をリンクするには、リモートランタイムを更新してください",
             "jiraReadFailed": "この Jira Issue を読み込めませんでした",
             "chooseJiraAccount": "Jira アカウントを選択",
             "jiraLoaded": "Jira Issue を読み込みました",
-            "openSettings": "設定",
             "retryJira": "再試行",
             "searchJira": "Jira Issue を検索するか、Issue URL を貼り付け",
             "jiraMode": "Jira",
@@ -19559,14 +19554,11 @@
           "moreAvailableCopy": "続行するには次のページをロードしてください。",
           "loadMoreFailed": "これ以上のアーティファクトをロードできませんでした。",
           "publishingOff": "公開はオフになっています",
-          "publishingOffCopy": "このデバイスにはまだパブリックアーティファクトリンクを作成できるものはありません。 [設定] → [アーティファクト] で公開を許可し、開いている HTML または Markdown ファイルから共有するか、Agent に問い合わせてください。",
-          "openArtifactsSettings": "アーティファクト設定",
           "retry": "再試行",
           "reconnectHeading": "Orca に再度サインインします",
           "reconnectCopy": "アカウントを通じて共有されたアーティファクトを表示および管理するには、再度サインインします。",
           "signInAgainAction": "再度サインインしてください",
           "unconfiguredCopy": "このマシンでは Orca アカウントのサインインがまだ設定されていません。",
-          "openAccountSettings": "アカウント設定を開く",
           "deleteManyDescription_other": "{{count}} 件のアーティファクトは、公開リンクで利用できなくなります。",
           "deleteNamedFailed": "「{{name}}」を削除できませんでした。",
           "deleteBatchStopped_other": "「{{name}}」を削除できませんでした。残りの {{count}} 件は削除されていません。",
@@ -19581,8 +19573,6 @@
           "signInAgain": "再度サインイン",
           "signIn": "サインイン",
           "publishingOffTitle": "成果物の共有はオフになっています",
-          "publishingOffDescription": "公開リンクについて確認し、設定で共有を有効にしてください。",
-          "openSettings": "成果物の設定を開く",
           "sharing": "共有中…",
           "sharePublicLink": "リンクを生成",
           "shareAnyway": "このまま共有",
@@ -29975,7 +29965,6 @@
         "update": "Slack で更新",
         "installedBy": "{{installer}} がインストール",
         "removeFromTitle": "{{place}} から {{name}} を削除しますか？",
-        "signIn": "サインイン",
         "updatePermissions": "Slack の権限を更新…"
       },
       "token": {
@@ -30952,8 +30941,7 @@
       },
       "shareBot": "ボットを共有…",
       "manageSharing": "共有を管理…",
-      "isShared": "{{name}} は共有されています",
-      "manageLinks": "リンクを管理"
+      "isShared": "{{name}} は共有されています"
     },
     "host": {
       "errors": {
@@ -31455,7 +31443,6 @@
       "linkActions": "リンクの操作",
       "changeIncluded": "含める内容を変更…",
       "stopSharing": "共有を停止…",
-      "allYourLinks": "すべてのリンク",
       "alreadyUpToDate": "リンクはすでに最新です"
     },
     "discord": {

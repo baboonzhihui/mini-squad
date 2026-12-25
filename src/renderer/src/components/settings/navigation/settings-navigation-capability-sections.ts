@@ -1,3 +1,4 @@
+import { getAccountsPaneSearchEntries } from '@/components/settings/accounts/accounts-search'
 import { getAgentsPaneSearchEntries } from '@/components/settings/agents/agents-search'
 import { getComputerUsePaneSearchEntries } from '@/components/settings/computer-use/computer-use-search'
 import { getGeneralPaneSearchEntries } from '@/components/settings/general/general-search'
@@ -15,7 +16,8 @@ import {
   Network,
   Plug,
   SlidersHorizontal,
-  Smartphone
+  Smartphone,
+  UserCog
 } from 'lucide-react'
 import type { SettingsNavigationBuildOptions } from './settings-navigation-build-options'
 
@@ -41,6 +43,17 @@ export function buildCapabilitySettingsSections(
         includeDeleteAgentHistory: !isWebClient,
         includeCodexTerminalServerIsolation: !isWebClient
       }),
+      group: 'ai'
+    },
+    {
+      id: 'accounts',
+      title: t('auto.hooks.useSettingsNavigationMetadata.f70ac54d38', 'AI Provider Accounts'),
+      description: t(
+        'settings.navigation.accounts.description',
+        'Optional account switching and usage setup for Claude, Codex, Gemini, Antigravity, OpenCode Go, MiniMax, and Grok.'
+      ),
+      icon: UserCog,
+      searchEntries: getAccountsPaneSearchEntries(),
       group: 'ai'
     },
     ...(mcpServersAvailable

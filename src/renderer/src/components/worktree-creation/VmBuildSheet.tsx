@@ -71,8 +71,7 @@ export function VmBuildSheet({
   error,
   onCancel,
   onRetry,
-  onDismiss,
-  onEditRecipe
+  onDismiss
 }: {
   creationId: string
   entry: PendingWorktreeCreation
@@ -81,7 +80,6 @@ export function VmBuildSheet({
   onCancel: () => void
   onRetry: () => void
   onDismiss: () => void
-  onEditRecipe: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   const steps = deriveVmBuildSteps(entry)
@@ -183,7 +181,6 @@ export function VmBuildSheet({
             onRetry={
               checksFailed ? () => resolveVmEnvironmentCheckDecision(creationId, 'retry') : onRetry
             }
-            onEditRecipe={onEditRecipe}
             onOpenAnyway={() => resolveVmEnvironmentCheckDecision(creationId, 'open-anyway')}
             onDismiss={onDismiss}
           />

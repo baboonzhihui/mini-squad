@@ -5424,7 +5424,6 @@
             "checks": "Ortamı denetle",
             "checksFailed": "Sanal makine çalışıyor ancak ortam denetimleri başarısız oldu",
             "create": "Çalışma alanı oluştur",
-            "editRecipe": "Kurulum tarifini düzenle",
             "fixWithAgent": "Ajanla düzelt",
             "openAnyway": "Yine de aç",
             "openAnywayHint": "Yine de aç seçeneği sanal makineyi korur ve çalışma alanını olduğu gibi bu makinede oluşturur. Kapat seçeneği sanal makineyi siler.",
@@ -7361,7 +7360,6 @@
           "releaseNotesVersion": "Sürüm notları",
           "releaseNotesOptional": "Sürüm notları ekleyin (isteğe bağlı)",
           "releaseNotesFirst": "Bu sürümü açıklayın",
-          "manageLinks": "Bağlantıyı yönet",
           "noExecutableContent": "Betik veya çalıştırılabilir dosya yok",
           "newVersionDescriptionPlain": "Mevcut bağlantıya yeni bir sürüm ekler.",
           "accessSummaryPlain": "Listelenmemiş bağlantı; sahip olan herkes bunu yükleyebilir.",
@@ -13995,8 +13993,7 @@
         },
         "CloudVmSetupGuide": {
           "cardTitle": "Bulut sanal makineleri",
-          "cardDescription": "Her çalışma alanı için bir ortam tarifinden oluşturulur.",
-          "setUpRecipes": "Tarifleri ayarla"
+          "cardDescription": "Her çalışma alanı için bir ortam tarifinden oluşturulur."
         },
         "ReleaseBuildPicker": {
           "build": "Sürüm",
@@ -14735,7 +14732,6 @@
           "loopbackTip": "127.0.0.1 adresi yalnızca bir SSH tüneli üzerinden çalışır.",
           "lastSeen": "Son görülme: {{when}}",
           "retry": "Yeniden dene",
-          "cloudVm": "Bulut sanal makinesi",
           "addDescriptionShort": "Diğer makinedeki Bu bilgisayarı paylaş bölümünden erişim bağlantısını alıp yapıştırın.",
           "installHostPlaceholder": "Orca bulunmayan bir SSH sunucusu seçin",
           "oneActiveLink": "1 etkin bağlantı",
@@ -17215,13 +17211,12 @@
             "searchLinear": "Linear sorunlarında ara",
             "workspaceName": "Çalışma alanı adı",
             "loadingJira": "Jira sorunu yükleniyor…",
-            "jiraDisconnected": "Bu sorunu bağlamak için Ayarlar'da Jira'yı bağlayın",
+            "jiraDisconnected": "Bu sorunu bağlamak için Jira'yı bağlayın",
             "jiraSiteNotConnected": "Bu Jira sitesi bağlı değil",
             "jiraRuntimeUpdate": "Jira'yı bağlamak için uzak çalışma zamanını güncelleyin",
             "jiraReadFailed": "Bu Jira sorunu yüklenemedi",
             "chooseJiraAccount": "Bir Jira hesabı seçin",
             "jiraLoaded": "Jira sorunu yüklendi",
-            "openSettings": "Ayarlar",
             "retryJira": "Yeniden dene",
             "searchJira": "Jira sorunlarında arayın veya bir sorun URL'si yapıştırın",
             "jiraMode": "Jira",
@@ -20617,14 +20612,11 @@
           "moreAvailableCopy": "Devam etmek için sonraki sayfayı yükleyin.",
           "loadMoreFailed": "Daha fazla artifact yüklenemedi.",
           "publishingOff": "Yayınlama kapalı",
-          "publishingOffCopy": "Bu cihazda henüz genel bir artifact bağlantısı oluşturabilecek bir şey yok. Ayarlar → Artifact'ler'den yayınlamaya izin verin, ardından açık bir HTML veya Markdown dosyasından paylaşın ya da ajanınızdan isteyin.",
-          "openArtifactsSettings": "Yapıt ayarları",
           "retry": "Yeniden dene",
           "reconnectHeading": "Orca'da yeniden oturum açın",
           "reconnectCopy": "Hesabınız üzerinden paylaşılan artifact'leri görüntülemek ve yönetmek için yeniden oturum açın.",
           "signInAgainAction": "Yeniden oturum aç",
           "unconfiguredCopy": "Orca hesap girişi bu makinede henüz yapılandırılmadı.",
-          "openAccountSettings": "Hesap ayarlarını aç",
           "deleteManyDescription_one": "{{count}} artifact'e artık herkese açık bağlantısı üzerinden erişilemeyecek.",
           "deleteManyDescription_other": "{{count}} artifact'e artık herkese açık bağlantıları üzerinden erişilemeyecek.",
           "deleteNamedFailed": "“{{name}}” silinemedi.",
@@ -20666,8 +20658,6 @@
           "signInAgain": "Yeniden oturum aç",
           "signIn": "Oturum aç",
           "publishingOffTitle": "Artifact paylaşımı kapalı",
-          "publishingOffDescription": "Herkese açık bağlantılar hakkında bilgi alın ve Ayarlar bölümünde paylaşımı etkinleştirin.",
-          "openSettings": "Artifact'ler ayarlarını aç",
           "sharing": "Paylaşılıyor…",
           "sharePublicLink": "Bağlantı oluştur",
           "shareAnyway": "Yine de paylaş",
@@ -30226,8 +30216,7 @@
       },
       "shareBot": "Botu paylaş…",
       "manageSharing": "Paylaşımı yönet…",
-      "isShared": "{{name}} paylaşılıyor",
-      "manageLinks": "Bağlantıları yönet"
+      "isShared": "{{name}} paylaşılıyor"
     },
     "upNext": {
       "lookNow": "Şimdi göz at",
@@ -30799,7 +30788,6 @@
         "update": "Slack’te güncelle",
         "installedBy": "Kuran: {{installer}}",
         "removeFromTitle": "{{name}}, {{place}} konumundan kaldırılsın mı?",
-        "signIn": "Oturum aç",
         "updatePermissions": "Slack izinlerini güncelle…"
       },
       "token": {
@@ -31622,7 +31610,6 @@
       "linkActions": "Bağlantı işlemleri",
       "changeIncluded": "Nelerin dahil olduğunu değiştir…",
       "stopSharing": "Paylaşımı durdur…",
-      "allYourLinks": "Tüm bağlantıların",
       "alreadyUpToDate": "Bağlantı zaten güncel"
     },
     "discord": {

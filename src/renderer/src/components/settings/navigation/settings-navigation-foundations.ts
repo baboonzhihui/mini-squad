@@ -31,19 +31,36 @@ export const SETTINGS_NAV_GROUPS = [
     id: 'ai',
     titleKey: 'settings.navigation.groups.ai',
     titleDefault: 'AI',
-    sectionIds: ['agents', 'mcp-servers', 'bots', 'chat', 'orchestration', 'computer-use']
+    sectionIds: [
+      'agents',
+      'accounts',
+      'mcp-servers',
+      'bots',
+      'chat',
+      'orchestration',
+      'computer-use'
+    ]
   },
   {
     id: 'development',
     titleKey: 'settings.navigation.groups.development',
     titleDefault: 'Projects & Development',
-    sectionIds: [PROJECT_SETTINGS_SECTION_ID, 'git', 'terminal', 'workspace-cleanup']
+    sectionIds: [PROJECT_SETTINGS_SECTION_ID, 'git', 'terminal', 'browser', 'workspace-cleanup']
   },
   {
     id: 'system',
     titleKey: 'settings.navigation.groups.system',
     titleDefault: 'Devices & System',
-    sectionIds: ['mobile', 'ssh', 'plugins', 'stats', 'developer-permissions', 'advanced', 'dev']
+    sectionIds: [
+      'mobile',
+      'servers',
+      'ssh',
+      'plugins',
+      'stats',
+      'developer-permissions',
+      'advanced',
+      'dev'
+    ]
   }
 ] as const
 

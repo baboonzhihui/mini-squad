@@ -17,51 +17,36 @@ export type SettingsNavInstallStatus =
   | 'needs-attention'
   | 'checking'
 
+// Only panes with a page in the settings navigation: a link to any other pane opens nothing.
 const SETTINGS_NAV_TARGETS = [
   'general',
   'workspace-cleanup',
-  'integrations',
   'accounts',
   'browser',
   'git',
-  'tasks',
   'appearance',
   'chat',
-  'floating-workspace',
   'terminal',
-  'quick-commands',
   'notifications',
   'computer-use',
   'developer-permissions',
-  'privacy',
   'advanced',
   'dev',
-  'voice',
   'shortcuts',
   'stats',
   'ssh',
-  'experimental',
   'plugins',
   'agents',
   'mcp-servers',
   'orchestration',
-  'artifacts',
-  'session-history',
-  'share-skills',
-  'shared-links',
   'bots',
-  'orca-account',
-  'linear',
-  'setup-guide',
   'servers',
   'mobile',
-  'mobile-emulator',
   'project-settings',
   'repo'
 ] as const
 
 const SETTINGS_NAV_INTENTS = [
-  'add-quick-command',
   'add-remote-orca-server',
   'add-ssh-host',
   'enter-mcp-key',

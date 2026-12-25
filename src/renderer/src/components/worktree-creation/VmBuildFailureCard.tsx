@@ -1,5 +1,5 @@
 import React from 'react'
-import { Bot, Pencil, RotateCcw, SquareArrowOutUpRight } from 'lucide-react'
+import { Bot, RotateCcw, SquareArrowOutUpRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
@@ -16,7 +16,6 @@ export function VmBuildFailureCard({
   canFixWithAgent,
   onFixWithAgent,
   onRetry,
-  onEditRecipe,
   onOpenAnyway,
   onDismiss
 }: {
@@ -24,7 +23,6 @@ export function VmBuildFailureCard({
   canFixWithAgent: boolean
   onFixWithAgent: () => void
   onRetry: () => void
-  onEditRecipe: () => void
   onOpenAnyway: () => void
   onDismiss: () => void
 }): React.JSX.Element {
@@ -80,10 +78,6 @@ export function VmBuildFailureCard({
               {checks
                 ? t('auto.components.worktree.creation.VmBuildSheet.retryChecks', 'Retry checks')
                 : t('auto.components.worktree.creation.WorktreeCreationPanel.34dd5ee38b', 'Retry')}
-            </Button>
-            <Button type="button" variant="outline" size="xs" onClick={onEditRecipe}>
-              <Pencil />
-              {t('auto.components.worktree.creation.VmBuildSheet.editRecipe', 'Edit recipe')}
             </Button>
             {checks ? (
               <Button type="button" variant="outline" size="xs" onClick={onOpenAnyway}>

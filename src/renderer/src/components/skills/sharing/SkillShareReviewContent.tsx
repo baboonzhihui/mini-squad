@@ -1,4 +1,3 @@
-import { Button } from '@/components/ui/button'
 import { DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Progress } from '@/components/ui/progress'
 import { translate } from '@/i18n/i18n'
@@ -162,13 +161,11 @@ export function SkillSharePublishProgress({
 export function SkillSharePublishedLink({
   shareUrl,
   packageDigest,
-  onCopy,
-  onManageLinks
+  onCopy
 }: {
   shareUrl: string
   packageDigest: string
   onCopy: () => void
-  onManageLinks: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   return (
@@ -178,14 +175,6 @@ export function SkillSharePublishedLink({
         {t('auto.components.skills.SkillShareReviewContent.b3b1d4b911', 'SHA-256')}{' '}
         {shortDigest(packageDigest)}
       </p>
-      <Button
-        type="button"
-        variant="link"
-        className="h-auto p-0 text-xs font-normal text-muted-foreground"
-        onClick={onManageLinks}
-      >
-        {t('auto.components.skills.share.manageLinks', 'Manage link')}
-      </Button>
     </div>
   )
 }

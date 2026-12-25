@@ -28,7 +28,6 @@ import { LinearAgentSkillNotes } from './LinearAgentSkillNotes'
 import { getLinearAgentSkillPaneSearchEntries } from './linear-agent-skill-search'
 import { SearchableSetting } from '../../section-layout/SearchableSetting'
 import { SkillUsageExamplesSection } from '../../../skills/examples/SkillUsageExamplesSection'
-import { LINEAR_INTEGRATION_SECTION_ID } from '../../../integrations/task-trackers/task-provider-integration-section-ids'
 import { useLinearAgentSkillSetup } from '../../../../hooks/skills/installation/use-linear-agent-skill-setup'
 import { useTranslate } from '@/i18n/use-translate'
 
@@ -46,8 +45,7 @@ function resolveLinearExampleIcon(example: SkillUsageExample): LucideIcon {
 
 export function LinearAgentSkillPane(): React.JSX.Element {
   const t = useTranslate()
-  const openSettingsPage = useAppStore((state) => state.openSettingsPage)
-  const openSettingsTarget = useAppStore((state) => state.openSettingsTarget)
+  const openTaskPage = useAppStore((state) => state.openTaskPage)
   const settings = useAppStore((state) => state.settings)
   const linearStatusChecked = useAppStore((state) => state.linearStatusChecked)
   const linearStatusContextKey = useAppStore((state) => state.linearStatusContextKey)
@@ -56,19 +54,7 @@ export function LinearAgentSkillPane(): React.JSX.Element {
   const [linearKeyDialogOpen, setLinearKeyDialogOpen] = useState(false)
   const skillSetup = useLinearAgentSkillSetup()
 
-  const openTaskSources = (): void => {
-    openSettingsPage()
-    openSettingsTarget({ pane: 'tasks', repoId: null })
-  }
-
-  const openIntegrationSettings = (): void => {
-    openSettingsPage()
-    openSettingsTarget({
-      pane: 'integrations',
-      repoId: null,
-      sectionId: LINEAR_INTEGRATION_SECTION_ID
-    })
-  }
+  const openLinearTasks = (): void => openTaskPage({ taskSource: 'linear' })
 
   const visibleInTasks = normalizeVisibleTaskProviders(settings?.visibleTaskProviders).includes(
     'linear'
@@ -116,9 +102,9 @@ export function LinearAgentSkillPane(): React.JSX.Element {
           skillUnverifiable: skillSetup.skillUnverifiable,
           visible: visibleInTasks
         }}
-        onOpenTaskSources={openTaskSources}
+        onOpenTaskSources={openLinearTasks}
         onManageLinearAccess={
-          linearConnected ? openIntegrationSettings : () => setLinearKeyDialogOpen(true)
+          linearConnected ? openLinearTasks : () => setLinearKeyDialogOpen(true)
         }
         skillPanel={skillPanel}
       />
@@ -146,7 +132,7 @@ export function LinearAgentSkillPane(): React.JSX.Element {
           variant="link"
           size="sm"
           className="h-auto p-0 text-xs align-baseline"
-          onClick={openIntegrationSettings}
+          onClick={openLinearTasks}
         >
           {t('auto.components.settings.LinearAgentSkillPane.manageConnectionLink', 'Integrations')}
         </Button>

@@ -8,7 +8,6 @@ import { watchAccessRequests } from '@/lib/bot-access-requests'
 import { openAccessRequestLink, openBotLinkHome, openBotLinkItem } from '@/lib/bot-link-open'
 import { openBotShareLink } from '@/components/bots/sharing/bot-share-receive-open'
 import {
-  CONNECTOR_SETTINGS_PANE,
   connectorConnectedMessage,
   connectorTripErrorMessage
 } from '@/components/bots/connector-trip-copy'
@@ -56,7 +55,7 @@ function openBotLink(outcome: BotDeepLinkOutcome): void {
       }
       toast.success(connectorConnectedMessage(source))
       const { openSettingsTarget, openSettingsPage } = useAppStore.getState()
-      openSettingsTarget({ pane: CONNECTOR_SETTINGS_PANE[source], repoId: null })
+      openSettingsTarget({ pane: 'bots', repoId: null })
       openSettingsPage()
     })
   }
