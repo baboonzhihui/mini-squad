@@ -1,3 +1,4 @@
+import { installWarmCliPool } from '../../cli/warm/warm-cli-pool'
 import { app, type BrowserWindow } from 'electron'
 import { findBundledWebClientRoot } from '../../../shared/web-client/bundled-web-client-root'
 import {
@@ -92,6 +93,12 @@ function installRuntimeRpc(
     webClientRoot: findBundledWebClientRoot(app.getAppPath())
   })
   state.core.runtimeRpc = runtimeRpc
+  if (process.platform === 'win32' && app.isPackaged && !serveOptions) {
+    installWarmCliPool({
+      userDataPath: getCanonicalUserDataPath(),
+      resourcesPath: process.resourcesPath
+    })
+  }
   runtime.setAgentSenderPeerKey(() => runtimeRpc.getE2EEPublicKey())
   runtimeRpc.setMobileDesktopRelayHosts(
     createRuntimeEnvironmentMobileRelayHosts(() => state.nativeSettings ?? state.store)

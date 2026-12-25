@@ -103,7 +103,8 @@ export async function sendRequest<TResult>(
       settled = true
       lineSegments = []
       clearTimeout(timeout)
-      socket.end()
+      // The response is complete; ending a Windows named pipe would hold the process for 50 ms more.
+      socket.destroy()
       if (result.ok === false) {
         reject(result.error)
       } else {

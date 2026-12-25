@@ -311,6 +311,16 @@ jobs:
           set -euo pipefail
           pnpm exec electron-builder --config config/electron-builder.config.cjs --win nsis --x64 --publish never -c.nsis.artifactName='squad-windows-x64-setup.${ext}'
 
+      - name: Install it and run its CLI
+        shell: pwsh
+        run: |
+          $installer = Start-Process -FilePath dist/squad-windows-x64-setup.exe -ArgumentList '/S' -PassThru
+          $null = $installer.Handle # ExitCode stays empty without it.
+          if (-not $installer.WaitForExit(300000)) { throw 'The installer did not finish in 5 minutes' }
+          if ($installer.ExitCode -ne 0) { throw "The installer exited with $($installer.ExitCode)" }
+          node config/scripts/desktop-distribution/runtime-verification/smoke-installed-windows-cli.mjs "--app-dir=$env:LOCALAPPDATA/Programs/mini-squad"
+          exit $LASTEXITCODE
+
       - name: Collect Windows release assets
         shell: bash
         run: |

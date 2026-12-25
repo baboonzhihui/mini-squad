@@ -10,6 +10,9 @@
 //! child process is the shape antivirus MSIL heuristics are trained on, and it
 //! was flagged as exactly that across several vendors (#23383).
 //!
+//! Squad keeps CLI processes loaded while agents are working; `warm_client` hands
+//! a command to one of them, and anything it cannot take runs as before.
+//!
 //! On a Windows server host, orcad copies this binary into its profile and
 //! writes `orca-launcher.cfg` beside it; that file selects the server mode.
 
@@ -19,9 +22,13 @@ use std::path::{Path, PathBuf};
 use std::process::{exit, Command};
 
 const SERVER_CONFIG_FILENAME: &str = "orca-launcher.cfg";
+/// electron-builder's `executableName`.
+const APP_FILENAME: &str = "squad.exe";
 
 #[cfg(windows)]
 mod administrator_status;
+#[cfg(windows)]
+mod warm_client;
 
 fn main() {
     #[cfg(windows)]
@@ -40,21 +47,21 @@ fn main() {
 
     let Some(resources_directory) = launcher.parent().and_then(Path::parent) else {
         fail(&format!(
-            "Unable to locate Orca.exe next to \"{}\"",
+            "Unable to locate {APP_FILENAME} next to \"{}\"",
             launcher.display()
         ))
     };
     let Some(app_directory) = resources_directory.parent() else {
         fail(&format!(
-            "Unable to locate Orca.exe next to \"{}\"",
+            "Unable to locate {APP_FILENAME} next to \"{}\"",
             resources_directory.display()
         ))
     };
 
-    let electron_path = app_directory.join("Orca.exe");
+    let electron_path = app_directory.join(APP_FILENAME);
     if !electron_path.is_file() {
         fail(&format!(
-            "Unable to locate Orca.exe next to \"{}\"",
+            "Unable to locate {APP_FILENAME} next to \"{}\"",
             resources_directory.display()
         ));
     }
@@ -89,6 +96,12 @@ fn main() {
         },
     );
 
+    #[cfg(windows)]
+    if let Some(cli_directory) = cli_path.parent() {
+        if let Some(code) = warm_client::run(cli_directory) {
+            exit(code);
+        }
+    }
     run_cli(&electron_path, &cli_path)
 }
 
