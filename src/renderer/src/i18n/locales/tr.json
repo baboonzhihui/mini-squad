@@ -1708,6 +1708,12 @@
     "navigation": {
       "accounts": {
         "description": "Claude, Codex, Antigravity, OpenCode Go, MiniMax ve Grok için isteğe bağlı hesap değiştirme ve kullanım ayarları."
+      },
+      "groups": {
+        "general": "Temel",
+        "ai": "Yapay zekâ",
+        "development": "Projeler ve geliştirme",
+        "system": "Cihazlar ve sistem"
       }
     },
     "general": {
@@ -3683,8 +3689,6 @@
         "94295ebfb3": "Kısayollar",
         "7682607591": "Ajan ve terminal olayları için yerel masaüstü bildirimleri.",
         "2eece16ad1": "Bildirimler",
-        "1f452cbd4c": "Seçim ve düzenleme davranışı.",
-        "0c6ee88a5f": "Giriş ve Düzenleme",
         "b11a5a48a2": "Tema, yakınlaştırma, uygulama ve terminal görünümü, kenar çubukları ve durum çubuğu.",
         "93d88d20bf": "Görünüm",
         "2d0659f6f0": "Genel terminal, tarayıcı ve markdown sekmeleri.",
@@ -3738,8 +3742,6 @@
         "tasksDescription": "Sağlayıcıları bağlayın, Linear becerisini yükleyin ve Görevler bölümünde nelerin görüneceğini seçin.",
         "artifactsTitle": "Artifact'ler",
         "artifactsDescription": "HTML ve Markdown dosyalarını ekibinizle paylaşın ve genel bağlantılarını yönetin.",
-        "automationsTitle": "Otomasyonlar",
-        "automationsDescription": "Ajan işini zamanlayın ve Otomasyonlar'ın kenar çubuğunda görünüp görünmeyeceğini seçin.",
         "shareSkillsTitle": "Becerileri paylaş",
         "shareSkillsDescription": "Becerilerinizi listelenmemiş bir bağlantıyla paylaşın. Bağlantıya sahip olan herkes onları yükleyebilir."
       },
@@ -10627,7 +10629,6 @@
           "23bf7a1ad4": "Kısayollar",
           "7210ac09c4": "Ajan etkinliği ve terminal olayları için yerel masaüstü bildirimleri.",
           "9907545fa3": "Bildirimler",
-          "d0b7021d64": "Seçim ve düzenleme davranışı.",
           "6d1a27e193": "Tema, yakınlaştırma, uygulama ve terminal görünümü, kenar çubukları ve durum çubuğu.",
           "2b4474780a": "Görünüm",
           "3d9adfe6a5": "Genel terminal, tarayıcı ve markdown sekmeleri.",
@@ -10655,12 +10656,6 @@
           "acc7bbdefd": "Ayarlardan çıkmak için ESC tuşuna tekrar basın",
           "43b68e10f0": "Kaydedilmemiş yapay zekâ ayarlarınız var. Çıkarsanız bunlar atılır.",
           "17bdee4ff1": "Kaydedilmemiş yapay zekâ ayarları atılsın mı?",
-          "084d8fac5b": "Gizlilik ve Güvenlik",
-          "23931df7e8": "Uzak Sunucular",
-          "8bd117d669": "Arayüz",
-          "e1578cd4bc": "İş Akışları",
-          "9abb9be3bc": "Kurulum",
-          "23c6874fdf": "AI Özellikleri",
           "65358016ea": "At",
           "devDescription": "UI durumlarını test etmek için yalnızca geliştiricilere yönelik araçlar.",
           "linearTitle": "Linear",
@@ -10679,7 +10674,6 @@
           "084f34826d": "İstatistikler ve Kullanım",
           "742ca66ea6": "Gizlilik ve Telemetri",
           "c2bb9fc528": "Yüzen Çalışma Alanı",
-          "f1fddf7764": "Girdi ve Düzenleme",
           "d60b7f0e58": "Hızlı Komutlar"
         },
         "SettingsFormControls": {
@@ -10697,7 +10691,6 @@
           "delete_imported_theme": "{{value0}} öğesini sil"
         },
         "SettingsSidebar": {
-          "e0900f83e7": "SSH",
           "5c9669ff9c": "Projeler",
           "dbceaa8840": "Ayarlarda ara",
           "60f8a673a7": "Uygulamaya dön",
@@ -12183,9 +12176,7 @@
             "de51e18ee9": "birincil seçim",
             "e5cd0e7a46": "seçim",
             "e25165320e": "düzenleme",
-            "b51d47ceb7": "girdi",
-            "874d88f4a6": "Linux ve macOS'ta varsayılan olarak etkindir. Linux, sistem seçim panosunu kullanır; diğer platformlar özel bir arabellek kullanır.",
-            "0e98af0293": "Seçimden Orta Tıkla Yapıştırma"
+            "b51d47ceb7": "girdi"
           }
         },
         "integrations": {
@@ -14112,26 +14103,6 @@
           "keywordSignOut": "oturumu kapat",
           "keywordRelay": "relay",
           "keywordCloud": "bulut"
-        },
-        "automations": {
-          "showButtonDescription": "Otomasyonlar kısayolunu kenar çubuğunda gösterin.",
-          "howItWorksTitle": "Otomasyonlar nasıl çalışır",
-          "howItWorksDescription": "Ajan çalışmasını bir kez zamanlayın, ardından Orca'nın her çalıştırmayı oluşturup sonuçlarını bir arada tutmasına izin verin.",
-          "defineStepTitle": "İşi tanımlayın",
-          "defineStepDescription": "Bir proje, ajan, istem ve zamanlama seçin.",
-          "runStepTitle": "Orca her çalıştırmayı başlatır",
-          "runStepDescription": "Zamanlama geldiğinde seçilen ajan yeni bir çalışma alanı alır.",
-          "reviewStepTitle": "Sonuçları inceleyin",
-          "reviewStepDescription": "Son çalıştırmaları inceleyin ve istediğiniz zaman işi devam ettirin.",
-          "openAutomationsDescription": "Zamanlamalar oluşturun ve son çalıştırmaları inceleyin.",
-          "title": "Otomasyonlar",
-          "description": "Ajan çalışmasını zamanlayın ve Otomasyonlar'ın kenar çubuğunda görünüp görünmeyeceğini seçin.",
-          "keywordAutomations": "otomasyonlar",
-          "keywordSchedule": "zamanlama",
-          "keywordAgent": "ajan",
-          "keywordRuns": "çalıştırmalar",
-          "d92f253d2d": "Otomasyonlar düğmesini göster",
-          "9cb6e73d53": "Otomasyonları aç"
         },
         "AgentAwakeSetting": {
           "on": "Açık",

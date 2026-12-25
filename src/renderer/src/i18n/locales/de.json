@@ -2205,6 +2205,12 @@
     "navigation": {
       "accounts": {
         "description": "Optionaler Kontowechsel und Nutzungseinrichtung für Claude, Codex, Antigravity, OpenCode Go, MiniMax und Grok."
+      },
+      "groups": {
+        "general": "Grundlagen",
+        "ai": "KI",
+        "development": "Projekte & Entwicklung",
+        "system": "Geräte & System"
       }
     },
     "updateDelay": {
@@ -3674,8 +3680,6 @@
         "94295ebfb3": "Tastenkürzel",
         "7682607591": "Native Desktop-Benachrichtigungen zu Agenten- und Terminalereignissen.",
         "2eece16ad1": "Benachrichtigungen",
-        "1f452cbd4c": "Verhalten bei Auswahl und Bearbeitung.",
-        "0c6ee88a5f": "Eingabe & Bearbeitung",
         "b11a5a48a2": "Design, Zoom, Darstellung von App und Terminal, Seitenleisten und Statusleiste.",
         "93d88d20bf": "Darstellung",
         "2d0659f6f0": "Globale Terminal-, Browser- und Markdown-Tabs.",
@@ -3729,8 +3733,6 @@
         "tasksDescription": "Anbieter verbinden, den Linear-Skill installieren und festlegen, was unter „Aufgaben“ angezeigt wird.",
         "artifactsTitle": "Artefakte",
         "artifactsDescription": "HTML- und Markdown-Dateien mit dem Team teilen und ihre öffentlichen Links verwalten.",
-        "automationsTitle": "Automatisierungen",
-        "automationsDescription": "Agentenaufgaben planen und festlegen, ob Automatisierungen in der Seitenleiste angezeigt werden.",
         "shareSkillsTitle": "Skills teilen",
         "shareSkillsDescription": "Skills über einen nicht gelisteten Link teilen. Alle, die den Link haben, können sie installieren."
       },
@@ -10615,7 +10617,6 @@
           "23bf7a1ad4": "Tastenkürzel",
           "7210ac09c4": "Native Desktop-Benachrichtigungen für Agentenaktivitäten und Terminalereignisse.",
           "9907545fa3": "Benachrichtigungen",
-          "d0b7021d64": "Verhalten bei Auswahl und Bearbeitung.",
           "6d1a27e193": "Design, Zoom, Darstellung von App und Terminal, Seitenleisten und Statusleiste.",
           "2b4474780a": "Darstellung",
           "3d9adfe6a5": "Globale Terminal-, Browser- und Markdown-Tabs.",
@@ -10643,12 +10644,6 @@
           "acc7bbdefd": "Zum Verlassen der Einstellungen erneut ESC drücken",
           "43b68e10f0": "Es gibt ungespeicherte KI-Einstellungen. Beim Verlassen werden sie verworfen.",
           "17bdee4ff1": "Ungespeicherte KI-Einstellungen verwerfen?",
-          "084d8fac5b": "Datenschutz & Sicherheit",
-          "23931df7e8": "Remote-Hosts",
-          "8bd117d669": "Oberfläche",
-          "e1578cd4bc": "Arbeitsabläufe",
-          "9abb9be3bc": "Einrichtung",
-          "23c6874fdf": "KI-Funktionen",
           "65358016ea": "Verwerfen",
           "devDescription": "Werkzeuge nur für die Entwicklung zum Testen von UI-Zuständen.",
           "linearTitle": "Linear",
@@ -10667,7 +10662,6 @@
           "084f34826d": "Statistiken & Nutzung",
           "742ca66ea6": "Datenschutz & Telemetrie",
           "c2bb9fc528": "Schwebender Arbeitsbereich",
-          "f1fddf7764": "Eingabe & Bearbeitung",
           "d60b7f0e58": "Schnellbefehle"
         },
         "SettingsFormControls": {
@@ -10685,7 +10679,6 @@
           "delete_imported_theme": "{{value0}} löschen"
         },
         "SettingsSidebar": {
-          "e0900f83e7": "SSH",
           "5c9669ff9c": "Projekte",
           "dbceaa8840": "Einstellungen suchen",
           "60f8a673a7": "Zur App zurückkehren",
@@ -12171,9 +12164,7 @@
             "de51e18ee9": "Primärauswahl",
             "e5cd0e7a46": "Auswahl",
             "e25165320e": "Bearbeiten",
-            "b51d47ceb7": "Eingabe",
-            "874d88f4a6": "Unter Linux und macOS standardmäßig aktiviert. Linux verwendet die Auswahlzwischenablage des Systems; andere Plattformen verwenden einen privaten Puffer.",
-            "0e98af0293": "Auswahl mit Mittelklick einfügen"
+            "b51d47ceb7": "Eingabe"
           }
         },
         "integrations": {
@@ -14100,26 +14091,6 @@
           "keywordSignOut": "abmelden",
           "keywordRelay": "Relay",
           "keywordCloud": "Cloud"
-        },
-        "automations": {
-          "showButtonDescription": "Die Verknüpfung zu Automatisierungen in der Seitenleiste anzeigen.",
-          "howItWorksTitle": "So funktionieren Automatisierungen",
-          "howItWorksDescription": "Agentenaufgaben einmal planen, damit Orca jeden Durchlauf erstellt und die Ergebnisse zusammenhält.",
-          "defineStepTitle": "Aufgabe beschreiben",
-          "defineStepDescription": "Ein Projekt, einen Agenten, einen Prompt und einen Zeitplan auswählen.",
-          "runStepTitle": "Orca startet jeden Durchlauf",
-          "runStepDescription": "Der ausgewählte Agent erhält zum geplanten Zeitpunkt einen neuen Arbeitsbereich.",
-          "reviewStepTitle": "Ergebnisse prüfen",
-          "reviewStepDescription": "Die letzten Durchläufe prüfen und die Arbeit bei Bedarf fortsetzen.",
-          "openAutomationsDescription": "Zeitpläne erstellen und die letzten Durchläufe prüfen.",
-          "title": "Automatisierungen",
-          "description": "Agentenaufgaben planen und festlegen, ob Automatisierungen in der Seitenleiste angezeigt werden.",
-          "keywordAutomations": "Automatisierungen",
-          "keywordSchedule": "Zeitplan",
-          "keywordAgent": "Agent",
-          "keywordRuns": "Durchläufe",
-          "d92f253d2d": "Schaltfläche „Automatisierungen“ anzeigen",
-          "9cb6e73d53": "Automatisierungen öffnen"
         },
         "AgentAwakeSetting": {
           "on": "Ein",

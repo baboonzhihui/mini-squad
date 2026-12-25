@@ -12,7 +12,7 @@ import { getWorkspaceCleanupSettingsSearchParts } from '../workspace-cleanup/wor
 
 // Bots live on this computer; a web client has none of its own.
 
-/** The Bots page, under Set Up. */
+/** The Bots page, which lists every bot. */
 export function buildBotsPageSettingsSections({
   isWebClient
 }: SettingsNavigationBuildOptions): SettingsNavSection[] {
@@ -36,12 +36,12 @@ export function buildBotsPageSettingsSections({
         },
         getWorkspaceCleanupSettingsSearchParts().botWorkspaces
       ],
-      group: 'setup'
+      group: 'ai'
     }
   ]
 }
 
-/** One page per bot in the Bots group, as each project gets one. */
+/** One page per bot, opened from the Bots page. */
 export function buildBotSettingsSections({
   isWebClient,
   botsEnabled,

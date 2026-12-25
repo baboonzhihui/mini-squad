@@ -1,5 +1,5 @@
 import { SettingsHeader } from '../navigation/SettingsHeader'
-import { PROJECT_SETTINGS_SECTION_ID } from '../navigation/settings-navigation-types'
+import { getSettingsNavRowId } from '../navigation/settings-navigation-foundations'
 import { getGeneralSubPageTitle } from '../general/general-sub-pages'
 import { getProjectSubPageTitle } from '../repository/project/ProjectSettingsHub'
 import { ActiveSettingsSectionProvider } from '../section-layout/SettingsSection'
@@ -15,7 +15,7 @@ import {
   LazyActiveSettingsSections,
   preloadSettingsSectionGroup
 } from './settings-lazy-section-groups'
-import { botIdFromSettingsSectionId, isBotsSettingsSection } from '../bots/bot-settings-section-ids'
+import { isBotsSettingsSection } from '../bots/bot-settings-section-ids'
 import {
   SettingsHostScopePicker,
   shouldShowSettingsHostScopePicker
@@ -42,6 +42,12 @@ export function renderSettingsPage(
   t: Translate = translate
 ): React.JSX.Element {
   const { model, interactions, navigation, actions, view } = context
+  // A bot's or project's page sits under the list it opens from.
+  const listRowId = getSettingsNavRowId(model.activeSectionId)
+  const listRow =
+    listRowId === model.activeSectionId
+      ? undefined
+      : navigation.navSections.find((section) => section.id === listRowId)
   return (
     <div
       ref={interactions.setSettingsRootNode}
@@ -50,11 +56,9 @@ export function renderSettingsPage(
       <SettingsSidebar
         settings={model.settings}
         activeSectionId={model.activeSectionId}
-        activeCheckout={view.activeCheckout}
         revealRequestTick={model.pendingNavRequestTick}
         generalGroups={view.generalNavGroups}
         repoSections={view.repoNavSections}
-        projectTree={view.projectTree}
         searchCandidates={navigation.searchCandidates}
         searchInputRef={interactions.searchInputRef}
         // Deep-linked panes/modals own focus; plain entry focuses search.
@@ -67,22 +71,11 @@ export function renderSettingsPage(
 
       <div data-settings-card="" className="flex min-h-0 min-w-0 flex-1 flex-col">
         <SettingsHeader
-          groupTitle={
-            model.activeSectionId.startsWith('repo-') || model.activeSectionId.startsWith('group-')
-              ? t('settings.breadcrumb.projectSettings', 'Project Settings')
-              : undefined
-          }
-          onGroup={
-            model.activeSectionId.startsWith('repo-') || model.activeSectionId.startsWith('group-')
-              ? () => void actions.scrollToSection(PROJECT_SETTINGS_SECTION_ID)
-              : undefined
-          }
+          groupTitle={listRow?.title}
+          onGroup={listRow ? () => void actions.scrollToSection(listRow.id) : undefined}
           title={
-            // A bot's page is under Bots; its view draws its own crumb below.
-            (botIdFromSettingsSectionId(model.activeSectionId) !== null
-              ? t('settings.bots.title', 'Bots')
-              : navigation.navSections.find((section) => section.id === model.activeSectionId)
-                  ?.title) ?? t('settings.breadcrumb.settings', 'Settings')
+            navigation.navSections.find((section) => section.id === model.activeSectionId)?.title ??
+            t('settings.breadcrumb.settings', 'Settings')
           }
           subPageTitle={
             model.settingsSearchQuery.trim()

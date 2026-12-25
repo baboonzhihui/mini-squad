@@ -27,7 +27,6 @@ const SETTINGS_NAV_TARGETS = [
   'tasks',
   'appearance',
   'chat',
-  'input',
   'floating-workspace',
   'terminal',
   'quick-commands',
@@ -50,7 +49,6 @@ const SETTINGS_NAV_TARGETS = [
   'session-history',
   'share-skills',
   'shared-links',
-  'automations',
   'bots',
   'orca-account',
   'linear',
@@ -86,6 +84,15 @@ export const CODEX_TERMINAL_SERVER_ISOLATION_SETTINGS_TARGET_ID =
 export const GLOBAL_WORKTREE_VISIBILITY_SETTINGS_TARGET_ID = 'general-global-worktree-visibility'
 export const NODE_DIST_MIRROR_SETTINGS_TARGET_ID = 'advanced-node-dist-mirror'
 export const PROJECT_SETTINGS_SECTION_ID = 'project-settings'
+
+/** The projects list, a project's page, or a project group's scripts page. */
+export function isProjectSettingsSection(sectionId: string): boolean {
+  return (
+    sectionId === PROJECT_SETTINGS_SECTION_ID ||
+    sectionId.startsWith('repo-') ||
+    sectionId.startsWith('group-')
+  )
+}
 
 export type SettingsNavigationTarget = {
   pane: SettingsNavTarget

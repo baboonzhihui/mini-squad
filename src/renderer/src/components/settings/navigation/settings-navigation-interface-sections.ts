@@ -7,14 +7,13 @@ import { getChatNamingSearchEntry } from '@/components/settings/chat/chat-naming
 import { getChatInlineVisualsSearchEntry } from '@/components/settings/chat/chat-inline-visuals-search'
 import { getChatLaunchSearchEntries } from '@/components/settings/chat/chat-launch-search'
 import { getChatPermissionSearchEntry } from '@/components/settings/chat/chat-permission-search'
-import { getInputPaneSearchEntries } from '@/components/settings/input/input-search'
 import { getNotificationsPaneSearchEntries } from '@/components/settings/notifications/notifications-search'
 import { getShortcutsPaneSearchEntries } from '@/components/settings/shortcuts/shortcuts-search'
 import { getStatsPaneSearchEntries } from '@/components/stats/stats-search'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import type { SettingsNavSection } from '@/components/settings/navigation/settings-navigation-types'
-import { BarChart3, Bell, Keyboard, MessageSquare, Palette, TextCursorInput } from 'lucide-react'
+import { BarChart3, Bell, Keyboard, MessageSquare, Palette } from 'lucide-react'
 import type { SettingsNavigationBuildOptions } from './settings-navigation-build-options'
 
 export function buildInterfaceSettingsSections(
@@ -53,7 +52,7 @@ export function buildInterfaceSettingsSections(
         }),
         ...(worktreeCardStyleInSettings ? [getWorktreeCardStyleEntry()] : [])
       ],
-      group: 'interface'
+      group: 'general'
     },
     {
       id: 'chat',
@@ -72,18 +71,7 @@ export function buildInterfaceSettingsSections(
           ? [getChatNamingSearchEntry(), getChatInlineVisualsSearchEntry()]
           : [])
       ],
-      group: 'interface'
-    },
-    {
-      id: 'input',
-      title: t('auto.hooks.useSettingsNavigationMetadata.0c6ee88a5f', 'Input & Editing'),
-      description: t(
-        'auto.hooks.useSettingsNavigationMetadata.1f452cbd4c',
-        'Selection and editing behavior.'
-      ),
-      icon: TextCursorInput,
-      searchEntries: getInputPaneSearchEntries(),
-      group: 'interface'
+      group: 'ai'
     },
     ...(showDesktopOnlySettings
       ? [
@@ -96,7 +84,7 @@ export function buildInterfaceSettingsSections(
             ),
             icon: Bell,
             searchEntries: getNotificationsPaneSearchEntries(),
-            group: 'interface'
+            group: 'general'
           }
         ]
       : []),
@@ -114,7 +102,7 @@ export function buildInterfaceSettingsSections(
         includeFloatingWorkspace: floatingWorkspaceShortcutsActive,
         includeWorkspaceBoard: workspaceBoardAvailable
       }),
-      group: 'interface'
+      group: 'general'
     },
     {
       id: 'stats',
@@ -125,7 +113,7 @@ export function buildInterfaceSettingsSections(
       ),
       icon: BarChart3,
       searchEntries: getStatsPaneSearchEntries(),
-      group: 'interface'
+      group: 'system'
     }
   ]
 }

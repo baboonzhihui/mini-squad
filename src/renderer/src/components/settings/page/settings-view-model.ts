@@ -208,9 +208,6 @@ export function buildSettingsViewModel(
   >,
   t: Translate = translate
 ) {
-  const generalNavSections = navigation.visibleNavSections.filter(
-    (section) => section.group !== 'repositories'
-  )
   const generalNavGroupDefinitions = getSettingsNavGroupDefinitionsForSearch(
     navigation.visibleNavSections,
     model.settingsSearchQuery
@@ -219,9 +216,9 @@ export function buildSettingsViewModel(
     .map((group) => ({
       id: group.id,
       title: t(group.titleKey, group.titleDefault),
-      sections: generalNavSections.filter((section) => section.group === group.id)
+      sections: navigation.visibleNavSections.filter((section) => section.group === group.id)
     }))
-    .filter((group) => group.sections.length > 0 || group.id === 'setup')
+    .filter((group) => group.sections.length > 0)
   const activeProject = model.settingsProjectList.find(
     (project) => `repo-${project.representativeRepoId}` === model.activeSectionId
   )

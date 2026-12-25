@@ -31,12 +31,7 @@ import {
 import type { SettingsNavigationBuildOptions } from './settings-navigation-build-options'
 
 export function buildRemoteSettingsSections(
-  {
-    isMac,
-    isWebClient,
-    isDev,
-    accountSelfDeleteAvailable = false
-  }: SettingsNavigationBuildOptions,
+  { isMac, isWebClient, isDev, accountSelfDeleteAvailable = false }: SettingsNavigationBuildOptions,
   _runtimeEnvironmentsSearchEntry: SettingsNavSection['searchEntries'][number],
   t: Translate = translate
 ): SettingsNavSection[] {
@@ -53,7 +48,7 @@ export function buildRemoteSettingsSections(
             ),
             icon: Cable,
             searchEntries: getSshPaneSearchEntries(),
-            group: 'remote'
+            group: 'system'
           }
         ]
       : []),
@@ -68,7 +63,7 @@ export function buildRemoteSettingsSections(
             ),
             icon: ShieldCheck,
             searchEntries: getDeveloperPermissionsPaneSearchEntries(),
-            group: 'security'
+            group: 'system'
           }
         ]
       : []),
@@ -85,7 +80,7 @@ export function buildRemoteSettingsSections(
             searchEntries: getAdvancedPaneSearchEntries({
               includeDeleteAccount: accountSelfDeleteAvailable
             }),
-            group: 'advanced'
+            group: 'system'
           }
         ]
       : []),
@@ -100,7 +95,7 @@ export function buildRemoteSettingsSections(
             ),
             icon: Bug,
             searchEntries: getDevToolsPaneSearchEntries(t),
-            group: 'advanced',
+            group: 'system',
             badge: t('auto.hooks.useSettingsNavigationMetadata.devBadge', 'Dev')
           }
         ]
@@ -116,7 +111,7 @@ export function buildRemoteSettingsSections(
             ),
             icon: Blocks,
             searchEntries: getPluginsPaneSearchEntries(),
-            group: 'workflows',
+            group: 'system',
             badge: getPluginsSectionPresentation(t).badge
           }
         ]
@@ -124,7 +119,7 @@ export function buildRemoteSettingsSections(
   ]
 }
 
-/** One page per project, last in Settings as projects are last in the sidebar. */
+/** The projects list and one page per project, opened from that list. */
 export function buildProjectSettingsSections(
   {
     isLocalWindowsHost,
@@ -136,7 +131,7 @@ export function buildProjectSettingsSections(
   t: Translate = translate
 ): SettingsNavSection[] {
   // Collapse host-specific repo rows to one project entry using the same inputs as settings panes.
-  const projectSettingsTitle = t('settings.breadcrumb.projectSettings', 'Project Settings')
+  const projectSettingsTitle = t('auto.components.settings.SettingsSidebar.5c9669ff9c', 'Projects')
   const projectSettingsDescription = t(
     'settings.projects.overviewDescription',
     'Choose a project to configure its repositories, secrets, hooks, and workspace defaults.'
@@ -149,11 +144,12 @@ export function buildProjectSettingsSections(
       icon: FolderGit2,
       searchEntries: [
         {
-          title: projectSettingsTitle,
-          description: projectSettingsDescription
+          title: t('settings.breadcrumb.projectSettings', 'Project Settings'),
+          description: projectSettingsDescription,
+          targetSectionId: PROJECT_SETTINGS_SECTION_ID
         }
       ],
-      group: 'repositories'
+      group: 'development'
     },
     ...projectGroups.flatMap((group) => {
       const owner = projectGroupHookOwner(group)

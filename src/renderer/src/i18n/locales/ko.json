@@ -1263,6 +1263,12 @@
     "navigation": {
       "accounts": {
         "description": "Claude, Codex, Antigravity, OpenCode Go, MiniMax, Grok의 선택적 계정 전환과 사용량 설정입니다."
+      },
+      "groups": {
+        "general": "기본",
+        "ai": "AI",
+        "development": "프로젝트 및 개발",
+        "system": "기기 및 시스템"
       }
     },
     "general": {
@@ -2880,8 +2886,6 @@
         "94295ebfb3": "단축키",
         "7682607591": "에이전트 및 터미널 이벤트에 대한 네이티브 데스크톱 알림입니다.",
         "2eece16ad1": "알림",
-        "1f452cbd4c": "선택 및 편집 동작.",
-        "0c6ee88a5f": "입력 및 편집",
         "b11a5a48a2": "테마, 확대/축소, 앱 및 터미널 모양, 사이드바, 상태 표시줄.",
         "93d88d20bf": "모양",
         "2d0659f6f0": "전역 터미널, 브라우저 및 markdown 탭.",
@@ -2933,8 +2937,6 @@
         "pluginsTitle": "플러그인",
         "pluginsDescription": "Orca 플러그인을 설치하고 관리합니다(알파).",
         "tasksDescription": "공급자를 연결하고 Linear 스킬을 설치한 다음 작업에 표시할 항목을 선택하세요.",
-        "automationsTitle": "자동화",
-        "automationsDescription": "에이전트 작업을 예약하고 사이드바에 자동화 표시 여부를 선택합니다.",
         "artifactsTitle": "아티팩트",
         "artifactsDescription": "팀과 HTML 및 Markdown 파일을 공유하고 공개 링크를 관리하세요.",
         "shareSkillsTitle": "스킬 공유",
@@ -9741,7 +9743,6 @@
           "23bf7a1ad4": "단축키",
           "7210ac09c4": "에이전트 활동과 터미널 이벤트에 대한 네이티브 데스크톱 알림입니다.",
           "9907545fa3": "알림",
-          "d0b7021d64": "선택 및 편집 동작.",
           "6d1a27e193": "테마, 확대/축소, 앱 및 터미널 모양, 사이드바, 상태 표시줄.",
           "2b4474780a": "모양",
           "3d9adfe6a5": "전역 터미널, 브라우저, Markdown 탭.",
@@ -9769,12 +9770,6 @@
           "acc7bbdefd": "설정을 종료하려면 ESC를 다시 누르세요.",
           "43b68e10f0": "저장하지 않은 AI 설정이 있습니다. 나가면 해당 설정이 버려집니다.",
           "17bdee4ff1": "저장하지 않은 AI 설정을 버리시겠습니까?",
-          "084d8fac5b": "개인 정보 보호 및 보안",
-          "23931df7e8": "원격 호스트",
-          "8bd117d669": "인터페이스",
-          "e1578cd4bc": "워크플로",
-          "9abb9be3bc": "설정 시작",
-          "23c6874fdf": "AI 기능",
           "65358016ea": "버리기",
           "devDescription": "UI 상태를 시험해 보기 위한 개발 전용 도구입니다.",
           "linearTitle": "Linear",
@@ -9793,7 +9788,6 @@
           "084f34826d": "통계 및 사용량",
           "742ca66ea6": "개인정보 및 텔레메트리",
           "c2bb9fc528": "플로팅 워크스페이스",
-          "f1fddf7764": "입력 및 편집",
           "d60b7f0e58": "빠른 명령"
         },
         "SettingsFormControls": {
@@ -9811,7 +9805,6 @@
           "delete_imported_theme": "{{value0}} 삭제"
         },
         "SettingsSidebar": {
-          "e0900f83e7": "SSH",
           "5c9669ff9c": "프로젝트",
           "dbceaa8840": "설정 검색",
           "60f8a673a7": "앱으로 돌아가기",
@@ -11293,9 +11286,7 @@
             "de51e18ee9": "기본 선택",
             "e5cd0e7a46": "선택",
             "e25165320e": "편집",
-            "b51d47ceb7": "입력",
-            "874d88f4a6": "Linux 및 macOS에서는 기본적으로 활성화되어 있습니다. Linux는 시스템 선택 클립보드를 사용합니다. 다른 플랫폼은 개인 버퍼를 사용합니다.",
-            "0e98af0293": "선택 항목에서 붙여넣기를 마우스 가운데 버튼으로 클릭"
+            "b51d47ceb7": "입력"
           }
         },
         "integrations": {
@@ -13281,26 +13272,6 @@
           "keywordSignOut": "로그아웃",
           "keywordRelay": "릴레이",
           "keywordCloud": "클라우드"
-        },
-        "automations": {
-          "title": "자동화",
-          "description": "에이전트 작업을 예약하고 사이드바에 자동화 표시 여부를 선택합니다.",
-          "showButtonDescription": "사이드바에 자동화 바로 가기를 표시합니다.",
-          "howItWorksTitle": "자동화 작동 방식",
-          "howItWorksDescription": "에이전트 작업을 한 번만 예약하면 Orca가 각 실행을 생성하고 결과를 한곳에 모아 관리합니다.",
-          "defineStepTitle": "작업 설명",
-          "defineStepDescription": "프로젝트, 에이전트, 프롬프트 및 일정을 선택합니다.",
-          "runStepTitle": "Orca가 각 실행 시작",
-          "runStepDescription": "예약 시간이 되면 선택된 에이전트에게 새로운 워크스페이스가 할당됩니다.",
-          "reviewStepTitle": "결과 검토",
-          "reviewStepDescription": "최근 실행을 검토하고 필요할 때 언제든지 작업을 계속할 수 있습니다.",
-          "openAutomationsDescription": "일정을 생성하고 최근 실행을 확인합니다.",
-          "keywordAutomations": "자동화",
-          "keywordSchedule": "일정",
-          "keywordAgent": "에이전트",
-          "keywordRuns": "실행",
-          "d92f253d2d": "자동화 버튼 표시",
-          "9cb6e73d53": "자동화 열기"
         },
         "QuickCommandsList": {
           "noSearchMatches": "이 검색과 일치하는 명령이 없습니다."

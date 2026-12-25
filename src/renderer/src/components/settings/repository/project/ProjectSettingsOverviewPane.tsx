@@ -4,7 +4,7 @@ import {
   getRepoExecutionHostId,
   LOCAL_EXECUTION_HOST_ID
 } from '../../../../../../shared/execution-host/execution-host'
-import type { Project } from '../../../../../../shared/project/project-types'
+import type { Project, ProjectHostSetup } from '../../../../../../shared/project/project-types'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import { isFolderRepo } from '../../../../../../shared/repository/repo-kind'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
@@ -12,10 +12,25 @@ import { selectExecutionHostDisplayLabel } from '@/runtime/hosts/display/executi
 import { useAppStore } from '@/store'
 import { RepoIconGlyph } from '../../../repo/repo-icon'
 import { SettingsNavigationRow } from '../../form-controls/SettingsNavigationRow'
-import { SettingsGroup } from '../../section-layout/SettingsGroup'
-import { groupSettingsCheckoutsByHost } from '../../navigation/settings-checkout-list'
-import { useSettingsProjectSuffixes } from '../../navigation/SettingsProjectGroupNav'
-import type { SettingsProjectNavSection } from '../../navigation/SettingsProjectNavRow'
+import {
+  SettingsGroup,
+  SETTINGS_GROUP_NESTED_INSET_CLASS
+} from '../../section-layout/SettingsGroup'
+import {
+  getSettingsCheckoutFolderName,
+  getSettingsCheckoutHostId,
+  groupSettingsCheckoutsByHost
+} from '../../navigation/settings-checkout-list'
+import {
+  getSettingsSetupCheckoutKey,
+  type SettingsProjectHostSelection
+} from '../../navigation/settings-project-list'
+import {
+  selectSettingsCheckoutHostLabel,
+  SettingsCheckoutHostIcon,
+  useSettingsProjectSuffixes,
+  type SettingsProjectNavSection
+} from '../../navigation/settings-project-display'
 import type {
   SettingsProjectGroupScriptsEntry,
   SettingsProjectGroupTreeNode,
@@ -120,6 +135,30 @@ function collectOverviewBuckets(
   return buckets
 }
 
+type SelectSettingsSection = (sectionId: string, checkout?: SettingsProjectHostSelection) => void
+
+function ProjectCheckoutRow({
+  setup,
+  sharedHost,
+  onClick
+}: {
+  setup: ProjectHostSetup
+  /** Several checkouts on one host read by folder; one per host reads by host. */
+  sharedHost: boolean
+  onClick: () => void
+}): React.JSX.Element {
+  const t = useTranslate()
+  const host = useAppStore((state) => selectSettingsCheckoutHostLabel(state, setup, t))
+  return (
+    <SettingsNavigationRow
+      icon={<SettingsCheckoutHostIcon setup={setup} />}
+      title={sharedHost ? getSettingsCheckoutFolderName(setup) : host}
+      description={sharedHost ? `${host} · ${setup.path}` : setup.path}
+      onClick={onClick}
+    />
+  )
+}
+
 function ProjectOverviewRow({
   section,
   suffix,
@@ -131,7 +170,7 @@ function ProjectOverviewRow({
   suffix?: string
   reposById: ReadonlyMap<string, Repo>
   projectByRepoId: ReadonlyMap<string, Project>
-  onSelectSection: (sectionId: string) => void
+  onSelectSection: SelectSettingsSection
 }): React.JSX.Element {
   const t = useTranslate()
   const settingsProject = section.project
@@ -142,20 +181,29 @@ function ProjectOverviewRow({
   const project =
     (representativeRepo ? projectByRepoId.get(representativeRepo.id) : undefined) ??
     settingsProject?.project
-  const hostCount = groupSettingsCheckoutsByHost(setups).length
+  const checkoutsByHost = groupSettingsCheckoutsByHost(setups)
+  const hostCount = checkoutsByHost.length
+  const remoteHostLabel = useAppStore((state) =>
+    hostCount === 1 && getSettingsCheckoutHostId(setups[0]) !== LOCAL_EXECUTION_HOST_ID
+      ? selectSettingsCheckoutHostLabel(state, setups[0], t)
+      : null
+  )
+  const path = setups[0]?.path ?? representativeRepo?.path
   const description =
     hostCount > 1
       ? t('auto.hooks.useSettingsNavigationMetadata.projectHostsSummary', '{{value0}} hosts', {
           value0: hostCount
         })
-      : (setups[0]?.path ?? representativeRepo?.path)
+      : remoteHostLabel
+        ? `${remoteHostLabel} · ${path}`
+        : path
   const value =
     project && representativeRepo
       ? formatProjectHeaderSummary(project, representativeRepo, t)
       : undefined
   const title = suffix ? `${section.title} (${suffix})` : section.title
 
-  return (
+  const row = (
     <SettingsNavigationRow
       icon={
         <RepoIconGlyph
@@ -171,6 +219,32 @@ function ProjectOverviewRow({
       onClick={() => onSelectSection(section.id)}
     />
   )
+  if (!settingsProject || setups.length < 2 || isFolderRepo(settingsProject.project)) {
+    return row
+  }
+  return (
+    <>
+      {row}
+      <div className={SETTINGS_GROUP_NESTED_INSET_CLASS}>
+        {checkoutsByHost.flatMap((group) =>
+          group.map((setup) => (
+            <ProjectCheckoutRow
+              key={getSettingsSetupCheckoutKey(setup)}
+              setup={setup}
+              sharedHost={group.length > 1}
+              onClick={() =>
+                onSelectSection(section.id, {
+                  selectionKey: settingsProject.selectionKey,
+                  hostId: setup.hostId,
+                  setupId: setup.id
+                })
+              }
+            />
+          ))
+        )}
+      </div>
+    </>
+  )
 }
 
 function ProjectOverviewGroupCard({
@@ -184,7 +258,7 @@ function ProjectOverviewGroupCard({
   projectSuffixes: ReadonlyMap<string, string>
   reposById: ReadonlyMap<string, Repo>
   projectByRepoId: ReadonlyMap<string, Project>
-  onSelectSection: (sectionId: string) => void
+  onSelectSection: SelectSettingsSection
 }): React.JSX.Element {
   const t = useTranslate()
   const group = bucket.groupNode?.group
@@ -236,7 +310,7 @@ export function ProjectSettingsOverviewPane({
   repoSections: readonly SettingsProjectNavSection[]
   repos: readonly Repo[]
   projectByRepoId: ReadonlyMap<string, Project>
-  onSelectSection: (sectionId: string) => void
+  onSelectSection: SelectSettingsSection
 }): React.JSX.Element {
   const t = useTranslate()
   const projectSuffixes = useSettingsProjectSuffixes(repoSections)

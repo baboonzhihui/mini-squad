@@ -1408,6 +1408,12 @@
     "navigation": {
       "accounts": {
         "description": "Claude、Codex、Antigravity、OpenCode Go、MiniMax、Grok のアカウント切り替えと使用量の設定（任意）。"
+      },
+      "groups": {
+        "general": "基本",
+        "ai": "AI",
+        "development": "プロジェクトと開発",
+        "system": "デバイスとシステム"
       }
     },
     "mcpServers": {
@@ -2866,8 +2872,6 @@
         "94295ebfb3": "ショートカット",
         "7682607591": "Agent およびターミナルイベントのネイティブデスクトップ通知。",
         "2eece16ad1": "通知",
-        "1f452cbd4c": "選択と編集の動作。",
-        "0c6ee88a5f": "入力と編集",
         "b11a5a48a2": "テーマ、ズーム、アプリとターミナルの外観、サイドバー、ステータスバー。",
         "93d88d20bf": "外観",
         "2d0659f6f0": "グローバルターミナル、ブラウザ、および markdown タブ。",
@@ -2921,8 +2925,6 @@
         "tasksDescription": "プロバイダーを接続し、Linear スキルをインストールして、タスクに表示する項目を選択します。",
         "artifactsTitle": "アーティファクト",
         "artifactsDescription": "HTML および Markdown ファイルをチームと共有し、パブリックリンクを管理します。",
-        "automationsTitle": "自動化",
-        "automationsDescription": "Agent の作業をスケジュールし、自動化をサイドバーに表示するかどうかを選択します。",
         "shareSkillsTitle": "スキルを共有する",
         "shareSkillsDescription": "非公開リンクを使用してスキルを共有してください。持っている人なら誰でもインストールできます。"
       },
@@ -9657,7 +9659,6 @@
           "23bf7a1ad4": "ショートカット",
           "7210ac09c4": "Agent のアクティビティとターミナルイベントに関するネイティブのデスクトップ通知。",
           "9907545fa3": "通知",
-          "d0b7021d64": "選択と編集の動作。",
           "6d1a27e193": "テーマ、ズーム、アプリとターミナルの外観、サイドバー、ステータスバー。",
           "2b4474780a": "外観",
           "3d9adfe6a5": "グローバルターミナル、ブラウザ、および markdown タブ。",
@@ -9685,12 +9686,6 @@
           "acc7bbdefd": "もう一度 ESC を押して設定を終了します",
           "43b68e10f0": "未保存の AI 設定があります。離れると破棄されます。",
           "17bdee4ff1": "未保存の AI 設定を破棄しますか？",
-          "084d8fac5b": "プライバシーとセキュリティ",
-          "23931df7e8": "リモートホスト",
-          "8bd117d669": "インターフェース",
-          "e1578cd4bc": "ワークフロー",
-          "9abb9be3bc": "セットアップ",
-          "23c6874fdf": "AI 機能",
           "65358016ea": "破棄",
           "devDescription": "UI の状態を確認するための開発者専用ツール。",
           "linearTitle": "Linear",
@@ -9709,7 +9704,6 @@
           "084f34826d": "統計と使用状況",
           "742ca66ea6": "プライバシーとテレメトリ",
           "c2bb9fc528": "フローティングワークスペース",
-          "f1fddf7764": "入力と編集",
           "d60b7f0e58": "クイックコマンド"
         },
         "SettingsFormControls": {
@@ -9727,7 +9721,6 @@
           "delete_imported_theme": "{{value0}} を削除"
         },
         "SettingsSidebar": {
-          "e0900f83e7": "SSH",
           "5c9669ff9c": "プロジェクト",
           "dbceaa8840": "設定を検索",
           "60f8a673a7": "アプリに戻る",
@@ -11209,9 +11202,7 @@
             "de51e18ee9": "一次選抜",
             "e5cd0e7a46": "選択",
             "e25165320e": "編集",
-            "b51d47ceb7": "入力",
-            "874d88f4a6": "Linux および macOS ではデフォルトで有効になっています。 Linux はシステム選択クリップボードを使用します。他のプラットフォームはプライベートバッファを使用します。",
-            "0e98af0293": "中クリックして「選択範囲から貼り付け」"
+            "b51d47ceb7": "入力"
           }
         },
         "integrations": {
@@ -13248,26 +13239,6 @@
           "keywordSignOut": "サインアウト",
           "keywordRelay": "リレー",
           "keywordCloud": "雲"
-        },
-        "automations": {
-          "showButtonDescription": "サイドバーにオートメーションのショートカットを表示します。",
-          "howItWorksTitle": "自動化の仕組み",
-          "howItWorksDescription": "Agent の作業を一度スケジュールすると、Orca が各実行を作成し、その結果をまとめて保持します。",
-          "defineStepTitle": "作品の説明",
-          "defineStepDescription": "プロジェクト、Agent、プロンプト、スケジュールを選択します。",
-          "runStepTitle": "Orca が各ランを開始します",
-          "runStepDescription": "選択した Agent は、スケジュールの期限が来ると新しいワークスペースを取得します。",
-          "reviewStepTitle": "結果を確認する",
-          "reviewStepDescription": "最近の実行を検査し、必要に応じていつでも作業を続行します。",
-          "openAutomationsDescription": "スケジュールを作成し、最近の実行を検査します。",
-          "title": "自動化",
-          "description": "Agent の作業をスケジュールし、自動化をサイドバーに表示するかどうかを選択します。",
-          "keywordAutomations": "自動化",
-          "keywordSchedule": "スケジュール",
-          "keywordAgent": "Agent",
-          "keywordRuns": "実行",
-          "d92f253d2d": "オートメーションボタンを表示",
-          "9cb6e73d53": "オープンオートメーション"
         },
         "shareSkills": {
           "description": "非公開リンクを使用してスキルを共有してください。持っている人なら誰でもインストールできます。",

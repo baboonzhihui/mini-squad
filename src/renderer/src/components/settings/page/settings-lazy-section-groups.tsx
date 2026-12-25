@@ -1,7 +1,7 @@
 import React, { Suspense, useState } from 'react'
 import { lazyWithPreload } from '@/app-shell/startup/lazy-with-retry'
 import type { Translate } from '@/i18n/use-translate'
-import { PROJECT_SETTINGS_SECTION_ID } from '../navigation/settings-navigation-types'
+import { isProjectSettingsSection } from '../navigation/settings-navigation-types'
 import { isBotsSettingsSection } from '../bots/bot-settings-section-ids'
 import type { SettingsRenderContext } from './settings-render-context'
 
@@ -37,7 +37,6 @@ const SETUP_WORKFLOW_SECTIONS = new Set([
   'general',
   'integrations',
   'mobile',
-  'automations',
   'artifacts',
   'share-skills',
   'shared-links',
@@ -58,7 +57,6 @@ const INTERFACE_PRIMARY_SECTIONS = new Set([
 const INTERFACE_SECONDARY_SECTIONS = new Set([
   'appearance',
   'chat',
-  'input',
   'notifications',
   'shortcuts',
   'stats'
@@ -94,7 +92,6 @@ const LazySetupWorkflowGroup = lazyWithPreload(() =>
           {m.renderWorkspaceCleanupSettingsSection(context, t)}
           {m.renderIntegrationsSettingsSection(context, t)}
           {m.renderMobileSettingsSection(context, t)}
-          {m.renderAutomationsSettingsSection(context, t)}
           {m.renderArtifactsSettingsSection(context, t)}
           {m.renderShareSkillsSettingsSection(context, t)}
           {m.renderSharedLinksSettingsSection(context, t)}
@@ -141,7 +138,6 @@ const LazyInterfaceSecondaryGroup = lazyWithPreload(() =>
         <>
           {m.renderAppearanceSettingsSection(context, t)}
           {m.renderChatSettingsSection(context)}
-          {m.renderInputSettingsSection(context, t)}
           {m.renderNotificationsSettingsSection(context, t)}
           {m.renderShortcutsSettingsSection(context, t)}
           {m.renderStatsSettingsSection(context, t)}
@@ -240,11 +236,7 @@ export function resolveSettingsSectionGroup(sectionId: string): SettingsSectionG
   if (REMOTE_SECURITY_SECTIONS.has(sectionId)) {
     return 'remote-security'
   }
-  if (
-    sectionId === PROJECT_SETTINGS_SECTION_ID ||
-    sectionId.startsWith('repo-') ||
-    sectionId.startsWith('group-')
-  ) {
+  if (isProjectSettingsSection(sectionId)) {
     return 'project'
   }
   if (isBotsSettingsSection(sectionId)) {

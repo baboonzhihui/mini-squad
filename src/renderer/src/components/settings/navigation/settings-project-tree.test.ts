@@ -7,9 +7,8 @@ import { walkProjectGroupTree } from '../../../../../shared/sidebar-list/section
 import { getLogicalRepoOrderRankById } from '../../../../../shared/sidebar-list/sections/project-section-order'
 import { projectGroupHookOwner } from '../../../../../shared/workspace-setup/hooks/workspace-hook-owner'
 import { buildSettingsProjectList } from './settings-project-list'
-import type { SettingsProjectNavSection } from './SettingsProjectNavRow'
+import type { SettingsProjectNavSection } from './settings-project-display'
 import {
-  buildSettingsProjectGroupAncestors,
   buildSettingsProjectTree,
   collectRepoLastActivityAt,
   getSettingsGroupSectionId,
@@ -111,11 +110,6 @@ describe('Settings project group tree', () => {
       { repo: 'playground', id: 'repo-playground', depth: 0 },
       { repo: 'notes', id: 'repo-notes', depth: 0 }
     ])
-
-    const ancestors = buildSettingsProjectGroupAncestors(tree)
-    expect(ancestors.get(acmeScriptsId)).toEqual(['acme'])
-    expect(ancestors.get('repo-api')).toBeUndefined()
-    expect(ancestors.get('repo-playground')).toBeUndefined()
   })
 
   it('places mixed-host checkouts local-first and preserves host-scoped Scripts on shared group IDs', () => {
@@ -193,10 +187,6 @@ describe('Settings project group tree', () => {
       { repo: 'app', id: 'repo-app', depth: 0 },
       { repo: 'cli', id: 'repo-cli-box', depth: 0 }
     ])
-
-    const ancestors = buildSettingsProjectGroupAncestors(tree)
-    expect(ancestors.get(localScriptsId)).toEqual(['shared'])
-    expect(ancestors.get(remoteScriptsId)).toEqual(['shared'])
   })
 
   it('ignores hidden-host worktrees in recent activity and matches sidebar walkProjectGroupTree order', () => {

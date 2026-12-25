@@ -20,11 +20,7 @@ import {
 import type { SettingsNavigationBuildOptions } from './settings-navigation-build-options'
 
 export function buildCapabilitySettingsSections(
-  {
-    isLocalWindowsHost,
-    isWebClient,
-    mcpServersAvailable = false
-  }: SettingsNavigationBuildOptions,
+  { isLocalWindowsHost, isWebClient, mcpServersAvailable = false }: SettingsNavigationBuildOptions,
   t: Translate = translate
 ): SettingsNavSection[] {
   const showDesktopOnlySettings = !isWebClient
@@ -45,7 +41,7 @@ export function buildCapabilitySettingsSections(
         includeDeleteAgentHistory: !isWebClient,
         includeCodexTerminalServerIsolation: !isWebClient
       }),
-      group: 'capabilities'
+      group: 'ai'
     },
     ...(mcpServersAvailable
       ? [
@@ -58,7 +54,7 @@ export function buildCapabilitySettingsSections(
             ),
             icon: Plug,
             searchEntries: getMcpServersPaneSearchEntries(t),
-            group: 'capabilities' as const
+            group: 'ai'
           }
         ]
       : []),
@@ -73,7 +69,7 @@ export function buildCapabilitySettingsSections(
       searchEntries: getOrchestrationPaneSearchEntries({
         includeLocalRuntimeSettings: !isWebClient
       }),
-      group: 'capabilities'
+      group: 'ai'
     },
     ...(showDesktopOnlySettings
       ? [
@@ -86,7 +82,7 @@ export function buildCapabilitySettingsSections(
             ),
             icon: MousePointerClick,
             searchEntries: getComputerUsePaneSearchEntries(),
-            group: 'capabilities'
+            group: 'ai'
           }
         ]
       : [])
@@ -115,7 +111,7 @@ export function buildSetupSettingsSections(
         includeProjectRuntime: isLocalWindowsHost,
         includeDefaultWorktreeHost: defaultWorktreeHostAvailable
       }),
-      group: 'setup'
+      group: 'general'
     },
     ...(showDesktopOnlySettings
       ? [
@@ -128,7 +124,7 @@ export function buildSetupSettingsSections(
             ),
             icon: BrushCleaning,
             searchEntries: getWorkspaceCleanupSettingsSearchEntries(),
-            group: 'setup'
+            group: 'development'
           }
         ]
       : []),
@@ -143,7 +139,7 @@ export function buildSetupSettingsSections(
             ),
             icon: Smartphone,
             searchEntries: getMobileSettingsPaneSearchEntries(),
-            group: 'setup'
+            group: 'system'
           }
         ]
       : [])

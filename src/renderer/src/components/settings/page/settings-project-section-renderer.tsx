@@ -29,7 +29,7 @@ export function renderProjectSettingsSections(
     <>
       <SettingsSection
         id={PROJECT_SETTINGS_SECTION_ID}
-        title={t('settings.breadcrumb.projectSettings', 'Project Settings')}
+        title={t('auto.components.settings.SettingsSidebar.5c9669ff9c', 'Projects')}
         description={t(
           'settings.projects.overviewDescription',
           'Choose a project to configure its repositories, secrets, hooks, and workspace defaults.'
@@ -42,7 +42,9 @@ export function renderProjectSettingsSections(
             repoSections={view.repoNavSections}
             repos={model.repos}
             projectByRepoId={navigation.projectByRepoId}
-            onSelectSection={(sectionId) => void actions.scrollToSection(sectionId)}
+            onSelectSection={(sectionId, checkout) =>
+              void actions.scrollToSection(sectionId, checkout)
+            }
           />
         ) : null}
       </SettingsSection>
