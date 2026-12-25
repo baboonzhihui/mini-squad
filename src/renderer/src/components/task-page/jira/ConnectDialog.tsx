@@ -5,6 +5,12 @@ export function TaskPageJiraConnectDialog({
 }: {
   model: TaskPageComposerActionsModel
 }): React.JSX.Element | null {
-  const { jiraConnectOpen, setJiraConnectOpen } = model
-  return <JiraConnectDialog open={jiraConnectOpen} onOpenChange={setJiraConnectOpen} />
+  const { jiraConnectOpen, setJiraConnectOpen, setJiraRefreshNonce } = model
+  return (
+    <JiraConnectDialog
+      open={jiraConnectOpen}
+      onOpenChange={setJiraConnectOpen}
+      onConnected={() => setJiraRefreshNonce((value) => value + 1)}
+    />
+  )
 }

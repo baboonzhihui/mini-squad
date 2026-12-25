@@ -2643,7 +2643,7 @@
         "cb4d287238": "伺服器名稱",
         "3affe7de3a": "貼上來自該瀏覽器可以存取的 Orca 伺服器的配對 URL。",
         "e3bcd082ac": "連線到 Orca",
-        "mobileScopeRejected": "此 QR Code 僅授予受限（行動版）存取權限。若要使用完整網頁應用程式，請從設定 → 執行環境 → 分享此 Orca 伺服器 → 新連結開啟瀏覽器存取連結。",
+        "mobileScopeRejected": "此 QR Code 僅授予受限（行動版）存取權限。若要使用完整網頁應用程式，請從設定 → 遠端 Orca 伺服器 → 共用此電腦開啟瀏覽器存取連結。",
         "replaceSavedServer": "此連結會連線到與「{{name}}」({{endpoint}}) 不同的伺服器。只有在你信任下方端點時才連線。",
         "keepSavedServer": "保留已儲存的伺服器"
       },
@@ -2775,7 +2775,7 @@
           "5366d13eec": "工作區已刪除，分支已保留",
           "2e17f825d4": "工作樹已刪除，分支已保留",
           "runtimeScopeForbiddenTitle": "此連線具有受限（行動版）存取權限",
-          "runtimeScopeForbiddenDescription": "行動版範圍的配對無法使用工作區。請透過設定 → 執行環境 → 分享此 Orca 伺服器中的瀏覽器存取連結重新連線。",
+          "runtimeScopeForbiddenDescription": "行動版範圍的配對無法使用工作區。請透過設定 → 遠端 Orca 伺服器 → 共用此電腦中的瀏覽器存取連結重新連線。",
           "a17f4d2e93": "無法更新此工作區。",
           "preservedBranchCleanupHostAmbiguous": "「{{value0}}」的多個保留分支清理正在等待；指定主機。",
           "metadata": {
@@ -3811,7 +3811,7 @@
         "94cc673726": "知道了",
         "fc5cc29955": "不參與",
         "d1deebb050": "隱私政策",
-        "958d2cc31b": "匿名統計你使用各項功能的次數，協助我們決定功能開發的優先順序。不會收集檔案內容、提示詞、終端機輸出或任何可識別你身分的資訊。你可隨時在「設定」->「隱私與遙測」中變更設定。",
+        "958d2cc31b": "匿名統計你使用各項功能的次數，協助我們決定功能開發的優先順序。不會收集檔案內容、提示詞、終端機輸出或任何可識別你身分的資訊。",
         "9784b4d7bc": "幫助我們決定下一步要建置什麼",
         "fcbee32f08": "遙測通知"
       },
@@ -4835,7 +4835,8 @@
           "linearProjectRestoreFailed": "無法還原已儲存的 Linear 專案。",
           "linearViewNotFound": "找不到已儲存的 Linear 檢視。",
           "linearViewRestoreFailed": "無法還原已儲存的 Linear 檢視。"
-        }
+        },
+        "linearLoginUnreadableBody": "無法讀取已儲存的 Linear 登入資訊。請重新新增 Linear 存取。"
       },
       "Terminal": {
         "73768427cf": "關閉",
@@ -5339,7 +5340,8 @@
               "a2f31c4cd6": "未找到 Linear 專案",
               "c9b6e9f90d": "無法載入 Linear 專案",
               "scopedIssueCount_other": "範圍內有 {{count}} 個議題",
-              "backlog": "待辦清單"
+              "backlog": "待辦清單",
+              "linearLoginUnreadable": "無法讀取已儲存的 Linear 登入資訊。請在「任務」頁面重新連結。"
             }
           }
         },
@@ -13165,7 +13167,7 @@
           "cancel": "取消",
           "applyRuntimeChange": "套用執行環境變更",
           "distroMissingUnnamed": "此專案的 WSL 發行版未安裝。請選擇已安裝的發行版，或將此專案切換到 Windows。",
-          "followsGlobalDefault": "此專案遵循「設定 > 專案執行環境」中的預設值。"
+          "followsGlobalDefault": "此專案遵循「設定 > 一般 > 預設專案執行環境」中的預設值。"
         },
         "PrivacyDiagnosticsRows": {
           "5a7cbe069a": "已設定 DO_NOT_TRACK=1，建立和傳送診斷檔案已停用。",
@@ -16861,7 +16863,8 @@
           "d6e5dba05a": "登入",
           "0b4a7d23ab": "登入",
           "linearWorkspacesLinkedSingular": "已連結 {{count}} 個工作區。可隨時新增其他工作區，或更換權限受限的金鑰。",
-          "linearWorkspacesLinkedPlural": "已連結 {{count}} 個工作區。可隨時新增其他工作區，或更換權限受限的金鑰。"
+          "linearWorkspacesLinkedPlural": "已連結 {{count}} 個工作區。可隨時新增其他工作區，或更換權限受限的金鑰。",
+          "277f30eb34": "可在「任務」頁面連線 Linear 或 Jira。"
         },
         "NotificationStep": {
           "3bede04483": "傳送測試通知",
@@ -17041,7 +17044,8 @@
             "crossRepoDifferentTaskSource": "GitHub URL 指向 {{repo}}，與所選的任務來源不同。",
             "crossRepoDifferentProject": "GitHub URL 指向 {{repo}}，與所選的專案不同。",
             "useAsWorkspaceName": "以 <name>「{{name}}」</name> 作為工作區名稱",
-            "createNewBranchNamed": "建立新分支 <name>{{name}}</name>"
+            "createNewBranchNamed": "建立新分支 <name>{{name}}</name>",
+            "3e8bb1176a": "在「任務」頁面連線 Linear 以搜尋議題。"
           },
           "ProjectCombobox": {
             "empty": "沒有符合搜尋的專案。",
@@ -20708,7 +20712,8 @@
         "jqlFailed": "Jira 無法執行此 JQL 查詢。請檢查語法後再試一次。",
         "unreachable": "無法連線至 Jira。請檢查連線後再試一次。",
         "loadFailed": "無法載入 Jira 議題。請稍後再試。",
-        "errorWithCode": "錯誤 {{code}}：{{summary}}"
+        "errorWithCode": "錯誤 {{code}}：{{summary}}",
+        "authFailed": "Jira 驗證失敗。請重新連線 Jira 後再試一次。"
       },
       "cmdJ": {
         "quickActionUnavailable": {
@@ -21089,7 +21094,7 @@
         "useTerminalInstead": "改用終端機",
         "terminalTipHow": "顯示如何在終端機中啟動代理程式",
         "terminalTip": "隨時可在<em>設定 → 聊天介面</em>中切換回來。你也可以從 <em>+</em> 選單在終端機中啟動任何代理程式。",
-        "terminalTipWeb": "隨時可在<em>設定 → 入門清單</em>中切換回來。你也可以從 <em>+</em> 選單在終端機中啟動任何代理程式。",
+        "terminalTipWeb": "你可以從 <em>+</em> 選單在終端機中啟動任何代理程式。",
         "terminalTipCaption": "按一下分頁列中的 <em>+</em>，然後選擇標示 <em>(CLI)</em> 的代理程式。如果已安裝聊天代理程式的 CLI，將游標移到該列上，再按一下終端機圖示即可使用 CLI。",
         "chatTip": "也想使用聊天？隨時可在<em>設定 → 聊天介面</em>中開啟。",
         "turnOnChat": "立即開啟"
@@ -24326,7 +24331,7 @@
       "title": "預設 Jira 專案",
       "description": "將 Jira 議題選擇器和任務清單預設設為此專案。你可以為每個工作樹單獨更改。",
       "none": "無預設專案",
-      "connect": "在整合中連線 Jira 以選擇專案。",
+      "connect": "在「任務」頁面連線 Jira 以選擇專案。",
       "keywordJira": "Jira",
       "keywordDefaultProject": "預設專案",
       "keywordIssuePicker": "議題選擇器"
@@ -24991,7 +24996,9 @@
         "stackRegistrationUnavailable": "PR 已建立，但此存放庫無法使用 GitHub 堆疊。",
         "stackRegistrationFailed": "PR 已建立，但 GitHub 無法將其加入堆疊。請重試以完成堆疊註冊。"
       },
-      "baseHeadTitleRequired": "必須提供基底分支、來源分支和標題。"
+      "baseHeadTitleRequired": "必須提供基底分支、來源分支和標題。",
+      "signInHintBitbucket": "在此環境中設定 ORCA_BITBUCKET_*",
+      "authRequiredBitbucket": "Bitbucket 尚未通過身分驗證。下一步：在此環境中設定 ORCA_BITBUCKET_*。"
     },
     "model": {
       "auto": "自動",
@@ -25103,7 +25110,7 @@
         "kimiContinueSessionConflict": "Kimi 收到衝突的選項：--continue, --session。請在重試前修正產生文字的動作範本或 CLI 引數。",
         "commandTemplateEmptyDictationCleanup": "聽寫整理的命令範本為空。",
         "claudeCliCannotRunToolFree": "Claude Code 需要更新。",
-        "dictationCleanupAgentUnsupported": "請在「設定 -> 語音 -> 整理」中為 AI 整理選擇支援的代理程式。支援的代理程式：{{agents}}，也可選擇「自訂命令」。",
+        "dictationCleanupAgentUnsupported": "此代理程式不支援 AI 整理。支援的代理程式：{{agents}}，或「自訂命令」。",
         "agentCannotGenerateDictationCleanup": "代理程式「{{agent}}」不支援聽寫整理。支援的代理程式：{{agents}}，也可選擇「自訂命令」。"
       },
       "enableSourceControlAi": "請在「設定 -> Git」中啟用原始碼控制 AI。",
@@ -26230,7 +26237,8 @@
       "addEmoji": "新增表情符號",
       "addEmojiTooltip": "新增表情符號（或輸入 :）",
       "noEmojiFound": "找不到表情符號",
-      "labels": "標籤：{{labels}}"
+      "labels": "標籤：{{labels}}",
+      "linearConnectRequired": "在「任務」頁面連線 Linear 以連結此議題。"
     },
     "attachments": {
       "updateRuntime": "更新遠端執行環境以更改工作區連結",
@@ -26277,7 +26285,7 @@
         "suspended": "已休眠以節省費用。開啟工作區時會喚醒它。",
         "waking": "正在恢復虛擬機器並重新連線。",
         "resumeFailed": "無法恢復虛擬機器。請在工作區上按右鍵，選擇「重試恢復虛擬機器」。",
-        "provisionFailed": "虛擬機器未建立，或建立過程中斷。請開啟「設定」將其銷毀或移除。"
+        "provisionFailed": "虛擬機器未建立，或建立過程中斷。請到虛擬機器供應商處檢查是否仍有執行中的執行個體。"
       },
       "suspendFailed": "無法暫停虛擬機器工作區"
     }
@@ -27860,10 +27868,10 @@
   },
   "emulator": {
     "errors": {
-      "disabled": "手機模擬器已在設定中停用。",
+      "disabled": "手機模擬器已關閉。",
       "notAvailable": "手機模擬器無法使用。",
       "noSession": "沒有作用中的模擬器工作階段",
-      "noDeviceSpecified": "未指定模擬器裝置。請在設定 > 手機模擬器中選擇預設裝置，或傳入裝置。",
+      "noDeviceSpecified": "未指定模擬器裝置。請選擇裝置後再試一次。",
       "workspaceChanged": "模擬器啟動期間工作區已變更。請重新連接模擬器。",
       "noIosSimulators": "找不到 iOS 模擬器。請在 Xcode Settings > Platforms 中新增一個。",
       "simctlUnavailable": "無法使用 xcrun simctl。",
@@ -31633,7 +31641,8 @@
     "suggestionInstall": "安裝",
     "suggestionUse": "使用",
     "browseOnline": "瀏覽",
-    "browseOnlineLabel": "在 orca.dev 瀏覽社群翻譯（在瀏覽器中開啟）"
+    "browseOnlineLabel": "在 orca.dev 瀏覽社群翻譯（在瀏覽器中開啟）",
+    "installedSwitchFailed": "已安裝，但無法切換語言。請從「設定 → 外觀」再試一次。"
   },
   "agentCliUpdate": {
     "updating": "正在更新…",

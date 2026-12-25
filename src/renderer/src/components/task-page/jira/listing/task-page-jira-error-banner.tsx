@@ -8,11 +8,13 @@ import { Button } from '../../../ui/button'
 export function TaskPageJiraErrorBanner({
   error,
   open,
-  onOpenChange
+  onOpenChange,
+  onReconnect
 }: {
   error: TaskPageJiraLoadError
   open: boolean
   onOpenChange: (open: boolean) => void
+  onReconnect?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   return (
@@ -46,6 +48,11 @@ export function TaskPageJiraErrorBanner({
             </>
           ) : null}
         </div>
+        {onReconnect ? (
+          <Button type="button" variant="outline" size="sm" onClick={onReconnect}>
+            {t('auto.components.TaskPage.83bce6be5c', 'Connect Jira')}
+          </Button>
+        ) : null}
       </div>
     </Collapsible>
   )

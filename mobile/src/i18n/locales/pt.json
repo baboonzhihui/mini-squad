@@ -1735,7 +1735,7 @@
     },
     "jiraConnectPrompt": {
       "checkAgain": "Verificar novamente",
-      "connectHint": "Adicione seu site do Jira no Orca para desktop em Configurações → Integrações e verifique novamente.",
+      "connectHint": "Conecte o Jira na página Tarefas do Orca para desktop e verifique novamente.",
       "connectOnDesktop": "Conecte o Jira no seu desktop",
       "credentialUnreadable": "Não foi possível ler as credenciais salvas do Jira: {{credentialError}}",
       "connectTitle": "Conecte sua conta do Jira",
@@ -5101,7 +5101,7 @@
       "planThinkingLevelInvalid": "O nível de raciocínio \"{{level}}\" não é válido para {{model}}.",
       "commandTemplateEmptyDictationCleanup": "O modelo de comando para a revisão do ditado está vazio.",
       "claudeCliCannotRunToolFree": "O Claude Code precisa de uma atualização.",
-      "dictationCleanupAgentUnsupported": "Escolha um agente compatível com a revisão por IA em Configurações -> Voz -> Revisão. Agentes compatíveis: {{agents}}, ou Comando personalizado.",
+      "dictationCleanupAgentUnsupported": "Este agente não oferece suporte à revisão por IA. Agentes compatíveis: {{agents}}, ou Comando personalizado.",
       "agentCannotGenerateDictationCleanup": "O agente \"{{agent}}\" não é compatível com a revisão do ditado. Agentes compatíveis: {{agents}}, ou Comando personalizado.",
       "promptTooLargeForArgument": "O prompt de {{label}} é grande demais para ser passado como um único argumento de linha de comando. Adicione menos alterações ao stage e tente novamente.",
       "promptTooLargeForWindows": "O prompt de {{label}} é grande demais para a linha de comando do Windows. Adicione menos alterações ao stage e tente novamente.",

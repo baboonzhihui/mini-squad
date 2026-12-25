@@ -13,7 +13,7 @@ export const DICTATION_CLEANUP_ERROR_COPY = {
   dictationCleanupAgentUnsupported: (values: CopyValues) =>
     translate(
       'sourceControl.textGeneration.errors.dictationCleanupAgentUnsupported',
-      'Choose a supported agent for AI cleanup in Settings -> Voice -> Cleanup. Supported agents: {{agents}}, or Custom command.',
+      "This agent can't do AI cleanup. Supported agents: {{agents}}, or Custom command.",
       values
     ),
   agentCannotGenerateDictationCleanup: (values: CopyValues) =>

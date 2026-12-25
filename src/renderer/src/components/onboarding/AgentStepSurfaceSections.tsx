@@ -198,11 +198,11 @@ export function ChatModeTerminalTip() {
         <Trans
           i18n={i18n}
           defaults={
-            // The browser client has no Chat UI launch switch; its default lives in the checklist.
+            // The browser client has no Chat UI launch switch to name.
             isWebClientLocation()
               ? t(
                   'components.onboarding.agentStep.terminalTipWeb',
-                  'Switch back any time in <em>Settings → Onboarding checklist</em>. You can also start any agent in a terminal from the <em>+</em> menu.'
+                  'You can start any agent in a terminal from the <em>+</em> menu.'
                 )
               : t(
                   'components.onboarding.agentStep.terminalTip',

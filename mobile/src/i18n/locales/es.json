@@ -1735,7 +1735,7 @@
     },
     "jiraConnectPrompt": {
       "checkAgain": "Verificar de nuevo",
-      "connectHint": "Añade tu sitio de Jira en Ajustes → Integraciones de Orca de escritorio y verifica de nuevo.",
+      "connectHint": "Conecta Jira en la página Tareas de Orca de escritorio y verifica de nuevo.",
       "connectOnDesktop": "Conecta Jira en tu escritorio",
       "credentialUnreadable": "La conexión de Jira está guardada, pero no se puede leer: {{credentialError}}",
       "connectTitle": "Conecta tu cuenta de Jira",
@@ -5101,7 +5101,7 @@
       "planThinkingLevelInvalid": "El nivel de razonamiento «{{level}}» no es válido para {{model}}.",
       "commandTemplateEmptyDictationCleanup": "La plantilla de comando para la corrección del dictado está vacía.",
       "claudeCliCannotRunToolFree": "Claude Code necesita una actualización.",
-      "dictationCleanupAgentUnsupported": "Elige un agente compatible para la corrección con IA en Ajustes -> Voz -> Corrección. Agentes compatibles: {{agents}}, o Comando personalizado.",
+      "dictationCleanupAgentUnsupported": "Este agente no admite la corrección con IA. Agentes compatibles: {{agents}}, o Comando personalizado.",
       "agentCannotGenerateDictationCleanup": "El agente «{{agent}}» no admite la corrección del dictado. Agentes compatibles: {{agents}}, o Comando personalizado.",
       "promptTooLargeForArgument": "El prompt de {{label}} es demasiado grande para pasarlo como un único argumento de línea de comandos. Prepara menos cambios y vuelve a intentarlo.",
       "promptTooLargeForWindows": "El prompt de {{label}} es demasiado grande para la línea de comandos de Windows. Prepara menos cambios y vuelve a intentarlo.",

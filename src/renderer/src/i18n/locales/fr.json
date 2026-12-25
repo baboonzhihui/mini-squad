@@ -2328,7 +2328,7 @@
         "cb4d287238": "Nom du serveur",
         "3affe7de3a": "Collez une URL d'appairage provenant d'un serveur Orca accessible depuis ce navigateur.",
         "e3bcd082ac": "Se connecter à Orca",
-        "mobileScopeRejected": "Ce code QR accorde un accès limité (mobile). Pour utiliser l'application web complète, ouvrez le lien d'accès navigateur depuis Paramètres → Environnements d'exécution → Partager ce serveur Orca → Nouveau lien.",
+        "mobileScopeRejected": "Ce code QR accorde un accès limité (mobile). Pour utiliser l'application web complète, ouvrez le lien d'accès navigateur depuis Paramètres → Serveurs Orca distants → Partager cet ordinateur.",
         "replaceSavedServer": "Ce lien se connecte à un autre serveur que « {{name}} » ({{endpoint}}). Connectez-vous uniquement si vous faites confiance au point de terminaison ci-dessous.",
         "keepSavedServer": "Garder le serveur enregistré"
       },
@@ -2445,7 +2445,7 @@
           "5366d13eec": "Espace de travail supprimé, branche conservée",
           "2e17f825d4": "Worktree supprimé, branche conservée",
           "runtimeScopeForbiddenTitle": "Cette connexion a un accès limité (mobile)",
-          "runtimeScopeForbiddenDescription": "Les espaces de travail sont indisponibles sur un appairage à périmètre mobile. Reconnectez-vous via le lien d'accès navigateur depuis Paramètres → Environnements d'exécution → Partager ce serveur Orca.",
+          "runtimeScopeForbiddenDescription": "Les espaces de travail sont indisponibles sur un appairage à périmètre mobile. Reconnectez-vous via le lien d'accès navigateur depuis Paramètres → Serveurs Orca distants → Partager cet ordinateur.",
           "a17f4d2e93": "Impossible de mettre à jour cet espace de travail.",
           "preservedBranchCleanupHostAmbiguous": "Plusieurs nettoyages de branches conservées sont en attente pour « {{value0}} » ; précisez l'hôte.",
           "metadata": {
@@ -3516,7 +3516,7 @@
         "94cc673726": "Compris",
         "fc5cc29955": "Refuser",
         "d1deebb050": "Politique de confidentialité",
-        "958d2cc31b": "Des comptages anonymes des fonctionnalités que vous utilisez nous aident à prioriser ce qu'il faut construire. Aucun contenu de fichier, prompt, sortie de terminal ni rien qui vous identifie. Modifiable à tout moment dans Paramètres -> Confidentialité & télémétrie.",
+        "958d2cc31b": "Des comptages anonymes des fonctionnalités que vous utilisez nous aident à prioriser ce qu'il faut construire. Aucun contenu de fichier, prompt, sortie de terminal ni rien qui vous identifie.",
         "9784b4d7bc": "Aidez-nous à décider quoi construire ensuite",
         "fcbee32f08": "Avis de télémétrie"
       },
@@ -4548,7 +4548,8 @@
           "linearProjectRestoreFailed": "Impossible de restaurer le projet Linear enregistré.",
           "linearViewNotFound": "La vue Linear enregistrée est introuvable.",
           "linearViewRestoreFailed": "Impossible de restaurer la vue Linear enregistrée."
-        }
+        },
+        "linearLoginUnreadableBody": "Impossible de lire la connexion Linear enregistrée. Ajoutez à nouveau l’accès Linear."
       },
       "Terminal": {
         "73768427cf": "Fermer",
@@ -5062,7 +5063,8 @@
               "scopedIssueCount_one": "{{count}} issue dans le périmètre",
               "scopedIssueCount_other": "{{count}} issues dans le périmètre",
               "scopedIssueCount_many": "{{count}} issues dans le périmètre",
-              "backlog": "Backlog"
+              "backlog": "Backlog",
+              "linearLoginUnreadable": "Impossible de lire la connexion Linear enregistrée. Reconnectez-la sur la page Tâches."
             }
           }
         },
@@ -13106,7 +13108,7 @@
           "cancel": "Annuler",
           "applyRuntimeChange": "Appliquer le changement de runtime",
           "distroMissingUnnamed": "La distribution WSL de ce projet n'est pas installée. Choisissez une distribution installée ou basculez ce projet sur Windows.",
-          "followsGlobalDefault": "Ce projet suit la valeur par défaut de Paramètres > Runtime du projet."
+          "followsGlobalDefault": "Ce projet suit la valeur par défaut de Paramètres > Général > Runtime de projet par défaut."
         },
         "PrivacyDiagnosticsRows": {
           "5a7cbe069a": "DO_NOT_TRACK=1 est défini — la création et l'envoi de fichiers de diagnostic sont désactivés.",
@@ -16922,7 +16924,8 @@
           "d6e5dba05a": "Se connecter",
           "0b4a7d23ab": "Connexion en cours",
           "linearWorkspacesLinkedSingular": "{{count}} espace de travail associé. Ajoutez un autre espace de travail ou remplacez une clé restreinte à tout moment.",
-          "linearWorkspacesLinkedPlural": "{{count}} espaces de travail associés. Ajoutez un autre espace de travail ou remplacez une clé restreinte à tout moment."
+          "linearWorkspacesLinkedPlural": "{{count}} espaces de travail associés. Ajoutez un autre espace de travail ou remplacez une clé restreinte à tout moment.",
+          "277f30eb34": "Connectez Linear ou Jira sur la page Tâches."
         },
         "NotificationStep": {
           "3bede04483": "Envoyer une notification de test",
@@ -17102,7 +17105,8 @@
             "crossRepoDifferentTaskSource": "L’URL GitHub pointe vers {{repo}}, qui diffère de la source de tâches sélectionnée.",
             "crossRepoDifferentProject": "L’URL GitHub pointe vers {{repo}}, qui diffère du projet sélectionné.",
             "useAsWorkspaceName": "Utiliser <name>« {{name}} »</name> comme nom d’espace de travail",
-            "createNewBranchNamed": "Créer une nouvelle branche <name>{{name}}</name>"
+            "createNewBranchNamed": "Créer une nouvelle branche <name>{{name}}</name>",
+            "3e8bb1176a": "Connectez Linear sur la page Tâches pour rechercher des issues."
           },
           "ProjectCombobox": {
             "empty": "Aucun projet ne correspond à votre recherche.",
@@ -20874,7 +20878,8 @@
         "jqlFailed": "Jira n’a pas pu exécuter cette requête JQL. Vérifiez la syntaxe et réessayez.",
         "unreachable": "Impossible de joindre Jira. Vérifiez votre connexion et réessayez.",
         "loadFailed": "Impossible de charger les issues Jira. Réessayez dans un instant.",
-        "errorWithCode": "Erreur {{code}} : {{summary}}"
+        "errorWithCode": "Erreur {{code}} : {{summary}}",
+        "authFailed": "Échec de l’authentification Jira. Reconnectez Jira, puis réessayez."
       },
       "cmdJ": {
         "quickActionUnavailable": {
@@ -23887,7 +23892,7 @@
         "useTerminalInstead": "Utiliser plutôt Terminal",
         "terminalTipHow": "Montrer comment démarrer un agent dans un terminal",
         "terminalTip": "Revenez en arrière à tout moment dans <em>Paramètres → Interface de chat</em>. Vous pouvez aussi démarrer n'importe quel agent dans un terminal depuis le menu <em>+</em>.",
-        "terminalTipWeb": "Revenez en arrière à tout moment dans <em>Paramètres → Checklist d'intégration</em>. Vous pouvez aussi démarrer n'importe quel agent dans un terminal depuis le menu <em>+</em>.",
+        "terminalTipWeb": "Vous pouvez démarrer n'importe quel agent dans un terminal depuis le menu <em>+</em>.",
         "terminalTipCaption": "Cliquez sur <em>+</em> dans la barre d'onglets, puis choisissez un agent marqué <em>(CLI)</em>. Si le CLI d'un agent de chat est installé, survolez sa ligne et cliquez sur l'icône de terminal pour utiliser le CLI.",
         "chatTip": "Vous voulez aussi le chat ? Activez-le à tout moment dans <em>Paramètres → Interface de chat</em>.",
         "turnOnChat": "Activer maintenant"
@@ -24703,7 +24708,7 @@
       "title": "Projet Jira par défaut",
       "description": "Faites de ce projet le projet par défaut du sélecteur d'issues Jira et de la liste Tâches. Vous pouvez le modifier pour chaque worktree.",
       "none": "Aucun projet par défaut",
-      "connect": "Connectez Jira dans Intégrations pour choisir un projet.",
+      "connect": "Connectez Jira sur la page Tâches pour choisir un projet.",
       "keywordJira": "jira",
       "keywordDefaultProject": "projet par défaut",
       "keywordIssuePicker": "sélecteur d'issues"
@@ -25714,7 +25719,9 @@
         "stackRegistrationUnavailable": "La pull request a été créée, mais les stacks GitHub ne sont pas disponibles pour ce dépôt.",
         "stackRegistrationFailed": "La pull request a été créée, mais GitHub n'a pas pu l'ajouter à la stack. Réessayez pour terminer l'enregistrement dans la stack."
       },
-      "baseHeadTitleRequired": "la branche de base, la branche source et le titre sont requis."
+      "baseHeadTitleRequired": "la branche de base, la branche source et le titre sont requis.",
+      "signInHintBitbucket": "Définissez ORCA_BITBUCKET_* dans cet environnement",
+      "authRequiredBitbucket": "Bitbucket n'est pas authentifié. Étape suivante : définissez ORCA_BITBUCKET_* dans cet environnement."
     },
     "thinking": {
       "off": "Désactivé",
@@ -25826,7 +25833,7 @@
         "kimiContinueSessionConflict": "Kimi a reçu des options incompatibles : --continue, --session. Corrigez la recette de génération ou les arguments CLI avant de réessayer.",
         "commandTemplateEmptyDictationCleanup": "Le modèle de commande pour la correction de la dictée est vide.",
         "claudeCliCannotRunToolFree": "Claude Code doit être mis à jour.",
-        "dictationCleanupAgentUnsupported": "Choisissez un agent compatible pour la correction par IA dans Paramètres -> Voix -> Correction. Agents compatibles : {{agents}}, ou Commande personnalisée.",
+        "dictationCleanupAgentUnsupported": "Cet agent ne prend pas en charge la correction par IA. Agents compatibles : {{agents}}, ou Commande personnalisée.",
         "agentCannotGenerateDictationCleanup": "L’agent « {{agent}} » ne prend pas en charge la correction de la dictée. Agents compatibles : {{agents}}, ou Commande personnalisée."
       },
       "enableSourceControlAi": "Activez l’IA du contrôle de code source dans Paramètres -> Git.",
@@ -27097,7 +27104,8 @@
       "addEmoji": "Ajouter un emoji",
       "addEmojiTooltip": "Ajouter un emoji (ou tapez :)",
       "noEmojiFound": "Aucun emoji trouvé",
-      "labels": "Libellés : {{labels}}"
+      "labels": "Libellés : {{labels}}",
+      "linearConnectRequired": "Connectez Linear sur la page Tâches pour lier cette issue."
     },
     "attachments": {
       "updateRuntime": "Mettez à jour le runtime distant pour modifier les liens de l'espace de travail",
@@ -27144,7 +27152,7 @@
         "suspended": "En veille pour réduire les coûts. Ouvrir l'espace de travail la réveille.",
         "waking": "Reprise de la VM et reconnexion.",
         "resumeFailed": "La VM n'a pas pu être reprise. Faites un clic droit et choisissez Reprendre la VM pour réessayer.",
-        "provisionFailed": "La VM n'a pas été créée, ou sa création a été interrompue. Ouvrez les Paramètres pour la détruire ou la retirer."
+        "provisionFailed": "La VM n'a pas été créée, ou sa création a été interrompue. Vérifiez auprès de votre fournisseur de VM que rien n'est resté actif."
       },
       "suspendFailed": "Impossible de suspendre l'espace de travail VM"
     }
@@ -28719,10 +28727,10 @@
   },
   "emulator": {
     "errors": {
-      "disabled": "L’émulateur mobile est désactivé dans les Paramètres.",
+      "disabled": "L’émulateur mobile est désactivé.",
       "notAvailable": "L’émulateur mobile n’est pas disponible.",
       "noSession": "Aucune session d’émulateur active",
-      "noDeviceSpecified": "Aucun appareil d’émulation spécifié. Choisissez un appareil par défaut dans Paramètres > Émulateur mobile ou indiquez un appareil.",
+      "noDeviceSpecified": "Aucun appareil d’émulation spécifié. Choisissez un appareil, puis réessayez.",
       "workspaceChanged": "L’espace de travail a changé pendant le démarrage de l’émulateur. Reconnectez l’émulateur.",
       "noIosSimulators": "Aucun simulateur iOS trouvé. Ajoutez-en un dans Xcode Settings > Platforms.",
       "simctlUnavailable": "xcrun simctl n’est pas disponible.",
@@ -32515,7 +32523,8 @@
     "suggestionInstall": "Installer",
     "suggestionUse": "Utiliser",
     "browseOnline": "Parcourir",
-    "browseOnlineLabel": "Parcourir les traductions de la communauté sur orca.dev (s'ouvre dans votre navigateur)"
+    "browseOnlineLabel": "Parcourir les traductions de la communauté sur orca.dev (s'ouvre dans votre navigateur)",
+    "installedSwitchFailed": "Installée, mais impossible de changer de langue. Réessayez depuis Paramètres → Apparence."
   },
   "agentCliUpdate": {
     "updating": "Mise à jour…",

@@ -1683,7 +1683,7 @@
     },
     "jiraConnectPrompt": {
       "checkAgain": "Yeniden kontrol et",
-      "connectHint": "Orca masaüstü uygulamasında Ayarlar → Entegrasyonlar bölümüne Jira sitenizi ekleyin, ardından yeniden kontrol edin.",
+      "connectHint": "Orca masaüstü uygulamasının Görevler sayfasından Jira'yı bağlayın, ardından yeniden kontrol edin.",
       "connectOnDesktop": "Bilgisayarınızda Jira'yı bağlayın",
       "credentialUnreadable": "Jira bağlantısı kayıtlı ancak okunamıyor: {{credentialError}}",
       "connectTitle": "Jira hesabını bağla",
@@ -4942,7 +4942,7 @@
       "planThinkingLevelInvalid": "“{{level}}” düşünme düzeyi {{model}} için geçerli değil.",
       "commandTemplateEmptyDictationCleanup": "Dikte düzeltmesi için komut şablonu boş.",
       "claudeCliCannotRunToolFree": "Claude Code'un güncellenmesi gerekiyor.",
-      "dictationCleanupAgentUnsupported": "Yapay zekâ ile düzeltme için Ayarlar -> Ses -> Düzeltme bölümünde desteklenen bir ajan seçin. Desteklenen ajanlar: {{agents}} veya Özel komut.",
+      "dictationCleanupAgentUnsupported": "Bu ajan yapay zekâ ile düzeltmeyi desteklemiyor. Desteklenen ajanlar: {{agents}} veya Özel komut.",
       "agentCannotGenerateDictationCleanup": "“{{agent}}” ajanı dikte düzeltmesini desteklemiyor. Desteklenen ajanlar: {{agents}} veya Özel komut.",
       "promptTooLargeForArgument": "{{label}} istemi tek bir komut satırı argümanı olarak iletilemeyecek kadar büyük. Daha az değişikliği stage'e ekleyip yeniden deneyin.",
       "promptTooLargeForWindows": "{{label}} istemi Windows komut satırı için çok büyük. Daha az değişikliği stage'e ekleyip yeniden deneyin.",

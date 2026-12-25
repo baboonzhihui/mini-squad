@@ -43,7 +43,7 @@ function getVmStateHint(state: ExecutionHostVmState, t: Translate): string {
     case 'provision_failed':
       return t(
         'workspace.vm.hint.provisionFailed',
-        'The VM was not created, or creation was interrupted. Open Settings to destroy or remove it.'
+        'The VM was not created, or creation was interrupted. Check your VM provider for anything left running.'
       )
   }
 }

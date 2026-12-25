@@ -2630,7 +2630,7 @@
         "cb4d287238": "Servername",
         "3affe7de3a": "Eine Kopplungs-URL von einem Orca-Server einfügen, den dieser Browser erreichen kann.",
         "e3bcd082ac": "Mit Orca verbinden",
-        "mobileScopeRejected": "Dieser QR-Code gewährt eingeschränkten (mobilen) Zugriff. Für die vollständige Web-App den Browser-Zugriffslink unter Einstellungen → Laufzeitumgebungen → Diesen Orca-Server freigeben → Neuer Link öffnen.",
+        "mobileScopeRejected": "Dieser QR-Code gewährt eingeschränkten (mobilen) Zugriff. Für die vollständige Web-App den Browser-Zugriffslink unter Einstellungen → Entfernte Orca-Server → Diesen Computer freigeben öffnen.",
         "replaceSavedServer": "Dieser Link verbindet mit einem anderen Server als „{{name}}“ ({{endpoint}}). Verbinde dich nur, wenn du dem Endpunkt unten vertraust.",
         "keepSavedServer": "Gespeicherten Server behalten"
       },
@@ -2762,7 +2762,7 @@
           "5366d13eec": "Arbeitsbereich gelöscht, Branch beibehalten",
           "2e17f825d4": "Worktree gelöscht, Branch beibehalten",
           "runtimeScopeForbiddenTitle": "Diese Verbindung bietet eingeschränkten (mobilen) Zugriff",
-          "runtimeScopeForbiddenDescription": "Arbeitsbereiche sind bei einer Kopplung mit mobilem Zugriff nicht verfügbar. Über den Browser-Zugriffslink unter Einstellungen → Laufzeitumgebungen → Diesen Orca-Server freigeben erneut verbinden.",
+          "runtimeScopeForbiddenDescription": "Arbeitsbereiche sind bei einer Kopplung mit mobilem Zugriff nicht verfügbar. Über den Browser-Zugriffslink unter Einstellungen → Entfernte Orca-Server → Diesen Computer freigeben erneut verbinden.",
           "a17f4d2e93": "Dieser Arbeitsbereich konnte nicht aktualisiert werden.",
           "preservedBranchCleanupHostAmbiguous": "Für „{{value0}}“ stehen mehrere Bereinigungen beibehaltener Branches aus; den Host angeben.",
           "metadata": {
@@ -3799,7 +3799,7 @@
         "94cc673726": "Bestätigen",
         "fc5cc29955": "Nicht teilnehmen",
         "d1deebb050": "Datenschutzerklärung",
-        "958d2cc31b": "Anonyme Zählungen der genutzten Funktionen helfen uns, die weitere Entwicklung zu priorisieren. Keine Dateiinhalte, Prompts, Terminalausgaben oder sonstigen Daten, die Rückschlüsse auf die Person zulassen. Jederzeit unter Einstellungen -> Datenschutz & Telemetrie änderbar.",
+        "958d2cc31b": "Anonyme Zählungen der genutzten Funktionen helfen uns, die weitere Entwicklung zu priorisieren. Keine Dateiinhalte, Prompts, Terminalausgaben oder sonstigen Daten, die Rückschlüsse auf die Person zulassen.",
         "9784b4d7bc": "Mitentscheiden, was als Nächstes entwickelt wird",
         "fcbee32f08": "Telemetriehinweis"
       },
@@ -4836,7 +4836,8 @@
           "linearProjectRestoreFailed": "Gespeichertes Linear-Projekt konnte nicht wiederhergestellt werden.",
           "linearViewNotFound": "Gespeicherte Linear-Ansicht wurde nicht gefunden.",
           "linearViewRestoreFailed": "Gespeicherte Linear-Ansicht konnte nicht wiederhergestellt werden."
-        }
+        },
+        "linearLoginUnreadableBody": "Die gespeicherten Linear-Anmeldedaten konnten nicht gelesen werden. Linear-Zugriff erneut hinzufügen."
       },
       "Terminal": {
         "73768427cf": "Schließen",
@@ -5345,7 +5346,8 @@
               "c9b6e9f90d": "Linear-Projekte konnten nicht geladen werden",
               "scopedIssueCount_one": "{{count}} Issue im ausgewählten Bereich",
               "scopedIssueCount_other": "{{count}} Issues im ausgewählten Bereich",
-              "backlog": "Backlog"
+              "backlog": "Backlog",
+              "linearLoginUnreadable": "Die gespeicherten Linear-Anmeldedaten konnten nicht gelesen werden. Linear auf der Seite „Aufgaben“ erneut verbinden."
             }
           }
         },
@@ -13287,7 +13289,7 @@
           "cancel": "Abbrechen",
           "applyRuntimeChange": "Änderung der Laufzeitumgebung anwenden",
           "distroMissingUnnamed": "Die WSL-Distribution dieses Projekts ist nicht installiert. Wähle eine installierte Distribution oder stelle dieses Projekt auf Windows um.",
-          "followsGlobalDefault": "Dieses Projekt folgt der Standardeinstellung unter Einstellungen > Projektlaufzeitumgebung."
+          "followsGlobalDefault": "Dieses Projekt folgt der Standardeinstellung unter Einstellungen > Allgemein > Standard-Laufzeitumgebung für Projekte."
         },
         "PrivacyDiagnosticsRows": {
           "5a7cbe069a": "DO_NOT_TRACK=1 ist gesetzt – das Erstellen und Senden von Diagnosedateien ist deaktiviert.",
@@ -17036,7 +17038,8 @@
           "d6e5dba05a": "Anmelden",
           "0b4a7d23ab": "Anmeldung läuft",
           "linearWorkspacesLinkedSingular": "{{count}} Arbeitsbereich verknüpft. Ein weiterer Arbeitsbereich kann jederzeit hinzugefügt oder ein eingeschränkter Schlüssel ersetzt werden.",
-          "linearWorkspacesLinkedPlural": "{{count}} Arbeitsbereiche verknüpft. Ein weiterer Arbeitsbereich kann jederzeit hinzugefügt oder ein eingeschränkter Schlüssel ersetzt werden."
+          "linearWorkspacesLinkedPlural": "{{count}} Arbeitsbereiche verknüpft. Ein weiterer Arbeitsbereich kann jederzeit hinzugefügt oder ein eingeschränkter Schlüssel ersetzt werden.",
+          "277f30eb34": "Linear oder Jira lassen sich auf der Seite „Aufgaben“ verbinden."
         },
         "NotificationStep": {
           "3bede04483": "Testbenachrichtigung senden",
@@ -17216,7 +17219,8 @@
             "crossRepoDifferentTaskSource": "Die GitHub-URL verweist auf {{repo}} und damit auf eine andere als die ausgewählte Aufgabenquelle.",
             "crossRepoDifferentProject": "Die GitHub-URL verweist auf {{repo}} und damit auf ein anderes als das ausgewählte Projekt.",
             "useAsWorkspaceName": "<name>„{{name}}“</name> als Namen für den Arbeitsbereich verwenden",
-            "createNewBranchNamed": "Neuen Branch <name>{{name}}</name> erstellen"
+            "createNewBranchNamed": "Neuen Branch <name>{{name}}</name> erstellen",
+            "3e8bb1176a": "Zum Suchen von Issues Linear auf der Seite „Aufgaben“ verbinden."
           },
           "ProjectCombobox": {
             "empty": "Keine Projekte entsprechen der Suche.",
@@ -20932,7 +20936,8 @@
         "jqlFailed": "Jira konnte diese JQL-Abfrage nicht ausführen. Syntax prüfen und erneut versuchen.",
         "unreachable": "Jira konnte nicht erreicht werden. Verbindung prüfen und erneut versuchen.",
         "loadFailed": "Jira-Issues konnten nicht geladen werden. In Kürze erneut versuchen.",
-        "errorWithCode": "Fehler {{code}}: {{summary}}"
+        "errorWithCode": "Fehler {{code}}: {{summary}}",
+        "authFailed": "Jira-Authentifizierung fehlgeschlagen. Jira erneut verbinden und erneut versuchen."
       },
       "cmdJ": {
         "quickActionUnavailable": {
@@ -21324,7 +21329,7 @@
         "useTerminalInstead": "Stattdessen Terminal verwenden",
         "terminalTipHow": "Zeigen, wie man einen Agenten in einem Terminal startet",
         "terminalTip": "Du kannst jederzeit unter <em>Einstellungen → Chat-Oberfläche</em> zurückwechseln. Über das Menü <em>+</em> kannst du außerdem jeden Agenten in einem Terminal starten.",
-        "terminalTipWeb": "Du kannst jederzeit unter <em>Einstellungen → Checkliste für den Einstieg</em> zurückwechseln. Über das Menü <em>+</em> kannst du außerdem jeden Agenten in einem Terminal starten.",
+        "terminalTipWeb": "Über das Menü <em>+</em> kannst du jeden Agenten in einem Terminal starten.",
         "terminalTipCaption": "Klicke in der Tab-Leiste auf <em>+</em> und wähle einen mit <em>(CLI)</em> markierten Agenten. Ist die CLI eines Chat-Agenten installiert, fahre mit der Maus über seine Zeile und klicke auf das Terminal-Symbol, um die CLI zu verwenden.",
         "chatTip": "Möchtest du auch den Chat? Aktiviere ihn jederzeit unter <em>Einstellungen → Chat-Oberfläche</em>.",
         "turnOnChat": "Jetzt aktivieren"
@@ -24649,7 +24654,7 @@
       "title": "Standard-Jira-Projekt",
       "description": "Dieses Projekt als Standard für die Jira-Issue-Auswahl und die Aufgabenliste festlegen. Die Auswahl lässt sich für jeden Worktree ändern.",
       "none": "Kein Standardprojekt",
-      "connect": "Unter „Integrationen“ eine Verbindung mit Jira herstellen, um ein Projekt auszuwählen.",
+      "connect": "Auf der Seite „Aufgaben“ eine Verbindung mit Jira herstellen, um ein Projekt auszuwählen.",
       "keywordJira": "Jira",
       "keywordDefaultProject": "Standardprojekt",
       "keywordIssuePicker": "Issue-Auswahl"
@@ -25321,7 +25326,9 @@
         "stackRegistrationUnavailable": "Der Pull Request wurde erstellt, aber GitHub-Stacks sind für dieses Repository nicht verfügbar.",
         "stackRegistrationFailed": "Der Pull Request wurde erstellt, aber GitHub konnte ihn nicht zum Stack hinzufügen. Erneut versuchen, um die Stack-Registrierung abzuschließen."
       },
-      "baseHeadTitleRequired": "Basis-Branch, Quell-Branch und Titel sind erforderlich."
+      "baseHeadTitleRequired": "Basis-Branch, Quell-Branch und Titel sind erforderlich.",
+      "signInHintBitbucket": "ORCA_BITBUCKET_* in dieser Umgebung setzen",
+      "authRequiredBitbucket": "Bitbucket ist nicht authentifiziert. Nächster Schritt: ORCA_BITBUCKET_* in dieser Umgebung setzen."
     },
     "model": {
       "auto": "Automatisch",
@@ -25433,7 +25440,7 @@
         "kimiContinueSessionConflict": "Kimi hat widersprüchliche Optionen erhalten: --continue, --session. Vor einem erneuten Versuch das Textgenerierungsrezept oder die CLI-Argumente korrigieren.",
         "commandTemplateEmptyDictationCleanup": "Die Befehlsvorlage für die Diktatnachbearbeitung ist leer.",
         "claudeCliCannotRunToolFree": "Claude Code braucht ein Update.",
-        "dictationCleanupAgentUnsupported": "Unter Einstellungen -> Spracheingabe -> Nachbearbeitung einen unterstützten Agenten für die KI-Nachbearbeitung auswählen. Unterstützte Agenten: {{agents}} oder Benutzerdefinierter Befehl.",
+        "dictationCleanupAgentUnsupported": "Dieser Agent unterstützt die KI-Nachbearbeitung nicht. Unterstützte Agenten: {{agents}} oder Benutzerdefinierter Befehl.",
         "agentCannotGenerateDictationCleanup": "Agent „{{agent}}“ unterstützt keine Diktatnachbearbeitung. Unterstützte Agenten: {{agents}} oder Benutzerdefinierter Befehl."
       },
       "enableSourceControlAi": "KI für die Quellcodeverwaltung unter Einstellungen -> Git aktivieren.",
@@ -26565,7 +26572,8 @@
       "addEmoji": "Emoji hinzufügen",
       "addEmojiTooltip": "Emoji hinzufügen (oder : eingeben)",
       "noEmojiFound": "Kein Emoji gefunden",
-      "labels": "Labels: {{labels}}"
+      "labels": "Labels: {{labels}}",
+      "linearConnectRequired": "Linear auf der Seite „Aufgaben“ verbinden, um dieses Issue zu verknüpfen."
     },
     "attachments": {
       "updateRuntime": "Die entfernte Laufzeitumgebung aktualisieren, um Verknüpfungen des Arbeitsbereichs zu ändern",
@@ -26612,7 +26620,7 @@
         "suspended": "Ruht, um Kosten zu sparen. Beim Öffnen des Arbeitsbereichs wird sie aufgeweckt.",
         "waking": "Die VM wird fortgesetzt und neu verbunden.",
         "resumeFailed": "Die VM konnte nicht fortgesetzt werden. Klicke mit der rechten Maustaste und wähle „VM fortsetzen“, um es erneut zu versuchen.",
-        "provisionFailed": "Die VM wurde nicht erstellt, oder die Erstellung wurde unterbrochen. Öffne die Einstellungen, um sie zu löschen oder zu entfernen."
+        "provisionFailed": "Die VM wurde nicht erstellt, oder die Erstellung wurde unterbrochen. Prüfe beim VM-Anbieter, ob noch etwas läuft."
       },
       "suspendFailed": "VM-Arbeitsbereich konnte nicht angehalten werden"
     }
@@ -28202,10 +28210,10 @@
   },
   "emulator": {
     "errors": {
-      "disabled": "Der Mobilgeräte-Emulator ist in den Einstellungen deaktiviert.",
+      "disabled": "Der Mobilgeräte-Emulator ist deaktiviert.",
       "notAvailable": "Der Mobilgeräte-Emulator ist nicht verfügbar.",
       "noSession": "Keine Emulator-Sitzung aktiv",
-      "noDeviceSpecified": "Kein Emulator-Gerät angegeben. Unter Einstellungen > Mobilgeräte-Emulator ein Standardgerät auswählen oder ein Gerät übergeben.",
+      "noDeviceSpecified": "Kein Emulator-Gerät angegeben. Ein Gerät auswählen und erneut versuchen.",
       "workspaceChanged": "Der Arbeitsbereich hat sich beim Start des Emulators geändert. Den Emulator erneut verbinden.",
       "noIosSimulators": "Keine iOS-Simulatoren gefunden. Einen unter Xcode Settings > Platforms hinzufügen.",
       "simctlUnavailable": "xcrun simctl ist nicht verfügbar.",
@@ -32005,7 +32013,8 @@
     "suggestionInstall": "Installieren",
     "suggestionUse": "Verwenden",
     "browseOnline": "Durchsuchen",
-    "browseOnlineLabel": "Community-Übersetzungen auf orca.dev durchsuchen (öffnet sich im Browser)"
+    "browseOnlineLabel": "Community-Übersetzungen auf orca.dev durchsuchen (öffnet sich im Browser)",
+    "installedSwitchFailed": "Installiert, aber die Sprache konnte nicht gewechselt werden. Versuche es erneut unter Einstellungen → Darstellung."
   },
   "agentCliUpdate": {
     "updating": "Wird aktualisiert…",

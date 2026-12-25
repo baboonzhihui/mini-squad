@@ -1735,7 +1735,7 @@
     },
     "jiraConnectPrompt": {
       "checkAgain": "Revérifier",
-      "connectHint": "Ajoutez votre site Jira dans Orca sur votre ordinateur, sous Paramètres → Intégrations, puis revérifiez.",
+      "connectHint": "Connectez Jira sur la page Tâches d’Orca sur votre ordinateur, puis revérifiez.",
       "connectOnDesktop": "Connecter Jira sur votre ordinateur",
       "credentialUnreadable": "Les identifiants Jira sont enregistrés mais illisibles : {{credentialError}}",
       "connectTitle": "Connecter votre compte Jira",
@@ -5101,7 +5101,7 @@
       "planThinkingLevelInvalid": "Le niveau de réflexion « {{level}} » n’est pas valide pour {{model}}.",
       "commandTemplateEmptyDictationCleanup": "Le modèle de commande pour la correction de la dictée est vide.",
       "claudeCliCannotRunToolFree": "Claude Code doit être mis à jour.",
-      "dictationCleanupAgentUnsupported": "Choisissez un agent compatible pour la correction par IA dans Paramètres -> Voix -> Correction. Agents compatibles : {{agents}}, ou Commande personnalisée.",
+      "dictationCleanupAgentUnsupported": "Cet agent ne prend pas en charge la correction par IA. Agents compatibles : {{agents}}, ou Commande personnalisée.",
       "agentCannotGenerateDictationCleanup": "L’agent « {{agent}} » ne prend pas en charge la correction de la dictée. Agents compatibles : {{agents}}, ou Commande personnalisée.",
       "promptTooLargeForArgument": "Le prompt de {{label}} est trop volumineux pour être transmis en un seul argument de ligne de commande. Stagez moins de modifications et réessayez.",
       "promptTooLargeForWindows": "Le prompt de {{label}} est trop volumineux pour la ligne de commande Windows. Stagez moins de modifications et réessayez.",

@@ -155,7 +155,15 @@ export function TaskPageJiraContent({
 
           {jiraStatus.credentialError ? (
             <div className="border-b border-border px-4 py-4 text-sm text-destructive">
-              {jiraStatus.credentialError}
+              <p>{jiraStatus.credentialError}</p>
+              <Button
+                variant="outline"
+                size="sm"
+                className="mt-3"
+                onClick={() => setJiraConnectOpen(true)}
+              >
+                {t('auto.components.TaskPage.83bce6be5c', 'Connect Jira')}
+              </Button>
             </div>
           ) : null}
           {!jiraStatus.credentialError && jiraError ? (
@@ -163,6 +171,7 @@ export function TaskPageJiraContent({
               error={jiraError}
               open={jiraErrorDetailsOpen}
               onOpenChange={setJiraErrorDetailsOpen}
+              onReconnect={jiraError.authFailed ? () => setJiraConnectOpen(true) : undefined}
             />
           ) : null}
           <TaskPageJiraTextFallbackNotice

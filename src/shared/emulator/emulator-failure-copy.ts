@@ -1,10 +1,9 @@
 // One English table for Mobile Emulator setup/attach failures: main builds the English text, the renderer translates by code.
 export const EMULATOR_FAILURE_COPY = {
-  disabled: 'Mobile Emulator is disabled in Settings.',
+  disabled: 'Mobile Emulator is turned off.',
   notAvailable: 'Mobile Emulator is not available.',
   noSession: 'No emulator session is active',
-  noDeviceSpecified:
-    'No emulator device specified. Choose a default device in Settings > Mobile Emulator or pass a device.',
+  noDeviceSpecified: 'No emulator device specified. Choose a device, then try again.',
   workspaceChanged: 'The workspace changed while the emulator was starting. Reattach the emulator.',
   noIosSimulators: 'No iOS simulators found. Add one in Xcode Settings > Platforms.',
   simctlUnavailable: 'xcrun simctl is unavailable.',

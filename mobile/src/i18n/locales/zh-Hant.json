@@ -1677,7 +1677,7 @@
     },
     "jiraConnectPrompt": {
       "checkAgain": "再次檢查",
-      "connectHint": "在 Orca 桌面版的「設定 → 整合」中新增 Jira 網站，然後再次檢查。",
+      "connectHint": "請在 Orca 桌面版的「任務」頁面連線 Jira，然後再次檢查。",
       "connectOnDesktop": "在電腦上連線至 Jira",
       "credentialUnreadable": "Jira 憑證已儲存，但無法讀取：{{credentialError}}",
       "connectTitle": "連線你的 Jira 帳戶",
@@ -4941,7 +4941,7 @@
       "planThinkingLevelInvalid": "思考強度「{{level}}」不適用於 {{model}}。",
       "commandTemplateEmptyDictationCleanup": "聽寫整理的命令範本為空。",
       "claudeCliCannotRunToolFree": "Claude Code 需要更新。",
-      "dictationCleanupAgentUnsupported": "請在「設定 -> 語音 -> 整理」中為 AI 整理選擇支援的代理程式。支援的代理程式：{{agents}}，也可選擇「自訂命令」。",
+      "dictationCleanupAgentUnsupported": "此代理程式不支援 AI 整理。支援的代理程式：{{agents}}，或「自訂命令」。",
       "agentCannotGenerateDictationCleanup": "代理程式「{{agent}}」不支援聽寫整理。支援的代理程式：{{agents}}，也可選擇「自訂命令」。",
       "promptTooLargeForArgument": "{{label}} 的提示詞過大，無法作為單一命令列引數傳遞。請減少暫存的變更後再試一次。",
       "promptTooLargeForWindows": "{{label}} 的提示詞過大，無法用於 Windows 命令列。請減少暫存的變更後再試一次。",

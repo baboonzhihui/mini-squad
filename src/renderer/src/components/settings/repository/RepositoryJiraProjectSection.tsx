@@ -84,7 +84,7 @@ export function RepositoryJiraProjectSection({
         <p className="text-xs text-muted-foreground">
           {t(
             'components.RepositoryJiraProjectSection.connect',
-            'Connect Jira in Integrations to choose a project.'
+            'Connect Jira on the Tasks page to choose a project.'
           )}
         </p>
       ) : null}

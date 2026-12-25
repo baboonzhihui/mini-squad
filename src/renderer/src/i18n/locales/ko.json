@@ -1830,7 +1830,7 @@
         "cb4d287238": "서버 이름",
         "3affe7de3a": "이 브라우저가 연결할 수 있는 Orca 서버의 페어링 URL을 붙여넣습니다.",
         "e3bcd082ac": "Orca에 연결",
-        "mobileScopeRejected": "이 QR 코드는 제한된(모바일) 액세스 권한만 제공합니다. 전체 웹 앱을 사용하려면 설정 → 원격 Orca 서버 → 이 Orca 서버 공유 → 새 링크에서 브라우저 액세스 링크를 여세요.",
+        "mobileScopeRejected": "이 QR 코드는 제한된(모바일) 액세스 권한만 제공합니다. 전체 웹 앱을 사용하려면 설정 → 원격 Orca 서버 → 이 컴퓨터 공유에서 브라우저 액세스 링크를 여세요.",
         "replaceSavedServer": "이 링크는 \"{{name}}\"({{endpoint}})과(와) 다른 서버에 연결합니다. 아래 엔드포인트를 신뢰하는 경우에만 연결하세요.",
         "keepSavedServer": "저장된 서버 유지"
       },
@@ -1946,7 +1946,7 @@
           "5366d13eec": "워크스페이스가 삭제되었고 브랜치는 유지되었습니다",
           "2e17f825d4": "워크트리가 삭제되었고 브랜치는 유지되었습니다",
           "runtimeScopeForbiddenTitle": "이 연결은 제한된(모바일) 액세스입니다",
-          "runtimeScopeForbiddenDescription": "모바일 범위 페어링에서는 워크스페이스를 사용할 수 없습니다. 설정 → 원격 Orca 서버 → 이 Orca 서버 공유에서 브라우저 액세스 링크로 다시 연결하세요.",
+          "runtimeScopeForbiddenDescription": "모바일 범위 페어링에서는 워크스페이스를 사용할 수 없습니다. 설정 → 원격 Orca 서버 → 이 컴퓨터 공유에서 브라우저 액세스 링크로 다시 연결하세요.",
           "createdWithoutParentNesting": "\"{{value0}}\" 아래에 중첩하지 않고 생성했습니다",
           "createdWithoutParentNestingUnnamed": "선택한 상위 워크트리 아래에 중첩하지 않고 생성했습니다",
           "createdWithoutParentNestingDetail": "상위 워크스페이스를 더 이상 사용할 수 없습니다. 워크스페이스 메뉴에서 설정할 수 있습니다.",
@@ -3001,7 +3001,7 @@
         "94cc673726": "확인",
         "fc5cc29955": "거부",
         "d1deebb050": "개인 정보 보호 정책",
-        "958d2cc31b": "어떤 기능을 사용하는지에 대한 익명 집계는 무엇을 우선 개발할지 정하는 데 도움이 됩니다. 파일 내용, 프롬프트, 터미널 출력 등 사용자를 식별할 수 있는 정보는 수집하지 않습니다. 설정 -> 개인 정보 보호 및 텔레메트리에서 언제든지 변경할 수 있습니다.",
+        "958d2cc31b": "어떤 기능을 사용하는지에 대한 익명 집계는 무엇을 우선 개발할지 정하는 데 도움이 됩니다. 파일 내용, 프롬프트, 터미널 출력 등 사용자를 식별할 수 있는 정보는 수집하지 않습니다.",
         "9784b4d7bc": "다음에 무엇을 빌드할지 결정하는 데 도움을 주세요.",
         "fcbee32f08": "텔레메트리 알림"
       },
@@ -4022,7 +4022,8 @@
           "linearViewNotFound": "저장된 Linear 보기를 찾을 수 없습니다.",
           "linearViewRestoreFailed": "저장된 Linear 보기를 복원하지 못했습니다."
         },
-        "shownCount_one": "{{count}}개 표시됨"
+        "shownCount_one": "{{count}}개 표시됨",
+        "linearLoginUnreadableBody": "저장된 Linear 로그인을 읽을 수 없습니다. Linear 액세스를 다시 추가하세요."
       },
       "Terminal": {
         "73768427cf": "닫기",
@@ -4531,7 +4532,8 @@
               "c9b6e9f90d": "Linear 프로젝트를 로드할 수 없습니다.",
               "scopedIssueCount_one": "범위 지정 이슈 {{count}}개",
               "scopedIssueCount_other": "선택 범위의 이슈 {{count}}개",
-              "backlog": "백로그"
+              "backlog": "백로그",
+              "linearLoginUnreadable": "저장된 Linear 로그인을 읽을 수 없습니다. 작업 페이지에서 다시 연결하세요."
             }
           }
         },
@@ -12490,7 +12492,7 @@
           "cancel": "취소",
           "applyRuntimeChange": "런타임 변경 적용",
           "distroMissingUnnamed": "이 프로젝트의 WSL 배포판이 설치되어 있지 않습니다. 설치된 배포판을 선택하거나 이 프로젝트를 Windows로 전환하세요.",
-          "followsGlobalDefault": "이 프로젝트는 설정 > 프로젝트 런타임의 기본값을 따릅니다."
+          "followsGlobalDefault": "이 프로젝트는 설정 > 일반 > 기본 프로젝트 런타임의 기본값을 따릅니다."
         },
         "PrivacyDiagnosticsRows": {
           "5a7cbe069a": "DO_NOT_TRACK=1이 설정되어 있어 진단 파일 만들기와 보내기가 비활성화되었습니다.",
@@ -16218,7 +16220,8 @@
           "d6e5dba05a": "로그인",
           "0b4a7d23ab": "로그인 중",
           "linearWorkspacesLinkedSingular": "워크스페이스 {{count}}개가 연결되었습니다. 언제든지 다른 워크스페이스를 추가하거나 접근 권한이 제한된 API 키를 교체할 수 있습니다.",
-          "linearWorkspacesLinkedPlural": "워크스페이스 {{count}}개가 연결되었습니다. 언제든지 다른 워크스페이스를 추가하거나 접근 권한이 제한된 API 키를 교체할 수 있습니다."
+          "linearWorkspacesLinkedPlural": "워크스페이스 {{count}}개가 연결되었습니다. 언제든지 다른 워크스페이스를 추가하거나 접근 권한이 제한된 API 키를 교체할 수 있습니다.",
+          "277f30eb34": "Linear 또는 Jira는 작업 페이지에서 연결할 수 있습니다."
         },
         "NotificationStep": {
           "3bede04483": "테스트 알림 보내기",
@@ -16389,7 +16392,8 @@
             "crossRepoDifferentTaskSource": "GitHub URL이 선택한 작업 소스와 다른 {{repo}} 저장소를 가리킵니다.",
             "crossRepoDifferentProject": "GitHub URL이 선택한 프로젝트와 다른 {{repo}} 저장소를 가리킵니다.",
             "useAsWorkspaceName": "<name>\"{{name}}\"</name>을(를) 워크스페이스 이름으로 사용",
-            "createNewBranchNamed": "새 브랜치 <name>{{name}}</name> 만들기"
+            "createNewBranchNamed": "새 브랜치 <name>{{name}}</name> 만들기",
+            "3e8bb1176a": "이슈를 검색하려면 작업 페이지에서 Linear를 연결하세요."
           },
           "ProjectCombobox": {
             "empty": "검색과 일치하는 프로젝트가 없습니다.",
@@ -20129,7 +20133,8 @@
         "jqlFailed": "Jira에서 이 JQL 쿼리를 실행할 수 없습니다. 구문을 확인하고 다시 시도하세요.",
         "unreachable": "Jira에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.",
         "loadFailed": "Jira 이슈를 불러올 수 없습니다. 잠시 후 다시 시도하세요.",
-        "errorWithCode": "오류 {{code}}: {{summary}}"
+        "errorWithCode": "오류 {{code}}: {{summary}}",
+        "authFailed": "Jira 인증에 실패했습니다. Jira를 다시 연결한 후 다시 시도하세요."
       },
       "cmdJ": {
         "quickActionUnavailable": {
@@ -20518,7 +20523,7 @@
         "useTerminalInstead": "대신 터미널 사용",
         "terminalTipHow": "터미널에서 에이전트를 시작하는 방법 보기",
         "terminalTip": "<em>설정 → 채팅 UI</em>에서 언제든지 되돌릴 수 있습니다. <em>+</em> 메뉴에서 어떤 에이전트든 터미널로 시작할 수도 있습니다.",
-        "terminalTipWeb": "<em>설정 → 온보딩 체크리스트</em>에서 언제든지 되돌릴 수 있습니다. <em>+</em> 메뉴에서 어떤 에이전트든 터미널로 시작할 수도 있습니다.",
+        "terminalTipWeb": "<em>+</em> 메뉴에서 어떤 에이전트든 터미널로 시작할 수 있습니다.",
         "terminalTipCaption": "탭 표시줄에서 <em>+</em>를 클릭한 뒤 <em>(CLI)</em>로 표시된 에이전트를 선택하세요. 채팅 에이전트의 CLI가 설치되어 있으면 해당 행에 마우스를 올리고 터미널 아이콘을 클릭해 CLI를 사용하세요.",
         "chatTip": "채팅도 사용하고 싶으신가요? <em>설정 → 채팅 UI</em>에서 언제든지 켤 수 있습니다.",
         "turnOnChat": "지금 켜기"
@@ -23834,7 +23839,7 @@
       "title": "기본 Jira 프로젝트",
       "description": "Jira 이슈 선택기와 작업 목록을 이 프로젝트로 기본 설정합니다. 워크트리마다 변경할 수 있습니다.",
       "none": "기본 프로젝트 없음",
-      "connect": "프로젝트를 선택하려면 연동에서 Jira를 연결하세요.",
+      "connect": "프로젝트를 선택하려면 작업 페이지에서 Jira를 연결하세요.",
       "keywordJira": "Jira",
       "keywordDefaultProject": "기본 프로젝트",
       "keywordIssuePicker": "이슈 선택기"
@@ -25320,7 +25325,9 @@
         "stackRegistrationUnavailable": "PR이 생성되었지만 이 저장소에서는 GitHub 스택을 사용할 수 없습니다.",
         "stackRegistrationFailed": "PR이 생성되었지만 GitHub가 스택에 추가하지 못했습니다. 다시 시도하여 스택 등록을 완료하세요."
       },
-      "baseHeadTitleRequired": "기준 브랜치, 헤드 브랜치, 제목이 필요합니다."
+      "baseHeadTitleRequired": "기준 브랜치, 헤드 브랜치, 제목이 필요합니다.",
+      "signInHintBitbucket": "이 환경에서 ORCA_BITBUCKET_*을(를) 설정하세요",
+      "authRequiredBitbucket": "Bitbucket이 인증되지 않았습니다. 다음 단계: 이 환경에서 ORCA_BITBUCKET_*을(를) 설정하세요."
     },
     "model": {
       "auto": "자동",
@@ -25432,7 +25439,7 @@
         "kimiContinueSessionConflict": "Kimi가 충돌하는 옵션을 받았습니다: --continue, --session. 다시 시도하기 전에 텍스트 생성 레시피 또는 CLI 인수를 수정하세요.",
         "commandTemplateEmptyDictationCleanup": "받아쓰기 정리용 명령 템플릿이 비어 있습니다.",
         "claudeCliCannotRunToolFree": "Claude Code를 업데이트해야 합니다.",
-        "dictationCleanupAgentUnsupported": "설정 -> 음성 -> 정리에서 AI 정리를 지원하는 에이전트를 선택하세요. 지원하는 에이전트: {{agents}}, 또는 사용자 지정 명령.",
+        "dictationCleanupAgentUnsupported": "이 에이전트는 AI 정리를 지원하지 않습니다. 지원하는 에이전트: {{agents}}, 또는 사용자 지정 명령.",
         "agentCannotGenerateDictationCleanup": "에이전트 \"{{agent}}\"은(는) 받아쓰기 정리를 지원하지 않습니다. 지원하는 에이전트: {{agents}}, 또는 사용자 지정 명령."
       },
       "enableSourceControlAi": "설정 -> Git에서 소스 제어 AI를 활성화하세요.",
@@ -26597,7 +26604,8 @@
       "addEmoji": "이모지 추가",
       "addEmojiTooltip": "이모지 추가 (또는 : 입력)",
       "noEmojiFound": "이모지를 찾을 수 없습니다",
-      "labels": "라벨: {{labels}}"
+      "labels": "라벨: {{labels}}",
+      "linearConnectRequired": "이 이슈를 연결하려면 작업 페이지에서 Linear를 연결하세요."
     },
     "attachments": {
       "updateRuntime": "워크스페이스 링크를 변경하려면 원격 런타임을 업데이트하세요",
@@ -26644,7 +26652,7 @@
         "suspended": "비용 절감을 위해 잠자는 중입니다. 워크스페이스를 열면 깨어납니다.",
         "waking": "VM을 재개하고 다시 연결하는 중입니다.",
         "resumeFailed": "VM을 재개할 수 없습니다. 마우스 오른쪽 버튼을 누르고 VM 재개를 선택해 다시 시도하세요.",
-        "provisionFailed": "VM이 만들어지지 않았거나 생성이 중단되었습니다. 설정을 열어 삭제하거나 제거하세요."
+        "provisionFailed": "VM이 만들어지지 않았거나 생성이 중단되었습니다. VM 제공업체에서 아직 실행 중인 항목이 있는지 확인하세요."
       },
       "suspendFailed": "VM 워크스페이스를 일시 중지하지 못했습니다"
     }
@@ -28276,10 +28284,10 @@
   },
   "emulator": {
     "errors": {
-      "disabled": "설정에서 모바일 에뮬레이터가 비활성화되어 있습니다.",
+      "disabled": "모바일 에뮬레이터가 꺼져 있습니다.",
       "notAvailable": "모바일 에뮬레이터를 사용할 수 없습니다.",
       "noSession": "활성 에뮬레이터 세션이 없습니다",
-      "noDeviceSpecified": "에뮬레이터 기기가 지정되지 않았습니다. 설정 > 모바일 에뮬레이터에서 기본 기기를 선택하거나 기기를 지정하세요.",
+      "noDeviceSpecified": "에뮬레이터 기기가 지정되지 않았습니다. 기기를 선택한 후 다시 시도하세요.",
       "workspaceChanged": "에뮬레이터를 시작하는 동안 워크스페이스가 변경되었습니다. 에뮬레이터를 다시 연결하세요.",
       "noIosSimulators": "iOS 시뮬레이터를 찾을 수 없습니다. Xcode Settings > Platforms에서 추가하세요.",
       "simctlUnavailable": "xcrun simctl을 사용할 수 없습니다.",
@@ -32015,7 +32023,8 @@
     "suggestionInstall": "설치",
     "suggestionUse": "사용",
     "browseOnline": "찾아보기",
-    "browseOnlineLabel": "orca.dev에서 커뮤니티 번역 둘러보기 (브라우저에서 열림)"
+    "browseOnlineLabel": "orca.dev에서 커뮤니티 번역 둘러보기 (브라우저에서 열림)",
+    "installedSwitchFailed": "설치되었지만 언어를 전환할 수 없습니다. 설정 → 모양에서 다시 시도하세요."
   },
   "agentCliUpdate": {
     "updating": "업데이트 중…",

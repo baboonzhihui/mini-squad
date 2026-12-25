@@ -3192,7 +3192,7 @@
         "cb4d287238": "Server name",
         "3affe7de3a": "Paste a pairing URL from an Squad server that this browser can reach.",
         "e3bcd082ac": "Connect to Squad",
-        "mobileScopeRejected": "This QR code grants limited (mobile) access. To use the full web app, open the browser access link from Settings → Remote Squad Servers → Share this Squad server → New Link.",
+        "mobileScopeRejected": "This QR code grants limited (mobile) access. To use the full web app, open the browser access link from Settings → Remote Squad Servers → Share this computer.",
         "replaceSavedServer": "This link connects to a different server than \"{{name}}\" ({{endpoint}}). Connect only if you trust the endpoint below.",
         "keepSavedServer": "Keep saved server"
       },
@@ -3320,7 +3320,7 @@
           "5366d13eec": "Workspace deleted, branch kept",
           "2e17f825d4": "Worktree deleted, branch kept",
           "runtimeScopeForbiddenTitle": "This connection has limited (mobile) access",
-          "runtimeScopeForbiddenDescription": "Workspaces are unavailable on a mobile-scope pairing. Reconnect using the browser access link from Settings → Remote Squad Servers → Share this Squad server.",
+          "runtimeScopeForbiddenDescription": "Workspaces are unavailable on a mobile-scope pairing. Reconnect using the browser access link from Settings → Remote Squad Servers → Share this computer.",
           "a17f4d2e93": "Could not update this workspace.",
           "preservedBranchCleanupHostAmbiguous": "Multiple preserved branch cleanups are pending for \"{{value0}}\"; specify the host.",
           "metadata": {
@@ -4403,7 +4403,7 @@
         "94cc673726": "Got it",
         "fc5cc29955": "Opt out",
         "d1deebb050": "Privacy policy",
-        "958d2cc31b": "Anonymous counts of which features you use help us prioritize what to build. No file contents, prompts, terminal output, or anything that identifies you. Change anytime in Settings -> Privacy & Telemetry.",
+        "958d2cc31b": "Anonymous counts of which features you use help us prioritize what to build. No file contents, prompts, terminal output, or anything that identifies you.",
         "9784b4d7bc": "Help us decide what to build next",
         "fcbee32f08": "Telemetry notice"
       },
@@ -5220,7 +5220,7 @@
         "228b25028f": "Browse and start work on your assigned Linear issues directly from here.",
         "6d56559467": "Connect your Linear account",
         "linearLoginUnreadableTitle": "Reconnect Linear",
-        "linearLoginUnreadableBody": "Unable to read saved Linear login. Reconnect it in Tasks.",
+        "linearLoginUnreadableBody": "Unable to read saved Linear login. Add Linear access again.",
         "eee68073b2": "Open in Jira",
         "9497f2787c": "Start workspace",
         "eba87f2edb": "No Jira issues found",
@@ -5950,7 +5950,7 @@
               "7616c986c6": "Open {{value0}} issues",
               "openInLinear": "Open {{value0}} in Linear",
               "93e1f6bfca": "Loading",
-              "linearLoginUnreadable": "Unable to read saved Linear login. Reconnect it in Tasks.",
+              "linearLoginUnreadable": "Unable to read saved Linear login. Reconnect Linear on the Tasks page.",
               "f2cc1e0ff6": "Linear / Projects",
               "906b5e4cb8": "Linear / Projects / {{value0}}",
               "85607ff793": "Project",
@@ -14050,7 +14050,7 @@
           "cancel": "Cancel",
           "applyRuntimeChange": "Apply runtime change",
           "distroMissingUnnamed": "This project's WSL distro is not installed. Choose an installed distro or switch this project to Windows.",
-          "followsGlobalDefault": "This project follows the default in Settings > Project Runtime."
+          "followsGlobalDefault": "This project follows the default in Settings > General > Default project runtime."
         },
         "PrivacyDiagnosticsRows": {
           "5a7cbe069a": "DO_NOT_TRACK=1 is set — creating and sending diagnostic files is disabled.",
@@ -17856,7 +17856,7 @@
           "showMoreAgents": "Show {{value0}} more agents →"
         },
         "IntegrationsStep": {
-          "277f30eb34": "Connect Linear and Jira from Tasks. GitLab, Bitbucket, Azure DevOps, and Gitea use their own CLI or environment variables.",
+          "277f30eb34": "Connect Linear or Jira on the Tasks page.",
           "3a3e360289": "More task sources",
           "80e3ce0bc9": "Re-check",
           "04ef416712": "Add Linear access",
@@ -18029,7 +18029,7 @@
             "2319d87718": "Merged",
             "622864b52a": "Open",
             "fda67f0b61": "current project",
-            "3e8bb1176a": "Connect Linear in Tasks to search issues.",
+            "3e8bb1176a": "Connect Linear on the Tasks page to search issues.",
             "switchTaskSourceTitle": "Switch task source?",
             "currentTaskSource": "current task source",
             "placeholderNameOrLinearUrl": "Type a name, Linear URL, or Jira URL",
@@ -18277,7 +18277,6 @@
           "reconnectBody": "Sign in again to use Squad Relay, or use LAN to pair over Tailscale or the same Wi‑Fi.",
           "notEntitledTitle": "Squad Relay isn’t included with this Squad account.",
           "signInTitle": "Squad Relay needs an Squad account.",
-          "signInBody": "Use LAN to pair over Tailscale or the same Wi‑Fi.",
           "rateLimitedBody": "Squad Relay is busy. Wait a minute and retry, or use LAN to pair over Tailscale or the same Wi‑Fi."
         },
         "relayClockSkewMessage": {
@@ -21823,7 +21822,7 @@
       },
       "taskPageJiraLoadState": {
         "failedToLoadIssues": "Failed to load Jira issues.",
-        "authFailed": "Jira authentication failed. Reconnect Jira in Tasks, then try again.",
+        "authFailed": "Jira authentication failed. Connect Jira again, then try again.",
         "accessDenied": "Jira denied access to this issue search. Check project permissions or try a different JQL query.",
         "rateLimited": "Jira rate-limited this issue search. Try again in a moment.",
         "serverError": "Jira had a server error while loading issues. Try again in a moment.",
@@ -22230,7 +22229,7 @@
         "useTerminalInstead": "Use Terminal instead",
         "terminalTipHow": "Show how to start an agent in a terminal",
         "terminalTip": "Switch back any time in <em>Settings → Chat UI</em>. You can also start any agent in a terminal from the <em>+</em> menu.",
-        "terminalTipWeb": "Switch back any time in <em>Settings → Onboarding checklist</em>. You can also start any agent in a terminal from the <em>+</em> menu.",
+        "terminalTipWeb": "You can start any agent in a terminal from the <em>+</em> menu.",
         "terminalTipCaption": "Click <em>+</em> in the tab bar, then pick an agent marked <em>(CLI)</em>. If a chat agent's CLI is installed, hover its row and click the terminal icon to use the CLI.",
         "chatTip": "Want chat too? Turn it on any time in <em>Settings → Chat UI</em>.",
         "turnOnChat": "Turn on now"
@@ -25809,7 +25808,7 @@
       "title": "Default Jira project",
       "description": "Default the Jira issue picker and Tasks list to this project. You can change it for each worktree.",
       "none": "No default project",
-      "connect": "Connect Jira in Integrations to choose a project.",
+      "connect": "Connect Jira on the Tasks page to choose a project.",
       "keywordJira": "jira",
       "keywordDefaultProject": "default project",
       "keywordIssuePicker": "issue picker"
@@ -26611,7 +26610,7 @@
         "kimiContinueSessionConflict": "Kimi received conflicting options: --continue, --session. Correct the generation recipe or CLI arguments before retrying.",
         "commandTemplateEmptyDictationCleanup": "Command template is empty for dictation cleanup.",
         "claudeCliCannotRunToolFree": "Claude Code needs an update.",
-        "dictationCleanupAgentUnsupported": "Choose a supported agent for AI cleanup in Settings -> Voice -> Cleanup. Supported agents: {{agents}}, or Custom command.",
+        "dictationCleanupAgentUnsupported": "This agent can't do AI cleanup. Supported agents: {{agents}}, or Custom command.",
         "agentCannotGenerateDictationCleanup": "Agent \"{{agent}}\" does not support dictation cleanup. Supported agents: {{agents}}, or Custom command."
       },
       "enableSourceControlAi": "Enable Source Control AI in Settings -> Git.",
@@ -27830,7 +27829,7 @@
       "jiraModeRequired": "Select Smart or Jira to load this issue.",
       "linearModeRequired": "Select Smart or Linear to load this issue.",
       "loadingLinear": "Loading Linear issue…",
-      "linearConnectRequired": "Connect Linear in Tasks to link this issue.",
+      "linearConnectRequired": "Connect Linear on the Tasks page to link this issue.",
       "linearReadFailed": "Couldn’t load this Linear issue. Check the URL and connected workspace.",
       "retrySource": "Retry",
       "lastKnownStatus": "Last known status",
@@ -27898,7 +27897,7 @@
         "suspended": "Asleep to save cost. Opening the workspace wakes it.",
         "waking": "Resuming the VM and reconnecting.",
         "resumeFailed": "The VM could not be resumed. Right-click and choose Resume VM to retry.",
-        "provisionFailed": "The VM was not created, or creation was interrupted. Open Settings to destroy or remove it."
+        "provisionFailed": "The VM was not created, or creation was interrupted. Check your VM provider for anything left running."
       },
       "suspendFailed": "Failed to suspend VM workspace"
     }
@@ -29597,10 +29596,10 @@
       "firstUseOnServer": "Choose your first device. Squad will remember successful selections on {{host}}."
     },
     "errors": {
-      "disabled": "Mobile Emulator is disabled in Settings.",
+      "disabled": "Mobile Emulator is turned off.",
       "notAvailable": "Mobile Emulator is not available.",
       "noSession": "No emulator session is active",
-      "noDeviceSpecified": "No emulator device specified. Choose a default device in Settings > Mobile Emulator or pass a device.",
+      "noDeviceSpecified": "No emulator device specified. Choose a device, then try again.",
       "workspaceChanged": "The workspace changed while the emulator was starting. Reattach the emulator.",
       "noIosSimulators": "No iOS simulators found. Add one in Xcode Settings > Platforms.",
       "simctlUnavailable": "xcrun simctl is unavailable.",
