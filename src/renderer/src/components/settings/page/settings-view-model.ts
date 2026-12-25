@@ -8,7 +8,8 @@ import type { SettingsInteractionController } from './use-settings-interaction-c
 import type { SettingsNavigationModel } from '../navigation/use-settings-navigation-model'
 import {
   cancelPendingSettingsDeepLinkTargetWatch,
-  getSettingsNavGroupDefinitionsForSearch
+  getSettingsNavGroupDefinitionsForSearch,
+  getSettingsNavRowId
 } from '../navigation/settings-navigation-foundations'
 import { cancelPendingSettingsTargetFocus } from '../navigation/settings-target-focus'
 import type { SettingsSearchResult } from '../navigation/settings-search-results'
@@ -204,7 +205,7 @@ export function buildSettingsViewModel(
   >,
   navigation: Pick<
     SettingsNavigationModel,
-    'projectNavSections' | 'projectTree' | 'visibleNavSections' | 'neededSectionIds'
+    'navSections' | 'projectNavSections' | 'projectTree' | 'visibleNavSections' | 'neededSectionIds'
   >,
   t: Translate = translate
 ) {
@@ -216,7 +217,11 @@ export function buildSettingsViewModel(
     .map((group) => ({
       id: group.id,
       title: t(group.titleKey, group.titleDefault),
-      sections: navigation.visibleNavSections.filter((section) => section.group === group.id)
+      sections: navigation.visibleNavSections.filter(
+        (section) =>
+          section.group === group.id &&
+          getSettingsNavRowId(section.id, navigation.navSections) === section.id
+      )
     }))
     .filter((group) => group.sections.length > 0)
   const activeProject = model.settingsProjectList.find(

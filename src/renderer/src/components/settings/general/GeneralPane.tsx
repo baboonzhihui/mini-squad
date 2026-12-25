@@ -28,6 +28,7 @@ import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { SettingsSwitchRow } from '../form-controls/SettingsFormControls'
 import { SettingsNavigationRow } from '../form-controls/SettingsNavigationRow'
 import { useTranslate } from '@/i18n/use-translate'
+import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { DefaultWindowsProjectRuntimeSetting } from './project-runtime/DefaultWindowsProjectRuntimeSetting'
 import {
   DefaultWorktreeHostSetting,
@@ -289,6 +290,20 @@ function GeneralRootSettings({
               onClick={() => onSelectSubPage('editor')}
             />
           ) : null}
+        </SettingsGroup>
+      ) : null}
+      {showNavigation && !isWebClientLocation() ? (
+        <SettingsGroup title={t('auto.hooks.useSettingsNavigationMetadata.8c197f74a1', 'Browser')}>
+          <SettingsNavigationRow
+            title={t('settings.general.browser.title', 'Built-in browser')}
+            description={t(
+              'auto.hooks.useSettingsNavigationMetadata.e815fd01bd',
+              'Home page, link routing, and session cookies.'
+            )}
+            onClick={() =>
+              useAppStore.getState().openSettingsTarget({ pane: 'browser', repoId: null })
+            }
+          />
         </SettingsGroup>
       ) : null}
       {matchesSettingsSearch(query, getGeneralCliSearchEntries()) ? (

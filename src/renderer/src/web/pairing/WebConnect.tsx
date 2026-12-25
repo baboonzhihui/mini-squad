@@ -53,7 +53,7 @@ export default function WebConnect({
       setError(
         t(
           'auto.web.WebConnect.mobileScopeRejected',
-          'This QR code grants limited (mobile) access. To use the full web app, open the browser access link from Settings → Runtime Environments → Share this Orca server → New Link.'
+          'This QR code grants limited (mobile) access. To use the full web app, open the browser access link from Settings → Remote Orca Servers → Share this Orca server → New Link.'
         )
       )
       return
@@ -82,7 +82,7 @@ export default function WebConnect({
         setError(
           t(
             'auto.web.WebConnect.mobileScopeRejected',
-            'This QR code grants limited (mobile) access. To use the full web app, open the browser access link from Settings → Runtime Environments → Share this Orca server → New Link.'
+            'This QR code grants limited (mobile) access. To use the full web app, open the browser access link from Settings → Remote Orca Servers → Share this Orca server → New Link.'
           )
         )
         return

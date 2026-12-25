@@ -45,22 +45,13 @@ export const SETTINGS_NAV_GROUPS = [
     id: 'development',
     titleKey: 'settings.navigation.groups.development',
     titleDefault: 'Projects & Development',
-    sectionIds: [PROJECT_SETTINGS_SECTION_ID, 'git', 'terminal', 'browser', 'workspace-cleanup']
+    sectionIds: [PROJECT_SETTINGS_SECTION_ID, 'git', 'terminal', 'workspace-cleanup']
   },
   {
     id: 'system',
     titleKey: 'settings.navigation.groups.system',
     titleDefault: 'Devices & System',
-    sectionIds: [
-      'mobile',
-      'servers',
-      'ssh',
-      'plugins',
-      'stats',
-      'developer-permissions',
-      'advanced',
-      'dev'
-    ]
+    sectionIds: ['mobile', 'ssh', 'plugins', 'stats', 'developer-permissions', 'advanced', 'dev']
   }
 ] as const
 
@@ -81,8 +72,18 @@ export function sortSettingsNavSections(sections: SettingsNavSection[]): Setting
   return sections.toSorted((a, b) => rank(a) - rank(b))
 }
 
+/** Pages opened from a row on another page, where that page exists. */
+const PARENT_PAGE_BY_ID: Readonly<Record<string, string>> = { browser: 'general', servers: 'ssh' }
+
 /** The sidebar row a page belongs to: a bot's page is under Bots, a project's under Projects. */
-export function getSettingsNavRowId(sectionId: string): string {
+export function getSettingsNavRowId(
+  sectionId: string,
+  sections: readonly { id: string }[]
+): string {
+  const parentId = PARENT_PAGE_BY_ID[sectionId]
+  if (parentId !== undefined && sections.some((section) => section.id === parentId)) {
+    return parentId
+  }
   if (isBotsSettingsSection(sectionId)) {
     return BOTS_SETTINGS_SECTION_ID
   }

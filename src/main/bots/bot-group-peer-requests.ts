@@ -12,6 +12,7 @@ import type { StructuredMailboxPointerHost } from '../runtime/orchestration/mail
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { JournalSqlReads } from '../native-chat/agent-session-journal/journal-sql-reads'
 import { requireStructuredHost } from './bot-chat-session'
+import { requireBotGroupMember } from './bot-group-roster'
 import type { BotGroupRuntime } from './bot-group-runtime'
 import type { BotActingTurn } from './bot-request-asker'
 import { mailRoot, mailTurnRan, ownRequestMail, peerAskTurn, rootOf } from './bot-group-mail-root'
@@ -40,10 +41,7 @@ export async function groupPeerScope(
     throw new Error('This bot is no longer in the group.')
   }
   const { group, member: source, threadId } = found
-  const target = group.members.find((member) => member.botId === targetBotId)
-  if (!target) {
-    throw new Error('Group peer requests must address a current member of this group.')
-  }
+  const target = requireBotGroupMember(groups, group, targetBotId)
   const reads = await (await requireStructuredHost(groups.runtime)).journalReads(sessionId)
   const submission = await reads.acceptedSendOfRow(sending.rootItemId)
   const sent = sending.turnItemId

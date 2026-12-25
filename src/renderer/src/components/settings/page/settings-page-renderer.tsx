@@ -42,8 +42,8 @@ export function renderSettingsPage(
   t: Translate = translate
 ): React.JSX.Element {
   const { model, interactions, navigation, actions, view } = context
-  // A bot's or project's page sits under the list it opens from.
-  const listRowId = getSettingsNavRowId(model.activeSectionId)
+  // A page without its own sidebar row sits under the page it opens from.
+  const listRowId = getSettingsNavRowId(model.activeSectionId, navigation.navSections)
   const listRow =
     listRowId === model.activeSectionId
       ? undefined

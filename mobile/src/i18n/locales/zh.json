@@ -1665,7 +1665,7 @@
     },
     "jiraConnectPrompt": {
       "checkAgain": "再次检查",
-      "connectHint": "请在 Orca 桌面端的“设置 → 集成”中添加 Jira 站点，然后再次检查",
+      "connectHint": "请在 Orca 桌面端的“任务”页添加你的 Jira 站点，然后重新检查",
       "connectOnDesktop": "在桌面端连接 Jira",
       "credentialUnreadable": "Jira 凭据已保存，但无法读取：{{credentialError}}",
       "connectTitle": "连接你的 Jira 账户",

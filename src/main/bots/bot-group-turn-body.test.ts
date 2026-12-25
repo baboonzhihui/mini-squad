@@ -91,6 +91,7 @@ const turnOn = (message: BotGroupMessage, original: BotGroupMessage) =>
     original,
     botName: 'Forge',
     roomName: 'Release',
+    members: [{ names: ['Scout', 'sc'], purpose: 'Finds\nthings', paused: false }],
     context: 'Scout: @Forge take this one'
   })
 
@@ -128,6 +129,7 @@ describe("a member's own chat reads a room turn as the post that woke it", () =>
       original,
       botName: 'Forge',
       roomName: 'Release',
+      members: [{ names: ['Scout', 'sc'], purpose: 'Finds\nthings', paused: false }],
       context: JSON.stringify(history),
       projectContext: { name: 'Alpha', path: '/repos/alpha' }
     }).blocks
@@ -167,6 +169,7 @@ describe('a bound project room scopes its turns to that project', () => {
       original: line({}),
       botName: 'Forge',
       roomName: 'Release',
+      members: [{ names: ['Scout', 'sc'], purpose: 'Finds\nthings', paused: false }],
       context: 'hi'
     }
     const bound = botGroupTurnBody({

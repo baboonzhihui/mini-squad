@@ -1408,7 +1408,7 @@
     "jiraConnectPrompt": {
       "connectOnDesktop": "Connect Jira on your desktop",
       "credentialUnreadable": "Jira is saved but unreadable: {{credentialError}}",
-      "connectHint": "Add your Jira site in Orca desktop under Settings → Integrations, then check again.",
+      "connectHint": "Add your Jira site in Orca desktop under Tasks, then check again.",
       "checkAgain": "Check again",
       "connectTitle": "Connect your Jira account",
       "connectMessage": "Browse and start work on your assigned Jira issues directly from Tasks.",

@@ -671,7 +671,8 @@
         "passphraseRequired": "无法解析私钥：检测到加密的 OpenSSH 私钥，但未提供口令",
         "permissionDenied": "权限被拒绝",
         "permissionDeniedPublickey": "权限被拒绝 (publickey)"
-      }
+      },
+      "remoteServersDescription": "运行自己的 Squad 服务器的电脑、WSL 主机，以及共享这台电脑"
     },
     "mcp": {
       "workspace": "工作区",
@@ -1070,7 +1071,10 @@
         "keywordSsh": "SSH"
       },
       "diffEncodingKeywordGbk": "GBK",
-      "diffEncodingKeywordGb18030": "GB18030"
+      "diffEncodingKeywordGb18030": "GB18030",
+      "browser": {
+        "title": "内置浏览器"
+      }
     },
     "openInApp": {
       "preset": {
@@ -4246,7 +4250,7 @@
         "228b25028f": "直接从这里浏览并开始处理分配给你的 Linear 议题",
         "6d56559467": "连接你的 Linear 账户",
         "linearLoginUnreadableTitle": "重新连接 Linear",
-        "linearLoginUnreadableBody": "无法读取已保存的 Linear 登录信息，请在设置中重新连接",
+        "linearLoginUnreadableBody": "无法读取已保存的 Linear 登录信息，请在“任务”页重新连接",
         "eee68073b2": "在 Jira 中打开",
         "9497f2787c": "启动工作区",
         "eba87f2edb": "未发现 Jira 议题",
@@ -4968,7 +4972,7 @@
               "7616c986c6": "打开 {{value0}} 议题",
               "openInLinear": "在 Linear 中打开 {{value0}}",
               "93e1f6bfca": "加载中",
-              "linearLoginUnreadable": "无法读取已保存的 Linear 登录信息，请在设置中重新连接",
+              "linearLoginUnreadable": "无法读取已保存的 Linear 登录信息，请在“任务”页重新连接",
               "f2cc1e0ff6": "Linear/项目",
               "906b5e4cb8": "Linear/项目/{{value0}}",
               "85607ff793": "项目",
@@ -16729,7 +16733,7 @@
           "showMoreAgents": "显示另外 {{value0}} 个代理→"
         },
         "IntegrationsStep": {
-          "277f30eb34": "Linear、GitLab、Bitbucket、Azure DevOps、Gitea 和 Jira 位于“设置”>“集成”中",
+          "277f30eb34": "Linear 和 Jira 在“任务”页连接，GitLab、Bitbucket、Azure DevOps 和 Gitea 使用各自的命令行工具或环境变量",
           "3a3e360289": "更多任务来源",
           "80e3ce0bc9": "重新检查",
           "04ef416712": "添加 Linear 访问",
@@ -16887,7 +16891,7 @@
             "2319d87718": "合并",
             "622864b52a": "开放",
             "fda67f0b61": "当前项目",
-            "3e8bb1176a": "在设置中连接 Linear 以搜索议题",
+            "3e8bb1176a": "在“任务”页连接 Linear 以搜索议题",
             "switchTaskSourceTitle": "切换任务来源？",
             "currentTaskSource": "当前任务来源",
             "placeholderNameOrLinearUrl": "输入名称、Linear URL 或 Jira URL",
@@ -16916,7 +16920,7 @@
             "emoji": "表情符号",
             "loadingLinearIssue": "正在加载 Linear 议题...",
             "linearLoginUnreadableTitle": "重新连接 Linear",
-            "linearLoginUnreadableBody": "无法读取已保存的 Linear 登录信息，请在设置中重新连接",
+            "linearLoginUnreadableBody": "无法读取已保存的 Linear 登录信息，请在“任务”页重新连接",
             "keepRepo": "保留 {{name}}",
             "switchToRepo": "切换到 {{name}}",
             "crossRepoDifferentTaskSource": "GitHub URL 指向 {{repo}}，与所选任务来源不同",
@@ -17151,7 +17155,7 @@
           "notEntitledTitle": "此 Squad 账户不包含 Squad Relay",
           "rateLimitedBody": "Squad Relay 正忙，请等待一分钟再重试，或使用 LAN 通过 Tailscale 或同一 Wi‑Fi 配对",
           "signInTitle": "Squad 中继需要 Squad 账号",
-          "signInBody": "请在 设置 > Squad 账号 中登录以使用 Squad 中继，或使用局域网通过 Tailscale 或同一 Wi‑Fi 配对"
+          "signInBody": "请使用局域网，通过 Tailscale 或同一 Wi‑Fi 配对"
         },
         "relayClockSkewMessage": {
           "message": "你的电脑时钟偏差约 {{seconds}} 秒。请开启自动设置时间，然后重试"
@@ -20646,7 +20650,7 @@
       },
       "taskPageJiraLoadState": {
         "failedToLoadIssues": "加载 Jira 议题失败",
-        "authFailed": "Jira 认证失败。请在设置中重新连接 Jira 后重试",
+        "authFailed": "Jira 认证失败。请在“任务”页重新连接 Jira 后重试",
         "accessDenied": "Jira 拒绝了此次议题搜索的访问。请检查项目权限或尝试其他 JQL 查询",
         "rateLimited": "此次议题搜索触发了 Jira 速率限制。请稍后重试",
         "serverError": "加载议题时 Jira 出现服务器错误。请稍后重试",
@@ -26031,10 +26035,10 @@
     "createReviewFailure": {
       "authRequiredCommand": "{{providerName}} 未通过身份验证。下一步：在此环境中运行 {{command}}",
       "authRequiredVariable": "{{providerName}} 未通过身份验证。下一步：在此环境中设置 {{variable}}",
-      "authRequiredBitbucket": "Bitbucket 未通过身份验证。下一步：在“设置 > 集成”中连接 Bitbucket，或在此环境中设置 ORCA_BITBUCKET_*",
+      "authRequiredBitbucket": "Bitbucket 未通过身份验证。下一步：在此环境中设置 ORCA_BITBUCKET_*",
       "signInHintCommand": "在此环境中运行 {{command}}",
       "signInHintVariable": "在此环境中设置 {{variable}}",
-      "signInHintBitbucket": "在“设置 > 集成”中连接 Bitbucket",
+      "signInHintBitbucket": "请在此环境中设置 ORCA_BITBUCKET_*",
       "dirty": "请在创建 {{reviewLabel}} 之前提交或放弃本地更改",
       "detachedHead": "请在创建 {{reviewLabel}} 之前切换到某个分支",
       "defaultBranch": "请在创建 {{reviewLabel}} 之前选择功能分支",
@@ -26076,8 +26080,8 @@
         "stackRegistrationFailed": "PR 已创建，但 GitHub 无法将其添加到堆栈。请重试以完成堆栈注册"
       },
       "baseHeadTitleRequired": "必须提供基础分支、源分支和标题",
-      "authRequiredGitea": "Gitea 未通过身份验证。下一步：在此环境中，于 设置 > 集成 中设置 ORCA_GITEA_TOKEN 和你的 Gitea 服务器网址（或设置 ORCA_GITEA_API_BASE_URL）",
-      "signInHintGitea": "请在 设置 > 集成 中设置 ORCA_GITEA_TOKEN 和你的 Gitea 服务器网址"
+      "authRequiredGitea": "Gitea 未通过身份验证。下一步：在此环境中设置 ORCA_GITEA_TOKEN 和 ORCA_GITEA_API_BASE_URL",
+      "signInHintGitea": "请在此环境中设置 ORCA_GITEA_TOKEN 和 ORCA_GITEA_API_BASE_URL"
     },
     "model": {
       "auto": "自动",
@@ -27380,7 +27384,7 @@
       "jiraModeRequired": "选择“智能”或 Jira 以加载此议题",
       "linearModeRequired": "选择“智能”或 Linear 以加载此议题",
       "loadingLinear": "正在加载 Linear 议题…",
-      "linearConnectRequired": "在设置中连接 Linear 以关联此议题",
+      "linearConnectRequired": "在“任务”页连接 Linear 以关联此议题",
       "linearReadFailed": "无法加载此 Linear 议题，请检查 URL 和已连接的工作区",
       "retrySource": "重试",
       "lastKnownStatus": "最后已知状态",
@@ -33378,7 +33382,7 @@
     "switchBack": "切回原语言",
     "changeFailed": "无法切换语言，请重试",
     "installedUnavailable": "已安装，但此翻译暂时无法加载",
-    "installedSwitchFailed": "已安装，但无法切换语言，请在“设置 → 语言”中重试",
+    "installedSwitchFailed": "已安装，但无法切换语言，请在“设置 → 外观”中重试",
     "suggestionClose": "关闭",
     "moreLanguages": "更多语言…",
     "retry": "重试",

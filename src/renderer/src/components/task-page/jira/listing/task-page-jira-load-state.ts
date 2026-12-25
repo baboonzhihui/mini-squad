@@ -41,7 +41,7 @@ function getIssueSearchErrorSummary(message: string, code: number | null): strin
   if (code === 401) {
     return translate(
       'auto.components.taskPageJiraLoadState.authFailed',
-      'Jira authentication failed. Reconnect Jira in Settings, then try again.'
+      'Jira authentication failed. Reconnect Jira in Tasks, then try again.'
     )
   }
   if (code === 403) {

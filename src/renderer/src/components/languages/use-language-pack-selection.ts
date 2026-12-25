@@ -93,7 +93,7 @@ export function useLanguagePackSelection(
         setError(
           t(
             'languages.installedSwitchFailed',
-            'Installed, but couldn’t switch language. Try again from Settings → Language.'
+            'Installed, but couldn’t switch language. Try again from Settings → Appearance.'
           )
         )
       }

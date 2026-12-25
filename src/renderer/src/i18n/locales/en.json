@@ -1571,7 +1571,8 @@
         "passphraseRequired": "Cannot parse privateKey: Encrypted private OpenSSH key detected, but no passphrase given",
         "permissionDenied": "Permission denied",
         "permissionDeniedPublickey": "Permission denied (publickey)"
-      }
+      },
+      "remoteServersDescription": "Machines that run their own Squad server, WSL hosts, and sharing this one."
     },
     "shortcuts": {
       "parseFailed": "Unable to parse shortcut.",
@@ -1783,6 +1784,9 @@
         "keywordRunOn": "run on",
         "keywordSsh": "ssh",
         "keywordServer": "server"
+      },
+      "browser": {
+        "title": "Built-in browser"
       }
     },
     "openInApp": {
@@ -3188,7 +3192,7 @@
         "cb4d287238": "Server name",
         "3affe7de3a": "Paste a pairing URL from an Squad server that this browser can reach.",
         "e3bcd082ac": "Connect to Squad",
-        "mobileScopeRejected": "This QR code grants limited (mobile) access. To use the full web app, open the browser access link from Settings → Runtime Environments → Share this Squad server → New Link.",
+        "mobileScopeRejected": "This QR code grants limited (mobile) access. To use the full web app, open the browser access link from Settings → Remote Squad Servers → Share this Squad server → New Link.",
         "replaceSavedServer": "This link connects to a different server than \"{{name}}\" ({{endpoint}}). Connect only if you trust the endpoint below.",
         "keepSavedServer": "Keep saved server"
       },
@@ -3316,7 +3320,7 @@
           "5366d13eec": "Workspace deleted, branch kept",
           "2e17f825d4": "Worktree deleted, branch kept",
           "runtimeScopeForbiddenTitle": "This connection has limited (mobile) access",
-          "runtimeScopeForbiddenDescription": "Workspaces are unavailable on a mobile-scope pairing. Reconnect using the browser access link from Settings → Runtime Environments → Share this Squad server.",
+          "runtimeScopeForbiddenDescription": "Workspaces are unavailable on a mobile-scope pairing. Reconnect using the browser access link from Settings → Remote Squad Servers → Share this Squad server.",
           "a17f4d2e93": "Could not update this workspace.",
           "preservedBranchCleanupHostAmbiguous": "Multiple preserved branch cleanups are pending for \"{{value0}}\"; specify the host.",
           "metadata": {
@@ -5216,7 +5220,7 @@
         "228b25028f": "Browse and start work on your assigned Linear issues directly from here.",
         "6d56559467": "Connect your Linear account",
         "linearLoginUnreadableTitle": "Reconnect Linear",
-        "linearLoginUnreadableBody": "Unable to read saved Linear login. Reconnect it in Settings.",
+        "linearLoginUnreadableBody": "Unable to read saved Linear login. Reconnect it in Tasks.",
         "eee68073b2": "Open in Jira",
         "9497f2787c": "Start workspace",
         "eba87f2edb": "No Jira issues found",
@@ -5946,7 +5950,7 @@
               "7616c986c6": "Open {{value0}} issues",
               "openInLinear": "Open {{value0}} in Linear",
               "93e1f6bfca": "Loading",
-              "linearLoginUnreadable": "Unable to read saved Linear login. Reconnect it in Settings.",
+              "linearLoginUnreadable": "Unable to read saved Linear login. Reconnect it in Tasks.",
               "f2cc1e0ff6": "Linear / Projects",
               "906b5e4cb8": "Linear / Projects / {{value0}}",
               "85607ff793": "Project",
@@ -17852,7 +17856,7 @@
           "showMoreAgents": "Show {{value0}} more agents →"
         },
         "IntegrationsStep": {
-          "277f30eb34": "Linear, GitLab, Bitbucket, Azure DevOps, Gitea, and Jira live in Settings > Integrations.",
+          "277f30eb34": "Connect Linear and Jira from Tasks. GitLab, Bitbucket, Azure DevOps, and Gitea use their own CLI or environment variables.",
           "3a3e360289": "More task sources",
           "80e3ce0bc9": "Re-check",
           "04ef416712": "Add Linear access",
@@ -18025,7 +18029,7 @@
             "2319d87718": "Merged",
             "622864b52a": "Open",
             "fda67f0b61": "current project",
-            "3e8bb1176a": "Connect Linear in Settings to search issues.",
+            "3e8bb1176a": "Connect Linear in Tasks to search issues.",
             "switchTaskSourceTitle": "Switch task source?",
             "currentTaskSource": "current task source",
             "placeholderNameOrLinearUrl": "Type a name, Linear URL, or Jira URL",
@@ -18054,7 +18058,7 @@
             "emoji": "Emoji",
             "loadingLinearIssue": "Loading Linear issue…",
             "linearLoginUnreadableTitle": "Reconnect Linear",
-            "linearLoginUnreadableBody": "Unable to read saved Linear login. Reconnect it in Settings.",
+            "linearLoginUnreadableBody": "Unable to read saved Linear login. Reconnect it in Tasks.",
             "keepRepo": "Keep {{name}}",
             "switchToRepo": "Switch to {{name}}",
             "crossRepoDifferentTaskSource": "The GitHub URL points to {{repo}}, which is different from the selected task source.",
@@ -18273,7 +18277,7 @@
           "reconnectBody": "Sign in again to use Squad Relay, or use LAN to pair over Tailscale or the same Wi‑Fi.",
           "notEntitledTitle": "Squad Relay isn’t included with this Squad account.",
           "signInTitle": "Squad Relay needs an Squad account.",
-          "signInBody": "Sign in under Settings > Squad Account to use Squad Relay, or use LAN to pair over Tailscale or the same Wi‑Fi.",
+          "signInBody": "Use LAN to pair over Tailscale or the same Wi‑Fi.",
           "rateLimitedBody": "Squad Relay is busy. Wait a minute and retry, or use LAN to pair over Tailscale or the same Wi‑Fi."
         },
         "relayClockSkewMessage": {
@@ -21819,7 +21823,7 @@
       },
       "taskPageJiraLoadState": {
         "failedToLoadIssues": "Failed to load Jira issues.",
-        "authFailed": "Jira authentication failed. Reconnect Jira in Settings, then try again.",
+        "authFailed": "Jira authentication failed. Reconnect Jira in Tasks, then try again.",
         "accessDenied": "Jira denied access to this issue search. Check project permissions or try a different JQL query.",
         "rateLimited": "Jira rate-limited this issue search. Try again in a moment.",
         "serverError": "Jira had a server error while loading issues. Try again in a moment.",
@@ -26449,12 +26453,12 @@
     "createReviewFailure": {
       "authRequiredCommand": "{{providerName}} is not authenticated. Next step: run {{command}} in this environment.",
       "authRequiredVariable": "{{providerName}} is not authenticated. Next step: set {{variable}} in this environment.",
-      "authRequiredGitea": "Gitea is not authenticated. Next step: set ORCA_GITEA_TOKEN and your Gitea server URL in Settings > Integrations (or ORCA_GITEA_API_BASE_URL) in this environment.",
-      "authRequiredBitbucket": "Bitbucket is not authenticated. Next step: connect Bitbucket in Settings > Integrations, or set ORCA_BITBUCKET_* in this environment.",
+      "authRequiredGitea": "Gitea is not authenticated. Next step: set ORCA_GITEA_TOKEN and ORCA_GITEA_API_BASE_URL in this environment.",
+      "authRequiredBitbucket": "Bitbucket is not authenticated. Next step: set ORCA_BITBUCKET_* in this environment.",
       "signInHintCommand": "Run {{command}} in this environment",
       "signInHintVariable": "Set {{variable}} in this environment",
-      "signInHintGitea": "Set ORCA_GITEA_TOKEN and your Gitea server URL in Settings > Integrations",
-      "signInHintBitbucket": "Connect Bitbucket in Settings > Integrations",
+      "signInHintGitea": "Set ORCA_GITEA_TOKEN and ORCA_GITEA_API_BASE_URL in this environment",
+      "signInHintBitbucket": "Set ORCA_BITBUCKET_* in this environment",
       "dirty": "commit or discard local changes before creating a {{reviewLabel}}.",
       "detachedHead": "switch to a branch before creating a {{reviewLabel}}.",
       "defaultBranch": "choose a feature branch before creating a {{reviewLabel}}.",
@@ -27826,7 +27830,7 @@
       "jiraModeRequired": "Select Smart or Jira to load this issue.",
       "linearModeRequired": "Select Smart or Linear to load this issue.",
       "loadingLinear": "Loading Linear issue…",
-      "linearConnectRequired": "Connect Linear in Settings to link this issue.",
+      "linearConnectRequired": "Connect Linear in Tasks to link this issue.",
       "linearReadFailed": "Couldn’t load this Linear issue. Check the URL and connected workspace.",
       "retrySource": "Retry",
       "lastKnownStatus": "Last known status",
@@ -33851,7 +33855,7 @@
     "switchBack": "Switch back",
     "changeFailed": "Could not change language. Try again.",
     "installedUnavailable": "Installed, but this translation can’t load yet.",
-    "installedSwitchFailed": "Installed, but couldn’t switch language. Try again from Settings → Language.",
+    "installedSwitchFailed": "Installed, but couldn’t switch language. Try again from Settings → Appearance.",
     "suggestionClose": "Close",
     "moreLanguages": "More languages…",
     "retry": "Retry",

@@ -160,7 +160,10 @@ export function SettingsSidebar({
   // Hiding the app-sidebar prompt must not remove Settings’ stable checklist entry.
   const showSetupGuideTopRow =
     setupGuideProgress.ready && setupGuideProgress.doneCount < setupGuideProgress.total
-  const activeRowId = getSettingsNavRowId(activeSectionId)
+  const activeRowId = getSettingsNavRowId(
+    activeSectionId,
+    generalGroups.flatMap((group) => group.sections)
+  )
   useEffect(() => {
     if (isSearching) {
       return

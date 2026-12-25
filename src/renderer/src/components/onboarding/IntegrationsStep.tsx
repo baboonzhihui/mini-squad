@@ -263,7 +263,7 @@ export function IntegrationsStep(): React.JSX.Element {
             <span className="text-[13px] leading-relaxed text-muted-foreground">
               {t(
                 'auto.components.onboarding.IntegrationsStep.277f30eb34',
-                'Linear, GitLab, Bitbucket, Azure DevOps, Gitea, and Jira live in Settings > Integrations.'
+                'Connect Linear and Jira from Tasks. GitLab, Bitbucket, Azure DevOps, and Gitea use their own CLI or environment variables.'
               )}
             </span>
           </div>

@@ -1,3 +1,5 @@
+import { SettingsNavigationRow } from '../form-controls/SettingsNavigationRow'
+import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { DeveloperPermissionsPane } from '../developer-permissions/DeveloperPermissionsPane'
 import { PrivacyPane } from '../privacy/PrivacyPane'
 import { RuntimeEnvironmentsPane } from '../runtime-environments/catalog/RuntimeEnvironmentsPane'
@@ -49,7 +51,7 @@ export function renderSshSettingsSection(
   context: SettingsRenderContext,
   t: Translate = translate
 ): React.JSX.Element | null {
-  const { model, navigation, view } = context
+  const { model, actions, navigation, view } = context
   const mounted = view.isSectionMounted('ssh')
   return model.showDesktopOnlySettings ? (
     <SshHostsHeaderSlotProvider>
@@ -63,7 +65,29 @@ export function renderSshSettingsSection(
         searchEntries={navigation.getSectionSearchEntries('ssh')}
         headerAction={mounted ? <SshHostsHeaderSlot /> : undefined}
       >
-        {mounted ? <SshPane addTargetIntentSignal={model.sshHostAddIntentSignal} /> : null}
+        {mounted ? (
+          <>
+            <SettingsGroup>
+              <SettingsNavigationRow
+                title={t(
+                  'auto.hooks.useSettingsNavigationMetadata.de0c2907a1',
+                  'Remote Orca Servers'
+                )}
+                description={t(
+                  'settings.ssh.remoteServersDescription',
+                  'Machines that run their own Squad server, WSL hosts, and sharing this one.'
+                )}
+                value={
+                  model.runtimeEnvironments.length > 0
+                    ? String(model.runtimeEnvironments.length)
+                    : undefined
+                }
+                onClick={() => void actions.scrollToSection('servers')}
+              />
+            </SettingsGroup>
+            <SshPane addTargetIntentSignal={model.sshHostAddIntentSignal} />
+          </>
+        ) : null}
       </SettingsSection>
     </SshHostsHeaderSlotProvider>
   ) : null

@@ -96,7 +96,7 @@ export function TaskPageLinearIssueBoard({
           <p className="mt-2 text-sm text-muted-foreground">
             {t(
               'auto.components.TaskPage.linearLoginUnreadableBody',
-              'Unable to read saved Linear login. Reconnect it in Settings.'
+              'Unable to read saved Linear login. Reconnect it in Tasks.'
             )}
           </p>
         </div>

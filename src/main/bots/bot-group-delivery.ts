@@ -27,6 +27,7 @@ import type { BotGroupRuntime } from './bot-group-runtime'
 import { settleDeadGroupMailTurns } from './bot-group-dead-mail-turns'
 import { reserveGroupTurns } from './bot-group-turn-reservation'
 import { groupOperationTurn, isGroupTurnStopped } from './bot-group-stopped-turn'
+import { readBotGroupRoster } from './bot-group-roster'
 import { botGroupTurnBody } from './bot-group-turn-body'
 import { resolveBotGroupProjectScope } from './bot-group-project-scope'
 import { deliverRemoteAsks } from './bot-group-remote'
@@ -236,6 +237,12 @@ export async function deliverTurn(
       original,
       botName: turn.botName,
       roomName: group.name,
+      members: await readBotGroupRoster(
+        groups,
+        groups.store.room(message.groupId, message.threadId),
+        turn.botId
+      ),
+      remoteMemberNames: group.remoteMembers?.map((member) => member.name),
       context,
       run,
       ...(projectContext ? { projectContext } : {})

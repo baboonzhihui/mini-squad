@@ -45,7 +45,7 @@ export function WorkspaceAttachmentSourceStatus({
     } else if (!controller.linearStatus.connected) {
       message = t(
         'workspace.links.linearConnectRequired',
-        'Connect Linear in Settings to link this issue.'
+        'Connect Linear in Tasks to link this issue.'
       )
       retry = onRetry
     } else if (linearReadFailed) {
