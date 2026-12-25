@@ -6,6 +6,7 @@ import {
 import { dirname, resolve } from 'node:path'
 import { app, BrowserWindow, nativeImage } from 'electron'
 import classicIcon from '../../../../resources/icon.png?asset'
+import classicMacIcon from '../../../../resources/icon-mac.png?asset'
 import classicDevIcon from '../../../../resources/icon-dev.png?asset'
 import classicDevMacIcon from '../../../../resources/icon-dev-mac.png?asset'
 import watercolorIcon from '../../../../resources/app-icons/orca-watercolor.png?asset'
@@ -24,8 +25,10 @@ import { fitAppIconToPlatformShape } from './platform-app-icon-shape'
 const isMac = process.platform === 'darwin'
 
 // The -mac variants sit in Apple's 824/1024 icon tile; Windows and Linux keep their larger tiles (#5357).
+const classicMacTileIcon = app.isPackaged ? classicMacIcon : classicDevMacIcon
+const classicStandardTileIcon = app.isPackaged ? classicIcon : classicDevIcon
 const APP_ICON_PATHS = {
-  classic: app.isPackaged ? classicIcon : isMac ? classicDevMacIcon : classicDevIcon,
+  classic: isMac ? classicMacTileIcon : classicStandardTileIcon,
   watercolor: isMac ? watercolorMacIcon : watercolorIcon,
   blue: blueIcon
 } satisfies Record<BuiltInAppIconId, string>
@@ -247,26 +250,8 @@ function enqueueMacDockIconPersistence(work: () => Promise<void>): void {
 }
 
 function clearMacCustomIconMetadata(execFile: ExecFile, appBundlePath: string): Promise<boolean> {
-  const clearAppKitIcon = (): Promise<boolean> => {
-    return runBoundedMacDockIconCommand({
-      args: MAC_DOCK_ICON_CLEAR_SCRIPT.flatMap((line) => ['-e', line]),
-      execFile,
-      file: '/usr/bin/osascript',
-      onError: (error) => {
-        console.warn('[app-icon] failed to clear macOS dock icon:', error)
-      },
-      options: {
-        env: {
-          ...process.env,
-          ORCA_APP_BUNDLE_PATH: appBundlePath
-        }
-      },
-      timeoutWarning: '[app-icon] timed out clearing macOS dock icon'
-    })
-  }
-
-  const clearAttribute = (attribute: string): Promise<boolean> => {
-    return runBoundedMacDockIconCommand({
+  const clearAttribute = (attribute: string): Promise<boolean> =>
+    runBoundedMacDockIconCommand({
       args: ['-d', attribute, appBundlePath],
       execFile,
       file: '/usr/bin/xattr',
@@ -277,9 +262,14 @@ function clearMacCustomIconMetadata(execFile: ExecFile, appBundlePath: string): 
       },
       timeoutWarning: `[app-icon] timed out clearing macOS dock icon metadata ${attribute}`
     })
-  }
-
-  return clearAppKitIcon().then((cleared) =>
+  return runBoundedMacDockIconCommand({
+    args: MAC_DOCK_ICON_CLEAR_SCRIPT.flatMap((line) => ['-e', line]),
+    execFile,
+    file: '/usr/bin/osascript',
+    onError: (error) => console.warn('[app-icon] failed to clear macOS dock icon:', error),
+    options: { env: { ...process.env, ORCA_APP_BUNDLE_PATH: appBundlePath } },
+    timeoutWarning: '[app-icon] timed out clearing macOS dock icon'
+  }).then((cleared) =>
     Promise.all([
       clearAttribute('com.apple.FinderInfo'),
       clearAttribute('com.apple.ResourceFork')

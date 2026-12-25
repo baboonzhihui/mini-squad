@@ -8,8 +8,9 @@ import { PNG } from 'pngjs'
 export const ICON_CANVAS_MARGIN_RATIO = 0.02
 // Ignore low-alpha safe-area shadow when finding glyph bounds.
 const ALPHA_BACKGROUND_THRESHOLD = 16
-// Standard Windows ICO sizes, largest first (matches the prior ImageMagick set).
-export const ICO_FRAME_SIZES = [256, 128, 64, 48, 32, 16]
+// Standard Windows ICO sizes, largest first (includes native 24x24 for 100%-DPI taskbar).
+export const ICO_FRAME_SIZES = [256, 128, 64, 48, 32, 24, 16]
+export const RUNTIME_ICON_SIZE = 256
 
 export function decodePng(buffer) {
   const png = PNG.sync.read(buffer)
@@ -167,37 +168,83 @@ export function encodeIco(frames) {
   return Buffer.concat([header, directory, ...payloads])
 }
 
-// Trim safe-area inset from source and return filled multi-size ICO; export permits pixel-level regression test.
-export function buildWindowsIcoFromPng(sourcePngBuffer, sizes = ICO_FRAME_SIZES) {
+// Trim safe-area inset from source and return filled square image.
+function trimAndSquareIcon(sourcePngBuffer, marginRatio = ICON_CANVAS_MARGIN_RATIO) {
   const source = decodePng(sourcePngBuffer)
   const bounds = findOpaqueBounds(source)
   if (!bounds) {
     throw new Error('Source icon is fully transparent; cannot trim safe-area inset.')
   }
   const trimmed = cropImage(source, bounds)
-  const filled = squareWithMargin(trimmed)
+  return squareWithMargin(trimmed, marginRatio)
+}
+
+// Trim safe-area inset from source and return filled multi-size ICO; export permits pixel-level regression test.
+export function buildWindowsIcoFromPng(sourcePngBuffer, sizes = ICO_FRAME_SIZES) {
+  const filled = trimAndSquareIcon(sourcePngBuffer)
   const frames = sizes.map((size) => resizeImage(filled, size, size))
   return encodeIco(frames)
+}
+
+// Trim safe-area inset from source and emit a filled square PNG for Windows/Linux runtime use.
+export function buildTrimmedIconPng(
+  sourcePngBuffer,
+  size = RUNTIME_ICON_SIZE,
+  marginRatio = ICON_CANVAS_MARGIN_RATIO
+) {
+  const filled = trimAndSquareIcon(sourcePngBuffer, marginRatio)
+  return encodePng(resizeImage(filled, size, size))
+}
+
+// Preserve the macOS 824/1024 safe-area inset when resizing the runtime Dock icon PNG.
+export function buildResizedIconPng(sourcePngBuffer, size = RUNTIME_ICON_SIZE) {
+  const source = decodePng(sourcePngBuffer)
+  return encodePng(resizeImage(source, size, size))
 }
 
 function resolveDefaultPaths() {
   const scriptDir = import.meta.dirname
   const projectDir = dirname(dirname(dirname(dirname(scriptDir))))
+  const resourcesDir = join(projectDir, 'resources')
   return {
-    sourcePng: join(projectDir, 'resources', 'build', 'icon.png'),
-    outputIco: join(projectDir, 'resources', 'build', 'icon.ico')
+    sourcePng: join(resourcesDir, 'build', 'icon.png'),
+    outputIco: join(resourcesDir, 'build', 'icon.ico'),
+    outputIconPng: join(resourcesDir, 'icon.png'),
+    outputDevIconPng: join(resourcesDir, 'icon-dev.png'),
+    outputMacIconPng: join(resourcesDir, 'icon-mac.png'),
+    outputDevMacIconPng: join(resourcesDir, 'icon-dev-mac.png')
   }
 }
 
 function main() {
-  const { sourcePng, outputIco } = resolveDefaultPaths()
+  const {
+    sourcePng,
+    outputIco,
+    outputIconPng,
+    outputDevIconPng,
+    outputMacIconPng,
+    outputDevMacIconPng
+  } = resolveDefaultPaths()
   if (!existsSync(sourcePng)) {
     console.error(`Error: source PNG not found at ${sourcePng}`)
     process.exit(1)
   }
-  const ico = buildWindowsIcoFromPng(readFileSync(sourcePng))
+  const sourceBuffer = readFileSync(sourcePng)
+  const ico = buildWindowsIcoFromPng(sourceBuffer)
   writeFileSync(outputIco, ico)
   console.log(`  -> ${outputIco} (filled multi-size ICO, safe-area inset trimmed)`)
+
+  const trimmedRuntimePng = buildTrimmedIconPng(sourceBuffer)
+  writeFileSync(outputIconPng, trimmedRuntimePng)
+  writeFileSync(outputDevIconPng, trimmedRuntimePng)
+  console.log(`  -> ${outputIconPng} (${RUNTIME_ICON_SIZE}x${RUNTIME_ICON_SIZE}, trimmed)`)
+  console.log(`  -> ${outputDevIconPng} (${RUNTIME_ICON_SIZE}x${RUNTIME_ICON_SIZE}, trimmed)`)
+
+  const macRuntimePng = buildResizedIconPng(sourceBuffer)
+  writeFileSync(outputMacIconPng, macRuntimePng)
+  writeFileSync(outputDevMacIconPng, macRuntimePng)
+  console.log(`  -> ${outputMacIconPng} (${RUNTIME_ICON_SIZE}x${RUNTIME_ICON_SIZE}, macOS grid)`)
+  console.log(`  -> ${outputDevMacIconPng} (${RUNTIME_ICON_SIZE}x${RUNTIME_ICON_SIZE}, macOS grid)`)
 }
 
 if (

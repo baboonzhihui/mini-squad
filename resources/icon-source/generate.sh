@@ -1,6 +1,7 @@
 #!/bin/bash
 # Generate app icons from Icon Composer .icon project
-# Produces: resources/build/icon.icns (macOS), resources/build/icon.png (fallback), resources/icon.png (tray)
+# Produces: resources/build/icon.icns (macOS), resources/build/icon.png (macOS-grid source),
+# resources/build/icon.ico (Windows trimmed), resources/icon{,-dev,-mac,-dev-mac}.png (runtime)
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -62,18 +63,15 @@ done
 iconutil -c icns "$ICONSET_DIR" -o "$BUILD_DIR/icon.icns"
 echo "  -> resources/build/icon.icns"
 
-# Extract PNG fallbacks from the unmodified compiled icon; small-slot trimming is
-# only for the macOS .icns list representations.
+# Extract the unmodified 1024px PNG source; small-slot trimming is only for
+# the macOS .icns list representations and the Windows/Linux outputs below.
 sips -s format png --resampleWidth 1024 "$TMP_DIR/icon.icns" --out "$BUILD_DIR/icon.png" >/dev/null 2>&1
 echo "  -> resources/build/icon.png (1024x1024)"
 
-sips -s format png --resampleWidth 256 "$TMP_DIR/icon.icns" --out "$RESOURCES_DIR/icon.png" >/dev/null 2>&1
-echo "  -> resources/icon.png (256x256)"
-
 # #5357: Windows scales the safe-area-inset 1024px render into undersized taskbar/Open-with icons.
-# Use the repo’s pngjs trim script to remove the inset, re-square with 2% margin and emit multi-size ICO,
+# Use the repo's pngjs trim script to emit the filled multi-size ICO and platform runtime PNGs,
 # keeping committed output reproducible without ImageMagick.
 node "$PROJECT_DIR/config/scripts/desktop-distribution/windows/trim-windows-icon-source.mjs"
-echo "  -> resources/build/icon.ico (trimmed, filled multi-size ICO)"
+echo "  -> resources/build/icon.ico + resources/icon{,-dev,-mac,-dev-mac}.png"
 
 echo "Done! Icons generated in resources/build/ and resources/"

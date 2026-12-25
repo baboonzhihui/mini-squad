@@ -673,7 +673,11 @@ module.exports = {
         }
       )
     } else {
-      for (const macIcon of ['app-icons/orca-watercolor-mac.png', 'icon-dev-mac.png']) {
+      for (const macIcon of [
+        'app-icons/orca-watercolor-mac.png',
+        'icon-mac.png',
+        'icon-dev-mac.png'
+      ]) {
         rmSync(join(resourcesDir, 'app.asar.unpacked', 'resources', macIcon), { force: true })
       }
     }
