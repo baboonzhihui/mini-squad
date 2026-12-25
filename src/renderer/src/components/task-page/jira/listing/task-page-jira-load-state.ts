@@ -5,6 +5,8 @@ import { translate } from '@/i18n/i18n'
 export type TaskPageJiraLoadError = {
   title: string
   details: string | null
+  /** The saved login was refused, so connecting again is the way out. */
+  authFailed?: true
 }
 
 export type TaskPageJiraLoadFailureState = {
@@ -41,7 +43,7 @@ function getIssueSearchErrorSummary(message: string, code: number | null): strin
   if (code === 401) {
     return translate(
       'auto.components.taskPageJiraLoadState.authFailed',
-      'Jira authentication failed. Reconnect Jira in Settings, then try again.'
+      'Jira authentication failed. Connect Jira again, then try again.'
     )
   }
   if (code === 403) {
@@ -96,7 +98,8 @@ export function createTaskPageJiraLoadFailureState(error: unknown): TaskPageJira
               'Error {{code}}: {{summary}}',
               { code, summary }
             ),
-      details: (status?.details ?? message).trim() || null
+      details: (status?.details ?? message).trim() || null,
+      ...(code === 401 ? { authFailed: true as const } : {})
     }
   }
 }

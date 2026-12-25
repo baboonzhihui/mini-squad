@@ -1683,7 +1683,7 @@
     },
     "jiraConnectPrompt": {
       "checkAgain": "Erneut prüfen",
-      "connectHint": "Die Jira-Site in Orca auf dem Computer unter Einstellungen → Integrationen hinzufügen und anschließend erneut prüfen.",
+      "connectHint": "Jira in Orca auf dem Computer auf der Seite „Aufgaben“ verbinden und anschließend erneut prüfen.",
       "connectOnDesktop": "Jira auf dem Computer verbinden",
       "credentialUnreadable": "Die Jira-Zugangsdaten sind gespeichert, können aber nicht gelesen werden: {{credentialError}}",
       "connectTitle": "Jira-Konto verbinden",
@@ -4958,7 +4958,7 @@
       "planThinkingLevelInvalid": "Die Denkstufe „{{level}}“ ist für {{model}} nicht gültig.",
       "commandTemplateEmptyDictationCleanup": "Die Befehlsvorlage für die Diktatnachbearbeitung ist leer.",
       "claudeCliCannotRunToolFree": "Claude Code braucht ein Update.",
-      "dictationCleanupAgentUnsupported": "Unter Einstellungen -> Spracheingabe -> Nachbearbeitung einen unterstützten Agenten für die KI-Nachbearbeitung auswählen. Unterstützte Agenten: {{agents}} oder Benutzerdefinierter Befehl.",
+      "dictationCleanupAgentUnsupported": "Dieser Agent unterstützt die KI-Nachbearbeitung nicht. Unterstützte Agenten: {{agents}} oder Benutzerdefinierter Befehl.",
       "agentCannotGenerateDictationCleanup": "Agent „{{agent}}“ unterstützt keine Diktatnachbearbeitung. Unterstützte Agenten: {{agents}} oder Benutzerdefinierter Befehl.",
       "promptTooLargeForArgument": "Der Prompt für {{label}} ist zu groß, um ihn als einzelnes Befehlszeilenargument zu übergeben. Weniger Änderungen vormerken und erneut versuchen.",
       "promptTooLargeForWindows": "Der Prompt für {{label}} ist für die Windows-Befehlszeile zu groß. Weniger Änderungen vormerken und erneut versuchen.",

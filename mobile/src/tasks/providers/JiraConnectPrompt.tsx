@@ -66,7 +66,7 @@ export function JiraConnectPrompt({
             )
           : t(
               'components.jiraConnectPrompt.connectHint',
-              'Add your Jira site in Orca desktop under Settings → Integrations, then check again.'
+              'Connect Jira on the Tasks page in Orca desktop, then check again.'
             ))
       }
       action={

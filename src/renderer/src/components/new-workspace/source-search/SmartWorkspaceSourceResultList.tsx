@@ -123,7 +123,7 @@ export function SmartWorkspaceSourceResultList({
                 <p className="mt-0.5 text-muted-foreground">
                   {t(
                     'auto.components.new.workspace.SmartWorkspaceNameField.linearLoginUnreadableBody',
-                    'Unable to read saved Linear login. Reconnect it in Settings.'
+                    'Unable to read saved Linear login. Reconnect Linear on the Tasks page.'
                   )}
                 </p>
               </>
@@ -160,7 +160,7 @@ export function SmartWorkspaceSourceResultList({
               : mode === 'linear' && linearStatusChecked && !linearStatus.connected
                 ? t(
                     'auto.components.new.workspace.SmartWorkspaceNameField.3e8bb1176a',
-                    'Connect Linear in Settings to search issues.'
+                    'Connect Linear on the Tasks page to search issues.'
                   )
                 : (emptyHint ?? translateSmartWorkspaceEmptyHint(mode))}
           </div>

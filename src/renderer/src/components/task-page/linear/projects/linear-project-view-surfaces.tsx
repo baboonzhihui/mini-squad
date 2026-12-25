@@ -131,7 +131,7 @@ export function LinearCollectionNotice({
               )
                 ? t(
                     'auto.components.linear.project.view.surfaces.linearLoginUnreadable',
-                    'Unable to read saved Linear login. Reconnect it in Settings.'
+                    'Unable to read saved Linear login. Reconnect Linear on the Tasks page.'
                   )
                 : taskProviderErrorText(linearIssueReadError(error.message, t), undefined, t)}
             </Badge>

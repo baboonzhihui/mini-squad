@@ -3,9 +3,8 @@
 # Skill sharing commands
 
 Agents can publish one or more installed skills behind one unlisted link through the
-signed-in Orca account. The user must first grant the separate, default-off permission in
-Settings → Share Skills ("Allow agents and the Orca CLI to publish skill links"). There is
-no CLI or RPC way to grant it. Manual publishing from the reviewed desktop flow remains
+signed-in Orca account. This needs a separate, default-off permission that this version of
+Orca has no setting for. There is no CLI or RPC way to grant it. Manual publishing from the reviewed desktop flow remains
 available without this agent permission.
 
 ```text

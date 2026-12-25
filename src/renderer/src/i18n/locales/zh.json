@@ -2248,7 +2248,7 @@
         "cb4d287238": "服务器名称",
         "3affe7de3a": "粘贴来自该浏览器可以访问的 Squad 服务器的配对 URL",
         "e3bcd082ac": "连接到 Squad",
-        "mobileScopeRejected": "此二维码仅授予受限(移动端)访问权限，若要使用完整 Web 应用，请从设置 → 远程 Squad 服务器 → 分享此 Squad 服务器 → 新链接打开浏览器访问链接",
+        "mobileScopeRejected": "此二维码仅授予受限(移动端)访问权限，若要使用完整 Web 应用，请从设置 → 远程 Squad 服务器 → 共享此电脑打开浏览器访问链接",
         "replaceSavedServer": "此链接会连接到与“{{name}}”({{endpoint}}) 不同的服务器。只有在你信任下方端点时才连接",
         "keepSavedServer": "保留已保存的服务器"
       },
@@ -2379,7 +2379,7 @@
           "5366d13eec": "工作区已删除，分支已保留",
           "2e17f825d4": "工作树已删除，分支已保留",
           "runtimeScopeForbiddenTitle": "此连接具有受限(移动端)访问权限",
-          "runtimeScopeForbiddenDescription": "移动端范围的配对无法使用工作区，请通过设置 → 远程 Squad 服务器 → 分享此 Squad 服务器中的浏览器访问链接重新连接",
+          "runtimeScopeForbiddenDescription": "移动端范围的配对无法使用工作区，请通过设置 → 远程 Squad 服务器 → 共享此电脑中的浏览器访问链接重新连接",
           "createdWithoutParentNesting": "已创建，但未嵌套在“{{value0}}”下",
           "createdWithoutParentNestingUnnamed": "已创建，但未嵌套在所选父工作树下",
           "createdWithoutParentNestingDetail": "父工作树已不可用，你可以从工作区菜单中重新设置",
@@ -3451,7 +3451,7 @@
         "94cc673726": "知道了",
         "fc5cc29955": "退出",
         "d1deebb050": "隐私政策",
-        "958d2cc31b": "你使用的功能的匿名计数有助于我们确定要构建的内容的优先级，没有文件内容、提示、终端输出或任何可以识别你身份的内容，随时在“设置”->“隐私和遥测”中进行更改",
+        "958d2cc31b": "你使用的功能的匿名计数有助于我们确定要构建的内容的优先级，没有文件内容、提示、终端输出或任何可以识别你身份的内容",
         "9784b4d7bc": "帮助我们决定下一步要构建什么",
         "fcbee32f08": "遥测通知"
       },
@@ -4246,7 +4246,7 @@
         "228b25028f": "直接从这里浏览并开始处理分配给你的 Linear 议题",
         "6d56559467": "连接你的 Linear 账户",
         "linearLoginUnreadableTitle": "重新连接 Linear",
-        "linearLoginUnreadableBody": "无法读取已保存的 Linear 登录信息，请在设置中重新连接",
+        "linearLoginUnreadableBody": "无法读取已保存的 Linear 登录信息，请重新添加 Linear 访问",
         "eee68073b2": "在 Jira 中打开",
         "9497f2787c": "启动工作区",
         "eba87f2edb": "未发现 Jira 议题",
@@ -4968,7 +4968,7 @@
               "7616c986c6": "打开 {{value0}} 议题",
               "openInLinear": "在 Linear 中打开 {{value0}}",
               "93e1f6bfca": "加载中",
-              "linearLoginUnreadable": "无法读取已保存的 Linear 登录信息，请在设置中重新连接",
+              "linearLoginUnreadable": "无法读取已保存的 Linear 登录信息，请在“任务”页重新连接",
               "f2cc1e0ff6": "Linear/项目",
               "906b5e4cb8": "Linear/项目/{{value0}}",
               "85607ff793": "项目",
@@ -12982,7 +12982,7 @@
           "cancel": "取消",
           "applyRuntimeChange": "应用运行时更改",
           "distroMissingUnnamed": "此项目的 WSL 发行版未安装，请选择已安装的发行版，或将此项目切换到 Windows",
-          "followsGlobalDefault": "此项目遵循“设置 > 项目运行时”中的默认值"
+          "followsGlobalDefault": "此项目遵循“设置 > 通用 > 默认项目运行时”中的默认值"
         },
         "PrivacyDiagnosticsRows": {
           "5a7cbe069a": "已设置 DO_NOT_TRACK=1，创建和发送诊断文件已停用",
@@ -16729,7 +16729,7 @@
           "showMoreAgents": "显示另外 {{value0}} 个代理→"
         },
         "IntegrationsStep": {
-          "277f30eb34": "Linear、GitLab、Bitbucket、Azure DevOps、Gitea 和 Jira 位于“设置”>“集成”中",
+          "277f30eb34": "可在“任务”页连接 Linear 或 Jira",
           "3a3e360289": "更多任务来源",
           "80e3ce0bc9": "重新检查",
           "04ef416712": "添加 Linear 访问",
@@ -16887,7 +16887,7 @@
             "2319d87718": "合并",
             "622864b52a": "开放",
             "fda67f0b61": "当前项目",
-            "3e8bb1176a": "在设置中连接 Linear 以搜索议题",
+            "3e8bb1176a": "在“任务”页连接 Linear 以搜索议题",
             "switchTaskSourceTitle": "切换任务来源？",
             "currentTaskSource": "当前任务来源",
             "placeholderNameOrLinearUrl": "输入名称、Linear URL 或 Jira URL",
@@ -17150,8 +17150,7 @@
           "reconnectBody": "请重新登录以使用 Squad Relay，或通过 Tailscale 或同一 Wi‑Fi 使用局域网配对",
           "notEntitledTitle": "此 Squad 账户不包含 Squad Relay",
           "rateLimitedBody": "Squad Relay 正忙，请等待一分钟再重试，或使用 LAN 通过 Tailscale 或同一 Wi‑Fi 配对",
-          "signInTitle": "Squad 中继需要 Squad 账号",
-          "signInBody": "请在 设置 > Squad 账号 中登录以使用 Squad 中继，或使用局域网通过 Tailscale 或同一 Wi‑Fi 配对"
+          "signInTitle": "Squad 中继需要 Squad 账号"
         },
         "relayClockSkewMessage": {
           "message": "你的电脑时钟偏差约 {{seconds}} 秒。请开启自动设置时间，然后重试"
@@ -20646,7 +20645,7 @@
       },
       "taskPageJiraLoadState": {
         "failedToLoadIssues": "加载 Jira 议题失败",
-        "authFailed": "Jira 认证失败。请在设置中重新连接 Jira 后重试",
+        "authFailed": "Jira 认证失败。请重新连接 Jira 后重试",
         "accessDenied": "Jira 拒绝了此次议题搜索的访问。请检查项目权限或尝试其他 JQL 查询",
         "rateLimited": "此次议题搜索触发了 Jira 速率限制。请稍后重试",
         "serverError": "加载议题时 Jira 出现服务器错误。请稍后重试",
@@ -23677,7 +23676,7 @@
         "useTerminalInstead": "改用终端",
         "terminalTipHow": "查看如何在终端中启动智能体",
         "terminalTip": "可随时在<em>设置 → 聊天界面</em>中切换回来，也可以通过 <em>+</em> 菜单在终端中启动任意智能体",
-        "terminalTipWeb": "可随时在<em>设置 → 入门清单</em>中切换回来，也可以通过 <em>+</em> 菜单在终端中启动任意智能体",
+        "terminalTipWeb": "可通过 <em>+</em> 菜单在终端中启动任意智能体",
         "terminalTipCaption": "点击标签栏中的 <em>+</em>，然后选择标有 <em>(CLI)</em> 的智能体，如果已安装聊天智能体的 CLI，将鼠标悬停在其所在行上并点击终端图标即可使用 CLI",
         "chatTip": "也想用聊天？可随时在<em>设置 → 聊天界面</em>中开启",
         "turnOnChat": "立即开启"
@@ -24536,7 +24535,7 @@
       "title": "默认 Jira 项目",
       "description": "将 Jira 议题选择器和任务列表默认设为此项目，你可以为每个工作树单独更改",
       "none": "无默认项目",
-      "connect": "在集成中连接 Jira 以选择项目",
+      "connect": "在“任务”页连接 Jira 以选择项目",
       "keywordJira": "Jira",
       "keywordDefaultProject": "默认项目",
       "keywordIssuePicker": "议题选择器"
@@ -26031,10 +26030,10 @@
     "createReviewFailure": {
       "authRequiredCommand": "{{providerName}} 未通过身份验证。下一步：在此环境中运行 {{command}}",
       "authRequiredVariable": "{{providerName}} 未通过身份验证。下一步：在此环境中设置 {{variable}}",
-      "authRequiredBitbucket": "Bitbucket 未通过身份验证。下一步：在“设置 > 集成”中连接 Bitbucket，或在此环境中设置 ORCA_BITBUCKET_*",
+      "authRequiredBitbucket": "Bitbucket 未通过身份验证。下一步：在此环境中设置 ORCA_BITBUCKET_*",
       "signInHintCommand": "在此环境中运行 {{command}}",
       "signInHintVariable": "在此环境中设置 {{variable}}",
-      "signInHintBitbucket": "在“设置 > 集成”中连接 Bitbucket",
+      "signInHintBitbucket": "在此环境中设置 ORCA_BITBUCKET_*",
       "dirty": "请在创建 {{reviewLabel}} 之前提交或放弃本地更改",
       "detachedHead": "请在创建 {{reviewLabel}} 之前切换到某个分支",
       "defaultBranch": "请在创建 {{reviewLabel}} 之前选择功能分支",
@@ -26076,8 +26075,8 @@
         "stackRegistrationFailed": "PR 已创建，但 GitHub 无法将其添加到堆栈。请重试以完成堆栈注册"
       },
       "baseHeadTitleRequired": "必须提供基础分支、源分支和标题",
-      "authRequiredGitea": "Gitea 未通过身份验证。下一步：在此环境中，于 设置 > 集成 中设置 ORCA_GITEA_TOKEN 和你的 Gitea 服务器网址（或设置 ORCA_GITEA_API_BASE_URL）",
-      "signInHintGitea": "请在 设置 > 集成 中设置 ORCA_GITEA_TOKEN 和你的 Gitea 服务器网址"
+      "authRequiredGitea": "Gitea 未通过身份验证。下一步：在此环境中设置 ORCA_GITEA_TOKEN 和 ORCA_GITEA_API_BASE_URL",
+      "signInHintGitea": "在此环境中设置 ORCA_GITEA_TOKEN 和 ORCA_GITEA_API_BASE_URL"
     },
     "model": {
       "auto": "自动",
@@ -26189,7 +26188,7 @@
         "kimiContinueSessionConflict": "Kimi 收到了冲突的选项：--continue, --session。请在重试前修正生成预设或 CLI 参数",
         "commandTemplateEmptyDictationCleanup": "听写整理的命令模板为空",
         "claudeCliCannotRunToolFree": "Claude Code 需要更新",
-        "dictationCleanupAgentUnsupported": "请在“设置 -> 语音 -> 整理”中为 AI 整理选择受支持的智能体；支持的智能体：{{agents}}，或选择“自定义命令”",
+        "dictationCleanupAgentUnsupported": "此智能体不支持 AI 整理；支持的智能体：{{agents}}，或“自定义命令”",
         "agentCannotGenerateDictationCleanup": "智能体“{{agent}}”不支持听写整理，支持的智能体：{{agents}}，或选择“自定义命令”"
       },
       "enableSourceControlAi": "请在设置 -> Git 中启用源代码控制 AI",
@@ -27380,7 +27379,7 @@
       "jiraModeRequired": "选择“智能”或 Jira 以加载此议题",
       "linearModeRequired": "选择“智能”或 Linear 以加载此议题",
       "loadingLinear": "正在加载 Linear 议题…",
-      "linearConnectRequired": "在设置中连接 Linear 以关联此议题",
+      "linearConnectRequired": "在“任务”页连接 Linear 以关联此议题",
       "linearReadFailed": "无法加载此 Linear 议题，请检查 URL 和已连接的工作区",
       "retrySource": "重试",
       "lastKnownStatus": "最后已知状态",
@@ -27446,7 +27445,7 @@
         "suspended": "已休眠以节省费用，打开工作区即可将其唤醒",
         "waking": "正在恢复虚拟机并重新连接",
         "resumeFailed": "无法恢复虚拟机，请右键点击并选择“恢复虚拟机”以重试",
-        "provisionFailed": "虚拟机未创建，或创建过程被中断，请打开设置将其销毁或移除"
+        "provisionFailed": "虚拟机未创建，或创建过程被中断，请到虚拟机服务商处检查是否有仍在运行的实例"
       },
       "suspendFailed": "挂起虚拟机工作区失败"
     }
@@ -29033,10 +29032,10 @@
   },
   "emulator": {
     "errors": {
-      "disabled": "手机模拟器已在设置中禁用",
+      "disabled": "手机模拟器已关闭",
       "notAvailable": "手机模拟器不可用",
       "noSession": "没有活动的模拟器会话",
-      "noDeviceSpecified": "未指定模拟器设备。请在设置 > 手机模拟器中选择默认设备，或传入设备",
+      "noDeviceSpecified": "未指定模拟器设备。请选择设备后重试",
       "workspaceChanged": "模拟器启动期间工作区已更改。请重新连接模拟器",
       "noIosSimulators": "未找到 iOS 模拟器。请在 Xcode Settings > Platforms 中添加一个",
       "simctlUnavailable": "xcrun simctl 不可用",
@@ -33378,7 +33377,7 @@
     "switchBack": "切回原语言",
     "changeFailed": "无法切换语言，请重试",
     "installedUnavailable": "已安装，但此翻译暂时无法加载",
-    "installedSwitchFailed": "已安装，但无法切换语言，请在“设置 → 语言”中重试",
+    "installedSwitchFailed": "已安装，但无法切换语言，请在“设置 → 外观”中重试",
     "suggestionClose": "关闭",
     "moreLanguages": "更多语言…",
     "retry": "重试",

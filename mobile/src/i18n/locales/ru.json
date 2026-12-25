@@ -1787,7 +1787,7 @@
     },
     "jiraConnectPrompt": {
       "checkAgain": "Проверить снова",
-      "connectHint": "Добавьте сайт Jira в Orca на компьютере в разделе «Настройки → Интеграции», затем проверьте снова.",
+      "connectHint": "Подключите Jira на странице «Задачи» в Orca на компьютере, затем проверьте снова.",
       "connectOnDesktop": "Подключите Jira на компьютере",
       "credentialUnreadable": "Не удалось прочитать сохранённые данные Jira: {{credentialError}}",
       "connectTitle": "Подключите аккаунт Jira",
@@ -5228,7 +5228,7 @@
       "planThinkingLevelInvalid": "Глубина рассуждений «{{level}}» недопустима для {{model}}.",
       "commandTemplateEmptyDictationCleanup": "Не задан шаблон команды для правки диктовки.",
       "claudeCliCannotRunToolFree": "Нужно обновить Claude Code.",
-      "dictationCleanupAgentUnsupported": "Выберите поддерживаемого агента для правки с ИИ в разделе «Настройки -> Голос -> Правка текста». Поддерживаемые агенты: {{agents}} или «Своя команда».",
+      "dictationCleanupAgentUnsupported": "Этот агент не поддерживает правку с ИИ. Поддерживаемые агенты: {{agents}} или «Своя команда».",
       "agentCannotGenerateDictationCleanup": "Агент «{{agent}}» не поддерживает правку диктовки. Поддерживаемые агенты: {{agents}} или «Своя команда».",
       "promptTooLargeForArgument": "Запрос для {{label}} слишком большой для передачи одним аргументом командной строки. Добавьте в индекс меньше изменений и повторите попытку.",
       "promptTooLargeForWindows": "Запрос для {{label}} слишком большой для командной строки Windows. Добавьте в индекс меньше изменений и повторите попытку.",

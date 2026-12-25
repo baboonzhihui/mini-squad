@@ -1408,7 +1408,7 @@
     "jiraConnectPrompt": {
       "connectOnDesktop": "Connect Jira on your desktop",
       "credentialUnreadable": "Jira is saved but unreadable: {{credentialError}}",
-      "connectHint": "Add your Jira site in Orca desktop under Settings → Integrations, then check again.",
+      "connectHint": "Connect Jira on the Tasks page in Orca desktop, then check again.",
       "checkAgain": "Check again",
       "connectTitle": "Connect your Jira account",
       "connectMessage": "Browse and start work on your assigned Jira issues directly from Tasks.",
@@ -5306,7 +5306,7 @@
       "planThinkingLevelInvalid": "Thinking level \"{{level}}\" is not valid for {{model}}.",
       "commandTemplateEmptyDictationCleanup": "Command template is empty for dictation cleanup.",
       "claudeCliCannotRunToolFree": "Claude Code needs an update.",
-      "dictationCleanupAgentUnsupported": "Choose a supported agent for AI cleanup in Settings -> Voice -> Cleanup. Supported agents: {{agents}}, or Custom command.",
+      "dictationCleanupAgentUnsupported": "This agent can't do AI cleanup. Supported agents: {{agents}}, or Custom command.",
       "agentCannotGenerateDictationCleanup": "Agent \"{{agent}}\" does not support dictation cleanup. Supported agents: {{agents}}, or Custom command."
     },
     "conflictActions": {

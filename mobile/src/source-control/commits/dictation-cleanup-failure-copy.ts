@@ -11,7 +11,7 @@ export const DICTATION_CLEANUP_FAILURE_COPY = {
   dictationCleanupAgentUnsupported: (values) =>
     translate(
       'sourceControl.textGenerationFailure.dictationCleanupAgentUnsupported',
-      'Choose a supported agent for AI cleanup in Settings -> Voice -> Cleanup. Supported agents: {{agents}}, or Custom command.',
+      "This agent can't do AI cleanup. Supported agents: {{agents}}, or Custom command.",
       values
     ),
   agentCannotGenerateDictationCleanup: (values) =>

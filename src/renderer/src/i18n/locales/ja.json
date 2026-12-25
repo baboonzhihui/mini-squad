@@ -1816,7 +1816,7 @@
         "cb4d287238": "サーバー名",
         "3affe7de3a": "このブラウザが到達できる Orca サーバーからペアリング URL を貼り付けます。",
         "e3bcd082ac": "Orca に接続",
-        "mobileScopeRejected": "この QR コードでは、モバイル向けの制限付きアクセスのみ利用できます。完全版の Web アプリを使用するには、[設定] → [リモート Orca サーバー] → [この Orca サーバーを共有する] → [新規リンク] から、ブラウザ用アクセスリンクを開いてください。",
+        "mobileScopeRejected": "この QR コードでは、モバイル向けの制限付きアクセスのみ利用できます。完全版の Web アプリを使用するには、[設定] → [リモート Orca サーバー] → [このコンピューターを共有] から、ブラウザ用アクセスリンクを開いてください。",
         "replaceSavedServer": "このリンクは「{{name}}」({{endpoint}}) とは別のサーバーに接続します。下のエンドポイントを信頼できる場合にのみ接続してください。",
         "keepSavedServer": "保存済みサーバーを維持"
       },
@@ -1932,7 +1932,7 @@
           "5366d13eec": "ワークスペースを削除しました、ブランチは保持されました",
           "2e17f825d4": "ワークツリーを削除しました、ブランチは保持されました",
           "runtimeScopeForbiddenTitle": "この接続は制限付き（モバイル）アクセスです",
-          "runtimeScopeForbiddenDescription": "モバイル向けペアリングではワークスペースを使用できません。[設定] → [リモート Orca サーバー] → [この Orca サーバーを共有する] から、ブラウザ用リンクで再接続してください。",
+          "runtimeScopeForbiddenDescription": "モバイル向けペアリングではワークスペースを使用できません。[設定] → [リモート Orca サーバー] → [このコンピューターを共有] から、ブラウザ用リンクで再接続してください。",
           "createdWithoutParentNesting": "「{{value0}}」の配下にネストせずに作成しました",
           "createdWithoutParentNestingUnnamed": "選択した親ワークツリーの配下にネストせずに作成しました",
           "createdWithoutParentNestingDetail": "親ワークスペースは利用できなくなりました。ワークスペースメニューから設定できます。",
@@ -2987,7 +2987,7 @@
         "94cc673726": "了解",
         "fc5cc29955": "オプトアウト",
         "d1deebb050": "プライバシーポリシー",
-        "958d2cc31b": "使用している機能を匿名でカウントすることは、何を構築するかを優先するのに役立ちます。ファイルの内容、プロンプト、ターミナル出力など、あなたを特定するものは何もありません。 [設定] -> [プライバシーとテレメトリ]でいつでも変更できます。",
+        "958d2cc31b": "使用している機能を匿名でカウントすることは、何を構築するかを優先するのに役立ちます。ファイルの内容、プロンプト、ターミナル出力など、あなたを特定するものは何もありません。",
         "9784b4d7bc": "次に何を構築するかを決定するのにご協力ください",
         "fcbee32f08": "テレメトリ通知"
       },
@@ -3768,7 +3768,7 @@
         "228b25028f": "ここから直接、割り当てられた Linear Issue を参照して作業を開始できます。",
         "6d56559467": "Linear アカウントを接続する",
         "linearLoginUnreadableTitle": "Linear を再接続",
-        "linearLoginUnreadableBody": "保存された Linear のログイン情報を読み取れません。設定で再接続してください。",
+        "linearLoginUnreadableBody": "保存された Linear のログイン情報を読み取れません。Linear アクセスを追加し直してください。",
         "eee68073b2": "Jira で開く",
         "9497f2787c": "ワークスペースを開始",
         "eba87f2edb": "Jira Issue が見つかりません",
@@ -4489,7 +4489,7 @@
               "7616c986c6": "{{value0}} Issue を開く",
               "openInLinear": "Linear で {{value0}} を開く",
               "93e1f6bfca": "読み込み中",
-              "linearLoginUnreadable": "保存された Linear のログイン情報を読み取れません。設定で再接続してください。",
+              "linearLoginUnreadable": "保存された Linear のログイン情報を読み取れません。「タスク」ページで再接続してください。",
               "f2cc1e0ff6": "Linear / プロジェクト",
               "906b5e4cb8": "Linear / プロジェクト / {{value0}}",
               "85607ff793": "プロジェクト",
@@ -12369,7 +12369,7 @@
           "cancel": "キャンセル",
           "applyRuntimeChange": "ランタイムの変更を適用",
           "distroMissingUnnamed": "このプロジェクトの WSL ディストリビューションはインストールされていません。インストールされたディストリビューションを選択するか、このプロジェクトをWindowsに切り替えてください。",
-          "followsGlobalDefault": "このプロジェクトは [設定] > [プロジェクトランタイム] の既定値に従います。"
+          "followsGlobalDefault": "このプロジェクトは [設定] > [一般] > [デフォルトのプロジェクトランタイム] の既定値に従います。"
         },
         "PrivacyDiagnosticsRows": {
           "5a7cbe069a": "DO_NOT_TRACK=1 が設定されています — 診断ファイルの作成と送信は無効です。",
@@ -16040,7 +16040,7 @@
           "showMoreAgents": "{{value0}} 件の Agent をさらに表示 →"
         },
         "IntegrationsStep": {
-          "277f30eb34": "Linear、GitLab、Bitbucket、Azure DevOps、Gitea、Jira は [設定] > [連携] にあります。",
+          "277f30eb34": "Linear と Jira は「タスク」ページで接続できます。",
           "3a3e360289": "その他のタスクソース",
           "80e3ce0bc9": "再確認",
           "04ef416712": "Linear アクセスを追加",
@@ -16198,7 +16198,7 @@
             "2319d87718": "マージ済み",
             "622864b52a": "オープン",
             "fda67f0b61": "現在のプロジェクト",
-            "3e8bb1176a": "設定で Linear を接続して Issue を検索します。",
+            "3e8bb1176a": "Issue を検索するには、「タスク」ページで Linear に接続してください。",
             "switchTaskSourceTitle": "タスクソースを切り替えますか？",
             "currentTaskSource": "現在のタスクソース",
             "placeholderNameOrLinearUrl": "名前、Linear URL、または Jira URL を入力",
@@ -19920,7 +19920,7 @@
       },
       "taskPageJiraLoadState": {
         "failedToLoadIssues": "Jira Issue を読み込めませんでした。",
-        "authFailed": "Jira の認証に失敗しました。設定で Jira に再接続してから再試行してください。",
+        "authFailed": "Jira の認証に失敗しました。Jira に再接続してから再試行してください。",
         "accessDenied": "Jira がこの Issue 検索へのアクセスを拒否しました。プロジェクトの権限を確認するか、別の JQL クエリをお試しください。",
         "rateLimited": "この Issue 検索は Jira のレート制限に達しました。しばらくしてから再試行してください。",
         "serverError": "Issue の読み込み中に Jira のサーバーエラーが発生しました。しばらくしてから再試行してください。",
@@ -20308,7 +20308,7 @@
         "useTerminalInstead": "代わりにターミナルを使用",
         "terminalTipHow": "ターミナルで Agent を起動する方法を表示",
         "terminalTip": "<em>設定 → チャット UI</em> でいつでも元に戻せます。<em>+</em> メニューから任意の Agent をターミナルで起動することもできます。",
-        "terminalTipWeb": "<em>設定 → オンボーディングチェックリスト</em> でいつでも元に戻せます。<em>+</em> メニューから任意の Agent をターミナルで起動することもできます。",
+        "terminalTipWeb": "<em>+</em> メニューから任意の Agent をターミナルで起動できます。",
         "terminalTipCaption": "タブバーの <em>+</em> をクリックし、<em>(CLI)</em> と表示された Agent を選択します。チャット Agent の CLI がインストールされている場合は、その行にカーソルを合わせてターミナルアイコンをクリックすると CLI を使用できます。",
         "chatTip": "チャットも使いたい場合は、<em>設定 → チャット UI</em> でいつでもオンにできます。",
         "turnOnChat": "今すぐオンにする"
@@ -23540,7 +23540,7 @@
       "title": "デフォルトの Jira プロジェクト",
       "description": "Jira の Issue ピッカーとタスクリストのデフォルトをこのプロジェクトに設定します。ワークツリーごとに変更できます。",
       "none": "デフォルトプロジェクトなし",
-      "connect": "プロジェクトを選択するには、連携で Jira に接続してください。",
+      "connect": "プロジェクトを選択するには、「タスク」ページで Jira に接続してください。",
       "keywordJira": "Jira",
       "keywordDefaultProject": "デフォルトプロジェクト",
       "keywordIssuePicker": "Issue ピッカー"
@@ -24899,10 +24899,10 @@
     "createReviewFailure": {
       "authRequiredCommand": "{{providerName}} が認証されていません。次の手順: この環境で {{command}} を実行してください。",
       "authRequiredVariable": "{{providerName}} が認証されていません。次の手順: この環境で {{variable}} を設定してください。",
-      "authRequiredBitbucket": "Bitbucket が認証されていません。次の手順: 設定 > 連携 で Bitbucket を接続するか、この環境で ORCA_BITBUCKET_* を設定してください。",
+      "authRequiredBitbucket": "Bitbucket が認証されていません。次の手順: この環境で ORCA_BITBUCKET_* を設定してください。",
       "signInHintCommand": "この環境で {{command}} を実行してください",
       "signInHintVariable": "この環境で {{variable}} を設定してください",
-      "signInHintBitbucket": "設定 > 連携 で Bitbucket を接続してください",
+      "signInHintBitbucket": "この環境で ORCA_BITBUCKET_* を設定してください",
       "dirty": "{{reviewLabel}} を作成する前に、ローカルの変更をコミットするか破棄してください。",
       "detachedHead": "{{reviewLabel}} を作成する前に、ブランチに切り替えてください。",
       "defaultBranch": "{{reviewLabel}} を作成する前に、フィーチャーブランチを選んでください。",
@@ -25055,7 +25055,7 @@
         "kimiContinueSessionConflict": "Kimi に競合するオプションが渡されました：--continue, --session。再試行する前にテキスト生成レシピまたは CLI 引数を修正してください。",
         "commandTemplateEmptyDictationCleanup": "音声入力のクリーンアップ用のコマンドテンプレートが空です。",
         "claudeCliCannotRunToolFree": "Claude Code の更新が必要です。",
-        "dictationCleanupAgentUnsupported": "設定 -> 音声 -> クリーンアップ で、AI クリーンアップに対応した Agent を選択してください。対応している Agent: {{agents}}、またはカスタムコマンド。",
+        "dictationCleanupAgentUnsupported": "この Agent は AI クリーンアップに対応していません。対応している Agent: {{agents}}、またはカスタムコマンド。",
         "agentCannotGenerateDictationCleanup": "Agent「{{agent}}」は音声入力のクリーンアップに対応していません。対応している Agent: {{agents}}、またはカスタムコマンド。"
       },
       "enableSourceControlAi": "設定 -> Git でソース管理 AI を有効にしてください。",
@@ -26173,7 +26173,7 @@
       "jiraModeRequired": "この Issue を読み込むには Smart または Jira を選択してください。",
       "linearModeRequired": "この Issue を読み込むには Smart または Linear を選択してください。",
       "loadingLinear": "Linear Issue を読み込んでいます…",
-      "linearConnectRequired": "この Issue をリンクするには、設定で Linear に接続してください。",
+      "linearConnectRequired": "この Issue をリンクするには、「タスク」ページで Linear に接続してください。",
       "linearReadFailed": "この Linear Issue を読み込めませんでした。URL と接続されているワークスペースを確認してください。",
       "retrySource": "再試行",
       "lastKnownStatus": "最後に確認されたステータス",
@@ -26239,7 +26239,7 @@
         "suspended": "コストを節約するためにスリープしています。ワークスペースを開くと復帰します。",
         "waking": "VM を再開して再接続しています。",
         "resumeFailed": "VM を再開できませんでした。右クリックして [VM を再開] を選択すると再試行できます。",
-        "provisionFailed": "VM が作成されなかったか、作成が中断されました。設定を開いて、破棄または削除してください。"
+        "provisionFailed": "VM が作成されなかったか、作成が中断されました。実行中のまま残っているものがないか、VM プロバイダーで確認してください。"
       },
       "suspendFailed": "VM ワークスペースの一時停止に失敗しました"
     }
@@ -27865,10 +27865,10 @@
   },
   "emulator": {
     "errors": {
-      "disabled": "モバイルエミュレータは設定で無効になっています。",
+      "disabled": "モバイルエミュレータはオフになっています。",
       "notAvailable": "モバイルエミュレータは利用できません。",
       "noSession": "アクティブなエミュレータセッションがありません",
-      "noDeviceSpecified": "エミュレータのデバイスが指定されていません。設定 > モバイルエミュレータでデフォルトのデバイスを選択するか、デバイスを指定してください。",
+      "noDeviceSpecified": "エミュレータのデバイスが指定されていません。デバイスを選択してから再試行してください。",
       "workspaceChanged": "エミュレータの起動中にワークスペースが変更されました。エミュレータを再接続してください。",
       "noIosSimulators": "iOS シミュレーターが見つかりません。Xcode Settings > Platforms で追加してください。",
       "simctlUnavailable": "xcrun simctl を利用できません。",
@@ -31574,7 +31574,7 @@
     "switchBack": "元の言語に戻す",
     "changeFailed": "言語を変更できませんでした。もう一度お試しください。",
     "installedUnavailable": "インストールしましたが、この翻訳はまだ読み込めません。",
-    "installedSwitchFailed": "インストールしましたが、言語を切り替えられませんでした。「設定 → 言語」からもう一度お試しください。",
+    "installedSwitchFailed": "インストールしましたが、言語を切り替えられませんでした。「設定 → 外観」からもう一度お試しください。",
     "suggestionClose": "閉じる",
     "moreLanguages": "その他の言語…",
     "retry": "再試行",

@@ -31,7 +31,7 @@ export const SKILL_COMMAND_SPECS: CommandSpec[] = [
     allowedFlags: [...GLOBAL_FLAGS, 'skill', 'bundle-name', 'release-notes'],
     repeatableFlags: ['skill'],
     notes: [
-      'Requires the default-off permission in Settings → Share Skills.',
+      'Requires a default-off permission; this version of Orca has no setting to turn it on.',
       'The bundle name may be human-readable; Orca converts it to a portable lowercase package name.',
       'Selectors are exact discovery IDs or unambiguous names from `orca skills installed`.',
       'Only discovered skill directories can be selected; arbitrary paths and --all are not supported.',

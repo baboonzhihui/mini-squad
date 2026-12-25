@@ -1665,7 +1665,7 @@
     },
     "jiraConnectPrompt": {
       "checkAgain": "再次检查",
-      "connectHint": "请在 Orca 桌面端的“设置 → 集成”中添加 Jira 站点，然后再次检查",
+      "connectHint": "请在 Orca 桌面端的“任务”页连接 Jira，然后再次检查",
       "connectOnDesktop": "在桌面端连接 Jira",
       "credentialUnreadable": "Jira 凭据已保存，但无法读取：{{credentialError}}",
       "connectTitle": "连接你的 Jira 账户",
@@ -4921,7 +4921,7 @@
       "planThinkingLevelInvalid": "思考级别“{{level}}”对 {{model}} 无效",
       "commandTemplateEmptyDictationCleanup": "听写整理的命令模板为空",
       "claudeCliCannotRunToolFree": "Claude Code 需要更新",
-      "dictationCleanupAgentUnsupported": "请在“设置 -> 语音 -> 整理”中为 AI 整理选择受支持的智能体；支持的智能体：{{agents}}，或选择“自定义命令”",
+      "dictationCleanupAgentUnsupported": "此智能体不支持 AI 整理；支持的智能体：{{agents}}，或“自定义命令”",
       "agentCannotGenerateDictationCleanup": "智能体“{{agent}}”不支持听写整理，支持的智能体：{{agents}}，或选择“自定义命令”",
       "promptTooLargeForArgument": "{{label}} 的提示词过大，无法作为单个命令行参数传递。请减少暂存的更改后重试",
       "promptTooLargeForWindows": "{{label}} 的提示词过大，无法用于 Windows 命令行。请减少暂存的更改后重试",

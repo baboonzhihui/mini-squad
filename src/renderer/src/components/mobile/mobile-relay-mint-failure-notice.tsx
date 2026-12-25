@@ -88,8 +88,8 @@ export function MobileRelayMintFailureNotice({
           )
         : signInPrompt === 'sign-in'
           ? t(
-              'auto.components.mobile.MobileRelayMintFailureNotice.signInBody',
-              'Sign in under Settings > Orca Account to use Orca Relay, or use LAN to pair over Tailscale or the same Wi‑Fi.'
+              'auto.components.mobile.MobileRelayMintFailureNotice.unavailableBody',
+              'Use LAN to pair over Tailscale or the same Wi‑Fi.'
             )
           : notEntitled
             ? t(

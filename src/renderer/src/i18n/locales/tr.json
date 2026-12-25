@@ -2632,7 +2632,7 @@
         "cb4d287238": "Sunucu adı",
         "3affe7de3a": "Bu tarayıcının ulaşabildiği bir Orca sunucusundan eşleştirme URL'si yapıştırın.",
         "e3bcd082ac": "Orca'ya Bağlan",
-        "mobileScopeRejected": "Bu QR kodu sınırlı (mobil) erişim sağlar. Tam web uygulamasını kullanmak için Ayarlar → Çalışma Zamanı Ortamları → Bu Orca Sunucusunu Paylaş → Yeni Bağlantı üzerinden tarayıcı erişim bağlantısını açın.",
+        "mobileScopeRejected": "Bu QR kodu sınırlı (mobil) erişim sağlar. Tam web uygulamasını kullanmak için Ayarlar → Uzak Orca Sunucuları → Bu bilgisayarı paylaş üzerinden tarayıcı erişim bağlantısını açın.",
         "replaceSavedServer": "Bu bağlantı \"{{name}}\" ({{endpoint}}) dışında farklı bir sunucuya bağlanır. Yalnızca aşağıdaki uç noktaya güveniyorsanız bağlanın.",
         "keepSavedServer": "Kayıtlı sunucuyu koru"
       },
@@ -2764,7 +2764,7 @@
           "5366d13eec": "Çalışma alanı silindi, branch korundu",
           "2e17f825d4": "Worktree silindi, branch korundu",
           "runtimeScopeForbiddenTitle": "Bu bağlantının sınırlı (mobil) erişimi var",
-          "runtimeScopeForbiddenDescription": "Mobil kapsamlı bir eşleştirmede çalışma alanları kullanılamaz. Ayarlar → Çalışma Zamanı Ortamları → Bu Orca Sunucusunu Paylaş üzerinden tarayıcı erişim bağlantısını kullanarak yeniden bağlanın.",
+          "runtimeScopeForbiddenDescription": "Mobil kapsamlı bir eşleştirmede çalışma alanları kullanılamaz. Ayarlar → Uzak Orca Sunucuları → Bu bilgisayarı paylaş üzerinden tarayıcı erişim bağlantısını kullanarak yeniden bağlanın.",
           "a17f4d2e93": "Bu çalışma alanı güncellenemedi.",
           "preservedBranchCleanupHostAmbiguous": "\"{{value0}}\" için birden fazla korunan branch temizliği bekliyor; sunucuyu belirtin.",
           "metadata": {
@@ -3808,7 +3808,7 @@
         "94cc673726": "Anladım",
         "fc5cc29955": "Vazgeç",
         "d1deebb050": "Gizlilik politikası",
-        "958d2cc31b": "Hangi özellikleri kullandığınızın anonim sayıları, neyi öncelikli geliştireceğimize karar vermemize yardımcı olur. Dosya içeriği, istemler, terminal çıktısı veya sizi tanımlayan hiçbir şey gönderilmez. Ayarlar -> Gizlilik ve Telemetri'den istediğiniz zaman değiştirebilirsiniz.",
+        "958d2cc31b": "Hangi özellikleri kullandığınızın anonim sayıları, neyi öncelikli geliştireceğimize karar vermemize yardımcı olur. Dosya içeriği, istemler, terminal çıktısı veya sizi tanımlayan hiçbir şey gönderilmez.",
         "9784b4d7bc": "Sırada neyi geliştireceğimize karar vermemize yardımcı olun",
         "fcbee32f08": "Telemetri bildirimi"
       },
@@ -4609,7 +4609,7 @@
         "228b25028f": "Size atanan Linear sorunlarına buradan göz atın ve doğrudan çalışmaya başlayın.",
         "6d56559467": "Linear hesabınızı bağlayın",
         "linearLoginUnreadableTitle": "Linear'ı yeniden bağla",
-        "linearLoginUnreadableBody": "Kayıtlı Linear oturum açma bilgileri okunamıyor. Ayarlar'dan yeniden bağlayın.",
+        "linearLoginUnreadableBody": "Kayıtlı Linear oturum açma bilgileri okunamıyor. Linear erişimini yeniden ekleyin.",
         "eee68073b2": "Jira'da aç",
         "9497f2787c": "Çalışma alanı başlat",
         "eba87f2edb": "Jira sorunu bulunamadı",
@@ -5340,7 +5340,7 @@
               "7616c986c6": "{{value0}} projesindeki sorunları aç",
               "openInLinear": "{{value0}} öğesini Linear'da aç",
               "93e1f6bfca": "Yükleniyor",
-              "linearLoginUnreadable": "Kayıtlı Linear oturum açma bilgileri okunamıyor. Ayarlar'dan yeniden bağlayın.",
+              "linearLoginUnreadable": "Kayıtlı Linear oturum açma bilgileri okunamıyor. Görevler sayfasından yeniden bağlayın.",
               "f2cc1e0ff6": "Linear / Projeler",
               "906b5e4cb8": "Linear / Projeler / {{value0}}",
               "85607ff793": "Proje",
@@ -13301,7 +13301,7 @@
           "cancel": "İptal",
           "applyRuntimeChange": "Çalışma zamanı değişikliğini uygula",
           "distroMissingUnnamed": "Bu projenin WSL dağıtımı yüklü değil. Yüklü bir dağıtım seçin veya bu projeyi Windows'a geçirin.",
-          "followsGlobalDefault": "Bu proje Ayarlar > Proje çalışma zamanı'ndaki varsayılanı izler."
+          "followsGlobalDefault": "Bu proje Ayarlar > Genel > Varsayılan proje çalışma zamanı'ndaki varsayılanı izler."
         },
         "PrivacyDiagnosticsRows": {
           "5a7cbe069a": "DO_NOT_TRACK=1 ayarlı; tanılama dosyaları oluşturma ve gönderme devre dışı.",
@@ -17028,7 +17028,7 @@
           "showMoreAgents": "{{value0}} ajan daha göster →"
         },
         "IntegrationsStep": {
-          "277f30eb34": "Linear, GitLab, Bitbucket, Azure DevOps, Gitea ve Jira, Ayarlar > Entegrasyonlar'da bulunur.",
+          "277f30eb34": "Linear veya Jira'yı Görevler sayfasından bağlayın.",
           "3a3e360289": "Diğer görev kaynakları",
           "80e3ce0bc9": "Yeniden kontrol et",
           "04ef416712": "Linear erişimi ekle",
@@ -17195,7 +17195,7 @@
             "2319d87718": "Merge edildi",
             "622864b52a": "Açık",
             "fda67f0b61": "mevcut proje",
-            "3e8bb1176a": "Sorunları aramak için Ayarlar'da Linear'ı bağlayın.",
+            "3e8bb1176a": "Sorunları aramak için Görevler sayfasından Linear'ı bağlayın.",
             "switchTaskSourceTitle": "Görev kaynağı değiştirilsin mi?",
             "currentTaskSource": "mevcut görev kaynağı",
             "placeholderNameOrLinearUrl": "Bir ad, Linear URL'si veya Jira URL'si yazın",
@@ -20940,7 +20940,7 @@
       },
       "taskPageJiraLoadState": {
         "failedToLoadIssues": "Jira sorunları yüklenemedi.",
-        "authFailed": "Jira kimlik doğrulaması yapılamadı. Ayarlar bölümünde Jira'ya yeniden bağlanıp tekrar deneyin.",
+        "authFailed": "Jira kimlik doğrulaması yapılamadı. Jira'ya yeniden bağlanıp tekrar deneyin.",
         "accessDenied": "Jira bu sorun aramasına erişimi reddetti. Proje izinlerini kontrol edin veya farklı bir JQL sorgusu deneyin.",
         "rateLimited": "Jira bu sorun aramasını istek sınırı nedeniyle kısıtladı. Biraz sonra yeniden deneyin.",
         "serverError": "Sorunlar yüklenirken Jira sunucu hatası oluştu. Biraz sonra yeniden deneyin.",
@@ -21339,7 +21339,7 @@
         "useTerminalInstead": "Bunun yerine terminali kullan",
         "terminalTipHow": "Terminalde ajan başlatmayı göster",
         "terminalTip": "<em>Ayarlar → Sohbet arayüzü</em> bölümünden istediğiniz zaman geri dönebilirsiniz. Ayrıca <em>+</em> menüsünden herhangi bir ajanı terminalde başlatabilirsiniz.",
-        "terminalTipWeb": "<em>Ayarlar → Başlangıç kontrol listesi</em> bölümünden istediğiniz zaman geri dönebilirsiniz. Ayrıca <em>+</em> menüsünden herhangi bir ajanı terminalde başlatabilirsiniz.",
+        "terminalTipWeb": "<em>+</em> menüsünden herhangi bir ajanı terminalde başlatabilirsiniz.",
         "terminalTipCaption": "Sekme çubuğunda <em>+</em> düğmesine tıklayıp <em>(CLI)</em> etiketli bir ajan seçin. Bir sohbet ajanının CLI'si kuruluysa CLI'yi kullanmak için ilgili satırın üzerine gelip terminal simgesine tıklayın.",
         "chatTip": "Sohbeti de kullanmak ister misiniz? <em>Ayarlar → Sohbet arayüzü</em> bölümünden istediğiniz zaman açabilirsiniz.",
         "turnOnChat": "Şimdi aç"
@@ -24665,7 +24665,7 @@
       "title": "Varsayılan Jira projesi",
       "description": "Jira sorun seçicisi ve Görevler listesinde varsayılan olarak bu projeyi kullanın. Her worktree için değiştirebilirsiniz.",
       "none": "Varsayılan proje yok",
-      "connect": "Proje seçmek için Entegrasyonlar bölümünden Jira'yı bağlayın.",
+      "connect": "Proje seçmek için Görevler sayfasından Jira'yı bağlayın.",
       "keywordJira": "jira",
       "keywordDefaultProject": "varsayılan proje",
       "keywordIssuePicker": "sorun seçicisi"
@@ -25295,10 +25295,10 @@
     "createReviewFailure": {
       "authRequiredCommand": "{{providerName}} için kimlik doğrulaması yapılmamış. Sonraki adım: bu ortamda {{command}} komutunu çalıştırın.",
       "authRequiredVariable": "{{providerName}} için kimlik doğrulaması yapılmamış. Sonraki adım: bu ortamda {{variable}} değişkenini ayarlayın.",
-      "authRequiredBitbucket": "Bitbucket için kimlik doğrulaması yapılmamış. Sonraki adım: Ayarlar > Entegrasyonlar bölümünden Bitbucket'ı bağlayın veya bu ortamda ORCA_BITBUCKET_* değişkenlerini ayarlayın.",
+      "authRequiredBitbucket": "Bitbucket için kimlik doğrulaması yapılmamış. Sonraki adım: bu ortamda ORCA_BITBUCKET_* değişkenlerini ayarlayın.",
       "signInHintCommand": "Bu ortamda {{command}} komutunu çalıştırın",
       "signInHintVariable": "Bu ortamda {{variable}} değişkenini ayarlayın",
-      "signInHintBitbucket": "Ayarlar > Entegrasyonlar bölümünden Bitbucket'ı bağlayın",
+      "signInHintBitbucket": "Bu ortamda ORCA_BITBUCKET_* değişkenlerini ayarlayın",
       "dirty": "{{reviewLabel}} oluşturmadan önce yerel değişiklikleri commit'leyin veya atın.",
       "detachedHead": "{{reviewLabel}} oluşturmadan önce bir branch'e geçin.",
       "defaultBranch": "{{reviewLabel}} oluşturmadan önce bir özellik branch'i seçin.",
@@ -25451,7 +25451,7 @@
         "kimiContinueSessionConflict": "Kimi çakışan seçenekler aldı: --continue, --session. Yeniden denemeden önce metin oluşturma tarifini veya CLI argümanlarını düzeltin.",
         "commandTemplateEmptyDictationCleanup": "Dikte düzeltmesi için komut şablonu boş.",
         "claudeCliCannotRunToolFree": "Claude Code'un güncellenmesi gerekiyor.",
-        "dictationCleanupAgentUnsupported": "Yapay zekâ ile düzeltme için Ayarlar -> Ses -> Düzeltme bölümünde desteklenen bir ajan seçin. Desteklenen ajanlar: {{agents}} veya Özel komut.",
+        "dictationCleanupAgentUnsupported": "Bu ajan yapay zekâ ile düzeltmeyi desteklemiyor. Desteklenen ajanlar: {{agents}} veya Özel komut.",
         "agentCannotGenerateDictationCleanup": "“{{agent}}” ajanı dikte düzeltmesini desteklemiyor. Desteklenen ajanlar: {{agents}} veya Özel komut."
       },
       "enableSourceControlAi": "Ayarlar -> Git bölümünde Kaynak Kontrolü AI özelliğini etkinleştirin.",
@@ -26563,7 +26563,7 @@
       "jiraModeRequired": "Bu sorunu yüklemek için Akıllı veya Jira seçeneğini seçin.",
       "linearModeRequired": "Bu sorunu yüklemek için Akıllı veya Linear seçeneğini seçin.",
       "loadingLinear": "Linear sorunu yükleniyor…",
-      "linearConnectRequired": "Bu sorunu bağlamak için Ayarlar'dan Linear'ı bağlayın.",
+      "linearConnectRequired": "Bu sorunu bağlamak için Görevler sayfasından Linear'ı bağlayın.",
       "linearReadFailed": "Bu Linear sorunu yüklenemedi. URL'yi ve bağlı çalışma alanını kontrol edin.",
       "retrySource": "Yeniden dene",
       "lastKnownStatus": "Bilinen son durum",
@@ -26631,7 +26631,7 @@
         "suspended": "Maliyeti azaltmak için uyku modunda. Çalışma alanını açtığınızda makine uyanır.",
         "waking": "Sanal makine uyandırılıyor ve bağlantı yeniden kuruluyor.",
         "resumeFailed": "Sanal makine sürdürülemedi. Yeniden denemek için sağ tıklayıp “Sanal makineyi sürdür”ü seçin.",
-        "provisionFailed": "Sanal makine oluşturulamadı veya oluşturma işlemi yarıda kesildi. Makineyi yok etmek veya kaydını kaldırmak için Ayarlar’ı açın."
+        "provisionFailed": "Sanal makine oluşturulamadı veya oluşturma işlemi yarıda kesildi. Çalışır durumda kalan bir şey olup olmadığını sanal makine sağlayıcınızdan kontrol edin."
       },
       "suspendFailed": "Sanal makinedeki çalışma alanı askıya alınamadı"
     }
@@ -28145,10 +28145,10 @@
   },
   "emulator": {
     "errors": {
-      "disabled": "Mobil Emülatör, Ayarlar bölümünde devre dışı.",
+      "disabled": "Mobil Emülatör kapalı.",
       "notAvailable": "Mobil Emülatör kullanılamıyor.",
       "noSession": "Etkin emülatör oturumu yok",
-      "noDeviceSpecified": "Emülatör cihazı belirtilmedi. Ayarlar > Mobil Emülatör bölümünden varsayılan bir cihaz seçin veya bir cihaz belirtin.",
+      "noDeviceSpecified": "Emülatör cihazı belirtilmedi. Bir cihaz seçip yeniden deneyin.",
       "workspaceChanged": "Emülatör başlatılırken çalışma alanı değişti. Emülatörü yeniden bağlayın.",
       "noIosSimulators": "Hiç iOS Simulator bulunamadı. Xcode Settings > Platforms bölümünden bir tane ekleyin.",
       "simctlUnavailable": "xcrun simctl kullanılamıyor.",
@@ -31900,7 +31900,7 @@
     "switchBack": "Geri dön",
     "changeFailed": "Dil değiştirilemedi. Yeniden deneyin.",
     "installedUnavailable": "Çeviri yüklendi ancak henüz kullanılamıyor.",
-    "installedSwitchFailed": "Çeviri yüklendi ancak dil değiştirilemedi. Ayarlar → Dil bölümünden yeniden deneyin.",
+    "installedSwitchFailed": "Çeviri yüklendi ancak dil değiştirilemedi. Ayarlar → Görünüm bölümünden yeniden deneyin.",
     "suggestionClose": "Kapat",
     "moreLanguages": "Diğer diller…",
     "retry": "Yeniden dene",

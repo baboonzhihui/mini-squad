@@ -59,10 +59,10 @@
     "createReviewFailure": {
       "authRequiredCommand": "{{providerName}} não está autenticado. Próximo passo: execute {{command}} neste ambiente.",
       "authRequiredVariable": "{{providerName}} não está autenticado. Próximo passo: defina {{variable}} neste ambiente.",
-      "authRequiredBitbucket": "Bitbucket não está autenticado. Próximo passo: conecte o Bitbucket em Configurações > Integrações ou defina ORCA_BITBUCKET_* neste ambiente.",
+      "authRequiredBitbucket": "Bitbucket não está autenticado. Próximo passo: defina ORCA_BITBUCKET_* neste ambiente.",
       "signInHintCommand": "Execute {{command}} neste ambiente",
       "signInHintVariable": "Defina {{variable}} neste ambiente",
-      "signInHintBitbucket": "Conecte o Bitbucket em Configurações > Integrações",
+      "signInHintBitbucket": "Defina ORCA_BITBUCKET_* neste ambiente",
       "dirty": "faça commit das alterações locais ou descarte-as antes de criar um(a) {{reviewLabel}}.",
       "detachedHead": "mude para uma branch antes de criar um(a) {{reviewLabel}}.",
       "defaultBranch": "escolha uma branch de funcionalidade antes de criar um(a) {{reviewLabel}}.",
@@ -216,7 +216,7 @@
         "kimiContinueSessionConflict": "Kimi recebeu opções conflitantes: --continue, --session. Corrija a receita de geração de texto ou os argumentos da CLI antes de tentar novamente.",
         "commandTemplateEmptyDictationCleanup": "O modelo de comando para a revisão do ditado está vazio.",
         "claudeCliCannotRunToolFree": "O Claude Code precisa de uma atualização.",
-        "dictationCleanupAgentUnsupported": "Escolha um agente compatível com a revisão por IA em Configurações -> Voz -> Revisão. Agentes compatíveis: {{agents}}, ou Comando personalizado.",
+        "dictationCleanupAgentUnsupported": "Este agente não oferece suporte à revisão por IA. Agentes compatíveis: {{agents}}, ou Comando personalizado.",
         "agentCannotGenerateDictationCleanup": "O agente \"{{agent}}\" não é compatível com a revisão do ditado. Agentes compatíveis: {{agents}}, ou Comando personalizado."
       },
       "enableSourceControlAi": "Ative a IA de Controle de Versão em Configurações -> Git.",
@@ -3444,7 +3444,7 @@
         "cb4d287238": "Nome do servidor",
         "3affe7de3a": "Cole uma URL de pareamento de um servidor Orca que este navegador possa acessar.",
         "e3bcd082ac": "Conectar ao Orca",
-        "mobileScopeRejected": "Este código QR concede acesso limitado (mobile). Para usar o app web completo, abra o link de acesso do navegador em Configurações → Ambientes de Execução → Compartilhar este servidor Orca → Novo Link.",
+        "mobileScopeRejected": "Este código QR concede acesso limitado (mobile). Para usar o app web completo, abra o link de acesso do navegador em Configurações → Servidores Orca Remotos → Compartilhar este computador.",
         "replaceSavedServer": "Este link conecta a um servidor diferente de \"{{name}}\" ({{endpoint}}). Conecte-se apenas se confiar no endpoint abaixo.",
         "keepSavedServer": "Manter servidor salvo"
       },
@@ -3694,7 +3694,7 @@
           "5366d13eec": "Espaço de trabalho excluído, branch mantida",
           "2e17f825d4": "Worktree excluída, branch mantida",
           "runtimeScopeForbiddenTitle": "Esta conexão tem acesso limitado (mobile)",
-          "runtimeScopeForbiddenDescription": "Espaços de trabalho não estão disponíveis em um pareamento com escopo mobile. Reconecte usando o link de acesso do navegador em Configurações → Ambientes de Execução → Compartilhar este servidor Orca.",
+          "runtimeScopeForbiddenDescription": "Espaços de trabalho não estão disponíveis em um pareamento com escopo mobile. Reconecte usando o link de acesso do navegador em Configurações → Servidores Orca Remotos → Compartilhar este computador.",
           "a17f4d2e93": "Não foi possível atualizar este espaço de trabalho.",
           "preservedBranchCleanupHostAmbiguous": "Há várias limpezas de branch preservada pendentes para \"{{value0}}\"; especifique o host.",
           "metadata": {
@@ -4743,7 +4743,7 @@
           "showMoreAgents": "Mostrar mais {{value0}} agentes →"
         },
         "IntegrationsStep": {
-          "277f30eb34": "Linear, GitLab, Bitbucket, Azure DevOps, Gitea e Jira estão em Configurações > Integrações.",
+          "277f30eb34": "Conecte o Linear ou o Jira na página Tarefas.",
           "3a3e360289": "Mais origens de tarefas",
           "80e3ce0bc9": "Verificar novamente",
           "04ef416712": "Adicionar acesso ao Linear",
@@ -9028,7 +9028,7 @@
           "cancel": "Cancelar",
           "applyRuntimeChange": "Aplicar alteração de runtime",
           "distroMissingUnnamed": "A distribuição WSL deste projeto não está instalada. Escolha uma distribuição instalada ou mude este projeto para o Windows.",
-          "followsGlobalDefault": "Este projeto segue o padrão em Configurações > Runtime do projeto."
+          "followsGlobalDefault": "Este projeto segue o padrão em Configurações > Geral > Runtime padrão do projeto."
         },
         "ssh": {
           "search": {
@@ -17223,7 +17223,7 @@
         "linearOpenAttachedWorkspace": "Abrir espaço de trabalho anexado a {{value0}}",
         "linearWorktreesColumn": "Espaços de Trabalho",
         "linearLoginUnreadableTitle": "Reconectar Linear",
-        "linearLoginUnreadableBody": "Não foi possível ler o login salvo do Linear. Reconecte-o nas Configurações.",
+        "linearLoginUnreadableBody": "Não foi possível ler o login salvo do Linear. Adicione o acesso ao Linear novamente.",
         "jiraTextMatchesNotice": "Mostrando correspondências de texto. O Jira não conseguiu executar esta busca como JQL.",
         "jiraColumnsPicker": "Colunas",
         "jiraColumnParent": "Item pai",
@@ -20045,7 +20045,7 @@
             "2319d87718": "Mergeado",
             "622864b52a": "Aberto",
             "fda67f0b61": "projeto atual",
-            "3e8bb1176a": "Conecte o Linear em Configurações para buscar issues.",
+            "3e8bb1176a": "Conecte o Linear na página Tarefas para buscar issues.",
             "switchTaskSourceTitle": "Mudar a origem da tarefa?",
             "currentTaskSource": "origem de tarefa atual",
             "placeholderNameOrLinearUrl": "Digite um nome, URL do Linear, ou URL do Jira",
@@ -20248,7 +20248,7 @@
               "30402d2c6e": "Tente buscar ou atualizar.",
               "a2f31c4cd6": "Nenhum projeto do Linear encontrado",
               "c9b6e9f90d": "Não foi possível carregar os projetos do Linear",
-              "linearLoginUnreadable": "Não foi possível ler o login salvo do Linear. Reconecte-o nas Configurações.",
+              "linearLoginUnreadable": "Não foi possível ler o login salvo do Linear. Reconecte-o na página Tarefas.",
               "scopedIssueCount_one": "{{count}} issue no escopo",
               "scopedIssueCount_other": "{{count}} issues no escopo",
               "scopedIssueCount_many": "{{count}} issues no escopo",
@@ -21725,7 +21725,7 @@
         "94cc673726": "Entendi",
         "fc5cc29955": "Recusar",
         "d1deebb050": "Política de privacidade",
-        "958d2cc31b": "Contagens anônimas de quais recursos você usa nos ajudam a priorizar o que construir. Nenhum conteúdo de arquivo, prompt, saída de terminal, ou qualquer coisa que o identifique. Altere isso a qualquer momento em Configurações -> Privacidade e Telemetria.",
+        "958d2cc31b": "Contagens anônimas de quais recursos você usa nos ajudam a priorizar o que construir. Nenhum conteúdo de arquivo, prompt, saída de terminal, ou qualquer coisa que o identifique.",
         "9784b4d7bc": "Ajude-nos a decidir o que construir a seguir",
         "fcbee32f08": "Aviso de telemetria"
       },
@@ -22129,7 +22129,7 @@
       },
       "taskPageJiraLoadState": {
         "failedToLoadIssues": "Falha ao carregar as issues do Jira.",
-        "authFailed": "Falha na autenticação do Jira. Reconecte o Jira nas configurações e tente novamente.",
+        "authFailed": "Falha na autenticação do Jira. Reconecte o Jira e tente novamente.",
         "accessDenied": "O Jira negou acesso a esta busca de issues. Verifique as permissões do projeto ou tente outra consulta JQL.",
         "rateLimited": "O Jira limitou esta busca de issues por excesso de solicitações. Tente novamente em instantes.",
         "serverError": "O Jira teve um erro de servidor ao carregar as issues. Tente novamente em instantes.",
@@ -22406,7 +22406,7 @@
         "useTerminalInstead": "Usar o terminal",
         "terminalTipHow": "Mostrar como iniciar um agente em um terminal",
         "terminalTip": "Você pode voltar a qualquer momento em <em>Configurações → Interface de chat</em>. Também pode iniciar qualquer agente em um terminal pelo menu <em>+</em>.",
-        "terminalTipWeb": "Você pode voltar a qualquer momento em <em>Configurações → Lista de introdução</em>. Também pode iniciar qualquer agente em um terminal pelo menu <em>+</em>.",
+        "terminalTipWeb": "Você pode iniciar qualquer agente em um terminal pelo menu <em>+</em>.",
         "terminalTipCaption": "Clique em <em>+</em> na barra de guias e escolha um agente marcado como <em>(CLI)</em>. Se a CLI de um agente de chat estiver instalada, passe o mouse sobre sua linha e clique no ícone do terminal para usar a CLI.",
         "chatTip": "Quer usar o chat também? Ative-o a qualquer momento em <em>Configurações → Interface de chat</em>.",
         "turnOnChat": "Ativar agora"
@@ -25832,7 +25832,7 @@
       "title": "Projeto padrão do Jira",
       "description": "Usar este projeto como padrão no seletor de issues do Jira e na lista de Tarefas. Você pode alterar isso para cada worktree.",
       "none": "Nenhum projeto padrão",
-      "connect": "Conecte o Jira em Integrações para escolher um projeto.",
+      "connect": "Conecte o Jira na página Tarefas para escolher um projeto.",
       "keywordJira": "jira",
       "keywordDefaultProject": "projeto padrão",
       "keywordIssuePicker": "seletor de issues"
@@ -27011,7 +27011,7 @@
       "jiraModeRequired": "Selecione Inteligente ou Jira para carregar esta issue.",
       "linearModeRequired": "Selecione Inteligente ou Linear para carregar esta issue.",
       "loadingLinear": "Carregando issue do Linear…",
-      "linearConnectRequired": "Conecte o Linear nas Configurações para vincular esta issue.",
+      "linearConnectRequired": "Conecte o Linear na página Tarefas para vincular esta issue.",
       "linearReadFailed": "Não foi possível carregar esta issue do Linear. Verifique a URL e o espaço de trabalho conectado.",
       "retrySource": "Tentar novamente",
       "lastKnownStatus": "Último status conhecido",
@@ -27081,7 +27081,7 @@
         "suspended": "Em repouso para economizar custos. Abrir o espaço de trabalho a desperta.",
         "waking": "Retomando a VM e reconectando.",
         "resumeFailed": "Não foi possível retomar a VM. Clique com o botão direito e escolha “Tentar Retomar a VM Novamente”.",
-        "provisionFailed": "A VM não foi criada ou a criação foi interrompida. Abra as Configurações para destruí-la ou removê-la."
+        "provisionFailed": "A VM não foi criada ou a criação foi interrompida. Verifique no seu provedor de VM se algo continua em execução."
       },
       "suspendFailed": "Falha ao suspender o espaço de trabalho da VM"
     }
@@ -28662,10 +28662,10 @@
   },
   "emulator": {
     "errors": {
-      "disabled": "O Emulador Mobile está desativado nas Configurações.",
+      "disabled": "O Emulador Mobile está desativado.",
       "notAvailable": "O Emulador Mobile não está disponível.",
       "noSession": "Nenhuma sessão de emulador está ativa",
-      "noDeviceSpecified": "Nenhum dispositivo de emulador especificado. Escolha um dispositivo padrão em Configurações > Emulador Mobile ou informe um dispositivo.",
+      "noDeviceSpecified": "Nenhum dispositivo de emulador especificado. Escolha um dispositivo e tente novamente.",
       "workspaceChanged": "O espaço de trabalho mudou durante a inicialização do emulador. Reconecte o emulador.",
       "noIosSimulators": "Nenhum simulador iOS encontrado. Adicione um em Xcode Settings > Platforms.",
       "simctlUnavailable": "xcrun simctl não está disponível.",
@@ -32503,7 +32503,7 @@
     "switchBack": "Voltar",
     "changeFailed": "Não foi possível alterar o idioma. Tente novamente.",
     "installedUnavailable": "Instalada, mas esta tradução ainda não pode ser carregada.",
-    "installedSwitchFailed": "Instalada, mas não foi possível trocar o idioma. Tente novamente em Configurações → Idioma.",
+    "installedSwitchFailed": "Instalada, mas não foi possível trocar o idioma. Tente novamente em Configurações → Aparência.",
     "suggestionClose": "Fechar",
     "moreLanguages": "Mais idiomas…",
     "retry": "Tentar novamente",

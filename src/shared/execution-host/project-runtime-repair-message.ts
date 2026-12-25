@@ -26,7 +26,7 @@ const REPAIR_WORDS: Record<ProjectExecutionRuntimeRepairReason, [key: string, en
 
 const FOLLOWS_DEFAULT: [key: string, english: string] = [
   'auto.components.settings.ProjectWindowsRuntimeSetting.followsGlobalDefault',
-  'This project follows the default in Settings > Project Runtime.'
+  'This project follows the default in Settings > General > Default project runtime.'
 ]
 
 export function projectRuntimeRepairSentence(

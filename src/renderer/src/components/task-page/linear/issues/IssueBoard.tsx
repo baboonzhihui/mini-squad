@@ -25,6 +25,7 @@ export function TaskPageLinearIssueBoard({
   const t = useTranslate()
   const {
     linearMode,
+    setLinearConnectOpen,
     setLinearIssueLimit,
     linearIssuesHasMore,
     linearAttributeFilter,
@@ -96,9 +97,12 @@ export function TaskPageLinearIssueBoard({
           <p className="mt-2 text-sm text-muted-foreground">
             {t(
               'auto.components.TaskPage.linearLoginUnreadableBody',
-              'Unable to read saved Linear login. Reconnect it in Settings.'
+              'Unable to read saved Linear login. Add Linear access again.'
             )}
           </p>
+          <Button className="mt-5" onClick={() => setLinearConnectOpen(true)}>
+            {t('auto.components.TaskPage.851017590d', 'Add Linear access')}
+          </Button>
         </div>
       ) : activeLinearIssueError ? (
         <div className="border-b border-border px-4 py-4 text-sm text-destructive">

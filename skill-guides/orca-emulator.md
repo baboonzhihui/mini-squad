@@ -29,7 +29,7 @@ be a Mac, so a Linux `orca serve` or SSH host can drive only Android devices.
 
 ## Prerequisites
 
-- Mobile Emulator enabled in Settings. While it is disabled, `ORCA emulator devices` and
+- Mobile Emulator enabled (the default). While it is disabled, `ORCA emulator devices` and
   `attach` fail with `emulator_disabled`.
 - macOS with the Xcode Command Line Tools (`xcrun --version`).
 - A booted simulator (`xcrun simctl list devices booted`), or let `attach` boot one.

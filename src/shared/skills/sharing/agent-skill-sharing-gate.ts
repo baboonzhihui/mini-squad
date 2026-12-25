@@ -6,9 +6,7 @@ export const AGENT_SKILL_SHARING_DISABLED_MESSAGE =
   'Publishing skill links from agents and the Orca CLI is off for this device.'
 
 export const AGENT_SKILL_SHARING_DISABLED_NEXT_STEPS: readonly string[] = [
-  'Open Settings → Share Skills in the Orca desktop app on this device.',
-  'Turn on "Allow agents and the Orca CLI to publish skill links".',
-  'Run the share command again.'
+  'This version of Orca has no setting to turn it on. Share the skill folder another way.'
 ]
 
 export class AgentSkillSharingDisabledError extends Error {
