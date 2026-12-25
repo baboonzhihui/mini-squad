@@ -74,16 +74,18 @@ try {
   })
   const plain = runCli(['repo', 'list', '--json'], { ORCA_WARM_CLI: '0' })
   const warmDirectory = join(profile, 'cli-warm')
-  const isReady = (name) => name.endsWith('.ready')
-  await waitFor('a preloaded CLI process', WARM_TIMEOUT_MS, () =>
-    existsSync(warmDirectory) ? readdirSync(warmDirectory).some(isReady) : false
-  )
-  const ready = readdirSync(warmDirectory).filter(isReady)
+  const listWarm = () => (existsSync(warmDirectory) ? readdirSync(warmDirectory) : [])
+  // All of them: a command may take one that became ready after a partial list was read.
+  await waitFor('every preloaded CLI process', WARM_TIMEOUT_MS, () => {
+    const names = listWarm()
+    return names.length > 0 && names.every((name) => name.endsWith('.ready'))
+  })
+  const ready = listWarm()
   const warm = runCli(['repo', 'list', '--json'])
   assert.deepEqual(warm.result, plain.result)
   assert(
     ready.some((name) => !existsSync(join(warmDirectory, name))),
-    'The launcher did not use a preloaded CLI process'
+    `The launcher did not use a preloaded CLI process. Before: ${ready}. After: ${listWarm()}`
   )
 } finally {
   if (app.pid && app.exitCode === null) {
