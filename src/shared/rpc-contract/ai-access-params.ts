@@ -1,8 +1,10 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 
-const Size = z.number().int().min(320).max(4096)
-const Ref = z.string().regex(/^@e\d+$/, 'Use a ref from the latest snapshot, such as @e12.')
+const Size = lazyZodSchema(() => z.number().int().min(320).max(4096))
+const Ref = lazyZodSchema(() =>
+  z.string().regex(/^@e\d+$/, 'Use a ref from the latest snapshot, such as @e12.')
+)
 
 export const AiAccessEmpty = lazyZodSchema(() => z.object({}))
 

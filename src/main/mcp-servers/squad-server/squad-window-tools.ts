@@ -2,6 +2,7 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
 import { z } from 'zod'
+import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import type {
   AppWindowActionResult,
   AppWindowActivity,
@@ -33,16 +34,20 @@ export type SquadWindows = {
   stopTest(): Promise<void>
 }
 
-const region = z
-  .object({
-    x: z.number().min(0),
-    y: z.number().min(0),
-    width: z.number().positive(),
-    height: z.number().positive()
-  })
-  .optional()
-  .describe('Part of the window, in window pixels, to see small text up close.')
-const ref = z.string().describe('A ref from the latest snapshot, such as @e12.')
+const region = lazyZodSchema(() =>
+  z
+    .object({
+      x: z.number().min(0),
+      y: z.number().min(0),
+      width: z.number().positive(),
+      height: z.number().positive()
+    })
+    .optional()
+    .describe('Part of the window, in window pixels, to see small text up close.')
+)
+const ref = lazyZodSchema(() =>
+  z.string().describe('A ref from the latest snapshot, such as @e12.')
+)
 const LOOK = { readOnlyHint: true, openWorldHint: false }
 const TEST = { readOnlyHint: false, destructiveHint: false, openWorldHint: false }
 

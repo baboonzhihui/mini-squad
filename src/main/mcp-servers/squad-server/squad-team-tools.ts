@@ -3,6 +3,7 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
 import { z } from 'zod'
+import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 
 export type SquadTeam = {
   /** Runs one command in this process; `ok` is false when it failed. */
@@ -39,40 +40,44 @@ async function runAll(team: SquadTeam, commands: string[][]): Promise<CallToolRe
   return { isError: results.every(({ ok }) => !ok), content: [{ type: 'text', text }] }
 }
 
-const files = z.array(z.string()).optional().describe('Paths of files to attach.')
-const todoId = z.string().describe('The to-do number, such as 12.')
-const status = z.enum(['planned', 'in-progress', 'waiting']).optional()
+const files = lazyZodSchema(() =>
+  z.array(z.string()).optional().describe('Paths of files to attach.')
+)
+const todoId = lazyZodSchema(() => z.string().describe('The to-do number, such as 12.'))
+const status = lazyZodSchema(() => z.enum(['planned', 'in-progress', 'waiting']).optional())
 
-const TodoChange = z.discriminatedUnion('action', [
-  z.object({
-    action: z.literal('add'),
-    title: z.string(),
-    description: z.string().optional(),
-    done_means: z.string().optional().describe('What must be true for it to be done.'),
-    for: z.string().optional().describe('The bot it belongs to. Yours when absent.'),
-    status,
-    links: z.array(z.string()).optional()
-  }),
-  z.object({
-    action: z.literal('edit'),
-    id: todoId,
-    title: z.string().optional(),
-    description: z.string().optional(),
-    done_means: z.string().optional(),
-    status,
-    note: z.string().optional(),
-    comment: z.string().optional()
-  }),
-  z.object({ action: z.literal('comment'), id: todoId, text: z.string(), files }),
-  z.object({ action: z.literal('done'), id: todoId, note: z.string().optional() }),
-  z.object({ action: z.literal('cancel'), id: todoId, reason: z.string() }),
-  z.object({
-    action: z.literal('reassign'),
-    id: todoId,
-    to: z.string().describe('A bot name.'),
-    note: z.string().optional()
-  })
-])
+const TodoChange = lazyZodSchema(() =>
+  z.discriminatedUnion('action', [
+    z.object({
+      action: z.literal('add'),
+      title: z.string(),
+      description: z.string().optional(),
+      done_means: z.string().optional().describe('What must be true for it to be done.'),
+      for: z.string().optional().describe('The bot it belongs to. Yours when absent.'),
+      status,
+      links: z.array(z.string()).optional()
+    }),
+    z.object({
+      action: z.literal('edit'),
+      id: todoId,
+      title: z.string().optional(),
+      description: z.string().optional(),
+      done_means: z.string().optional(),
+      status,
+      note: z.string().optional(),
+      comment: z.string().optional()
+    }),
+    z.object({ action: z.literal('comment'), id: todoId, text: z.string(), files }),
+    z.object({ action: z.literal('done'), id: todoId, note: z.string().optional() }),
+    z.object({ action: z.literal('cancel'), id: todoId, reason: z.string() }),
+    z.object({
+      action: z.literal('reassign'),
+      id: todoId,
+      to: z.string().describe('A bot name.'),
+      note: z.string().optional()
+    })
+  ])
+)
 
 const bot = (name: string): string => (name.startsWith('bot:') ? name : `bot:${name}`)
 

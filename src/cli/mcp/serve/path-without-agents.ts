@@ -1,9 +1,6 @@
 import { existsSync } from 'node:fs'
 import { delimiter, join } from 'node:path'
 
-/** The folder of a test instance's scripted agent. While set, chats can run no other. */
-export const AI_TEST_AGENTS_DIR_ENV = 'ORCA_AI_TEST_AGENTS_DIR'
-
 const AGENT_COMMANDS = [
   'claude',
   'codex',

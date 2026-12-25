@@ -2,6 +2,8 @@
 
 /** Set by the MCP server on a Squad it starts for testing; only that one takes input. */
 export const AI_TEST_INSTANCE_ENV = 'ORCA_AI_TEST_INSTANCE'
+/** The PATH a test instance's chats run with, holding only its scripted agent. */
+export const AI_TEST_CHAT_PATH_ENV = 'ORCA_AI_TEST_CHAT_PATH'
 /** The socket a test instance stays connected to, and quits without. */
 export const AI_TEST_OWNER_SOCKET_ENV = 'ORCA_AI_TEST_OWNER_SOCKET'
 /** In the profile while AI access is off, so the MCP server sees it with Squad closed too. */

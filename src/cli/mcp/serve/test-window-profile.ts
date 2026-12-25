@@ -3,9 +3,12 @@ import { mkdirSync, mkdtempSync, realpathSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { runProcessSync } from '@orca/process-host'
-import { AI_TEST_INSTANCE_ENV } from '../../../shared/ai-access/ai-access-contract'
-import { AI_TEST_AGENTS_DIR_ENV } from '../../../shared/ai-access/path-without-agents'
+import {
+  AI_TEST_CHAT_PATH_ENV,
+  AI_TEST_INSTANCE_ENV
+} from '../../../shared/ai-access/ai-access-contract'
 import { ONBOARDING_FLOW_VERSION } from '../../../shared/onboarding/onboarding-defaults'
+import { pathWithOnlyAgentsIn } from './path-without-agents'
 
 /** Agent sign-ins, this session's identity, and what would point the app back at the real one. */
 const DROPPED_ENV =
@@ -118,7 +121,10 @@ export function createTestWindowProfile(options: TestWindowProfileOptions): Test
       ...(options.realAgents
         ? {}
         : {
-            [AI_TEST_AGENTS_DIR_ENV]: installScriptedAgent(join(userData, 'bin'), options.language)
+            [AI_TEST_CHAT_PATH_ENV]: pathWithOnlyAgentsIn(
+              installScriptedAgent(join(userData, 'bin'), options.language),
+              process.env.PATH ?? ''
+            )
           })
     }
   }
