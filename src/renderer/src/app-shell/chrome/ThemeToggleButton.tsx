@@ -1,11 +1,22 @@
 import { Moon, Sun } from 'lucide-react'
+import { AiViewingIndicator } from '@/components/ai-access/AiViewingIndicator'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { applyDocumentTheme } from '../appearance/document-theme'
 import { resolvePaintedTheme } from '../appearance/terminal-app-theme'
 import { useAppStore } from '../../store/index'
 
-/** Quick-toggle button switching between Obsidian (dark) and Porcelain (light) themes. */
+/** The title bar's right end, wherever the layout puts it: who is looking, then the theme switch. */
 export function ThemeToggleButton(): React.JSX.Element {
+  return (
+    <>
+      <AiViewingIndicator />
+      <ThemeSwitch />
+    </>
+  )
+}
+
+/** Quick-toggle button switching between Obsidian (dark) and Porcelain (light) themes. */
+function ThemeSwitch(): React.JSX.Element {
   const settings = useAppStore((s) => s.settings)
   const updateSettings = useAppStore((s) => s.updateSettings)
   const isDarkTheme =

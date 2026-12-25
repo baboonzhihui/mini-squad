@@ -14,6 +14,17 @@ export const MCP_COMMAND_SPECS: CommandSpec[] = [
     examples: ['orca mcp list --json']
   },
   {
+    path: ['mcp', 'serve'],
+    summary: 'Run the MCP server that lets an AI look at Orca and test it in a hidden window',
+    usage: 'orca mcp serve',
+    allowedFlags: [...LOCAL_COMMAND_FLAGS],
+    notes: [
+      'An AI app starts it from its MCP configuration; Settings › General › AI access copies one.',
+      'The Orca in use can only be looked at. Clicks and typing go to a separate hidden window with made-up data.'
+    ],
+    examples: ['claude mcp add squad -- orca mcp serve']
+  },
+  {
     path: ['mcp', 'connect'],
     summary: "Run one of this host's MCP servers over stdio for an agent's own MCP config",
     usage: 'orca mcp connect <id> --agent <agent> [--workspace <id> | --outside-workspace]',

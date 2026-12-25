@@ -34125,5 +34125,17 @@
       "switchedTitle": "Profile switched",
       "movedTitle": "Project moved"
     }
+  },
+  "aiAccess": {
+    "viewing": "AI is viewing this window",
+    "settings": {
+      "title": "AI access",
+      "description": "A connected AI can take pictures of this window, including chats and terminals, and send them to its model. It cannot click or type here; it tests in a separate hidden Squad.",
+      "enable": "Let AI see this window and test Squad",
+      "connect": "Connect an AI",
+      "connectDescription": "Add this to the MCP servers of Claude Code, Codex, Orca or another AI app.",
+      "copy": "Copy MCP configuration",
+      "copied": "MCP configuration copied"
+    }
   }
 }

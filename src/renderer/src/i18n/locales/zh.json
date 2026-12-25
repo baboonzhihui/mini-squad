@@ -33660,5 +33660,17 @@
       "switchedTitle": "已切换配置文件",
       "movedTitle": "项目已移动"
     }
+  },
+  "aiAccess": {
+    "viewing": "AI 正在查看此窗口",
+    "settings": {
+      "title": "AI 接入",
+      "description": "接入的 AI 可以截取此窗口的画面（包括聊天和终端内容），并发送给它所用的模型。它不能在这里点击或输入，测试会在另一个隐藏的 Squad 里进行",
+      "enable": "允许 AI 查看此窗口并测试 Squad",
+      "connect": "连接 AI",
+      "connectDescription": "把配置添加到 Claude Code、Codex、Orca 等 AI 应用的 MCP 服务器中",
+      "copy": "复制 MCP 配置",
+      "copied": "已复制 MCP 配置"
+    }
   }
 }

@@ -2,6 +2,8 @@ import type React from 'react'
 import { useEffect, useRef } from 'react'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { useAppStore } from '../../../store/index'
+import { AiAccessSettings } from '../../ai-access/AiAccessSettings'
+import { getAiAccessSearchEntry } from '../../ai-access/ai-access-search'
 import { CliSection } from '../cli/install/CliSection'
 import { GeneralEditorSettingsSection } from '../editor/GeneralEditorSettingsSection'
 import { GeneralAutoSaveSetting } from '../editor/GeneralAutoSaveSetting'
@@ -305,6 +307,10 @@ function GeneralRootSettings({
             }
           />
         </SettingsGroup>
+      ) : null}
+      {!isWebClientLocation() &&
+      (showNavigation || matchesSettingsSearch(query, getAiAccessSearchEntry())) ? (
+        <AiAccessSettings settings={settings} updateSettings={updateSettings} />
       ) : null}
       {matchesSettingsSearch(query, getGeneralCliSearchEntries()) ? (
         <CliSection

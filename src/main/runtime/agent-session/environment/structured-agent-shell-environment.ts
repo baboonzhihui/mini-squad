@@ -13,6 +13,10 @@ import {
   mergeWindowsPathSegments,
   resolvePathEnvKey
 } from '../../../pty/environment/windows-path-segment-merge'
+import {
+  AI_TEST_AGENTS_DIR_ENV,
+  pathWithOnlyAgentsIn
+} from '../../../../shared/ai-access/path-without-agents'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import { overlayEnvironmentVariables } from '../../../../shared/shell/launch/environment-overlay'
 import { stripInheritedAgentSessionEnv } from '../../../../shared/agent-launch/startup/parent-agent-session-env'
@@ -71,6 +75,11 @@ export function structuredAgentBaseEnvironment(input: {
       )
   // The user's per-agent overlay, applied later, owns any deliberate session values.
   stripInheritedAgentSessionEnv(base, { platform })
+  const testAgentsDir = process.env[AI_TEST_AGENTS_DIR_ENV]
+  if (testAgentsDir) {
+    const pathKey = resolvePathEnvKey(base, platform, base)
+    base[pathKey] = pathWithOnlyAgentsIn(testAgentsDir, base[pathKey] ?? '')
+  }
   return base
 }
 

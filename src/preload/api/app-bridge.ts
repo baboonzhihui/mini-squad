@@ -1,4 +1,9 @@
 import { ipcRenderer } from 'electron'
+import {
+  AI_VIEWED_CHANNEL,
+  APP_LOCATION_CHANNEL,
+  type AppLocation
+} from '../../shared/ai-access/ai-access-contract'
 import type { AppIdentity } from '../../shared/app-lifecycle/identity/app-identity'
 import type { MacosUpgradeSupport } from '../../shared/updater/requirements/macos-upgrade-support'
 import type { FloatingTerminalCwdRequest } from '../../shared/ui-chrome/ui-chrome-types'
@@ -79,6 +84,12 @@ export const appApi = {
     const listener = (): void => callback()
     ipcRenderer.on('app:restartRequested', listener)
     return () => ipcRenderer.removeListener('app:restartRequested', listener)
+  },
+  reportLocation: (location: AppLocation): void => ipcRenderer.send(APP_LOCATION_CHANNEL, location),
+  onAiViewed: (callback: () => void): (() => void) => {
+    const listener = (): void => callback()
+    ipcRenderer.on(AI_VIEWED_CHANNEL, listener)
+    return () => ipcRenderer.removeListener(AI_VIEWED_CHANNEL, listener)
   },
   quit: (): Promise<void> => ipcRenderer.invoke('app:quit'),
   reload: (): Promise<void> => invokeRendererRequestedReload(),

@@ -1,3 +1,5 @@
+import { watchWindowForAiAccess } from '../../ai-access/install-ai-access'
+import { getCanonicalUserDataPath } from '../../persistence/loading-store/user-data-path'
 import { app, type BrowserWindow } from 'electron'
 import { createMainWindow, loadMainWindow } from '../../window/createMainWindow'
 import {
@@ -208,6 +210,15 @@ export async function openMainWindow(options: MainWindowOpenOptions = {}): Promi
   }
   window.webContents.on('did-finish-load', onFirstWindowLoad)
   state.mainWindow = window
+  const { nativeSettings } = state
+  if (nativeSettings) {
+    watchWindowForAiAccess(window, {
+      userDataPath: getCanonicalUserDataPath(),
+      getWindow: () => state.mainWindow,
+      getSettings: () => nativeSettings.getSettings(),
+      onSettingsChanged: (listener) => nativeSettings.onSettingsChanged(listener)
+    })
+  }
   // Before any await: no show (or fallback reveal) can fire before these listeners attach.
   trackMainWindowShown(window)
   state.hasOpenedMainWindow = true

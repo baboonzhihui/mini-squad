@@ -1,7 +1,8 @@
 import type { SnapshotEntry } from './snapshot-ax-tree-walk'
 import type { CdpCommandSender } from '../debugger/cdp-command-sender'
 
-export const CURSOR_INTERACTIVE_ELEMENTS_EXPRESSION = `(() => {
+/** `outermostOnly` lists a clickable row once, not again for each layer inside it. */
+const cursorInteractiveElementsExpression = (outermostOnly: boolean): string => `(() => {
         const SKIP_ROLES = new Set(['button','link','textbox','checkbox','radio','tab',
           'menuitem','option','switch','slider','combobox','searchbox','spinbutton','treeitem',
           'menuitemcheckbox','menuitemradio']);
@@ -39,7 +40,9 @@ export const CURSOR_INTERACTIVE_ELEMENTS_EXPRESSION = `(() => {
         document.querySelectorAll('div, span, li, td, img, svg, label').forEach(el => {
           if (found.length >= 50) return;
           try {
-            if (window.getComputedStyle(el).cursor === 'pointer') check(el);
+            if (window.getComputedStyle(el).cursor !== 'pointer') return;
+            if (${outermostOnly} && el.parentElement && window.getComputedStyle(el.parentElement).cursor === 'pointer') return;
+            check(el);
           } catch {}
         });
 
@@ -47,10 +50,13 @@ export const CURSOR_INTERACTIVE_ELEMENTS_EXPRESSION = `(() => {
         return JSON.stringify(found);
       })()`
 
+export const CURSOR_INTERACTIVE_ELEMENTS_EXPRESSION = cursorInteractiveElementsExpression(false)
+
 // Find controls omitted from the accessibility tree, such as styled div buttons.
 export async function findCursorInteractiveElements(
   sendCommand: CdpCommandSender,
-  existingEntries: SnapshotEntry[]
+  existingEntries: SnapshotEntry[],
+  outermostOnly = false
 ): Promise<SnapshotEntry[]> {
   const existingNodeIds = new Set(existingEntries.map((e) => e.backendDOMNodeId))
   const results: SnapshotEntry[] = []
@@ -58,7 +64,7 @@ export async function findCursorInteractiveElements(
   try {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Runtime.evaluate with returnByValue returns the string the script above builds.
     const { result } = (await sendCommand('Runtime.evaluate', {
-      expression: CURSOR_INTERACTIVE_ELEMENTS_EXPRESSION,
+      expression: cursorInteractiveElementsExpression(outermostOnly),
       returnByValue: true
     })) as { result: { value: string } }
 

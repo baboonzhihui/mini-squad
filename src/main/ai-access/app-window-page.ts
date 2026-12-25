@@ -1,0 +1,246 @@
+// One window's page over the DevTools protocol: what it shows, and in a test window, input to it.
+import { nativeImage, type WebContents } from 'electron'
+import type {
+  AppWindowAction,
+  AppWindowRegion,
+  AppWindowScreenshot
+} from '../../shared/ai-access/ai-access-contract'
+import { isRecord } from '../../shared/agent-status/child-work/agent-status-child-work-value-guards'
+import type { CdpCommandSender } from '../browser/cdp/debugger/cdp-command-sender'
+import { acquireElectronDebugger } from '../browser/cdp/debugger/electron-debugger-lease'
+import { maskPasswordAxTreeResult } from '../browser/cdp/snapshots/password-ax-mask'
+import { buildSnapshot, type RefEntry } from '../browser/cdp/snapshots/snapshot-engine'
+import { parseAppWindowKeys, type AppWindowKey } from './app-window-keys'
+
+/** The widest image vision models read without shrinking it themselves. */
+const MAX_IMAGE_WIDTH = 1568
+const COMMAND_TIMEOUT_MS = 10_000
+/** A spinner or a running reply never stops changing, so this gives up after 1.5 s. */
+const SETTLED = `new Promise((resolve) => {
+  const done = () => { observer.disconnect(); clearTimeout(quiet); clearTimeout(limit); resolve() }
+  const observer = new MutationObserver(() => { clearTimeout(quiet); quiet = setTimeout(done, 300) })
+  let quiet = setTimeout(done, 300)
+  const limit = setTimeout(done, 1500)
+  observer.observe(document, { subtree: true, childList: true, attributes: true, characterData: true })
+})`
+
+function withTimeout<T>(work: Promise<T>, method: string): Promise<T> {
+  let timer: NodeJS.Timeout
+  return Promise.race([
+    work,
+    new Promise<never>((_resolve, reject) => {
+      timer = setTimeout(
+        () => reject(new Error(`The window did not answer in time (${method}).`)),
+        COMMAND_TIMEOUT_MS
+      )
+    })
+  ]).finally(() => clearTimeout(timer))
+}
+
+const inPixels = (region: AppWindowRegion, ratio: number): AppWindowRegion => ({
+  x: Math.round(region.x * ratio),
+  y: Math.round(region.y * ratio),
+  width: Math.round(region.width * ratio),
+  height: Math.round(region.height * ratio)
+})
+
+export class AppWindowPage {
+  private refs: ReadonlyMap<string, RefEntry> = new Map()
+
+  constructor(private readonly webContents: WebContents) {}
+
+  /** For a hidden window: its page draws and takes keys as if shown, for as long as this holds. */
+  async actShown(): Promise<void> {
+    acquireElectronDebugger(this.webContents)
+    await this.using(async (send) => {
+      await send('Emulation.setFocusEmulationEnabled', { enabled: true })
+      // Never acknowledged, so it sends a frame or two and then only keeps the page drawn.
+      await send('Page.startScreencast', {
+        format: 'jpeg',
+        quality: 1,
+        maxWidth: 16,
+        maxHeight: 16
+      })
+    })
+  }
+
+  private async using<T>(run: (send: CdpCommandSender) => Promise<T>): Promise<T> {
+    const lease = acquireElectronDebugger(this.webContents)
+    const raw: CdpCommandSender = (method, params) =>
+      withTimeout(this.webContents.debugger.sendCommand(method, params), method)
+    try {
+      return await run(async (method, params) =>
+        method === 'Accessibility.getFullAXTree'
+          ? maskPasswordAxTreeResult(await raw(method, params), (backendNodeId) =>
+              raw('DOM.describeNode', { backendNodeId })
+            )
+          : raw(method, params)
+      )
+    } finally {
+      lease.release()
+    }
+  }
+
+  /** `capturePage` is faster but gives a hidden window's old picture; cropping here instead of there
+   *  spares the page a layout its user would see. */
+  screenshot(region?: AppWindowRegion): Promise<AppWindowScreenshot> {
+    return this.using(async (send) => {
+      const result = await send('Page.captureScreenshot', { format: 'png', optimizeForSpeed: true })
+      if (!isRecord(result) || typeof result.data !== 'string') {
+        throw new Error('The window could not be captured.')
+      }
+      const whole = nativeImage.createFromBuffer(Buffer.from(result.data, 'base64'))
+      const image = region
+        ? whole.crop(inPixels(region, Number(await evaluate(send, 'devicePixelRatio')) || 1))
+        : whole
+      const { width, height } = image.getSize()
+      if (!width || !height) {
+        throw new Error('That region is outside the window.')
+      }
+      const shown = width > MAX_IMAGE_WIDTH ? image.resize({ width: MAX_IMAGE_WIDTH }) : image
+      return { data: shown.toPNG().toString('base64'), ...shown.getSize() }
+    })
+  }
+
+  snapshot(): Promise<string> {
+    return this.using(async (send) => {
+      const { snapshot, refMap } = await buildSnapshot(send, undefined, undefined, true)
+      this.refs = refMap
+      return snapshot
+    })
+  }
+
+  pageText(): Promise<string> {
+    return this.using(async (send) => String(await evaluate(send, 'document.body.innerText')))
+  }
+
+  /** Waits for what an action opens: until the page has not changed for a moment. */
+  settle(): Promise<unknown> {
+    return this.using((send) => evaluate(send, SETTLED))
+  }
+
+  act(action: Exclude<AppWindowAction, { kind: 'resize' }>): Promise<void> {
+    return this.using(async (send) => {
+      switch (action.kind) {
+        case 'click':
+          return this.click(send, action.ref, action.button ?? 'left', action.clicks ?? 1)
+        case 'type':
+          return this.type(send, action)
+        case 'key':
+          return pressKey(send, parseAppWindowKeys(action.keys))
+        case 'scroll': {
+          const { x, y } = action.ref ? await this.pointOf(send, action.ref) : await centerOf(send)
+          await send('Input.dispatchMouseEvent', {
+            type: 'mouseWheel',
+            x,
+            y,
+            deltaX: action.x ?? 0,
+            deltaY: action.y ?? 0
+          })
+        }
+      }
+    })
+  }
+
+  private nodeOf(ref: string): number {
+    const entry = this.refs.get(ref)
+    if (!entry) {
+      throw new Error(`${ref} is not in the latest snapshot. Take a new one.`)
+    }
+    return entry.backendDOMNodeId
+  }
+
+  /** The middle of the element, refused when something else would take the click. */
+  private async pointOf(send: CdpCommandSender, ref: string): Promise<{ x: number; y: number }> {
+    const backendNodeId = this.nodeOf(ref)
+    const resolved = await send('DOM.resolveNode', { backendNodeId }).catch(() => null)
+    const object = isRecord(resolved) && isRecord(resolved.object) ? resolved.object : null
+    if (typeof object?.objectId !== 'string') {
+      throw new Error(`${ref} is no longer on the page. Take a new snapshot.`)
+    }
+    const called = await send('Runtime.callFunctionOn', {
+      objectId: object.objectId,
+      returnByValue: true,
+      functionDeclaration: `function () {
+        this.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' })
+        const { left, top, width, height } = this.getBoundingClientRect()
+        const x = left + width / 2
+        const y = top + height / 2
+        const hit = document.elementFromPoint(x, y)
+        const own = hit && (this === hit || this.contains(hit) || hit.contains(this))
+        const cover = hit?.closest('[role],button,a,[aria-label]') ?? hit
+        return {
+          x, y, width, height, own: Boolean(own),
+          cover: cover ? (cover.getAttribute('aria-label') || cover.innerText || cover.tagName).slice(0, 80) : ''
+        }
+      }`
+    })
+    const point = isRecord(called) && isRecord(called.result) ? called.result.value : null
+    if (!isRecord(point) || typeof point.x !== 'number' || typeof point.y !== 'number') {
+      throw new Error(`${ref} has no position.`)
+    }
+    if (!point.width || !point.height) {
+      throw new Error(`${ref} is not shown.`)
+    }
+    if (!point.own) {
+      throw new Error(`${ref} is covered by "${String(point.cover)}".`)
+    }
+    return { x: point.x, y: point.y }
+  }
+
+  private async click(
+    send: CdpCommandSender,
+    ref: string,
+    button: 'left' | 'right',
+    clicks: number
+  ): Promise<void> {
+    const point = await this.pointOf(send, ref)
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...point })
+    for (let clickCount = 1; clickCount <= clicks; clickCount += 1) {
+      for (const type of ['mousePressed', 'mouseReleased']) {
+        await send('Input.dispatchMouseEvent', { type, ...point, button, clickCount })
+      }
+    }
+  }
+
+  private async type(
+    send: CdpCommandSender,
+    action: Extract<AppWindowAction, { kind: 'type' }>
+  ): Promise<void> {
+    if (action.ref) {
+      await this.click(send, action.ref, 'left', 1)
+    }
+    if (action.replace) {
+      await evaluate(send, `document.execCommand('selectAll')`)
+    }
+    await send('Input.insertText', { text: action.text })
+    if (action.submit) {
+      await pressKey(send, parseAppWindowKeys('Enter'))
+    }
+  }
+}
+
+async function evaluate(send: CdpCommandSender, expression: string): Promise<unknown> {
+  const response = await send('Runtime.evaluate', {
+    expression,
+    returnByValue: true,
+    awaitPromise: true
+  })
+  return isRecord(response) && isRecord(response.result) ? response.result.value : undefined
+}
+
+async function centerOf(send: CdpCommandSender): Promise<{ x: number; y: number }> {
+  const size = await evaluate(send, '({ x: innerWidth / 2, y: innerHeight / 2 })')
+  return isRecord(size) && typeof size.x === 'number' && typeof size.y === 'number'
+    ? { x: size.x, y: size.y }
+    : { x: 0, y: 0 }
+}
+
+async function pressKey(send: CdpCommandSender, { text, ...key }: AppWindowKey): Promise<void> {
+  await send('Input.dispatchKeyEvent', {
+    type: text ? 'keyDown' : 'rawKeyDown',
+    ...key,
+    ...(text ? { text } : {})
+  })
+  await send('Input.dispatchKeyEvent', { type: 'keyUp', ...key })
+}

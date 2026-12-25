@@ -21,7 +21,8 @@ export type SnapshotResult = {
 export async function buildSnapshot(
   sendCommand: CdpCommandSender,
   iframeSessions?: Map<string, string>,
-  makeIframeSender?: (sessionId: string) => CdpCommandSender
+  makeIframeSender?: (sessionId: string) => CdpCommandSender,
+  outermostClickablesOnly = false
 ): Promise<SnapshotResult> {
   await sendCommand('Accessibility.enable')
   const { nodes } = (await sendCommand('Accessibility.getFullAXTree')) as { nodes: AXNode[] }
@@ -34,7 +35,11 @@ export async function buildSnapshot(
   let refCounter = 1
   walkAXNodes(nodes, 0, entries, () => refCounter++)
 
-  const cursorInteractiveEntries = await findCursorInteractiveElements(sendCommand, entries)
+  const cursorInteractiveEntries = await findCursorInteractiveElements(
+    sendCommand,
+    entries,
+    outermostClickablesOnly
+  )
   for (const cie of cursorInteractiveEntries) {
     cie.ref = `@e${refCounter++}`
     entries.push(cie)

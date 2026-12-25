@@ -1,3 +1,4 @@
+import { getAiAccessSearchEntry } from '../../ai-access/ai-access-search'
 import { getAutomaticUpdatesSettingCopy } from '../updates/automatic-updates-copy'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { getGeneralConfirmationSearchEntries } from './general-confirmations-search'
@@ -232,6 +233,9 @@ export function getGeneralPaneSearchEntries(
     ...getGeneralDestinationSearchEntries(),
     ...(options.includeProjectRuntime === false ? [] : getGeneralProjectRuntimeSearchEntries()),
     ...getGeneralEditorSearchEntries(),
+    ...(isWebClientLocation()
+      ? []
+      : [{ ...getAiAccessSearchEntry(), targetSectionId: 'general-ai-access' }]),
     ...getGeneralCliSearchEntries(),
     ...getGeneralUpdateSearchEntries(),
     ...getGeneralSupportSearchEntries()
