@@ -1,5 +1,13 @@
 // A test window's own profile, home and demo projects, so it never reads or writes real ones.
-import { mkdirSync, mkdtempSync, realpathSync, writeFileSync } from 'node:fs'
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { runProcessSync } from '@orca/process-host'
@@ -10,6 +18,8 @@ import {
 import { ONBOARDING_FLOW_VERSION } from '../../../shared/onboarding/onboarding-defaults'
 import { pathWithOnlyAgentsIn } from './path-without-agents'
 
+const PROFILE_PREFIX = 'squad-test-'
+const OWNER_FILE = 'owner.pid'
 /** Agent sign-ins, this session's identity, and what would point the app back at the real one. */
 const DROPPED_ENV =
   /^(?:ORCA_|ELECTRON_|ANTHROPIC|OPENAI|CLAUDE|CODEX|GEMINI|GOOGLE|OPENCODE|CURSOR|AWS_|GH_|GITHUB_|XDG_|HOMEDRIVE|HOMEPATH)|TOKEN|SECRET|API_KEY/i
@@ -62,9 +72,36 @@ function installScriptedAgent(directory: string, language: string): string {
   return directory
 }
 
+/** An AI app that ends abruptly leaves its server no time to delete the profile. */
+function removeAbandonedProfiles(parent: string): void {
+  for (const name of readdirSync(parent).filter((entry) => entry.startsWith(PROFILE_PREFIX))) {
+    const directory = join(parent, name)
+    try {
+      const owner = Number(readFileSync(join(directory, OWNER_FILE), 'utf8'))
+      if (owner > 0 && !isRunning(owner)) {
+        rmSync(directory, { recursive: true, force: true })
+      }
+    } catch {
+      // Not one of ours, or still being let go; the next start tries again.
+    }
+  }
+}
+
+function isRunning(pid: number): boolean {
+  try {
+    process.kill(pid, 0)
+    return true
+  } catch (error) {
+    return !(error instanceof Error && 'code' in error && error.code === 'ESRCH')
+  }
+}
+
 export function createTestWindowProfile(options: TestWindowProfileOptions): TestWindowProfile {
   // The app compares its home with the system's own spelling of the path.
-  const userData = mkdtempSync(join(realpathSync.native(tmpdir()), 'squad-test-'))
+  const parent = realpathSync.native(tmpdir())
+  removeAbandonedProfiles(parent)
+  const userData = mkdtempSync(join(parent, PROFILE_PREFIX))
+  writeFileSync(join(userData, OWNER_FILE), String(process.pid))
   const home = join(userData, 'home')
   const appData = join(home, 'AppData', 'Roaming')
   const localAppData = join(home, 'AppData', 'Local')
