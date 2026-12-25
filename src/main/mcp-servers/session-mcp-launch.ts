@@ -20,6 +20,7 @@ import {
 } from './mcp-host-list-launch'
 import { mcpHostListFolder } from './mcp-host-list-folder'
 import { botHostMcpAccess } from './bot-host-mcp-access'
+import type { squadServerForBotChat } from './squad-server/squad-server-entry'
 import { SessionMcpTools, type SessionHostMcpServers } from './session-mcp-tools'
 
 // An Orca sign-in to a host-list server is a list change its chats compare: only one whose server
@@ -104,6 +105,8 @@ export async function sessionMcpLaunchTools(
     spawnToken?: string
     /** Live check for whether the bot is still opted in to host MCP right before granting. */
     isHostMcpEnabled?: () => boolean
+    /** Orca's own server for this bot's chat. */
+    squad?: ReturnType<typeof squadServerForBotChat>
     /** Optional override workspace key (e.g., bound Project primary repo ID for project-bound bots). */
     workspaceKey?: string | null
   } = {}
@@ -145,7 +148,7 @@ export async function sessionMcpLaunchTools(
         ...keep,
         ...(hostGen === undefined ? {} : { hostRevocationGeneration: hostGen })
       },
-      { own: own.servers, ...(host ? { host } : {}) }
+      { own: own.servers, ...(host ? { host } : {}), squad: deps.squad ?? null }
     )
     return {
       tools,

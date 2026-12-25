@@ -1,4 +1,5 @@
 // A host's structured-session wiring for bots: preambles, own tools, the turn context, and look-around turns.
+import { botChatLaunchInputs } from '../mcp-servers/squad-server/squad-server-entry'
 import type { Bot } from '../../shared/bot-types'
 import { BoundedMap } from '../../shared/collections/bounded-map'
 import type { KnownPairedBotRoster } from './paired-bot-rosters'
@@ -246,7 +247,7 @@ export function botStructuredSessionWiring(deps: {
         relays,
         ...(spawnToken ? { spawnToken } : {}),
         isHostMcpEnabled: () => botOfRecord(record)?.hostMcpServers === true,
-        ...(bot ? { workspaceKey: getBotMcpWorkspaceKey(bot, deps.store()) } : {})
+        ...(bot ? botChatLaunchInputs(bot, record.sessionId, launchDirectory, deps.store()) : {})
       })
       launchedTools.set(record.sessionId, launched)
       if (launched && bot) {

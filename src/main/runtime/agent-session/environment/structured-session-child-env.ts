@@ -114,6 +114,10 @@ function childIdentity(
   return { env, commandEnv: { ...named, ...applyThisAppCli(env) } }
 }
 
+/** The variables that let a command act as this chat, for a tool server the agent starts bare. */
+export const sessionCallerEnv = (sessionId: string): Record<string, string> =>
+  childIdentity(sessionId, {}).commandEnv
+
 /** Without an installed app environment, no user-data root is known; inventing one would write the CLI shim into the wrong directory. */
 function applyThisAppCli(env: Record<string, string>): Record<string, string> {
   delete env.ORCA_CLI_COMMAND

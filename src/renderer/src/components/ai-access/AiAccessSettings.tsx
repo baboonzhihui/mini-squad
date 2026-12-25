@@ -9,7 +9,12 @@ import { getAiAccessSearchEntry } from './ai-access-search'
 
 async function readMcpConfig(): Promise<string> {
   const { launcherPath, commandName } = await window.api.cli.getInstallStatus()
-  const server = { command: launcherPath ?? commandName, args: ['mcp', 'serve'] }
+  const server = {
+    command: launcherPath ?? commandName,
+    args: ['mcp', 'serve'],
+    // An AI running in Orca hands its tools Orca's own data folder.
+    env: { ORCA_USER_DATA_PATH: '' }
+  }
   return JSON.stringify({ mcpServers: { squad: server } }, null, 2)
 }
 

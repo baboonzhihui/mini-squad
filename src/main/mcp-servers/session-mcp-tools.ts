@@ -89,10 +89,17 @@ export class SessionMcpTools {
       keepFor?: ToolRelayKeep
       hostRevocationGeneration?: number
     },
-    sources: { own?: readonly BotToolServer[]; host?: SessionHostMcpServers | undefined }
+    sources: {
+      own?: readonly BotToolServer[]
+      host?: SessionHostMcpServers | undefined
+      /** Orca's own server for a bot's chat; it acts as the bot, so it gets the bot's token. */
+      squad?: Extract<BotToolServer, { command: string }> | null
+    }
   ): Promise<SessionMcpTools> {
     const own = sources.own ?? []
-    const ownNames = new Set(own.map((server) => server.name))
+    // A tool the bot already has under the name keeps it.
+    const squad = own.some((server) => server.name === sources.squad?.name) ? null : sources.squad
+    const ownNames = new Set([...own, ...(squad ? [squad] : [])].map((server) => server.name))
     const host = (sources.host?.servers ?? []).filter((server) => !ownNames.has(server.name))
     if ([...own, ...host].some((server) => 'url' in server && hasHeaders(server))) {
       // Header values live in the credential store; one here was never migrated, so it never launches.
@@ -160,7 +167,18 @@ export class SessionMcpTools {
     // Codex saves its own env into shell snapshots on disk, so only the commands it runs get the token.
     const commandsOnly = launch.agent === 'codex' && launch.terminal !== true
     return new SessionMcpTools(
-      [...own.map(throughRelay('bot')), ...host.map(throughRelay('host'))],
+      [
+        ...own.map(throughRelay('bot')),
+        ...(squad && launch.bot
+          ? [
+              {
+                ...squad,
+                env: { ...squad.env, [tokenName]: referencesEnv ? `\${${tokenName}}` : token }
+              }
+            ]
+          : []),
+        ...host.map(throughRelay('host'))
+      ],
       commandsOnly ? {} : tokenEnv,
       commandsOnly ? tokenEnv : {},
       own.some(relayed) || hostRelayed,

@@ -39,6 +39,24 @@ describe('a launch bound to this run of Orca', () => {
     expect(SessionMcpTools.none.appBound).toBe(false)
   })
 
+  it("gives Orca's own server the bot's token only in a bot's launch, and by name where argv shows it", async () => {
+    const squad = { name: 'squad', command: 'squad.exe', args: ['mcp', 'serve'], env: { A: '1' } }
+    const bot = { botId: 'scout', folder: '/tmp/scout' }
+    const served = async (agent: string, own: BotToolServer[] = []) =>
+      (await SessionMcpTools.for(relay, { bot, agent }, { own, squad })).servers
+    expect(await served('codex')).toEqual([
+      { ...squad, env: { A: '1', ORCA_BOT_TOOLS_TOKEN: 'token' } }
+    ])
+    expect(await served('claude')).toEqual([
+      { ...squad, env: { A: '1', ORCA_BOT_TOOLS_TOKEN: '${ORCA_BOT_TOOLS_TOKEN}' } }
+    ])
+    const ownSquad: BotToolServer = { name: 'squad', command: 'mine', args: [] }
+    expect(await served('codex', [ownSquad])).toEqual([ownSquad])
+    expect(
+      (await SessionMcpTools.for(relay, { bot: null, agent: 'codex' }, { squad })).servers
+    ).toEqual([])
+  })
+
   it('routes all Antigravity HTTP and shared servers through the relay with array-items normalization only', async () => {
     const publicHttp: BotToolServer = {
       name: 'docs',

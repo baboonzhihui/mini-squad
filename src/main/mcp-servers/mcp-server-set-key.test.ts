@@ -20,6 +20,14 @@ describe('mcpServerSetKey', () => {
     expect(await mcpServerSetKey([stdio, { ...http, type: 'sse' }], secret(1))).not.toBe(key)
     // Under another install's secret the same set gives another key: a stored key can't be checked against guesses.
     expect(await mcpServerSetKey([stdio, http], secret(2))).not.toBe(key)
+    // A bot's token is new each run while a kept agent's stays good, so it alone is no change.
+    const squad = (token: string) => ({
+      ...stdio,
+      env: [...stdio.env, { name: 'ORCA_BOT_TOOLS_TOKEN', value: token }]
+    })
+    expect(await mcpServerSetKey([squad('one')], secret(1))).toBe(
+      await mcpServerSetKey([squad('two')], secret(1))
+    )
     // No servers: one key whatever the secret, so a run-only secret never reads as a change.
     expect(await mcpServerSetKey([], secret(1))).toBe(await mcpServerSetKey([], secret(2)))
   })

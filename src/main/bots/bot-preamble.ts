@@ -30,6 +30,7 @@ const BOT_SCRATCH_FOLDER =
 // Workflow only: the soul owns style.
 const BOT_TOOLS = [
   'Which command for which job. What a command prints now is current; an earlier listing, MEMORY.md or what you remember can be out of date, so run it again rather than going by them.',
+  '- When you have the `squad` tools (`team`, `send`, `reply`, `todos`, `update_todos`, `memory`), use them for finding and messaging bots, to-dos (Items) and your notes, in place of the commands below: they do the same with the same rules, and take several operations in one call.',
   // A bot's home is on this computer, so its agent's shell is native Windows here.
   ...(process.platform === 'win32'
     ? [`- ${windowsSandboxCliEscalationRule(BOT_ORCA_CLI, `\`${BOT_ORCA_CLI} bot reply\``)}`]

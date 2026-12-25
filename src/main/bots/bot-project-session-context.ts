@@ -62,11 +62,23 @@ export function getBotPrimaryProjectRepoId(
   bot: Pick<Bot, 'projectId'>,
   store: BotProjectRuntimeEnvStore | undefined
 ): string | null {
+  return primaryProjectRepo(bot, store)?.id ?? null
+}
+
+/** That repo's folder. */
+export function getBotPrimaryProjectPath(
+  bot: Pick<Bot, 'projectId'>,
+  store: BotProjectRuntimeEnvStore | undefined
+): string | undefined {
+  return primaryProjectRepo(bot, store)?.path
+}
+
+function primaryProjectRepo(
+  bot: Pick<Bot, 'projectId'>,
+  store: BotProjectRuntimeEnvStore | undefined
+): Repo | undefined {
   const project = findBoundProject(bot, store)
-  if (!project) {
-    return null
-  }
-  return collectProjectLocalRepos(project, store)[0]?.id ?? null
+  return project ? collectProjectLocalRepos(project, store)[0] : undefined
 }
 
 /** Effective host-list MCP workspace key for a bot: its bound project's primary local repo ID, else `folder:<id>`. */

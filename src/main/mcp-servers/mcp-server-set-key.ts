@@ -1,4 +1,6 @@
 import { createHmac } from 'node:crypto'
+import { BOT_TOOLS_TOKEN_ENV } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
+import { isRecord } from '../../shared/agent-status/child-work/agent-status-child-work-value-guards'
 import { mcpServerSetKeySecret } from './mcp-server-set-key-secret'
 
 /** The fields that say which MCP server an agent was given; providers' own shapes fit it. */
@@ -10,6 +12,18 @@ export type McpServerIdentity = {
   args?: readonly string[]
   env?: unknown
   headers?: unknown
+}
+
+/** Orca's own server carries the bot's token, which a new run replaces but a kept agent's stays good. */
+function withoutBotToken(env: unknown): unknown {
+  if (Array.isArray(env)) {
+    return env.filter((entry) => !isRecord(entry) || entry.name !== BOT_TOOLS_TOKEN_ENV)
+  }
+  if (!isRecord(env)) {
+    return env ?? null
+  }
+  const { [BOT_TOOLS_TOKEN_ENV]: _token, ...rest } = env
+  return rest
 }
 
 /**
@@ -35,7 +49,7 @@ export async function mcpServerSetKey(
         server.type ?? null,
         server.command ?? null,
         server.args ?? [],
-        server.env ?? null,
+        withoutBotToken(server.env),
         server.headers ?? null
       ])
     )

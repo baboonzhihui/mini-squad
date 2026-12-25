@@ -1,7 +1,6 @@
 import { existsSync, watch, type FSWatcher } from 'node:fs'
 import { join } from 'node:path'
 import { AI_ACCESS_OFF_FILE } from '../../../shared/ai-access/ai-access-contract'
-import { readInjectedAgentSessionId } from '../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import type {
   SquadCall,
   SquadWindows,
@@ -15,7 +14,6 @@ import { resolveTestWindowApp } from './test-window-app'
 
 /** The Squad in use and this server's one test window, both closed to it while AI access is off. */
 export class SquadMcpWindows implements SquadWindows {
-  readonly fromSquadBot = Boolean(readInjectedAgentSessionId())
   private readonly userData = getDefaultUserDataPath()
   private readonly offFile = join(this.userData, AI_ACCESS_OFF_FILE)
   private offWatch: FSWatcher | null = null
@@ -23,7 +21,10 @@ export class SquadMcpWindows implements SquadWindows {
   /** Starts and stops run in turn, so a second start never leaves a first window behind. */
   private change: Promise<unknown> = Promise.resolve()
 
-  constructor(private readonly cwd: string) {}
+  constructor(
+    private readonly cwd: string,
+    readonly fromSquadBot: boolean
+  ) {}
 
   async live(): Promise<SquadCall> {
     this.assertOn()

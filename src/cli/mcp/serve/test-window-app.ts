@@ -25,7 +25,7 @@ function readPackageName(directory: string): string | null {
   }
 }
 
-function findSourceProject(from: string): string | null {
+export function findSourceProject(from: string): string | null {
   for (let directory = resolve(from); ; directory = dirname(directory)) {
     // An installed app has the package name too, but not the sources.
     if (
