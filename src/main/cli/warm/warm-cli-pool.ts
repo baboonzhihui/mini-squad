@@ -12,8 +12,8 @@ import {
 } from '../../../shared/cli/warm-cli-protocol'
 import { setWarmCliActivityListener } from './warm-cli-activity'
 
-/** Two, because agents often chain commands in one shell line. */
-const POOL_SIZE = 2
+/** Enough for commands chained in one shell line: each takes a third of a worker's start. */
+const POOL_SIZE = 4
 const IDLE_STOP_MS = 5 * 60_000
 const MAX_FAILED_STARTS = 3
 
@@ -30,7 +30,8 @@ export class WarmCliPool {
   private readonly directory: string
   private readonly size: number
   private readonly idleStopMs: number
-  private readonly prepared: Promise<void>
+  /** The launcher waits for a worker only while the directory exists; changes to it run in turn. */
+  private directoryChange: Promise<void>
   /** Workers that have not taken a command, by their files' path; null until forked. */
   private readonly waiting = new Map<string, WarmCliWorker | null>()
   private idleTimer: NodeJS.Timeout | null = null
@@ -41,15 +42,19 @@ export class WarmCliPool {
     this.size = options.size ?? POOL_SIZE
     this.idleStopMs = options.idleStopMs ?? IDLE_STOP_MS
     // Files a crash left behind name processes that are gone.
-    this.prepared = rm(this.directory, { recursive: true, force: true })
-      .then(() => mkdir(this.directory, { recursive: true, mode: 0o700 }))
-      .then(() => undefined)
-    this.prepared.catch(() => {})
+    this.directoryChange = this.removeDirectory()
   }
 
   noteActivity(): void {
     if (this.idleTimer) {
       clearTimeout(this.idleTimer)
+    } else {
+      this.failedStarts = 0
+      this.directoryChange = this.directoryChange.then(async () => {
+        await mkdir(this.directory, { recursive: true, mode: 0o700 })
+      })
+      // Each start reports it.
+      this.directoryChange.catch(() => {})
     }
     this.idleTimer = setTimeout(() => this.stop(), this.idleStopMs)
     this.idleTimer.unref()
@@ -57,10 +62,11 @@ export class WarmCliPool {
   }
 
   stop(): void {
-    if (this.idleTimer) {
-      clearTimeout(this.idleTimer)
-      this.idleTimer = null
+    if (!this.idleTimer) {
+      return
     }
+    clearTimeout(this.idleTimer)
+    this.idleTimer = null
     for (const [basePath, child] of this.waiting) {
       this.release(basePath)
       // A waiting worker exits without its parent; one that just took a command finishes it.
@@ -68,6 +74,16 @@ export class WarmCliPool {
         child.disconnect()
       }
     }
+    this.directoryChange = this.directoryChange.then(
+      () => this.removeDirectory(),
+      () => this.removeDirectory()
+    )
+  }
+
+  private removeDirectory(): Promise<void> {
+    return rm(this.directory, { recursive: true, force: true, maxRetries: 5 }).catch((error) =>
+      console.warn('[warm-cli] Could not clear the worker directory:', error)
+    )
   }
 
   private fill(): void {
@@ -84,7 +100,7 @@ export class WarmCliPool {
 
   private async start(basePath: string): Promise<void> {
     try {
-      await this.prepared
+      await this.directoryChange
       await writeFile(`${basePath}${WARM_CLI_LOADING_SUFFIX}`, '', { mode: 0o600 })
       if (!this.waiting.has(basePath)) {
         this.release(basePath)
@@ -132,7 +148,7 @@ export function installWarmCliPool(options: { userDataPath: string; resourcesPat
     'out',
     'cli',
     'warm',
-    'warm-cli-worker.js'
+    'warm-cli-bundle.js'
   )
   const pool = new WarmCliPool({
     userDataPath: options.userDataPath,

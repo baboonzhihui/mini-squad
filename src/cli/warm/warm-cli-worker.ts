@@ -116,7 +116,7 @@ async function main(basePath: string): Promise<void> {
     server.listen(pipe, resolve)
   })
 
-  // The launcher claims by renaming, so the file must appear complete.
+  // A launcher claims the file as soon as it appears, so it must appear complete.
   const loadingPath = `${basePath}${WARM_CLI_LOADING_SUFFIX}`
   writeFileSync(loadingPath, [pipe, token, dirname(CLI_ENTRY)].join('\n'), { mode: 0o600 })
   renameSync(loadingPath, readyPath)

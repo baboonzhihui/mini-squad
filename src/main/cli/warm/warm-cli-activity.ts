@@ -5,7 +5,7 @@ export function setWarmCliActivityListener(listener: (() => void) | null): void 
   onActivity = listener
 }
 
-/** An agent is starting or just ran the CLI, so more commands are likely. */
+/** An agent is starting, got a message or ran the CLI, so commands are likely soon. */
 export function noteWarmCliActivity(): void {
   onActivity?.()
 }

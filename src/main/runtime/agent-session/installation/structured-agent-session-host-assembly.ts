@@ -1,5 +1,6 @@
 // Loaded on first host install: the host, router and every provider adapter stay out of startup.
 
+import { noteWarmCliActivity } from '../../../cli/warm/warm-cli-activity'
 import { writeStructuredAgentSessionOrcaNote } from '../../../native-chat/agent-session-wire/structured-agent-session-orca-note'
 import { readTurnEndedItems } from '../../../native-chat/agent-session-wire/structured-agent-session-turn-context'
 import { bindAtRestCommandContexts } from '../../../native-chat/agent-session-wire/options/at-rest-command-context'
@@ -143,7 +144,11 @@ export async function installOnJournal(
     ...(deps.queuedAgentMessageOwed ? { queuedAgentMessageOwed: deps.queuedAgentMessageOwed } : {}),
     ...(deps.startupLimits ? { startupLimits: deps.startupLimits } : {}),
     ...(deps.onSessionTabHidden ? { onSessionTabHidden: deps.onSessionTabHidden } : {}),
-    ...(deps.onMessageAdmitted ? { onMessageAdmitted: deps.onMessageAdmitted } : {}),
+    onMessageAdmitted: (message) => {
+      // The agent reads the message for longer than the CLI takes to load.
+      noteWarmCliActivity()
+      deps.onMessageAdmitted?.(message)
+    },
     ...(deps.launchAccountHome ? { launchAccountHome: deps.launchAccountHome } : {}),
     ...(deps.launchTools ? { launchTools: deps.launchTools } : {}),
     toolFreeSession: isToolFree,

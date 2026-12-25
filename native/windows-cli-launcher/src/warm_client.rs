@@ -4,6 +4,7 @@
 use std::env;
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, IsTerminal, Read, Write};
+use std::os::windows::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
 use std::thread::sleep;
 use std::time::{Duration, Instant};
@@ -24,6 +25,9 @@ const LOADING_WAIT: Duration = Duration::from_millis(900);
 const LOADING_POLL: Duration = Duration::from_millis(5);
 /// An older one belongs to a worker that never finished loading.
 const LOADING_MAX_AGE: Duration = Duration::from_secs(10);
+/// How long the app may take to list a replacement after every worker was claimed. The directory
+/// exists only while it keeps workers.
+const REPLACEMENT_WAIT: Duration = Duration::from_millis(100);
 
 /// The command's exit code, or None when nothing ran and the caller should run it.
 pub fn run(cli_directory: &Path) -> Option<i32> {
@@ -51,7 +55,8 @@ fn warm_directory() -> Option<PathBuf> {
 }
 
 fn claim(directory: &Path, cli_directory: &Path) -> Option<(File, String)> {
-    let deadline = Instant::now() + LOADING_WAIT;
+    let started = Instant::now();
+    let mut last_loading = started;
     loop {
         let mut loading = false;
         for entry in fs::read_dir(directory).ok()?.flatten() {
@@ -61,6 +66,8 @@ fn claim(directory: &Path, cli_directory: &Path) -> Option<(File, String)> {
                     if let Some(claimed) = claim_worker(&path, cli_directory) {
                         return Some(claimed);
                     }
+                    // Another launcher has it, or a scanner does for a moment.
+                    loading = true;
                 }
                 Some("warming") => {
                     loading |= entry
@@ -73,7 +80,10 @@ fn claim(directory: &Path, cli_directory: &Path) -> Option<(File, String)> {
                 _ => {}
             }
         }
-        if !loading || Instant::now() >= deadline {
+        if loading {
+            last_loading = Instant::now();
+        }
+        if last_loading.elapsed() >= REPLACEMENT_WAIT || started.elapsed() >= LOADING_WAIT {
             return None;
         }
         sleep(LOADING_POLL);
@@ -81,12 +91,7 @@ fn claim(directory: &Path, cli_directory: &Path) -> Option<(File, String)> {
 }
 
 fn claim_worker(ready: &Path, cli_directory: &Path) -> Option<(File, String)> {
-    // Only one launcher can rename the file, so a worker gets one command.
-    let taken = ready.with_extension("taken");
-    fs::rename(ready, &taken).ok()?;
-    let contents = fs::read_to_string(&taken);
-    let _ = fs::remove_file(&taken);
-    let contents = contents.ok()?;
+    let contents = take_file(ready).ok()?;
     let mut lines = contents.lines();
     let (pipe, token, worker_directory) = (lines.next()?, lines.next()?, lines.next()?);
     // Another copy of the app may share the profile; its CLI can be another version.
@@ -95,6 +100,22 @@ fn claim_worker(ready: &Path, cli_directory: &Path) -> Option<(File, String)> {
     }
     let pipe = OpenOptions::new().read(true).write(true).open(pipe).ok()?;
     Some((pipe, token.to_owned()))
+}
+
+/// Reads and deletes a file that only one launcher can get. Renaming it does not decide that: two
+/// that opened it first both succeed, since Windows renames through the handle.
+fn take_file(path: &Path) -> io::Result<String> {
+    const GENERIC_READ: u32 = 0x8000_0000;
+    const DELETE: u32 = 0x0001_0000;
+    const FILE_FLAG_DELETE_ON_CLOSE: u32 = 0x0400_0000;
+    let mut file = OpenOptions::new()
+        .access_mode(GENERIC_READ | DELETE)
+        .share_mode(0)
+        .custom_flags(FILE_FLAG_DELETE_ON_CLOSE)
+        .open(path)?;
+    let mut contents = String::new();
+    file.read_to_string(&mut contents)?;
+    Ok(contents)
 }
 
 fn hello(token: &str, args: &[String]) -> Option<Vec<u8>> {

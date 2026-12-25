@@ -5,7 +5,7 @@ import { join } from 'node:path'
 export const WARM_CLI_DIRECTORY = 'cli-warm'
 /** A worker still loading: the launcher waits briefly for it instead of starting its own CLI. */
 export const WARM_CLI_LOADING_SUFFIX = '.warming'
-/** A worker to claim: the launcher renames this file, so exactly one command gets it. */
+/** A worker to claim: the launcher opens this file alone and deletes it, so one command gets it. */
 export const WARM_CLI_READY_SUFFIX = '.ready'
 
 export function warmCliDirectory(userDataPath: string): string {
