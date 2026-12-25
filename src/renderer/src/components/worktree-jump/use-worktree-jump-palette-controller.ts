@@ -26,13 +26,15 @@ export function useWorktreeJumpPaletteController({
   lingering,
   resultsReady,
   revealResultsNow,
-  createLookupGuard
+  createLookupGuard,
+  onAddQuickCommand
 }: {
   visible: boolean
   lingering: boolean
   resultsReady: boolean
   revealResultsNow: () => void
   createLookupGuard: WorktreePaletteRequestGuard
+  onAddQuickCommand: () => void
 }) {
   const storeState = useWorktreeJumpPaletteStoreState({ visible, lingering, resultsReady })
   const localState = useWorktreeJumpPaletteLocalState({ createLookupGuard, visible })
@@ -126,7 +128,8 @@ export function useWorktreeJumpPaletteController({
     ...othersLocal,
     ...worktrees,
     ...openTabs,
-    ...projectTargets
+    ...projectTargets,
+    onAddQuickCommand
   })
   const sections = useWorktreeJumpPaletteSections({
     ...localState,

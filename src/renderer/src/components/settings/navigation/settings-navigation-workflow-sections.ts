@@ -1,30 +1,19 @@
-import { getAutomationsSettingsSearchEntries } from '@/components/settings/automations/automations-settings-search'
+import { getBrowserPaneCombinedSearchEntries } from '@/components/settings/browser/browser-pane-search'
 import { getCommitMessageAiPaneSearchEntries } from '@/components/settings/source-control/commit-message-ai-search'
 import { getGitProviderApiBudgetSearchEntries } from '@/components/settings/source-control/git-provider-api-budget-search'
 import { getGitPaneSearchEntries } from '@/components/settings/source-control/git-search'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import type { SettingsNavSection } from '@/components/settings/navigation/settings-navigation-types'
-import { CalendarClock, GitBranch, SquareTerminal } from 'lucide-react'
+import { GitBranch, Globe, SquareTerminal } from 'lucide-react'
 import type { SettingsNavigationBuildOptions } from './settings-navigation-build-options'
 
 export function buildWorkflowSettingsSections(
-  _options: SettingsNavigationBuildOptions,
+  { isWebClient }: SettingsNavigationBuildOptions,
   terminalPaneSearchEntries: SettingsNavSection['searchEntries'],
   t: Translate = translate
 ): SettingsNavSection[] {
   return [
-    {
-      id: 'automations',
-      title: t('auto.hooks.useSettingsNavigationMetadata.automationsTitle', 'Automations'),
-      description: t(
-        'auto.hooks.useSettingsNavigationMetadata.automationsDescription',
-        'Schedule agent work and choose whether Automations appears in the sidebar.'
-      ),
-      icon: CalendarClock,
-      searchEntries: getAutomationsSettingsSearchEntries(),
-      group: 'workflows'
-    },
     {
       id: 'git',
       title: t('auto.hooks.useSettingsNavigationMetadata.09607cb0fe', 'Git & Source Control'),
@@ -39,7 +28,7 @@ export function buildWorkflowSettingsSections(
         ...getCommitMessageAiPaneSearchEntries(),
         ...getGitProviderApiBudgetSearchEntries()
       ],
-      group: 'workflows'
+      group: 'development'
     },
     {
       id: 'terminal',
@@ -50,7 +39,22 @@ export function buildWorkflowSettingsSections(
       ),
       icon: SquareTerminal,
       searchEntries: terminalPaneSearchEntries,
-      group: 'workflows'
-    }
+      group: 'development'
+    },
+    ...(isWebClient
+      ? []
+      : [
+          {
+            id: 'browser',
+            title: t('auto.hooks.useSettingsNavigationMetadata.8c197f74a1', 'Browser'),
+            description: t(
+              'auto.hooks.useSettingsNavigationMetadata.e815fd01bd',
+              'Home page, link routing, and session cookies.'
+            ),
+            icon: Globe,
+            searchEntries: getBrowserPaneCombinedSearchEntries(),
+            group: 'development'
+          }
+        ])
   ]
 }

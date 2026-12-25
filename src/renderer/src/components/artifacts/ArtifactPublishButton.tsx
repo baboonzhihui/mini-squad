@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
-import { ArrowRight, Loader2, Share2 } from 'lucide-react'
+import { Loader2, Share2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -69,8 +69,6 @@ export function ArtifactPublishButton({
   const popoverContentRef = useRef<HTMLDivElement>(null)
   const dismissedByExternalFocusRef = useRef(false)
   const authStatus = useAppStore((state) => state.orcaProfileAuthStatus)
-  const openSettingsPage = useAppStore((state) => state.openSettingsPage)
-  const openSettingsTarget = useAppStore((state) => state.openSettingsTarget)
   const settings = useAppStore((state) => state.settings)
   const signedIn = authStatus?.state === 'connected'
   const teamBlocked = useOrcaTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.artifactSharing)
@@ -165,12 +163,6 @@ export function ArtifactPublishButton({
     } finally {
       setPublishing(false)
     }
-  }
-
-  const openArtifactsSettings = (): void => {
-    setOpen(false)
-    openSettingsTarget({ pane: 'artifacts', repoId: null })
-    openSettingsPage()
   }
 
   const label = t('auto.components.artifacts.ArtifactPublishButton.a4a49da6af', 'Share as artifact')
@@ -298,28 +290,7 @@ export function ArtifactPublishButton({
                         'Artifact sharing is off'
                       )}
                 </p>
-                {!teamBlocked && (
-                  <p className="text-[11px] leading-4 text-muted-foreground">
-                    {t(
-                      'auto.components.artifacts.ArtifactPublishButton.publishingOffDescription',
-                      'Learn about public links and enable sharing in Settings.'
-                    )}
-                  </p>
-                )}
               </div>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="w-full"
-                onClick={openArtifactsSettings}
-              >
-                {t(
-                  'auto.components.artifacts.ArtifactPublishButton.openSettings',
-                  'Open Artifacts settings'
-                )}
-                <ArrowRight />
-              </Button>
             </div>
           ) : null}
 

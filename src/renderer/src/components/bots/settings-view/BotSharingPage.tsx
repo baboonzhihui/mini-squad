@@ -3,7 +3,6 @@
 // copy icon and ⋯ (Update link in place, Change what's included… in the copy dialog, Stop sharing…).
 import { useState } from 'react'
 import {
-  ExternalLink,
   Link2,
   Loader2,
   MoreHorizontal,
@@ -20,14 +19,12 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { useTeamSharingOffered } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
-import { useAppStore } from '@/store'
 import type { Bot } from '../../../../../shared/bot-types'
 import { useOrcaCloudSignedOut } from '../orca-cloud-signed-out'
 import { BotShareOfflineRow } from '../sharing/BotShareDialog'
@@ -114,7 +111,6 @@ export function BotSharingPage({ bot }: { bot: Bot }): React.JSX.Element {
           <BotShareLinkView
             read={linkState.read}
             reread={linkState.reread}
-            otherLinks={linkState.otherLinks}
             updatedHere={updatedHere}
             updating={updating}
             onCreate={() => setOpen('dialog')}
@@ -199,7 +195,6 @@ const SHORT_DATE: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' 
 function BotShareLinkView({
   read,
   reread,
-  otherLinks,
   updatedHere,
   updating,
   onCreate,
@@ -209,7 +204,6 @@ function BotShareLinkView({
 }: {
   read: LinkRead
   reread: () => void
-  otherLinks: boolean
   updatedHere: boolean
   updating: boolean
   onCreate: () => void
@@ -219,8 +213,6 @@ function BotShareLinkView({
 }): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
-  const openSettingsTarget = useAppStore((state) => state.openSettingsTarget)
-  const openSettingsPage = useAppStore((state) => state.openSettingsPage)
   const title = t('bots.sharingPage.copyLink', 'Share a copy')
   if (read.kind === 'offline') {
     return <BotShareOfflineRow title={title} error={read.error} onRetry={reread} />
@@ -308,20 +300,6 @@ function BotShareLinkView({
               <Trash2 />
               {t('bots.sharingPage.stopSharing', 'Stop sharing…')}
             </DropdownMenuItem>
-            {otherLinks ? (
-              <>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  onSelect={() => {
-                    openSettingsTarget({ pane: 'shared-links', repoId: null })
-                    openSettingsPage()
-                  }}
-                >
-                  <ExternalLink />
-                  {t('bots.sharingPage.allYourLinks', 'All your links')}
-                </DropdownMenuItem>
-              </>
-            ) : null}
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

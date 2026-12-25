@@ -17,53 +17,36 @@ export type SettingsNavInstallStatus =
   | 'needs-attention'
   | 'checking'
 
+// Only panes with a page in the settings navigation: a link to any other pane opens nothing.
 const SETTINGS_NAV_TARGETS = [
   'general',
   'workspace-cleanup',
-  'integrations',
   'accounts',
   'browser',
   'git',
-  'tasks',
   'appearance',
   'chat',
-  'input',
-  'floating-workspace',
   'terminal',
-  'quick-commands',
   'notifications',
   'computer-use',
   'developer-permissions',
-  'privacy',
   'advanced',
   'dev',
-  'voice',
   'shortcuts',
   'stats',
   'ssh',
-  'experimental',
   'plugins',
   'agents',
   'mcp-servers',
   'orchestration',
-  'artifacts',
-  'session-history',
-  'share-skills',
-  'shared-links',
-  'automations',
   'bots',
-  'orca-account',
-  'linear',
-  'setup-guide',
   'servers',
   'mobile',
-  'mobile-emulator',
   'project-settings',
   'repo'
 ] as const
 
 const SETTINGS_NAV_INTENTS = [
-  'add-quick-command',
   'add-remote-orca-server',
   'add-ssh-host',
   'enter-mcp-key',
@@ -86,6 +69,15 @@ export const CODEX_TERMINAL_SERVER_ISOLATION_SETTINGS_TARGET_ID =
 export const GLOBAL_WORKTREE_VISIBILITY_SETTINGS_TARGET_ID = 'general-global-worktree-visibility'
 export const NODE_DIST_MIRROR_SETTINGS_TARGET_ID = 'advanced-node-dist-mirror'
 export const PROJECT_SETTINGS_SECTION_ID = 'project-settings'
+
+/** The projects list, a project's page, or a project group's scripts page. */
+export function isProjectSettingsSection(sectionId: string): boolean {
+  return (
+    sectionId === PROJECT_SETTINGS_SECTION_ID ||
+    sectionId.startsWith('repo-') ||
+    sectionId.startsWith('group-')
+  )
+}
 
 export type SettingsNavigationTarget = {
   pane: SettingsNavTarget

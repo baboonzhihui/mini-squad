@@ -88,7 +88,7 @@ export function renderSmartWorkspaceNameField(
           <span>{getJiraSourceStatusMessage(jiraSource, t)}</span>
           {jiraSource.errorKind === 'disconnected' && onOpenJiraSettings ? (
             <Button type="button" variant="link" size="xs" onClick={onOpenJiraSettings}>
-              {t('auto.components.new.workspace.SmartWorkspaceNameField.openSettings', 'Settings')}
+              {t('auto.components.TaskPage.83bce6be5c', 'Connect Jira')}
             </Button>
           ) : jiraSource.errorKind === 'read-failed' ? (
             <Button type="button" variant="link" size="xs" onClick={jiraSource.retry}>

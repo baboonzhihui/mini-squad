@@ -26,7 +26,7 @@ import { getGeneralSubPageTitle } from '../general/general-sub-pages'
 import { translate } from '@/i18n/i18n'
 import { createSettingsProjectHeaderRepoLookup } from './settings-project-tree'
 import { useSettingsProjectTree } from './use-settings-project-tree'
-import type { SettingsProjectNavSection } from './SettingsProjectNavRow'
+import type { SettingsProjectNavSection } from './settings-project-display'
 
 export function useSettingsNavigationModel(
   model: SettingsStoreModel,
@@ -245,7 +245,6 @@ export function useSettingsNavigationModel(
           ...section,
           badgeColor: repo?.badgeColor,
           repoIcon: repo?.repoIcon,
-          upstream: repo?.upstream,
           project
         }
       ]

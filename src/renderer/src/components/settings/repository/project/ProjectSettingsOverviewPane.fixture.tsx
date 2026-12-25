@@ -4,7 +4,7 @@ import type { Repo } from '../../../../../../shared/repository/repo-types'
 import { SettingsHeader } from '../../navigation/SettingsHeader'
 import { SettingsSection } from '../../section-layout/SettingsSection'
 import type { SettingsProjectTreeNode } from '../../navigation/settings-project-tree'
-import type { SettingsProjectNavSection } from '../../navigation/SettingsProjectNavRow'
+import type { SettingsProjectNavSection } from '../../navigation/settings-project-display'
 import { ProjectSettingsOverviewPane } from './ProjectSettingsOverviewPane'
 
 const repos: Repo[] = [
@@ -204,16 +204,11 @@ export const populated = defineFixture({
   width: 820,
   render: () => (
     <div className="settings-view-shell bg-background">
-      <SettingsHeader
-        title="Project Settings"
-        onRoot={() => {}}
-        onParent={() => {}}
-        onClose={() => {}}
-      />
+      <SettingsHeader title="Projects" onRoot={() => {}} onParent={() => {}} onClose={() => {}} />
       <div className="mx-auto max-w-[784px] px-8 pt-6 pb-10">
         <SettingsSection
           id="project-settings"
-          title="Project Settings"
+          title="Projects"
           description="Choose a project to configure its repositories, secrets, hooks, and workspace defaults."
           forceVisible
         >
@@ -235,7 +230,7 @@ export const projectBreadcrumb = defineFixture({
   render: () => (
     <div className="settings-view-shell bg-background">
       <SettingsHeader
-        groupTitle="Project Settings"
+        groupTitle="Projects"
         onGroup={() => {}}
         title="Orca"
         subPageTitle="Hooks & cleanup"

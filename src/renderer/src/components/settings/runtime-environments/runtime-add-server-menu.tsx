@@ -1,6 +1,5 @@
-import { ArrowUpRight, Cloud, Link2, Plus, TerminalSquare } from 'lucide-react'
+import { Link2, Plus, TerminalSquare } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
-import { useAppStore } from '@/store/index'
 import { Button } from '../../ui/button'
 import {
   DropdownMenu,
@@ -16,7 +15,6 @@ import { getManagedOrcadApi } from '../../../runtime/hosts/installation/managed-
 export function RuntimeAddServerMenu(): React.JSX.Element {
   const t = useTranslate()
   const { setDialog, addButtonRef } = useRuntimeServersPage()
-  const openSettingsTarget = useAppStore((state) => state.openSettingsTarget)
   const canInstall = getManagedOrcadApi() !== undefined
   const label = t('auto.components.settings.serverList.addServer', 'Add server')
 
@@ -57,19 +55,6 @@ export function RuntimeAddServerMenu(): React.JSX.Element {
             {t('auto.components.settings.serverList.installViaSsh', 'Install via SSH')}
           </DropdownMenuItem>
         ) : null}
-        <DropdownMenuItem
-          onSelect={() =>
-            openSettingsTarget({
-              pane: 'experimental',
-              repoId: null,
-              sectionId: 'ephemeral-vms'
-            })
-          }
-        >
-          <Cloud />
-          {t('auto.components.settings.serverList.cloudVm', 'Cloud VM')}
-          <ArrowUpRight className="ml-auto" />
-        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   )

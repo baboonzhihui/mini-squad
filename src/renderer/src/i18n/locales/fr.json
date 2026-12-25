@@ -1754,6 +1754,12 @@
     "navigation": {
       "accounts": {
         "description": "Changement de compte et suivi de l'utilisation facultatifs pour Claude, Codex, Antigravity, OpenCode Go, MiniMax et Grok."
+      },
+      "groups": {
+        "general": "Général",
+        "ai": "IA",
+        "development": "Projets et développement",
+        "system": "Appareils et système"
       }
     },
     "general": {
@@ -3375,8 +3381,6 @@
         "94295ebfb3": "Raccourcis",
         "7682607591": "Notifications natives de bureau pour les événements d'agent et de terminal.",
         "2eece16ad1": "Notifications",
-        "1f452cbd4c": "Comportement de sélection et d'édition.",
-        "0c6ee88a5f": "Saisie & édition",
         "b11a5a48a2": "Thème, zoom, apparence de l'app et du terminal, barres latérales et barre d'état.",
         "93d88d20bf": "Apparence",
         "2d0659f6f0": "Onglets globaux de terminal, de navigateur et de markdown.",
@@ -3430,8 +3434,6 @@
         "tasksDescription": "Connectez des fournisseurs, installez le skill Linear et choisissez ce qui apparaît dans Tâches.",
         "artifactsTitle": "Artefacts",
         "artifactsDescription": "Partagez des fichiers HTML et Markdown avec votre équipe et gérez leurs liens publics.",
-        "automationsTitle": "Automatisations",
-        "automationsDescription": "Planifiez le travail des agents et choisissez si Automatisations apparaît dans la barre latérale.",
         "shareSkillsTitle": "Partage de skills",
         "shareSkillsDescription": "Partagez vos skills avec un lien non répertorié. Toute personne qui l'a peut les installer."
       },
@@ -5131,7 +5133,6 @@
             "checks": "Vérifier l'environnement",
             "checksFailed": "La VM est démarrée, mais les vérifications de son environnement ont échoué",
             "create": "Créer l'espace de travail",
-            "editRecipe": "Modifier la recette",
             "fixWithAgent": "Corriger avec un agent",
             "openAnyway": "Ouvrir quand même",
             "openAnywayHint": "« Ouvrir quand même » conserve cette VM et y crée l'espace de travail en l'état. « Ignorer » détruit la VM.",
@@ -7118,7 +7119,6 @@
           "releaseNotesVersion": "Notes de version",
           "releaseNotesOptional": "Ajouter des notes de version (facultatif)",
           "releaseNotesFirst": "Décrivez cette version",
-          "manageLinks": "Gérer le lien",
           "noExecutableContent": "Aucun script ni exécutable",
           "newVersionDescriptionPlain": "Ajoute une nouvelle version au lien existant.",
           "accessSummaryPlain": "Lien non répertorié — toute personne qui le possède peut l'installer.",
@@ -10433,7 +10433,6 @@
           "23bf7a1ad4": "Raccourcis",
           "7210ac09c4": "Notifications natives du bureau pour l'activité des agents et les événements du terminal.",
           "9907545fa3": "Notifications",
-          "d0b7021d64": "Comportement de sélection et d'édition.",
           "6d1a27e193": "Thème, zoom, apparence de l'app et du terminal, barres latérales et barre d'état.",
           "2b4474780a": "Apparence",
           "3d9adfe6a5": "Onglets globaux de terminal, de navigateur et de markdown.",
@@ -10461,12 +10460,6 @@
           "acc7bbdefd": "Appuyez à nouveau sur ESC pour quitter les paramètres",
           "43b68e10f0": "Des paramètres IA ne sont pas enregistrés. Ils seront abandonnés en quittant.",
           "17bdee4ff1": "Abandonner les paramètres IA non enregistrés ?",
-          "084d8fac5b": "Confidentialité et sécurité",
-          "23931df7e8": "Hôtes distants",
-          "8bd117d669": "Interface",
-          "e1578cd4bc": "Workflows",
-          "9abb9be3bc": "Configurer",
-          "23c6874fdf": "Capacités IA",
           "65358016ea": "Abandonner",
           "devDescription": "Outils réservés au développement pour exercer les états de l'UI.",
           "linearTitle": "Linear",
@@ -10485,7 +10478,6 @@
           "084f34826d": "Statistiques & usage",
           "742ca66ea6": "Confidentialité & télémétrie",
           "c2bb9fc528": "Espace de travail flottant",
-          "f1fddf7764": "Saisie & édition",
           "d60b7f0e58": "Commandes rapides"
         },
         "SettingsFormControls": {
@@ -10503,7 +10495,6 @@
           "delete_imported_theme": "Supprimer {{value0}}"
         },
         "SettingsSidebar": {
-          "e0900f83e7": "SSH",
           "5c9669ff9c": "Projets",
           "dbceaa8840": "Rechercher dans les paramètres",
           "60f8a673a7": "Retour à l'application",
@@ -11989,9 +11980,7 @@
             "de51e18ee9": "sélection primaire",
             "e5cd0e7a46": "sélection",
             "e25165320e": "édition",
-            "b51d47ceb7": "entrée",
-            "874d88f4a6": "Activé par défaut sur Linux et macOS. Linux utilise le presse-papiers de sélection du système ; les autres plateformes utilisent un tampon privé.",
-            "0e98af0293": "Collage de la sélection au clic milieu"
+            "b51d47ceb7": "entrée"
           }
         },
         "integrations": {
@@ -13870,8 +13859,7 @@
         },
         "CloudVmSetupGuide": {
           "cardTitle": "Cloud VM",
-          "cardDescription": "Créées pour chaque espace de travail à partir d’une recette d’environnement.",
-          "setUpRecipes": "Configurer les recettes"
+          "cardDescription": "Créées pour chaque espace de travail à partir d’une recette d’environnement."
         },
         "ReleaseChannelSection": {
           "switchFailed": "Impossible de passer à cette version.",
@@ -13972,26 +13960,6 @@
           "keywordSignOut": "se déconnecter",
           "keywordRelay": "relais",
           "keywordCloud": "nuage"
-        },
-        "automations": {
-          "showButtonDescription": "Afficher le raccourci Automations dans la barre latérale.",
-          "howItWorksTitle": "Fonctionnement des Automations",
-          "howItWorksDescription": "Planifiez le travail d'un agent une fois, puis laissez Orca créer chaque exécution et regrouper ses résultats.",
-          "defineStepTitle": "Décrire le travail",
-          "defineStepDescription": "Choisissez un projet, un agent, un prompt et une planification.",
-          "runStepTitle": "Orca lance chaque exécution",
-          "runStepDescription": "L'agent sélectionné reçoit un espace de travail neuf quand la planification arrive à échéance.",
-          "reviewStepTitle": "Consulter les résultats",
-          "reviewStepDescription": "Inspectez les exécutions récentes et poursuivez le travail dès que nécessaire.",
-          "openAutomationsDescription": "Créez des planifications et inspectez les exécutions récentes.",
-          "title": "Automatisations",
-          "description": "Planifiez le travail des agents et choisissez si Automatisations apparaît dans la barre latérale.",
-          "keywordAutomations": "automatisations",
-          "keywordSchedule": "planification",
-          "keywordAgent": "agent",
-          "keywordRuns": "exécutions",
-          "d92f253d2d": "Afficher le bouton Automatisations",
-          "9cb6e73d53": "Ouvrir Automations"
         },
         "AgentAwakeSetting": {
           "on": "Activé",
@@ -14651,7 +14619,6 @@
           "loopbackTip": "Une adresse 127.0.0.1 ne fonctionne que via un tunnel SSH.",
           "lastSeen": "Vu pour la dernière fois {{when}}",
           "retry": "Réessayer",
-          "cloudVm": "Cloud VM",
           "addDescriptionShort": "Collez le lien d’accès de « Partager cet ordinateur » sur l’autre machine.",
           "installHostPlaceholder": "Choisissez un hôte SSH sans Orca",
           "oneActiveLink": "1 lien actif",
@@ -17121,13 +17088,12 @@
             "searchLinear": "Rechercher des issues Linear",
             "workspaceName": "Nom de l'espace de travail",
             "loadingJira": "Chargement de l'issue Jira…",
-            "jiraDisconnected": "Connectez Jira dans les réglages pour associer cette issue",
+            "jiraDisconnected": "Connectez Jira pour associer cette issue",
             "jiraSiteNotConnected": "Ce site Jira n'est pas connecté",
             "jiraRuntimeUpdate": "Mettez à jour le runtime distant pour associer Jira",
             "jiraReadFailed": "Impossible de charger cette issue Jira",
             "chooseJiraAccount": "Choisir un compte Jira",
             "jiraLoaded": "Issue Jira chargée",
-            "openSettings": "Paramètres",
             "retryJira": "Réessayer",
             "searchJira": "Recherchez des issues Jira ou collez l'URL d'une issue",
             "jiraMode": "Jira",
@@ -20563,14 +20529,11 @@
           "moreAvailableCopy": "Chargez la page suivante pour continuer.",
           "loadMoreFailed": "Impossible de charger davantage d'artifacts.",
           "publishingOff": "La publication est désactivée",
-          "publishingOffCopy": "Rien sur cet appareil ne peut encore créer de lien d'artifact public. Autorisez la publication dans Paramètres → Artifacts, puis partagez depuis un fichier HTML ou Markdown ouvert, ou demandez à votre agent.",
-          "openArtifactsSettings": "Paramètres des artefacts",
           "retry": "Réessayer",
           "reconnectHeading": "Se reconnecter à Orca",
           "reconnectCopy": "Reconnectez-vous pour voir et gérer les artifacts partagés via votre compte.",
           "signInAgainAction": "Se reconnecter",
           "unconfiguredCopy": "La connexion au compte Orca n'est pas encore configurée sur cette machine.",
-          "openAccountSettings": "Ouvrir les paramètres du compte",
           "deleteManyDescription_one": "{{count}} artefact ne sera plus disponible via son lien public.",
           "deleteManyDescription_other": "{{count}} artefacts ne seront plus disponibles via leurs liens publics.",
           "deleteManyDescription_many": "{{count}} artefacts ne seront plus disponibles via leurs liens publics.",
@@ -20615,8 +20578,6 @@
           "signInAgain": "Se reconnecter",
           "signIn": "Se connecter",
           "publishingOffTitle": "Le partage d'artifacts est désactivé",
-          "publishingOffDescription": "Découvrez les liens publics et activez le partage dans les paramètres.",
-          "openSettings": "Ouvrir les paramètres Artifacts",
           "sharing": "Partage…",
           "sharePublicLink": "Partager le lien public",
           "shareAnyway": "Partager quand même",
@@ -31288,8 +31249,7 @@
       },
       "shareBot": "Partager le bot…",
       "manageSharing": "Gérer le partage…",
-      "isShared": "{{name}} est partagé",
-      "manageLinks": "Gérer les liens"
+      "isShared": "{{name}} est partagé"
     },
     "host": {
       "errors": {
@@ -32023,7 +31983,6 @@
         "update": "Mettre à jour dans Slack",
         "installedBy": "installée par {{installer}}",
         "removeFromTitle": "Retirer {{name}} de {{place}} ?",
-        "signIn": "Se connecter",
         "updatePermissions": "Mettre à jour les autorisations Slack…"
       },
       "token": {
@@ -32354,7 +32313,6 @@
       "linkActions": "Actions du lien",
       "changeIncluded": "Modifier le contenu inclus…",
       "stopSharing": "Arrêter le partage…",
-      "allYourLinks": "Tous vos liens",
       "alreadyUpToDate": "Le lien est déjà à jour"
     },
     "discord": {

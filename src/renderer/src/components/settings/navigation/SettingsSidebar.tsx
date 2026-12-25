@@ -5,7 +5,6 @@ import type {
   SettingsNavIcon,
   SettingsNavInstallStatus
 } from '@/components/settings/navigation/settings-navigation-types'
-import type { ProjectHostSetup } from '../../../../../shared/project/project-types'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { cn } from '@/lib/class-names'
 import {
@@ -16,25 +15,19 @@ import {
 import { useTranslate } from '@/i18n/use-translate'
 import { resolveLeftSidebarStyleVariables } from '@/app-shell/appearance/left-sidebar-appearance'
 import { useAppStore } from '@/store/index'
-import { BotAvatar } from '../../bots/BotAvatar'
-import type { Bot } from '../../../../../shared/bot-types'
 import {
   rankSettingsSearchResults,
   SETTINGS_SEARCH_RESULT_LIMIT,
   type SettingsSearchResult
 } from './settings-search-results'
 import { WorkspaceCleanupNavProgress } from '../../workspace-cleanup/removal/run/WorkspaceCleanupNavProgress'
-import { scrollActiveSettingsNavItemIntoView } from './settings-navigation-foundations'
-import { SettingsSearchField, SettingsSearchResultsList } from './SettingsSidebarSearch'
-import type { SettingsProjectNavSection } from './SettingsProjectNavRow'
-import { SettingsSetupGuideNavRow } from './SettingsSetupGuideNavRow'
 import {
-  SettingsProjectGroupNav,
-  useSettingsProjectGroupCollapse,
-  useSettingsProjectSuffixes
-} from './SettingsProjectGroupNav'
-import type { SettingsProjectTreeNode } from './settings-project-tree'
-import type { SettingsProjectHostSelection } from './settings-project-list'
+  getSettingsNavRowId,
+  scrollActiveSettingsNavItemIntoView
+} from './settings-navigation-foundations'
+import { SettingsSearchField, SettingsSearchResultsList } from './SettingsSidebarSearch'
+import type { SettingsProjectNavSection } from './settings-project-display'
+import { SettingsSetupGuideNavRow } from './SettingsSetupGuideNavRow'
 
 type NavSection = {
   id: string
@@ -42,7 +35,6 @@ type NavSection = {
   icon: SettingsNavIcon
   badge?: string
   installStatus?: SettingsNavInstallStatus
-  bot?: Pick<Bot, 'id' | 'name' | 'avatar' | 'hostId'>
 }
 
 type NavGroup = {
@@ -53,18 +45,16 @@ type NavGroup = {
 
 type SettingsSidebarProps = {
   activeSectionId: string
-  activeCheckout?: ProjectHostSetup
   revealRequestTick?: number
   settings: GlobalSettings | null
   generalGroups: NavGroup[]
   repoSections: SettingsProjectNavSection[]
-  projectTree: readonly SettingsProjectTreeNode[]
   searchCandidates: readonly SettingsSearchResult[]
   searchInputRef?: RefObject<HTMLInputElement | null>
   searchAutoFocus?: boolean
   setupGuideProgress?: SettingsSetupGuideProgress
   onBack: () => void
-  onSelectSection: (sectionId: string, checkout?: SettingsProjectHostSelection) => void
+  onSelectSection: (sectionId: string) => void
   onPreloadSection?: (sectionId: string) => void
   onOpenSearchResult: (result: SettingsSearchResult) => void
 }
@@ -82,12 +72,10 @@ function isVisibleInstallStatus(
 
 export function SettingsSidebar({
   activeSectionId,
-  activeCheckout,
   revealRequestTick = 0,
   settings,
   generalGroups,
   repoSections,
-  projectTree,
   searchCandidates,
   searchInputRef,
   searchAutoFocus = false,
@@ -125,21 +113,14 @@ export function SettingsSidebar({
     () => new Map(repoSections.map((section) => [section.id, section] as const)),
     [repoSections]
   )
-  const projectSuffixes = useSettingsProjectSuffixes(repoSections)
   const groupTitleById = useMemo(
     () => new Map(generalGroups.map((group) => [group.id, group.title] as const)),
     [generalGroups]
-  )
-  const { collapsedGroupIds, toggleGroup, revealSection } = useSettingsProjectGroupCollapse(
-    projectTree,
-    activeSectionId,
-    revealRequestTick
   )
   const getOptionId = (index: number): string => `${listboxId}-option-${index}`
 
   const pickResult = (result: SettingsSearchResult): void => {
     setSelectedResultKey(result.key)
-    revealSection(result.section.id)
     onOpenSearchResult(result)
   }
   const changeSearchQuery = (query: string): void => {
@@ -179,8 +160,7 @@ export function SettingsSidebar({
   // Hiding the app-sidebar prompt must not remove Settings’ stable checklist entry.
   const showSetupGuideTopRow =
     setupGuideProgress.ready && setupGuideProgress.doneCount < setupGuideProgress.total
-  const resolvedActiveCheckout =
-    activeCheckout ?? repoSectionById.get(activeSectionId)?.activeCheckout
+  const activeRowId = getSettingsNavRowId(activeSectionId)
   useEffect(() => {
     if (isSearching) {
       return
@@ -190,15 +170,7 @@ export function SettingsSidebar({
       scrollActiveSettingsNavItemIntoView(navScrollRef.current)
     )
     return () => cancelAnimationFrame(frameId)
-  }, [
-    activeSectionId,
-    resolvedActiveCheckout,
-    revealRequestTick,
-    isSearching,
-    showSetupGuideTopRow,
-    repoSections.length,
-    projectTree.length
-  ])
+  }, [activeRowId, revealRequestTick, isSearching, showSetupGuideTopRow])
   const navItemClassName = (isActive: boolean): string =>
     cn(
       'flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-left text-[13px] outline-none transition-colors duration-150 focus-visible:ring-[3px] focus-visible:ring-worktree-sidebar-ring/50',
@@ -278,7 +250,7 @@ export function SettingsSidebar({
         </div>
       ) : null}
 
-      {/* Not rendered while searching so typing never re-renders every project row. */}
+      {/* Not rendered while searching so typing never re-renders the rows. */}
       {isSearching ? null : (
         <div
           ref={navScrollRef}
@@ -295,7 +267,7 @@ export function SettingsSidebar({
                     .filter((section) => section.id !== 'setup-guide')
                     .map((section) => {
                       const Icon = section.icon
-                      const isActive = activeSectionId === section.id
+                      const isActive = activeRowId === section.id
 
                       return (
                         <button
@@ -307,14 +279,7 @@ export function SettingsSidebar({
                           onClick={() => onSelectSection(section.id)}
                           className={navItemClassName(isActive)}
                         >
-                          {section.bot ? (
-                            <BotAvatar
-                              bot={section.bot}
-                              className="size-4 rounded-[4px] text-3xs"
-                            />
-                          ) : (
-                            <Icon className="size-4 shrink-0" />
-                          )}
+                          <Icon className="size-4 shrink-0" />
                           <span className="truncate">{section.title}</span>
                           {section.id === 'workspace-cleanup' ? (
                             <WorkspaceCleanupNavProgress />
@@ -334,34 +299,6 @@ export function SettingsSidebar({
                 </div>
               </div>
             ))}
-
-            <div className="space-y-2">
-              <p className="px-3 text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
-                {t('auto.components.settings.SettingsSidebar.5c9669ff9c', 'Projects')}
-              </p>
-
-              {projectTree.length > 0 ? (
-                <div className="space-y-1">
-                  <SettingsProjectGroupNav
-                    nodes={projectTree}
-                    collapsedGroupIds={collapsedGroupIds}
-                    onToggleGroup={toggleGroup}
-                    activeSectionId={activeSectionId}
-                    activeCheckout={resolvedActiveCheckout}
-                    projectSuffixes={projectSuffixes}
-                    navItemClassName={navItemClassName}
-                    onSelectSection={onSelectSection}
-                  />
-                </div>
-              ) : (
-                <p className="px-3 text-xs text-muted-foreground">
-                  {t(
-                    'auto.components.settings.SettingsSidebar.df38d612b7',
-                    'No projects added yet.'
-                  )}
-                </p>
-              )}
-            </div>
           </div>
         </div>
       )}

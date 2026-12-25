@@ -60,11 +60,3 @@ export function connectorConnectedMessage(source: ConnectorConnectSource): strin
       return translate('bots.discord.connect.linked', 'Discord linked.')
   }
 }
-
-/** Linear, GitHub and Discord show under Settings › Bots; a Slack sign-in is a linked account. */
-export const CONNECTOR_SETTINGS_PANE = {
-  linear: 'bots',
-  github: 'bots',
-  slack: 'orca-account',
-  discord: 'bots'
-} as const satisfies Record<ConnectorConnectSource, string>

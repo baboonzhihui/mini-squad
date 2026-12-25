@@ -1676,6 +1676,12 @@
     "navigation": {
       "accounts": {
         "description": "可以选择为 Claude、Codex、Antigravity、OpenCode Go、MiniMax 和 Grok 配置账户切换和用量"
+      },
+      "groups": {
+        "general": "常规",
+        "ai": "AI",
+        "development": "项目与开发",
+        "system": "设备与系统"
       }
     },
     "pairedServerAccess": {
@@ -1859,7 +1865,6 @@
       }
     },
     "projects": {
-      "showCheckouts": "显示 {{name}} 的检出",
       "scripts": "脚本",
       "overviewDescription": "选择一个项目，以配置其仓库、密钥、钩子和工作区默认值"
     },
@@ -3331,8 +3336,6 @@
         "94295ebfb3": "快捷键",
         "7682607591": "代理与终端事件的桌面通知",
         "2eece16ad1": "通知",
-        "1f452cbd4c": "选择与编辑相关行为",
-        "0c6ee88a5f": "输入与编辑",
         "b11a5a48a2": "主题、缩放、应用与终端外观，以及侧边栏和状态栏",
         "93d88d20bf": "外观",
         "2d0659f6f0": "全局终端、浏览器和 Markdown 标签页",
@@ -3386,8 +3389,6 @@
         "tasksDescription": "连接提供商、安装 Linear 技能，并选择任务中显示的内容",
         "artifactsTitle": "产物",
         "artifactsDescription": "与团队分享 HTML 和 Markdown 文件，并管理其公开链接",
-        "automationsTitle": "自动化",
-        "automationsDescription": "安排代理工作，并控制侧边栏是否显示自动化",
         "shareSkillsTitle": "分享技能",
         "shareSkillsDescription": "通过非公开链接分享技能，任何拥有链接的人都可以安装"
       },
@@ -5049,7 +5050,6 @@
             "checks": "检查环境",
             "checksFailed": "虚拟机已启动，但环境检查未通过",
             "create": "创建工作区",
-            "editRecipe": "编辑环境模板",
             "fixWithAgent": "使用智能体修复",
             "openAnyway": "仍然打开",
             "openAnywayHint": "“仍然打开”会保留此虚拟机并按原样在其上创建工作区，“关闭”则会销毁该虚拟机",
@@ -7031,7 +7031,6 @@
           "releaseNotesVersion": "发行说明",
           "releaseNotesOptional": "添加发行说明（可选）",
           "releaseNotesFirst": "描述此版本",
-          "manageLinks": "管理链接",
           "noExecutableContent": "无脚本或可执行文件",
           "newVersionDescriptionPlain": "向现有链接添加新版本",
           "accessSummaryPlain": "非公开链接——任何拥有链接的人都可以安装",
@@ -10208,7 +10207,6 @@
           "23bf7a1ad4": "快捷键",
           "7210ac09c4": "代理与终端事件的桌面通知",
           "9907545fa3": "通知",
-          "d0b7021d64": "选择与编辑相关行为",
           "6d1a27e193": "主题、缩放、应用与终端外观，以及侧边栏和状态栏",
           "2b4474780a": "外观",
           "3d9adfe6a5": "全局终端、浏览器和 Markdown 标签页",
@@ -10236,12 +10234,6 @@
           "acc7bbdefd": "再按一次 ESC 退出设置",
           "43b68e10f0": "你有未保存的 AI 设置，离开后这些设置将被放弃",
           "17bdee4ff1": "放弃未保存的 AI 设置？",
-          "084d8fac5b": "隐私与安全",
-          "23931df7e8": "远程主机",
-          "8bd117d669": "界面",
-          "e1578cd4bc": "工作流程",
-          "9abb9be3bc": "初始设置",
-          "23c6874fdf": "AI 能力",
           "65358016ea": "放弃",
           "devDescription": "仅用于调试 UI 状态",
           "linearTitle": "Linear",
@@ -10260,7 +10252,6 @@
           "084f34826d": "统计和使用情况",
           "742ca66ea6": "隐私与遥测",
           "c2bb9fc528": "浮动工作区",
-          "f1fddf7764": "输入与编辑",
           "d60b7f0e58": "快捷命令"
         },
         "SettingsFormControls": {
@@ -10278,7 +10269,6 @@
           "delete_imported_theme": "删除 {{value0}}"
         },
         "SettingsSidebar": {
-          "e0900f83e7": "SSH",
           "5c9669ff9c": "项目",
           "dbceaa8840": "搜索设置",
           "60f8a673a7": "返回应用",
@@ -11781,9 +11771,7 @@
             "de51e18ee9": "初选",
             "e5cd0e7a46": "选择",
             "e25165320e": "编辑",
-            "b51d47ceb7": "输入",
-            "874d88f4a6": "Linux / macOS 默认启用，Linux 用系统选择剪贴板，其他平台用私有缓冲",
-            "0e98af0293": "单击鼠标中键从所选内容粘贴"
+            "b51d47ceb7": "输入"
           }
         },
         "integrations": {
@@ -13734,8 +13722,7 @@
         },
         "CloudVmSetupGuide": {
           "cardTitle": "Cloud VM",
-          "cardDescription": "根据环境配方为每个工作区创建",
-          "setUpRecipes": "设置配方"
+          "cardDescription": "根据环境配方为每个工作区创建"
         },
         "VoiceMicrophoneSetting": {
           "systemDefault": "系统默认",
@@ -13865,26 +13852,6 @@
           "keywordRelay": "中继",
           "keywordCloud": "云",
           "mdmManaged": "你的组织要求在此设备上登录"
-        },
-        "automations": {
-          "showButtonDescription": "在侧边栏显示自动化快捷入口",
-          "howItWorksTitle": "自动化如何工作",
-          "howItWorksDescription": "安排一次代理工作，随后由 Squad 创建每次运行并集中保存结果",
-          "defineStepTitle": "描述工作",
-          "defineStepDescription": "选择项目、代理、提示和计划",
-          "runStepTitle": "Squad 启动每次运行",
-          "runStepDescription": "计划到期时，所选代理会获得一个新工作区",
-          "reviewStepTitle": "评审结果",
-          "reviewStepDescription": "查看最近运行，并在需要时继续工作",
-          "openAutomationsDescription": "创建计划并查看最近运行",
-          "title": "自动化",
-          "description": "安排代理工作，并选择是否在侧边栏显示自动化",
-          "keywordAutomations": "自动化",
-          "keywordSchedule": "计划",
-          "keywordAgent": "代理",
-          "keywordRuns": "运行",
-          "d92f253d2d": "显示自动化按钮",
-          "9cb6e73d53": "开放式自动化"
         },
         "shareSkills": {
           "description": "通过非公开链接分享技能，任何拥有链接的人都可以安装",
@@ -14489,7 +14456,6 @@
           "loopbackTip": "127.0.0.1 地址只能通过 SSH 隧道使用",
           "lastSeen": "上次在线 {{when}}",
           "retry": "重试",
-          "cloudVm": "Cloud VM",
           "addDescriptionShort": "粘贴另一台机器上“共享此电脑”生成的访问链接",
           "installHostPlaceholder": "选择未安装 Squad 的 SSH 主机",
           "oneActiveLink": "1 个有效链接",
@@ -16937,13 +16903,12 @@
             "searchLinear": "搜索 Linear 议题",
             "workspaceName": "工作区名称",
             "loadingJira": "正在加载 Jira 议题…",
-            "jiraDisconnected": "请在“设置”中连接 Jira 以关联此议题",
+            "jiraDisconnected": "请连接 Jira 以关联此议题",
             "jiraSiteNotConnected": "此 Jira 站点尚未连接",
             "jiraRuntimeUpdate": "请更新远程运行时以关联 Jira",
             "jiraReadFailed": "无法加载此 Jira 议题",
             "chooseJiraAccount": "选择 Jira 帐户",
             "jiraLoaded": "Jira 议题已加载",
-            "openSettings": "设置",
             "retryJira": "重试",
             "searchJira": "搜索 Jira 议题或粘贴议题 URL",
             "jiraMode": "Jira",
@@ -20310,14 +20275,11 @@
           "moreAvailableCopy": "加载下一页以继续",
           "loadMoreFailed": "无法加载更多产物",
           "publishingOff": "发布已关闭",
-          "publishingOffCopy": "此设备尚不能创建公开产物链接，请在 设置 → 产物中允许发布，然后从打开的 HTML 或 Markdown 文件分享，或让代理分享",
-          "openArtifactsSettings": "制品设置",
           "retry": "重试",
           "reconnectHeading": "重新登录 Squad",
           "reconnectCopy": "重新登录以查看和管理通过账户分享的产物",
           "signInAgainAction": "重新登录",
           "unconfiguredCopy": "此机器尚未配置 Squad 账户登录",
-          "openAccountSettings": "打开账户设置",
           "deleteManyDescription_other": "{{count}} 个产物将无法再通过其公开链接访问",
           "deleteNamedFailed": "无法删除“{{name}}”",
           "deleteBatchStopped_other": "无法删除“{{name}}”，另有 {{count}} 个未删除",
@@ -20332,8 +20294,6 @@
           "signInAgain": "重新登录",
           "signIn": "登录",
           "publishingOffTitle": "产物分享已关闭",
-          "publishingOffDescription": "了解公开链接，并在设置中启用分享",
-          "openSettings": "打开产物设置",
           "sharing": "正在分享…",
           "sharePublicLink": "生成链接",
           "shareAnyway": "仍要分享",
@@ -31329,7 +31289,6 @@
       "shareBot": "分享 bot…",
       "manageSharing": "管理分享…",
       "isShared": "{{name}} 已分享",
-      "manageLinks": "管理链接",
       "shareCopy": "发送副本…",
       "sharedBy": "由 {{name}} 共享",
       "sharedWith": "已与 {{names}} 共享",
@@ -32547,7 +32506,6 @@
         "update": "在 Slack 中更新",
         "installedBy": "由 {{installer}} 安装",
         "removeFromTitle": "要将 {{name}} 从 {{place}} 中移除吗？",
-        "signIn": "登录",
         "updatePermissions": "更新 Slack 权限…"
       },
       "token": {
@@ -32859,7 +32817,6 @@
       "linkActions": "链接操作",
       "changeIncluded": "更改包含的内容…",
       "stopSharing": "停止分享…",
-      "allYourLinks": "你的所有链接",
       "alreadyUpToDate": "链接已是最新"
     },
     "discord": {

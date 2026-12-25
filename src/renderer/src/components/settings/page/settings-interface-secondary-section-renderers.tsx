@@ -1,7 +1,6 @@
 import { StatsPane } from '../../stats/StatsPane'
 import { AppearancePane } from '../appearance/AppearancePane'
 import { ChatSettingsSection } from '../chat/ChatSettingsSection'
-import { InputPane } from '../input/InputPane'
 import { NotificationsPane } from '../notifications/NotificationsPane'
 import { ServerNotificationsPane } from '../notifications/ServerNotificationsPane'
 import { ShortcutsPane } from '../shortcuts/ShortcutsPane'
@@ -82,26 +81,6 @@ export function renderChatSettingsSection(context: ChatSettingsRenderContext): R
       hostScope={model.settingsHostScope}
       isMounted={view.isSectionMounted('chat')}
     />
-  )
-}
-
-export function renderInputSettingsSection(
-  context: SettingsRenderContext,
-  t: Translate = translate
-): React.JSX.Element {
-  const { model, navigation } = context
-  return (
-    <SettingsSection
-      id="input"
-      title={t('auto.components.settings.Settings.f1fddf7764', 'Input & editing')}
-      description={t(
-        'auto.components.settings.Settings.d0b7021d64',
-        'Selection and editing behavior.'
-      )}
-      searchEntries={navigation.getSectionSearchEntries('input')}
-    >
-      <InputPane settings={model.settings} updateSettings={model.updateSettings} />
-    </SettingsSection>
   )
 }
 

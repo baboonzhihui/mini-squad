@@ -42,7 +42,6 @@ function frame(value: PendingWorktreeCreation, error: string | null = null) {
           onCancel={() => {}}
           onRetry={() => {}}
           onDismiss={() => {}}
-          onEditRecipe={() => {}}
         />
       </div>
     )
@@ -122,7 +121,6 @@ function LiveBuild(): React.JSX.Element {
         onCancel={() => {}}
         onRetry={() => {}}
         onDismiss={() => {}}
-        onEditRecipe={() => {}}
       />
     </div>
   )

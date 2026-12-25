@@ -2227,6 +2227,12 @@
     "navigation": {
       "accounts": {
         "description": "選用的 Claude、Codex、Gemini、Antigravity、OpenCode Go、MiniMax 與 Grok 帳戶切換及用量設定。"
+      },
+      "groups": {
+        "general": "一般",
+        "ai": "AI",
+        "development": "專案與開發",
+        "system": "裝置與系統"
       }
     },
     "general": {
@@ -3686,8 +3692,6 @@
         "94295ebfb3": "快速鍵",
         "7682607591": "針對代理程式和終端機事件的原生桌面通知。",
         "2eece16ad1": "通知",
-        "1f452cbd4c": "選擇和編輯行為。",
-        "0c6ee88a5f": "輸入與編輯",
         "b11a5a48a2": "主題、縮放、應用程式和終端機外觀、側邊欄和狀態列。",
         "93d88d20bf": "外觀",
         "2d0659f6f0": "全域終端機、瀏覽器和 Markdown 分頁。",
@@ -3741,8 +3745,6 @@
         "tasksDescription": "連線供應商、安裝 Linear 技能並選擇要在任務中顯示的內容。",
         "artifactsTitle": "成品",
         "artifactsDescription": "與團隊分享 HTML 和 Markdown 檔案，並管理公開連結。",
-        "automationsTitle": "自動化",
-        "automationsDescription": "設定代理程式工作的排程，並選擇是否在側邊欄顯示「自動化」。",
         "shareSkillsTitle": "分享技能",
         "shareSkillsDescription": "透過未公開列出的連結分享技能。任何取得連結的人都能安裝。"
       },
@@ -5406,7 +5408,6 @@
             "checks": "檢查環境",
             "checksFailed": "虛擬機器已啟動，但環境檢查失敗",
             "create": "建立工作區",
-            "editRecipe": "編輯環境範本",
             "fixWithAgent": "用代理程式修復",
             "openAnyway": "仍要開啟",
             "openAnywayHint": "「仍要開啟」會保留此虛擬機器，並直接在上面建立工作區。「關閉」會銷毀此虛擬機器。",
@@ -7278,7 +7279,6 @@
           "releaseNotesVersion": "發行說明",
           "releaseNotesOptional": "新增發行說明（選填）",
           "releaseNotesFirst": "描述此版本",
-          "manageLinks": "管理連結",
           "noExecutableContent": "沒有指令碼或執行檔",
           "newVersionDescriptionPlain": "將新版本新增至現有連結。",
           "accessSummaryPlain": "未列出的連結 - 任何擁有它的人都可以安裝它。",
@@ -10504,7 +10504,6 @@
           "23bf7a1ad4": "快速鍵",
           "7210ac09c4": "針對代理程式活動和終端機事件的原生桌面通知。",
           "9907545fa3": "通知",
-          "d0b7021d64": "選擇和編輯行為。",
           "6d1a27e193": "主題、縮放、應用程式和終端機外觀、側邊欄和狀態列。",
           "2b4474780a": "外觀",
           "3d9adfe6a5": "全域終端機、瀏覽器和 Markdown 分頁。",
@@ -10532,12 +10531,6 @@
           "acc7bbdefd": "再按一次 ESC 離開設定",
           "43b68e10f0": "你有未儲存的 AI 設定。離開後這些設定將被放棄。",
           "17bdee4ff1": "放棄未儲存的 AI 設定？",
-          "084d8fac5b": "隱私與安全",
-          "23931df7e8": "遠端主機",
-          "8bd117d669": "介面",
-          "e1578cd4bc": "工作流程",
-          "9abb9be3bc": "初始設定",
-          "23c6874fdf": "AI 能力",
           "65358016ea": "放棄",
           "devDescription": "僅供開發時測試各種 UI 狀態的工具。",
           "linearTitle": "Linear",
@@ -10556,7 +10549,6 @@
           "084f34826d": "統計和用量",
           "742ca66ea6": "隱私與遙測",
           "c2bb9fc528": "浮動工作區",
-          "f1fddf7764": "輸入與編輯",
           "d60b7f0e58": "快速命令"
         },
         "SettingsFormControls": {
@@ -10574,7 +10566,6 @@
           "delete_imported_theme": "刪除 {{value0}}"
         },
         "SettingsSidebar": {
-          "e0900f83e7": "SSH",
           "5c9669ff9c": "專案",
           "dbceaa8840": "搜尋設定",
           "60f8a673a7": "返回應用程式",
@@ -12049,9 +12040,7 @@
             "de51e18ee9": "主要選取內容",
             "e5cd0e7a46": "選取內容",
             "e25165320e": "編輯",
-            "b51d47ceb7": "輸入",
-            "874d88f4a6": "在 Linux 和 macOS 上預設啟用。Linux 使用系統選取剪貼簿；其他平台使用私有緩衝區。",
-            "0e98af0293": "按一下滑鼠中鍵從所選內容貼上"
+            "b51d47ceb7": "輸入"
           }
         },
         "integrations": {
@@ -13870,8 +13859,7 @@
         },
         "CloudVmSetupGuide": {
           "cardTitle": "雲端虛擬機器",
-          "cardDescription": "依據環境範本，為每個工作區各自建立。",
-          "setUpRecipes": "設定環境範本"
+          "cardDescription": "依據環境範本，為每個工作區各自建立。"
         },
         "ReleaseBuildPicker": {
           "build": "版本",
@@ -13978,26 +13966,6 @@
           "keywordSignOut": "登出",
           "keywordRelay": "中繼",
           "keywordCloud": "雲"
-        },
-        "automations": {
-          "showButtonDescription": "在側邊欄顯示自動化捷徑。",
-          "howItWorksTitle": "自動化如何運作",
-          "howItWorksDescription": "只需設定一次代理程式工作的排程，Orca 就會建立每次執行並將結果集中儲存。",
-          "defineStepTitle": "描述工作",
-          "defineStepDescription": "選擇專案、代理程式、提示詞和排程。",
-          "runStepTitle": "Orca 啟動每次執行作業",
-          "runStepDescription": "排程時間一到，所選的代理程式就會取得一個全新的工作區。",
-          "reviewStepTitle": "查看結果",
-          "reviewStepDescription": "檢查最近的執行並在需要時繼續工作。",
-          "openAutomationsDescription": "建立排程並檢查最近的執行。",
-          "title": "自動化",
-          "description": "安排代理程式工作並選擇自動化是否顯示在側邊欄中。",
-          "keywordAutomations": "自動化",
-          "keywordSchedule": "排程",
-          "keywordAgent": "代理程式",
-          "keywordRuns": "執行",
-          "d92f253d2d": "顯示自動化按鈕",
-          "9cb6e73d53": "開啟自動化"
         },
         "AgentAwakeSetting": {
           "on": "開啟",
@@ -14619,7 +14587,6 @@
           "loopbackTip": "127.0.0.1 位址只能透過 SSH 通道使用。",
           "lastSeen": "上次上線：{{when}}",
           "retry": "重試",
-          "cloudVm": "雲端虛擬機器",
           "addDescriptionShort": "請貼上另一台電腦上「共用此電腦」提供的存取連結。",
           "installHostPlaceholder": "選擇尚未安裝 Orca 的 SSH 主機",
           "oneActiveLink": "1 個有效連結",
@@ -17060,13 +17027,12 @@
             "searchLinear": "搜尋 Linear 議題",
             "workspaceName": "工作區名稱",
             "loadingJira": "正在載入 Jira 議題…",
-            "jiraDisconnected": "請在「設定」中連線 Jira 以關聯此議題",
+            "jiraDisconnected": "請連線 Jira 以關聯此議題",
             "jiraSiteNotConnected": "此 Jira 網站尚未連線",
             "jiraRuntimeUpdate": "請更新遠端執行環境以關聯 Jira",
             "jiraReadFailed": "無法載入此 Jira 議題",
             "chooseJiraAccount": "選擇 Jira 帳戶",
             "jiraLoaded": "Jira 議題已載入",
-            "openSettings": "設定",
             "retryJira": "重試",
             "searchJira": "搜尋 Jira 議題或貼上議題 URL",
             "jiraMode": "Jira",
@@ -20421,14 +20387,11 @@
           "moreAvailableCopy": "載入下一頁以繼續。",
           "loadMoreFailed": "無法載入更多成品。",
           "publishingOff": "發布功能已停用",
-          "publishingOffCopy": "此裝置目前無法建立公開成品連結。請在「設定」→「成品」允許發布，再從已開啟的 HTML 或 Markdown 檔案分享，或請代理程式分享。",
-          "openArtifactsSettings": "成品設定",
           "retry": "重試",
           "reconnectHeading": "重新登入 Orca",
           "reconnectCopy": "重新登入即可檢視及管理透過你的帳戶分享的成品。",
           "signInAgainAction": "重新登入",
           "unconfiguredCopy": "尚未在此電腦設定 Orca 帳戶登入。",
-          "openAccountSettings": "開啟帳戶設定",
           "deleteManyDescription_other": "{{count}} 個成品將無法再透過其公開連結存取。",
           "deleteNamedFailed": "無法刪除「{{name}}」。",
           "deleteBatchStopped_other": "無法刪除「{{name}}」。另有 {{count}} 個未刪除。",
@@ -20467,8 +20430,6 @@
           "signInAgain": "重新登入",
           "signIn": "登入",
           "publishingOffTitle": "成品分享已停用",
-          "publishingOffDescription": "瞭解公開連結，並在「設定」中啟用分享。",
-          "openSettings": "開啟成品設定",
           "sharing": "正在分享…",
           "sharePublicLink": "產生連結",
           "shareAnyway": "仍要分享",
@@ -29796,7 +29757,6 @@
         "update": "在 Slack 中更新",
         "installedBy": "由 {{installer}} 安裝",
         "removeFromTitle": "要將 {{name}} 從 {{place}} 中移除嗎？",
-        "signIn": "登入",
         "updatePermissions": "更新 Slack 權限…"
       },
       "token": {
@@ -30847,8 +30807,7 @@
       },
       "shareBot": "分享機器人…",
       "manageSharing": "管理分享…",
-      "isShared": "{{name}} 已分享",
-      "manageLinks": "管理連結"
+      "isShared": "{{name}} 已分享"
     },
     "host": {
       "errors": {
@@ -31345,7 +31304,6 @@
       "linkActions": "連結操作",
       "changeIncluded": "變更包含的內容…",
       "stopSharing": "停止分享…",
-      "allYourLinks": "你的所有連結",
       "alreadyUpToDate": "連結已是最新"
     },
     "discord": {

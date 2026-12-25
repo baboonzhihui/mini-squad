@@ -13,9 +13,10 @@ import { SettingsGroupHeader } from '../section-layout/SettingsGroup'
 import { WorkspaceCleanupSettingsPane } from '../workspace-cleanup/WorkspaceCleanupSettingsPane'
 import { getWorkspaceCleanupSettingsSearchParts } from '../workspace-cleanup/workspace-cleanup-settings-search'
 import { useBotSettingsAccounts, useBotSettingsComputers } from './bot-settings-computers'
+import { BotsList } from './BotsList'
 import { BotAccountGroup, BotComputerGroup } from './BotSettingsGroups'
 
-/** The bots switch and this computer's bot settings, then each Orca account and each computer with bots. */
+/** The bots switch and every bot, then each Orca account and each computer with bots. */
 export function BotsSettingsPane({
   settings,
   updateSettings,
@@ -86,6 +87,7 @@ export function BotsSettingsPane({
           />
         ) : null}
       </div>
+      {enabled ? <BotsList /> : null}
       {showCleanup ? (
         <div className="space-y-3">
           <SettingsGroupHeader

@@ -1,13 +1,14 @@
 import {
+  Bell,
   Bot,
-  Cpu,
-  Globe,
-  KeyRound,
+  FolderGit2,
+  GitBranch,
   Keyboard,
+  MessageSquare,
   Palette,
   Plug,
-  Settings,
-  Shield,
+  SlidersHorizontal,
+  Smartphone,
   Sparkles,
   Terminal,
   Wrench
@@ -22,35 +23,43 @@ import type { SettingsSearchResult } from './settings-search-results'
 
 const MOCK_GROUPS = [
   {
-    id: 'ai',
-    title: 'AI Capabilities',
+    id: 'general',
+    title: 'Basics',
     sections: [
-      { id: 'agents', title: 'Agents', icon: Sparkles },
-      { id: 'skills', title: 'Skills', icon: Wrench },
-      { id: 'mcp-servers', title: 'MCP Servers', icon: Plug },
-      { id: 'automations', title: 'Automations', icon: Cpu },
-      { id: 'bots', title: 'Bots', icon: Bot }
+      { id: 'general', title: 'General', icon: SlidersHorizontal },
+      { id: 'appearance', title: 'Appearance', icon: Palette },
+      { id: 'notifications', title: 'Notifications', icon: Bell },
+      { id: 'shortcuts', title: 'Shortcuts', icon: Keyboard }
     ]
   },
   {
-    id: 'workspace',
-    title: 'Workspace',
+    id: 'ai',
+    title: 'AI',
     sections: [
-      { id: 'general', title: 'General', icon: Settings },
-      { id: 'appearance', title: 'Appearance', icon: Palette },
-      { id: 'terminal', title: 'Terminal', icon: Terminal },
-      { id: 'shortcuts', title: 'Keyboard Shortcuts', icon: Keyboard },
-      { id: 'browser', title: 'Browser', icon: Globe },
-      { id: 'credentials', title: 'Credentials', icon: KeyRound },
-      { id: 'security', title: 'Security & Permissions', icon: Shield }
+      { id: 'agents', title: 'Agents', icon: Sparkles },
+      { id: 'mcp-servers', title: 'MCP servers', icon: Plug },
+      { id: 'bots', title: 'Bots', icon: Bot },
+      { id: 'chat', title: 'Chat UI', icon: MessageSquare }
+    ]
+  },
+  {
+    id: 'development',
+    title: 'Projects & Development',
+    sections: [
+      { id: 'project-settings', title: 'Projects', icon: FolderGit2 },
+      { id: 'git', title: 'Git & Source Control', icon: GitBranch },
+      { id: 'terminal', title: 'Terminal', icon: Terminal }
+    ]
+  },
+  {
+    id: 'system',
+    title: 'Devices & System',
+    sections: [
+      { id: 'mobile', title: 'Mobile', icon: Smartphone },
+      { id: 'advanced', title: 'Advanced', icon: Wrench }
     ]
   }
 ]
-
-const MOCK_REPOS = Array.from({ length: 12 }, (_, index) => ({
-  id: `repo-${index + 1}`,
-  title: `sample-workspace-${String(index + 1).padStart(2, '0')}`
-}))
 
 const MOCK_SEARCH_CANDIDATES: SettingsSearchResult[] = [
   ...MOCK_GROUPS.flatMap((group) =>
@@ -104,13 +113,11 @@ const MOCK_SEARCH_CANDIDATES: SettingsSearchResult[] = [
 
 function SidebarShell({
   height = 460,
-  emptyProjects = false,
   narrow = false,
   activeSectionId = 'agents',
   setupGuideProgress
 }: {
   height?: number
-  emptyProjects?: boolean
   narrow?: boolean
   activeSectionId?: string
   setupGuideProgress?: SettingsSetupGuideProgress
@@ -125,10 +132,7 @@ function SidebarShell({
           activeSectionId={activeSectionId}
           settings={null}
           generalGroups={MOCK_GROUPS}
-          repoSections={emptyProjects ? [] : MOCK_REPOS}
-          projectTree={
-            emptyProjects ? [] : MOCK_REPOS.map((section) => ({ kind: 'repo', section, depth: 0 }))
-          }
+          repoSections={[]}
           searchCandidates={MOCK_SEARCH_CANDIDATES}
           searchAutoFocus={false}
           setupGuideProgress={setupGuideProgress}
@@ -294,9 +298,9 @@ export const searchNoMatch = defineFixture({
   render: () => <SidebarShell height={380} />
 })
 
-export const emptyProjects = defineFixture({
+export const projectPageHighlightsProjects = defineFixture({
   width: 520,
-  render: () => <SidebarShell emptyProjects />
+  render: () => <SidebarShell activeSectionId="repo-sample" height={640} />
 })
 
 export const narrowGerman = defineFixture({

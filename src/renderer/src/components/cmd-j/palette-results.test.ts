@@ -9,7 +9,7 @@ import {
 } from './palette-results'
 
 describe('Cmd+J settings results', () => {
-  it('ranks the retained status-bar DeepSeek balance toggle without the pruned Accounts pane', () => {
+  it('opens the single DeepSeek provider result for its balance row wording', () => {
     const sections = buildSettingsNavigationMetadata({
       isMac: true,
       isWindows: false,
@@ -19,13 +19,13 @@ describe('Cmd+J settings results', () => {
     const settingsResults = buildCmdJSettingsResults(sections)
     const deepSeekId = 'settings:accounts:accounts-deepseek'
 
-    expect(settingsResults.filter((result) => result.id === deepSeekId)).toEqual([])
+    expect(settingsResults.filter((result) => result.id === deepSeekId)).toHaveLength(1)
     const [top] = rankCmdJMiddleResults({
-      query: 'deepseek balance',
+      query: 'account balance',
       settingsResults,
       actionResults: []
     })
-    expect(top).toMatchObject({ id: 'settings:appearance', qualityClass: 'exact-intent' })
+    expect(top).toMatchObject({ id: deepSeekId, qualityClass: 'exact-intent' })
   })
 
   it('lists a single Han, Kana or Hangul character only where it starts a title', async () => {

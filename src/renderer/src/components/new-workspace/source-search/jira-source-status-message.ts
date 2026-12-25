@@ -16,7 +16,7 @@ export function getJiraSourceStatusMessage(
     case 'disconnected':
       return t(
         'auto.components.new.workspace.SmartWorkspaceNameField.jiraDisconnected',
-        'Connect Jira in Settings to link this issue'
+        'Connect Jira to link this issue'
       )
     case 'site-not-connected':
       return t(

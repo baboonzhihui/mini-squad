@@ -3135,6 +3135,12 @@
     "navigation": {
       "accounts": {
         "description": "Troca de contas e configuração de uso opcionais para Claude, Codex, Antigravity, OpenCode Go, MiniMax e Grok."
+      },
+      "groups": {
+        "general": "Básico",
+        "ai": "IA",
+        "development": "Projetos e desenvolvimento",
+        "system": "Dispositivos e sistema"
       }
     },
     "mcpServers": {
@@ -3881,8 +3887,6 @@
         "94295ebfb3": "Atalhos",
         "7682607591": "Notificações nativas do desktop para eventos de agente e terminal.",
         "2eece16ad1": "Notificações",
-        "1f452cbd4c": "Comportamento de seleção e edição.",
-        "0c6ee88a5f": "Entrada e Edição",
         "b11a5a48a2": "Tema, zoom, aparência do aplicativo e do terminal, barras laterais e barra de status.",
         "93d88d20bf": "Aparência",
         "2d0659f6f0": "Abas globais de terminal, navegador e markdown.",
@@ -3936,8 +3940,6 @@
         "tasksDescription": "Conecte provedores, instale a skill do Linear e escolha o que aparece em Tarefas.",
         "artifactsTitle": "Artefatos",
         "artifactsDescription": "Compartilhe arquivos HTML e Markdown com sua equipe e gerencie seus links públicos.",
-        "automationsTitle": "Automações",
-        "automationsDescription": "Agende o trabalho dos agentes e escolha se Automações aparece na barra lateral.",
         "shareSkillsTitle": "Compartilhar Skills",
         "shareSkillsDescription": "Compartilhe suas skills com um link não listado. Qualquer pessoa que o tiver pode instalá-las."
       },
@@ -6969,7 +6971,6 @@
           "23bf7a1ad4": "Atalhos",
           "7210ac09c4": "Notificações nativas do desktop para atividade de agente e eventos de terminal.",
           "9907545fa3": "Notificações",
-          "d0b7021d64": "Comportamento de seleção e edição.",
           "6d1a27e193": "Tema, zoom, aparência do aplicativo e do terminal, barras laterais e barra de status.",
           "2b4474780a": "Aparência",
           "3d9adfe6a5": "Abas globais de terminal, navegador e markdown.",
@@ -6997,12 +6998,6 @@
           "acc7bbdefd": "Pressione ESC novamente para sair das configurações",
           "43b68e10f0": "Você tem alterações não salvas do Autor de IA do Git. Sair vai descartá-las.",
           "17bdee4ff1": "Descartar alterações não salvas do Autor de IA do Git?",
-          "084d8fac5b": "Privacidade e Segurança",
-          "23931df7e8": "Hosts Remotos",
-          "8bd117d669": "Interface",
-          "e1578cd4bc": "Fluxos de Trabalho",
-          "9abb9be3bc": "Configurar",
-          "23c6874fdf": "Capacidades de IA",
           "65358016ea": "Descartar",
           "devDescription": "Ferramentas exclusivas para desenvolvedores testarem estados de UI.",
           "linearTitle": "Linear",
@@ -7021,7 +7016,6 @@
           "084f34826d": "Estatísticas e Uso",
           "742ca66ea6": "Privacidade e Telemetria",
           "c2bb9fc528": "Espaço de Trabalho Flutuante",
-          "f1fddf7764": "Entrada e Edição",
           "d60b7f0e58": "Comandos Rápidos"
         },
         "experimental": {
@@ -9303,26 +9297,6 @@
           "setUpWithAgentHint": "Inicia seu agente padrão em {{repo}}. Ele edita o orca.yaml, executa os doctors até passarem e abre um PR.",
           "setUpWithAgentNoRepo": "Adicione um projeto primeiro."
         },
-        "automations": {
-          "showButtonDescription": "Mostra o atalho de Automações na barra lateral.",
-          "howItWorksTitle": "Como as Automações funcionam",
-          "howItWorksDescription": "Agende o trabalho do agente uma vez e deixe o Orca criar cada execução e manter seus resultados juntos.",
-          "defineStepTitle": "Descreva o trabalho",
-          "defineStepDescription": "Escolha um projeto, agente, prompt e agendamento.",
-          "runStepTitle": "O Orca inicia cada execução",
-          "runStepDescription": "O agente selecionado recebe um espaço de trabalho novo quando o agendamento vence.",
-          "reviewStepTitle": "Revise os resultados",
-          "reviewStepDescription": "Inspecione as execuções recentes e continue o trabalho quando precisar.",
-          "openAutomationsDescription": "Crie agendamentos e inspecione execuções recentes.",
-          "title": "Automações",
-          "description": "Agende o trabalho dos agentes e escolha se Automações aparece na barra lateral.",
-          "keywordAutomations": "automações",
-          "keywordSchedule": "agendar",
-          "keywordAgent": "agente",
-          "keywordRuns": "execuções",
-          "d92f253d2d": "Mostrar Botão de Automações",
-          "9cb6e73d53": "Abrir Automações"
-        },
         "SshPassphraseDialog": {
           "d5a234456f": "Cancelar",
           "c3ce71aad6": "Digite a frase secreta",
@@ -9724,9 +9698,7 @@
             "de51e18ee9": "seleção primária",
             "e5cd0e7a46": "seleção",
             "e25165320e": "edição",
-            "b51d47ceb7": "entrada",
-            "874d88f4a6": "Ativado por padrão no Linux e no macOS. O Linux usa a área de transferência de seleção do sistema; outras plataformas usam um buffer privado.",
-            "0e98af0293": "Colar da Seleção com Clique do Meio"
+            "b51d47ceb7": "entrada"
           }
         },
         "settingOwnership": {
@@ -10179,7 +10151,6 @@
           "f0aa2cfaea": "Receitas de ação"
         },
         "SettingsSidebar": {
-          "e0900f83e7": "SSH",
           "5c9669ff9c": "Projetos",
           "dbceaa8840": "Pesquisar configurações",
           "60f8a673a7": "Voltar ao app",
@@ -10410,8 +10381,7 @@
         },
         "CloudVmSetupGuide": {
           "cardTitle": "VMs na nuvem",
-          "cardDescription": "Criadas por espaço de trabalho a partir de uma receita de ambiente.",
-          "setUpRecipes": "Configurar receitas"
+          "cardDescription": "Criadas por espaço de trabalho a partir de uma receita de ambiente."
         },
         "EphemeralVmCleanupStopDialog": {
           "title": "Parar a limpeza?",
@@ -11133,7 +11103,6 @@
           "loopbackTip": "Um endereço 127.0.0.1 funciona apenas por um túnel SSH.",
           "lastSeen": "Visto pela última vez {{when}}",
           "retry": "Tentar novamente",
-          "cloudVm": "VM na nuvem",
           "addDescriptionShort": "Cole o link de acesso de Compartilhar este computador na outra máquina.",
           "installHostPlaceholder": "Escolha um host SSH sem Orca",
           "oneActiveLink": "1 link ativo",
@@ -16115,7 +16084,6 @@
           "releaseNotesVersion": "Notas da versão",
           "releaseNotesOptional": "Adicione notas da versão (opcional)",
           "releaseNotesFirst": "Descreva esta versão",
-          "manageLinks": "Gerenciar link",
           "noExecutableContent": "Nenhum script ou executável",
           "newVersionDescriptionPlain": "Adiciona uma nova versão ao link existente.",
           "accessSummaryPlain": "Link não listado — qualquer pessoa com ele pode instalar isto.",
@@ -19855,14 +19823,11 @@
           "moreAvailableCopy": "Carregue a próxima página para continuar.",
           "loadMoreFailed": "Não foi possível carregar mais artefatos.",
           "publishingOff": "A publicação está desativada",
-          "publishingOffCopy": "Nada neste dispositivo pode criar um link público de artefato ainda. Permita a publicação em Configurações → Artefatos, e depois compartilhe a partir de um arquivo HTML ou Markdown aberto, ou peça ao seu agente.",
-          "openArtifactsSettings": "Configurações de artefatos",
           "retry": "Tentar novamente",
           "reconnectHeading": "Entre no Orca novamente",
           "reconnectCopy": "Entre novamente para ver e gerenciar os artefatos compartilhados através da sua conta.",
           "signInAgainAction": "Entrar novamente",
           "unconfiguredCopy": "O login da conta do Orca ainda não está configurado nesta máquina.",
-          "openAccountSettings": "Abrir configurações da conta",
           "deleteManyDescription_one": "{{count}} artefato não estará mais disponível em seu link público.",
           "deleteManyDescription_other": "{{count}} artefatos não estarão mais disponíveis em seus links públicos.",
           "deleteManyDescription_many": "{{count}} artefatos não estarão mais disponíveis em seus links públicos.",
@@ -19907,8 +19872,6 @@
           "signInAgain": "Entrar novamente",
           "signIn": "Entrar",
           "publishingOffTitle": "O compartilhamento de artefatos está desativado",
-          "publishingOffDescription": "Saiba mais sobre links públicos e ative o compartilhamento em Configurações.",
-          "openSettings": "Abrir configurações de Artefatos",
           "sharing": "Compartilhando…",
           "sharePublicLink": "Gerar link",
           "shareAnyway": "Compartilhar mesmo assim",
@@ -20098,13 +20061,12 @@
             "searchLinear": "Buscar issues do Linear",
             "workspaceName": "Nome do espaço de trabalho",
             "loadingJira": "Carregando issue do Jira…",
-            "jiraDisconnected": "Conecte o Jira em Configurações para vincular esta issue",
+            "jiraDisconnected": "Conecte o Jira para vincular esta issue",
             "jiraSiteNotConnected": "Este site do Jira não está conectado",
             "jiraRuntimeUpdate": "Atualize o runtime remoto para vincular o Jira",
             "jiraReadFailed": "Não foi possível carregar esta issue do Jira",
             "chooseJiraAccount": "Escolha uma conta do Jira",
             "jiraLoaded": "Issue do Jira carregada",
-            "openSettings": "Configurações",
             "retryJira": "Tentar novamente",
             "searchJira": "Buscar issues do Jira ou colar uma URL de issue",
             "jiraMode": "Jira",
@@ -21715,7 +21677,6 @@
             "checks": "Verificar ambiente",
             "checksFailed": "A VM está ativa, mas as verificações de ambiente falharam",
             "create": "Criar espaço de trabalho",
-            "editRecipe": "Editar receita",
             "fixWithAgent": "Corrigir com agente",
             "openAnyway": "Abrir mesmo assim",
             "openAnywayHint": "Abrir mesmo assim mantém esta VM e cria o espaço de trabalho nela como está. Descartar destrói a VM.",
@@ -30774,7 +30735,6 @@
         "update": "Atualizar no Slack",
         "installedBy": "instalado por {{installer}}",
         "removeFromTitle": "Remover {{name}} de {{place}}?",
-        "signIn": "Entrar",
         "updatePermissions": "Atualizar permissões do Slack…"
       },
       "workspaces": {
@@ -31353,8 +31313,7 @@
       },
       "shareBot": "Compartilhar bot…",
       "manageSharing": "Gerenciar compartilhamento…",
-      "isShared": "{{name}} está compartilhado",
-      "manageLinks": "Gerenciar links"
+      "isShared": "{{name}} está compartilhado"
     },
     "upNext": {
       "lookNow": "Dar uma olhada agora",
@@ -32287,7 +32246,6 @@
       "linkActions": "Ações do link",
       "changeIncluded": "Alterar o que está incluído…",
       "stopSharing": "Parar de compartilhar…",
-      "allYourLinks": "Todos os seus links",
       "alreadyUpToDate": "O link já está atualizado"
     },
     "discord": {

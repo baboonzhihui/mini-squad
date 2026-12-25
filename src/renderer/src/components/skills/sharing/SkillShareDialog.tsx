@@ -19,7 +19,6 @@ import {
   SkillSharePublishedLink,
   skillShareDialogHasDescription
 } from './SkillShareReviewContent'
-import { useAppStore } from '@/store/index'
 import { matchingManagedSkillShareInstall } from './skill-share-package-selection'
 import { derivedBundleName } from './skill-bundle-name'
 
@@ -75,8 +74,6 @@ export function SkillShareDialog({
   const generation = useRef(0)
   const cancellationRequested = useRef(false)
   const publishButtonRef = useRef<HTMLButtonElement>(null)
-  const openSettingsPage = useAppStore((state) => state.openSettingsPage)
-  const openSettingsTarget = useAppStore((state) => state.openSettingsTarget)
 
   useEffect(() => {
     if (!open || selectedSkills.length === 0) {
@@ -299,11 +296,6 @@ export function SkillShareDialog({
               shareUrl={shareUrl}
               packageDigest={preview.packageDigest}
               onCopy={() => void copyLink()}
-              onManageLinks={() => {
-                openSettingsTarget({ pane: 'share-skills', repoId: null })
-                openSettingsPage()
-                void close()
-              }}
             />
           ) : null}
         </div>

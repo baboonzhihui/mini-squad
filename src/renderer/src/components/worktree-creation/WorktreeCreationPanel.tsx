@@ -67,15 +67,6 @@ export default function WorktreeCreationPanel({
             onCancel={dismiss}
             onRetry={() => retryBackgroundWorktreeCreation(creationId)}
             onDismiss={dismiss}
-            onEditRecipe={() => {
-              const state = useAppStore.getState()
-              state.openSettingsTarget({
-                pane: 'experimental',
-                repoId: null,
-                sectionId: 'ephemeral-vms'
-              })
-              state.openSettingsPage()
-            }}
           />
         ) : isError ? (
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">

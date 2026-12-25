@@ -11,12 +11,14 @@ import { TerminalQuickCommandDialog } from '@/components/terminal-quick-commands
 export function TerminalQuickCommandEditorDialog({
   command,
   hostId,
+  defaultAdvancedOpen,
   onOpenChange,
   onSave,
   onCloseAutoFocus
 }: {
   command: TerminalQuickCommand
   hostId: ExecutionHostId
+  defaultAdvancedOpen?: boolean
   onOpenChange: (open: boolean) => void
   onSave: (command: TerminalQuickCommand) => Promise<boolean>
   onCloseAutoFocus?: (event: Event) => void
@@ -35,6 +37,7 @@ export function TerminalQuickCommandEditorDialog({
       mode="add"
       command={command}
       repos={hostRepos}
+      defaultAdvancedOpen={defaultAdvancedOpen}
       agentPromptMaxLength={agentPromptMaxLength}
       onOpenChange={onOpenChange}
       onSave={onSave}

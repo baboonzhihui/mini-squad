@@ -21,8 +21,8 @@ function versionSettingsTarget(entry: AutomationHostCatalogEntry): SettingsNavig
       sectionId: entry.stableRef.authority.environmentId
     }
   }
-  // Repair unregistered desktop SSH targets by re-adding them rather than updating the server.
-  return { pane: entry.stableRef.selector.kind === 'ssh' ? 'ssh' : 'automations', repoId: null }
+  // Repair unregistered desktop SSH targets by re-adding them; this computer updates from General.
+  return { pane: entry.stableRef.selector.kind === 'ssh' ? 'ssh' : 'general', repoId: null }
 }
 
 function reconnect(entry: AutomationHostCatalogEntry, deps: AutomationHostRecoveryDeps): void {

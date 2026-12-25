@@ -30,7 +30,6 @@ import {
 
 type QuickCommandsPaneProps = {
   settings: GlobalSettings
-  addCommandIntentSignal?: number
 }
 
 type EditorState =
@@ -47,13 +46,6 @@ type EditorState =
       hostId: ExecutionHostId
     }
   | null
-
-export function shouldOpenQuickCommandAddIntent(
-  addCommandIntentSignal: number | undefined,
-  consumedAddIntentSignal: number
-): boolean {
-  return Boolean(addCommandIntentSignal && consumedAddIntentSignal !== addCommandIntentSignal)
-}
 
 export function getAvailableQuickCommandHostId(
   selectedHostId: ExecutionHostId,
@@ -85,10 +77,7 @@ export function shouldShowQuickCommandsRefreshError(
   return commandsAreCurrent && runtimeCommands?.ready === true && Boolean(runtimeCommands.error)
 }
 
-export function QuickCommandsPane({
-  settings,
-  addCommandIntentSignal
-}: QuickCommandsPaneProps): React.JSX.Element {
+export function QuickCommandsPane({ settings }: QuickCommandsPaneProps): React.JSX.Element {
   const t = useTranslate()
   const repos = useUserManagedRepos()
   const activeRepoId = useAppStore((s) => s.activeRepoId)
@@ -127,7 +116,6 @@ export function QuickCommandsPane({
   const hostOptions = getTerminalQuickCommandHostOptions(settings, runtimeEnvironments)
 
   const [editor, setEditor] = useState<EditorState>(null)
-  const [consumedAddIntentSignal, setConsumedAddIntentSignal] = useState(0)
   // Null means sticky All so newly added repos appear automatically, matching Tasks filtering.
   const [scopeSelection, setScopeSelection] = useState<ReadonlySet<string> | null>(null)
   const [scopePopoverOpen, setScopePopoverOpen] = useState(false)
@@ -194,21 +182,6 @@ export function QuickCommandsPane({
     }
     return createTerminalQuickCommandDraft({ type: 'global' })
   }, [activeRepoId, effectiveSelection, repoById, showAll])
-
-  const intentSignal = addCommandIntentSignal
-  if (
-    typeof intentSignal === 'number' &&
-    shouldOpenQuickCommandAddIntent(intentSignal, consumedAddIntentSignal)
-  ) {
-    // Consume deep-link add intent before paint so the editor opens without a pane-only flash.
-    setConsumedAddIntentSignal(intentSignal)
-    setEditor({
-      mode: 'add',
-      command: createDraftForCurrentFilter(),
-      connectionGeneration: selectedRuntimeConnectionGeneration,
-      hostId: selectedHostId
-    })
-  }
 
   const toggleScope = (key: string): void => {
     const current = new Set(effectiveSelection)

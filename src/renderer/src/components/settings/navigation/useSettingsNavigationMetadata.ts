@@ -41,6 +41,7 @@ import {
   buildProjectSettingsSections,
   buildRemoteSettingsSections
 } from './settings-navigation-remote-sections'
+import { sortSettingsNavSections } from './settings-navigation-foundations'
 import { buildWorkflowSettingsSections } from './settings-navigation-workflow-sections'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { useMcpServersAvailable } from './use-mcp-servers-available'
@@ -134,17 +135,16 @@ export function buildSettingsNavigationMetadata(
     projectGrouping
   }
 
-  return [
+  return sortSettingsNavSections([
     ...buildCapabilitySettingsSections(options, t),
     ...buildSetupSettingsSections(options, t),
     ...buildBotsPageSettingsSections(options),
     ...buildWorkflowSettingsSections(options, terminalPaneSearchEntries, t),
     ...buildInterfaceSettingsSections(options, t),
     ...buildRemoteSettingsSections(options, runtimeEnvironmentsSearchEntry, t),
-    // Directly above Projects, as bots sit above the projects in the sidebar.
     ...buildBotSettingsSections(options),
     ...buildProjectSettingsSections(options, reposById, t)
-  ]
+  ])
 }
 
 const NO_SETTINGS_NAV_SECTIONS: SettingsNavSection[] = []

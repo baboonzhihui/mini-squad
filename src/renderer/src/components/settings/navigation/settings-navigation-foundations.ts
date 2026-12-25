@@ -4,54 +4,64 @@ import type { SpeechModelState } from '../../../../../shared/speech/speech-types
 import type { SourceControlAiSettings } from '../../../../../shared/source-control/ai/settings/source-control-ai-settings-types'
 import { normalizeSourceControlAiSettings } from '../../../../../shared/source-control/ai/settings/source-control-ai-settings'
 import { getDefaultVoiceSettings } from '../../../../../shared/orca-profiles/constants'
-import type {
-  SettingsNavSection,
-  SettingsNavTarget
+import {
+  isProjectSettingsSection,
+  PROJECT_SETTINGS_SECTION_ID,
+  type SettingsNavSection,
+  type SettingsNavTarget
 } from '@/components/settings/navigation/settings-navigation-types'
 import type { SettingsDeepLinkTargetWatch } from './settings-deep-link-target-watcher'
-import { botSettingsSectionId } from '../bots/bot-settings-section-ids'
+import {
+  BOTS_SETTINGS_SECTION_ID,
+  botSettingsSectionId,
+  isBotsSettingsSection
+} from '../bots/bot-settings-section-ids'
 import { cancelSettingsListReveal } from '../section-layout/settings-list-scroll'
 import { parseSettingsTitleTargetId } from '../section-layout/settings-target-highlight'
 
+/** The sidebar's groups, each listing its pages in order. */
 export const SETTINGS_NAV_GROUPS = [
   {
-    id: 'capabilities',
-    titleKey: 'auto.components.settings.Settings.23c6874fdf',
-    titleDefault: 'AI Capabilities'
-  },
-  { id: 'setup', titleKey: 'auto.components.settings.Settings.9abb9be3bc', titleDefault: 'Set Up' },
-  {
-    id: 'workflows',
-    titleKey: 'auto.components.settings.Settings.e1578cd4bc',
-    titleDefault: 'Workflows'
+    id: 'general',
+    titleKey: 'settings.navigation.groups.general',
+    titleDefault: 'Basics',
+    sectionIds: ['general', 'appearance', 'notifications', 'shortcuts']
   },
   {
-    id: 'interface',
-    titleKey: 'auto.components.settings.Settings.8bd117d669',
-    titleDefault: 'Interface'
+    id: 'ai',
+    titleKey: 'settings.navigation.groups.ai',
+    titleDefault: 'AI',
+    sectionIds: [
+      'agents',
+      'accounts',
+      'mcp-servers',
+      'bots',
+      'chat',
+      'orchestration',
+      'computer-use'
+    ]
   },
   {
-    id: 'remote',
-    titleKey: 'auto.components.settings.Settings.23931df7e8',
-    titleDefault: 'Remote Hosts'
+    id: 'development',
+    titleKey: 'settings.navigation.groups.development',
+    titleDefault: 'Projects & Development',
+    sectionIds: [PROJECT_SETTINGS_SECTION_ID, 'git', 'terminal', 'browser', 'workspace-cleanup']
   },
   {
-    id: 'security',
-    titleKey: 'auto.components.settings.Settings.084d8fac5b',
-    titleDefault: 'Privacy & Security'
-  },
-  {
-    id: 'advanced',
-    titleKey: 'auto.components.settings.Settings.1c87f8d024',
-    titleDefault: 'Advanced'
-  },
-  {
-    id: 'experimental',
-    titleKey: 'auto.components.settings.Settings.8b017f2506',
-    titleDefault: 'Experimental'
-  },
-  // Last, so it sits directly above Projects, as bots sit above the projects in the sidebar.
-  { id: 'bots', titleKey: 'settings.bots.title', titleDefault: 'Bots' }
+    id: 'system',
+    titleKey: 'settings.navigation.groups.system',
+    titleDefault: 'Devices & System',
+    sectionIds: [
+      'mobile',
+      'servers',
+      'ssh',
+      'plugins',
+      'stats',
+      'developer-permissions',
+      'advanced',
+      'dev'
+    ]
+  }
 ] as const
 
 export type SettingsNavGroupDefinition = (typeof SETTINGS_NAV_GROUPS)[number]
@@ -59,6 +69,25 @@ export type SettingsNavGroupDefinition = (typeof SETTINGS_NAV_GROUPS)[number]
 const SETTINGS_NAV_GROUP_BY_ID = new Map<string, SettingsNavGroupDefinition>(
   SETTINGS_NAV_GROUPS.map((group) => [group.id, group])
 )
+
+const SETTINGS_NAV_RANK_BY_ID = new Map<string, number>(
+  SETTINGS_NAV_GROUPS.flatMap((group) => group.sectionIds).map((id, index) => [id, index])
+)
+
+/** Sidebar order; pages outside the sidebar (each bot, each project) keep their order at the end. */
+export function sortSettingsNavSections(sections: SettingsNavSection[]): SettingsNavSection[] {
+  const rank = (section: SettingsNavSection): number =>
+    SETTINGS_NAV_RANK_BY_ID.get(section.id) ?? SETTINGS_NAV_RANK_BY_ID.size
+  return sections.toSorted((a, b) => rank(a) - rank(b))
+}
+
+/** The sidebar row a page belongs to: a bot's page is under Bots, a project's under Projects. */
+export function getSettingsNavRowId(sectionId: string): string {
+  if (isBotsSettingsSection(sectionId)) {
+    return BOTS_SETTINGS_SECTION_ID
+  }
+  return isProjectSettingsSection(sectionId) ? PROJECT_SETTINGS_SECTION_ID : sectionId
+}
 
 export const SHORTCUTS_ESCAPE_CONFIRM_TOAST_ID = 'shortcuts-escape-confirm'
 export const SHORTCUTS_ESCAPE_CONFIRM_WINDOW_MS = 2200

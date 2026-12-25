@@ -49,7 +49,6 @@ export function useSettingsPageEffects(
     repoIdToRepresentative,
     setHighlightedSettingsTarget,
     setMountedSectionIds,
-    setQuickCommandAddIntentSignal,
     setRemoteServerAddIntentSignal,
     consumeSettingsNavigation,
     setSettingsProjectHostSelection,
@@ -271,9 +270,7 @@ export function useSettingsPageEffects(
         useAppStore.getState().setAppearanceAccordionDeepLink(accordion)
       }
     }
-    if (settingsNavigationTarget.intent === 'add-quick-command') {
-      setQuickCommandAddIntentSignal((signal) => signal + 1)
-    } else if (settingsNavigationTarget.intent === 'add-ssh-host') {
+    if (settingsNavigationTarget.intent === 'add-ssh-host') {
       setSshHostAddIntentSignal((signal) => signal + 1)
     } else if (settingsNavigationTarget.intent === 'add-remote-orca-server') {
       setRemoteServerAddIntentSignal((signal) => signal + 1)
@@ -300,7 +297,6 @@ export function useSettingsPageEffects(
     setHighlightedSettingsTarget,
     setMountedSectionIds,
     setPendingNavRequestTick,
-    setQuickCommandAddIntentSignal,
     setRemoteServerAddIntentSignal,
     consumeSettingsNavigation,
     setGeneralSubPage,

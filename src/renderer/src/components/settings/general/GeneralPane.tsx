@@ -5,6 +5,7 @@ import { useAppStore } from '../../../store/index'
 import { CliSection } from '../cli/install/CliSection'
 import { GeneralEditorSettingsSection } from '../editor/GeneralEditorSettingsSection'
 import { GeneralAutoSaveSetting } from '../editor/GeneralAutoSaveSetting'
+import { MiddleClickPasteSetting } from '../editor/MiddleClickPasteSetting'
 import { GeneralSupportStarAction } from './GeneralSupportSection'
 import { GeneralUpdateSettingsSection } from '../updates/GeneralUpdateSettingsSection'
 import {
@@ -149,7 +150,7 @@ function GeneralRootSettings({
   const showDefaultWorktreeHost =
     hasDefaultWorktreeHostChoice &&
     matchesSettingsSearch(query, [getDefaultWorktreeHostSearchEntry()])
-  const autoSaveEntries = getGeneralEditorSearchDescriptors()
+  const editorRootEntries = getGeneralEditorSearchDescriptors()
     .filter((descriptor) => descriptor.page === null)
     .map(({ entry }) => entry)
   const aboutMatches = matchesSettingsSearch(query, getGeneralUpdatesCardSearchEntries())
@@ -267,11 +268,12 @@ function GeneralRootSettings({
         </SettingsGroup>
       ) : null}
       <GeneralConfirmationsSection settings={settings} updateSettings={updateSettings} />
-      {showNavigation || matchesSettingsSearch(query, autoSaveEntries) ? (
+      {showNavigation || matchesSettingsSearch(query, editorRootEntries) ? (
         <SettingsGroup
           title={t('auto.components.settings.GeneralEditorSettingsSection.45c6e85c4d', 'Editor')}
         >
           <GeneralAutoSaveSetting settings={settings} updateSettings={updateSettings} />
+          <MiddleClickPasteSetting settings={settings} updateSettings={updateSettings} />
           {showNavigation ? (
             <SettingsNavigationRow
               title={getGeneralSubPageTitle('editor', t)}

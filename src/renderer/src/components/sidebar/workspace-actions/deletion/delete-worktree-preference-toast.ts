@@ -14,7 +14,6 @@ export async function persistDeleteWorktreeConfirmSkipPreference({
     pane: SettingsNavTarget
     repoId: string | null
     sectionId?: string
-    intent?: 'add-quick-command'
   }) => void
 }): Promise<void> {
   await updateSettingsOrThrow({ skipDeleteWorktreeConfirm: true })
