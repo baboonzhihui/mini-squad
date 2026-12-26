@@ -69,6 +69,31 @@ export function cutBotGroupThreadTitle(title: string): string {
   return sliceAtCodeUnitLimit(title, BOT_GROUP_THREAD_TITLE_MAX_LENGTH)
 }
 
+const THREAD_TITLE_WIDTH = 40
+
+/** A thread's name from its first post: its first sentence, at most about 20 Chinese characters. */
+export function botGroupThreadTitleOf(text: string): string {
+  const line = text.split(/\r?\n/).find((entry) => /[\p{L}\p{N}]/u.test(entry)) ?? text
+  const plain = line
+    .replace(/^[\s#>*+-]+/, '')
+    .replace(/^(?:@\S+\s+)+/u, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+  const sentence = /^.+?(?=[。！？；;!?]|[.:：](?:\s|$))/u.exec(plain)?.[0] ?? plain
+  let width = 0
+  let title = ''
+  for (const char of sentence || line.trim()) {
+    width += /[\u1100-\uffef]/u.test(char) || char.length > 1 ? 2 : 1
+    if (width > THREAD_TITLE_WIDTH) {
+      // A whole clause reads better than a cut one.
+      const clause = /^.{6,}(?=[，、,])/u.exec(title)?.[0]
+      return clause ?? `${title.trimEnd()}…`
+    }
+    title += char
+  }
+  return title
+}
+
 /** A thread's name given by hand: on one line and cut as its first post's name is, never empty.
  *  Bounded before the collapse so a huge title costs no more than a long one. */
 export const BotGroupThreadName = lazyZodSchema(() =>

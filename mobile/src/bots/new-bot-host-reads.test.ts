@@ -21,17 +21,17 @@ it("reads the host's New bot default agent", async () => {
   })
 })
 
-it("picks an older host's default by the New bot priority, not display order", async () => {
+it("picks an older host's default by the New bot priority, not the order it answered in", async () => {
   const client = createFakeRpcClient()
   const read = readNewBotAgentChoices(client)
   client.requests[0]?.resolve({
     id: 'rpc-1',
     ok: true,
-    result: { agents: ['antigravity', 'grok'] }
+    result: { agents: ['opencode', 'antigravity'] }
   })
   expect(await read).toEqual({
-    agents: ['antigravity', 'grok'],
-    defaultAgent: 'grok',
+    agents: ['antigravity', 'opencode'],
+    defaultAgent: 'antigravity',
     unavailable: {}
   })
 })

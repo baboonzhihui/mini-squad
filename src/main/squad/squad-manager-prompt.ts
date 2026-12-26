@@ -8,6 +8,7 @@ import {
   MEMORY_BLOCK_GUIDE,
   PROPOSAL_BLOCK_GUIDE
 } from './squad-manager-prompt-guides'
+import { tuiAgentDisplayName } from '../../shared/agent-launch/catalog/tui-agent-display-names'
 
 export type SquadManagerPromptContext = {
   /** What its owner calls it. */
@@ -76,7 +77,9 @@ export function formatSquadManagerContext(context: SquadManagerPromptContext): s
       name: oneLine(name, 80),
       branch: branch ? oneLine(branch, 120) : null
     })),
-    engines: context.engines.slice(0, 12),
+    engines: context.engines
+      .slice(0, 12)
+      .map((agent) => ({ agent, name: tuiAgentDisplayName(agent) ?? agent })),
     defaultEngine: context.defaultEngine ?? context.engines[0] ?? null,
     bots: context.bots.slice(0, CAPS.bots).map((bot) => ({
       name: oneLine(bot.name, 60),
@@ -157,7 +160,7 @@ export function buildSquadManagerSystemPrompt(): string {
     '',
     '## 字段约束',
     '- `botId` 直接填 Bot 的名称，`projectId` 直接填项目名称，都要和上下文里的完全一致。',
-    '- `agent` 必须是上下文 `engines` 之一，没有特别要求就用 `defaultEngine`。',
+    '- `agent` 必须是上下文 `engines[].agent` 之一，没有特别要求就用 `defaultEngine`。跟 owner 说话和写 `reason` 时用 `engines[].name`，不要写内部名。',
     '- `purpose` ≤1000 字，`does` ≤500，`watches` ≤300，`reports` ≤200，都写成一行。',
     '- 技能名只能是小写字母、数字和连字符，最多 16 个。',
     '',

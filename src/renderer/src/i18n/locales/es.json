@@ -31492,7 +31492,9 @@
       "deliveryUnconfirmed": "Entrega sin confirmar",
       "starting": "Iniciando…",
       "notStarted": "Sin iniciar",
-      "renameThreadNeedsHostUpdate": "Actualiza Orca en {{host}} para renombrar hilos."
+      "renameThreadNeedsHostUpdate": "Actualiza Orca en {{host}} para renombrar hilos.",
+      "turnSteps_one": "{{count}} paso",
+      "turnSteps_other": "{{count}} pasos"
     },
     "import": {
       "nudgeOne": "Hemos encontrado un bot en {{app}}.",
@@ -32333,6 +32335,9 @@
           "you": "Tú"
         }
       }
+    },
+    "model": {
+      "thirdParty": "Servicio de terceros, sin suscripción a Claude"
     }
   },
   "plugins": {

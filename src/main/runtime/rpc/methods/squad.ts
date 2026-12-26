@@ -3,6 +3,7 @@ import { parseSquadHandoffFromText } from '../../../../shared/squad/handoff-prot
 import {
   SquadBotsAddCommonParams,
   SquadBotsApplyParams,
+  SquadClaudeServiceParams,
   SquadGroupsStatusParams,
   SquadHandoffResetCircuitBreakerParams,
   SquadHandoffStatusParams,
@@ -20,6 +21,7 @@ import {
   SquadTempWorktreeListParams,
   SquadWriteLockStatusParams
 } from '../../../../shared/rpc-contract/squad-params'
+import { readClaudeThirdPartyService } from '../../../claude/configuration/claude-third-party-service'
 import { applySquadBotOperations } from '../../../squad/squad-bots-apply'
 import { readSquadGroupsStatus } from '../../../squad/squad-groups-status'
 import { addCommonSquadBots } from '../../../squad/squad-roles-to-bots'
@@ -162,6 +164,16 @@ export const SQUAD_METHODS = [
     handler: async (_params, context) => {
       assertSquadOwner(context)
       return { groups: await readSquadGroupsStatus(context.runtime) }
+    }
+  }),
+  defineMethod({
+    name: 'squad.claude.service',
+    permission: 'workspace',
+    share: 'not-shared',
+    params: SquadClaudeServiceParams,
+    handler: async (_params, context) => {
+      assertSquadOwner(context)
+      return { service: await readClaudeThirdPartyService() }
     }
   }),
   defineMethod({

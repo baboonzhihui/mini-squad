@@ -5742,7 +5742,8 @@
       "unverifiable": "최근 업데이트 없음",
       "waiting": "입력 대기 중",
       "working": "작업 중",
-      "permission": "확인 필요"
+      "permission": "확인 필요",
+      "interruptedByUser": "사용자가 중단함"
     },
     "hostWorkspaceListStates": {
       "checkHost": "컴퓨터가 절전 모드가 아니며 Orca가 실행 중인지 확인하세요.",

@@ -54,7 +54,16 @@ export function getCompactAgentStatus(
     now,
     labels: {
       stopping: tr('components.native-chat.status.stopping', 'Stopping…'),
-      monitoring: agentStateLabel('monitoring', tr)
+      monitoring: agentStateLabel('monitoring', tr),
+      verdict: {
+        interruptedByUser: tr(
+          'auto.components.dashboard.DashboardAgentRowMessage.1ec01cef03',
+          'Interrupted by user'
+        ),
+        interrupted: agentStateLabel('interrupted', tr),
+        failed: agentStateLabel('failed', tr),
+        unconfirmed: agentStateLabel('unconfirmed', tr)
+      }
     },
     ...(lastAssistantMessageOverride !== undefined
       ? { lastAssistantMessage: lastAssistantMessageOverride }

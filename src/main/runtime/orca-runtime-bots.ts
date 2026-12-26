@@ -100,12 +100,14 @@ export abstract class OrcaRuntimeWithBots extends OrcaRuntimeWithBotTeamShare {
       deleteAutomationsOfBot(this.store?.listAutomations?.() ?? [], botId, (id) =>
         this.deleteAutomation(id)
       ),
-    botAgentChanged: (bot) =>
+    botAgentChanged: (bot) => {
+      void this.moveBotGroups(bot.id)
       void syncBotAutomationAgents(this.store?.listAutomations?.() ?? [], bot, (id, agentId) =>
         this.updateAutomation(id, { agentId })
       ).catch((error: unknown) => {
         console.warn("[bots] could not move the bot's automations to its new agent", error)
-      }),
+      })
+    },
     leaveBotGroups: (botId) => this.leaveBotGroups(botId),
     botsRoot: () => botsRootFolder(),
     slackIconsRoot: () => join(getProfileUserDataPath(), 'bot-slack-icons'),
@@ -268,6 +270,9 @@ export abstract class OrcaRuntimeWithBots extends OrcaRuntimeWithBotTeamShare {
   abstract notifyMcpServersChanged(): void
 
   protected abstract leaveBotGroups(botId: string): Promise<void>
+
+  /** The bot's group chats start over on its new agent. */
+  protected abstract moveBotGroups(botId: string): Promise<void>
 
   abstract listWorkspaceLineage(): Promise<Record<WorkspaceKey, WorkspaceLineage>>
 

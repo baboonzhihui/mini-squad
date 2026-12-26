@@ -5727,7 +5727,8 @@
       "unconfirmed": "無法確認",
       "unverifiable": "暫無近期更新",
       "waiting": "等待輸入",
-      "working": "執行中"
+      "working": "執行中",
+      "interruptedByUser": "被你中斷"
     },
     "hostWorkspaceListStates": {
       "checkHost": "確認電腦已喚醒，且 Orca 正在執行",

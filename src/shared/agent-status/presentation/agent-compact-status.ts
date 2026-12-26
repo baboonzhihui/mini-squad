@@ -6,7 +6,7 @@ import {
 } from '../../program-status/presentation'
 import { agentNoUpdateLabel, type AgentRowState } from './agent-row-decay-state'
 import { formatAgentToolPreview } from './agent-row-tool-preview'
-import { agentVerdictStatusLine } from './agent-verdict-status-line'
+import { agentVerdictStatusLine, type AgentVerdictLabels } from './agent-verdict-status-line'
 
 export type CompactAgentStatusEntry = Parameters<typeof agentVerdictStatusLine>[0] &
   Parameters<typeof formatAgentToolPreview>[0] &
@@ -20,7 +20,7 @@ export function compactAgentStatusLine(args: {
   state: AgentRowState
   presentation: ProgramStatusPresentation
   now: number
-  labels: { stopping: string; monitoring: string }
+  labels: { stopping: string; monitoring: string; verdict?: AgentVerdictLabels }
   lastAssistantMessage?: string
 }): string | null {
   const { entry, state, presentation } = args
@@ -28,7 +28,7 @@ export function compactAgentStatusLine(args: {
   if (presentation.attention) {
     return programStatusAttentionLine(presentation.attention)
   }
-  const verdictLine = agentVerdictStatusLine(entry)
+  const verdictLine = agentVerdictStatusLine(entry, args.labels.verdict)
   if (verdictLine) {
     return verdictLine
   }

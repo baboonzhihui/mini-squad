@@ -17,7 +17,7 @@ export function BotGroupBreakerFooter({
     maxHops: number
     hopCount: number
     tripped: boolean
-  }>({ maxHops: 8, hopCount: 0, tripped: false })
+  }>({ maxHops: 12, hopCount: 0, tripped: false })
 
   const footer = useRef<HTMLDivElement>(null)
   useKeepFloatingTerminalTriggerClear(footer)

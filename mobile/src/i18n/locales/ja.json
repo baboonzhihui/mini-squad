@@ -5729,7 +5729,8 @@
       "unconfirmed": "確認できませんでした",
       "unverifiable": "最近の更新なし",
       "waiting": "入力待ち",
-      "working": "作業中"
+      "working": "作業中",
+      "interruptedByUser": "ユーザーが中断"
     },
     "hostWorkspaceListStates": {
       "checkHost": "コンピュータがスリープしておらず、Orca が起動していることを確認してください。",

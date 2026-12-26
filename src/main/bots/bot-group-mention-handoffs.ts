@@ -10,6 +10,7 @@ import { startsBotGroupRequest } from '../../shared/bots/bot-group-schema'
 import { runKeyedSerializedOperation } from '../../shared/concurrency/keyed-serialized-operations'
 import { deliverTurn } from './bot-group-delivery'
 import { groupHandoffBreaker } from './bot-group-handoff-breaker'
+import { settleMemberAgents } from './bot-group-member-agent'
 import { blankMarkdownCode } from './bot-group-reply-prose'
 import { reserveGroupTurns } from './bot-group-turn-reservation'
 import type { BotGroupRuntime } from './bot-group-runtime'
@@ -66,7 +67,13 @@ export async function handOffGroupMentions(
       summary: ''
     }
     const allowed = named.filter(({ id }) => {
-      const decision = groupHandoffBreaker.recordAndCheck(groupId, rootRequestId, turn.botId, id)
+      const decision = groupHandoffBreaker.recordAndCheck(
+        groupId,
+        rootRequestId,
+        turn.botId,
+        id,
+        reply.full
+      )
       if (!decision.allowed) {
         held.ids.push(id)
         held.hopCount = decision.hopCount
@@ -121,6 +128,10 @@ async function wakeNamed(
   const { groupId, threadId } = message
   const rootRequestId = message.rootRequestId ?? message.id
   const rootSequence = message.rootSequence ?? message.sequence
+  // A member whose new agent can't start keeps its old chat rather than losing the hand-off.
+  await settleMemberAgents(groups, groupId, targets).catch((error: unknown) =>
+    console.warn("[bot-groups] could not move a member to its bot's new agent", error)
+  )
   const { turns, contexts } = await reserveGroupTurns(
     groups,
     groups.store.room(groupId, threadId),
@@ -208,7 +219,7 @@ export async function resumeGroupHandoffs(
       ready.map((id) => ({ id, start: named.find((entry) => entry.id === id)?.start ?? 0 }))
     )
     for (const id of ready) {
-      groupHandoffBreaker.recordAndCheck(groupId, rootRequestId, turn.botId, id)
+      groupHandoffBreaker.recordAndCheck(groupId, rootRequestId, turn.botId, id, text)
     }
     groups.store.update({ ...paused, pausedHandoff: { ...held, resumed: true } })
     groups.changed(groupId)

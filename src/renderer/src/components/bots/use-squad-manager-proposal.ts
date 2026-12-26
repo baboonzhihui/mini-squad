@@ -5,7 +5,7 @@ import type { SquadProposal } from '../../../../shared/bots/squad-proposal'
 import { openBotGroup } from '@/lib/bot-group-catalog'
 import { refreshBotGroups } from '@/lib/bot-group-list'
 import { useTranslate } from '@/i18n/use-translate'
-import { proposalErrors, withKnownProject } from './squad-manager-cards'
+import { proposalErrors, withDistinctFaces, withKnownProject } from './squad-manager-cards'
 import { applySquadProposal } from './squad-manager-contract'
 import { squadManagerErrorMessage } from './squad-manager-errors'
 import type { SettleSquadCard } from './squad-manager-messages'
@@ -26,7 +26,7 @@ export function useSquadManagerProposal(
   )
 
   const show = (next: SquadProposal | null): void => {
-    setProposal(next && withKnownProject(next, projectIds))
+    setProposal(next && withDistinctFaces(withKnownProject(next, projectIds), bots))
     setApplyError(null)
   }
   const confirm = async (): Promise<void> => {

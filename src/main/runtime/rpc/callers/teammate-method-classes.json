@@ -1281,6 +1281,7 @@
     "speech.openAiKey.status",
     "squad.bots.addCommon",
     "squad.bots.apply",
+    "squad.claude.service",
     "squad.groups.status",
     "squad.handoff.resetCircuitBreaker",
     "squad.handoff.status",

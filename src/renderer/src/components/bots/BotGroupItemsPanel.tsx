@@ -26,6 +26,7 @@ import { botItemWalkReturnRow } from '../../../../shared/bots/bot-item-walk'
 import { useBotItemWalk } from './items/use-bot-item-walk'
 import { useBotItemBackFocus } from './items/use-bot-item-back-focus'
 import { useBotGroupItems } from './use-bot-group-items'
+import { useBotGroupLive } from './use-bot-group-live'
 import { useRightSidebarGutterResize } from '@/components/right-sidebar/layout/right-sidebar-gutter-resize'
 
 /** "Ana", "Ana or Bo", "Ana, Bo or Cy". */
@@ -78,6 +79,7 @@ export function BotGroupItemsPanel({ group }: { group: BotGroup }): React.JSX.El
   }
   const clock = useNow(60_000)
   const merged = useBotGroupItems(members, filter, clock)
+  const live = useBotGroupLive(group)
   const facePictures = useBotGroupFacePictures()
   useEffect(() => facePictures.retain(members), [facePictures, members])
   const [openOwner, setOpenOwner] = useState<{ uid: string; botId: string } | null>(null)
@@ -190,6 +192,7 @@ export function BotGroupItemsPanel({ group }: { group: BotGroup }): React.JSX.El
     rows &&
     !named &&
     !asking &&
+    !live.paused &&
     !merged.offline &&
     merged.list.groups.needs_you.length + merged.list.groups.working.length === 0
   const note = (): React.ReactNode => {
@@ -263,8 +266,8 @@ export function BotGroupItemsPanel({ group }: { group: BotGroup }): React.JSX.El
             <BotGroupPanelHeader
               group={group}
               members={members}
-              needsYou={merged.needsYou}
-              working={merged.working}
+              needsYou={merged.needsYou + (live.paused ? 1 : 0)}
+              working={live.working}
               next={merged.next}
               now={clock}
               filter={
@@ -285,6 +288,14 @@ export function BotGroupItemsPanel({ group }: { group: BotGroup }): React.JSX.El
                 ) : null
               }
             />
+            {live.paused ? (
+              <p
+                role="status"
+                className="rounded-lg border border-status-warning-border bg-status-warning-background px-3 py-2 text-xs"
+              >
+                自动交接已暂停，等你在群聊里点“继续执行”。
+              </p>
+            ) : null}
             <fieldset disabled={merged.offline} className="contents">
               {/* A member's kept rows show while its refresh failed: say so above them, with Retry. */}
               {merged.ready && merged.failedRetry ? (
@@ -369,7 +380,7 @@ export function BotGroupItemsPanel({ group }: { group: BotGroup }): React.JSX.El
           <BotGroupBreakerFooter
             group={group}
             memberCount={members.length}
-            working={merged.working}
+            working={live.working}
           />
         </div>
       )}

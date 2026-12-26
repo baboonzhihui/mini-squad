@@ -1310,7 +1310,8 @@
       "days_one": "{{count}}d",
       "days_other": "{{count}}d",
       "done": "Done",
-      "permission": "Needs attention"
+      "permission": "Needs attention",
+      "interruptedByUser": "Interrupted by user"
     },
     "hostWorkspaceListStates": {
       "checkHost": "Check that your computer is awake and Orca is running",

@@ -21,6 +21,7 @@ import { SquadBotDefinitionFields } from './SquadBotDefinitionFields'
 import { SquadManagerCardShell } from './SquadManagerCardShell'
 import { SquadManagerProjectSelect } from './SquadManagerProjectSelect'
 import { addExistingMember, joinableBots } from './squad-manager-cards'
+import { useClaudeThirdPartyService } from './use-claude-third-party-service'
 import type { useSquadManagerProposal } from './use-squad-manager-proposal'
 
 function MemberRow({
@@ -51,6 +52,9 @@ function MemberRow({
         } as const)
       : existing
   const agent = member.kind === 'new' ? member.bot.agent : existing?.agent
+  const model = member.kind === 'new' ? member.bot.model : existing?.launch?.model
+  const service = useClaudeThirdPartyService(LOCAL_EXECUTION_HOST_ID, agent === 'claude')
+  const shownModel = model ?? service?.model
   return (
     <div className="px-4 py-2.5">
       <div className="flex items-center gap-2.5">
@@ -58,10 +62,15 @@ function MemberRow({
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 items-center gap-2">
             <span className="truncate text-sm font-medium">{shown?.name ?? '未知 Bot'}</span>
-            <span className="shrink-0 text-xs text-muted-foreground">
-              {agent ? botAgentLabel(agent) : null}
+            <span className="min-w-0 truncate text-xs text-muted-foreground">
+              {agent ? [botAgentLabel(agent), shownModel].filter(Boolean).join(' · ') : null}
             </span>
           </div>
+          {service ? (
+            <p className="text-xs text-status-warning-text">
+              Claude Code 现在走第三方服务（{service.host}），不用 Claude 订阅
+            </p>
+          ) : null}
           {member.reason ? <p className="text-xs text-muted-foreground">{member.reason}</p> : null}
         </div>
         <Badge variant={member.kind === 'new' ? 'warning' : 'success'}>

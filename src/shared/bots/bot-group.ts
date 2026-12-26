@@ -185,7 +185,7 @@ export function botGroupContext(
         ]),
     ...message.turns.flatMap((turn) => {
       const text = completed.get(turn.operationId)
-      return text && turn.botId !== local?.botId
+      return text && turn.sessionId !== local?.sessionId
         ? [{ author: { kind: 'bot' as const, id: turn.botId, name: turn.botName }, text }]
         : []
     }),

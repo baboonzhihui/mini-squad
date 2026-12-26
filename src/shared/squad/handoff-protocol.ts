@@ -68,6 +68,28 @@ export function isSquadHandoffPath(entry: string): boolean {
   return FILE_PATH.test(entry)
 }
 
+const HEADING = /^\s{0,3}#{1,6}\s+/
+const SECTION_END = /^\s*(?:#{1,6}\s|-{3,}\s*$|@)/
+
+/** 单独成行的小标题写法（`### 目标`、`**目标**`）；内容在它下面各行。 */
+function handoffHeading(line: string): SquadHandoffField | null {
+  const text = line.trim()
+  if (!HEADING.test(line) && !/^\*\*[^*]+\*\*[：:]?$/.test(text)) {
+    return null
+  }
+  const name = text
+    .replace(HEADING, '')
+    .replace(/\*\*|[：:]\s*$/g, '')
+    .replace(/^\s*(?:\d+[.、)]|[^\p{L}\p{N}]+)\s*/u, '')
+    .replace(/\s*[（(].*[)）]\s*$/, '')
+    .trim()
+    .toLowerCase()
+  return (
+    FIELD_LABEL_MAP.find(({ labels }) => labels.some((label) => label.toLowerCase() === name))
+      ?.field ?? null
+  )
+}
+
 /** 该行若是某个字段的开头，返回字段与同一行里的内容。 */
 function handoffFieldLine(line: string): { field: SquadHandoffField; value: string } | null {
   const cleaned = line.replace(LIST_MARK, '').trim().replace(/\*\*/g, '')
@@ -103,21 +125,28 @@ export function splitSquadHandoff(
   const values = new Map<SquadHandoffField, string[]>()
   const rest: string[] = []
   let open: string[] | null = null
+  let section = false
   for (const line of text.split(/\r?\n/)) {
-    const found = handoffFieldLine(line)
-    if (found) {
+    const heading = handoffHeading(line)
+    const found = heading ? { field: heading, value: '' } : handoffFieldLine(line)
+    // 小标题下的正文里也会出现“约束：…”，缩进的或已写过的不算新字段。
+    if (found && (heading || !section || (/^\S/.test(line) && !values.has(found.field)))) {
       open = found.value ? [found.value] : []
+      section = heading !== null
       values.set(found.field, open)
+    } else if (open && section && !SECTION_END.test(line)) {
+      open.push(line.trimEnd())
     } else if (open && /^\s+\S/.test(line)) {
       open.push(line.trim())
     } else {
       open = null
+      section = false
       rest.push(line)
     }
   }
   const candidate = Object.fromEntries(
     [...values].map(([field, lines]) => {
-      const value = lines.join('\n')
+      const value = lines.join('\n').trim()
       return [field, field === 'changedFiles' ? changedFileEntries(value) : value]
     })
   )
@@ -134,7 +163,9 @@ export function parseSquadHandoffFromText(text: string): SquadHandoffValidationR
   if (split) {
     return { ok: true, payload: split.payload }
   }
-  const given = new Set(text.split(/\r?\n/).map((line) => handoffFieldLine(line)?.field))
+  const given = new Set(
+    text.split(/\r?\n/).map((line) => handoffHeading(line) ?? handoffFieldLine(line)?.field)
+  )
   const missingFields = SQUAD_HANDOFF_FIELDS.filter((field) => !given.has(field))
   return {
     ok: false,
@@ -176,9 +207,9 @@ export function formatSquadHandoffMarkdown(payload: SquadHandoffPayload): string
 }
 
 export type HandoffCircuitBreakerOptions = {
-  /** 单条根请求下允许的最大连续自动交接跳数（默认 8） */
+  /** 单条根请求下允许的最大连续自动交接跳数（默认 12） */
   maxHops?: number
-  /** 同一对 (fromBotId -> toBotId) 允许重复交接的最大次数（默认 2，超过即判为互踢循环） */
+  /** 同一对 (fromBotId -> toBotId) 内容几乎没变的交接最多几次（默认 2，超过即判为互踢循环） */
   maxEdgeRepeats?: number
 }
 
@@ -193,8 +224,30 @@ export type CircuitBreakerDecision =
 
 type ChainState = {
   hops: number
-  edgeCounts: Map<string, number>
+  /** 每条路径上交接过的内容；有新内容的往返不算空转。 */
+  edges: Map<string, { words: ReadonlySet<string>; count: number }[]>
   tripped: boolean
+}
+
+/** 内容按两字一组取词，中英文都能比较；太长只看开头。 */
+function handoffWords(content: string): ReadonlySet<string> {
+  const text = content
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, '')
+    .slice(0, 4_000)
+  return new Set(
+    Array.from({ length: Math.max(0, text.length - 1) }, (_, at) => text.slice(at, at + 2))
+  )
+}
+
+/** 八成以上的词相同就当作同一次交接。 */
+function sameHandoff(a: ReadonlySet<string>, b: ReadonlySet<string>): boolean {
+  let shared = 0
+  for (const word of a) {
+    shared += b.has(word) ? 1 : 0
+  }
+  const total = a.size + b.size - shared
+  return total === 0 || shared / total >= 0.8
 }
 
 /**
@@ -207,7 +260,7 @@ export class HandoffCircuitBreaker {
   private readonly chains = new Map<string, ChainState>()
 
   constructor(options: HandoffCircuitBreakerOptions = {}) {
-    this.maxHops = options.maxHops ?? 8
+    this.maxHops = options.maxHops ?? 12
     this.maxEdgeRepeats = options.maxEdgeRepeats ?? 2
   }
 
@@ -223,7 +276,8 @@ export class HandoffCircuitBreaker {
     groupId: string,
     rootRequestId: string,
     fromBotId: string,
-    toBotId: string
+    toBotId: string,
+    content = ''
   ): CircuitBreakerDecision {
     const chainKey = this.key(groupId, rootRequestId)
     this.begin(groupId, rootRequestId)
@@ -240,19 +294,22 @@ export class HandoffCircuitBreaker {
     }
 
     const edgeKey = `${fromBotId}->${toBotId}`
-    const nextEdgeCount = (state.edgeCounts.get(edgeKey) ?? 0) + 1
-    if (nextEdgeCount > this.maxEdgeRepeats) {
+    const words = handoffWords(content)
+    const seen = state.edges.get(edgeKey) ?? []
+    const same = seen.find((entry) => sameHandoff(entry.words, words)) ?? { words, count: 0 }
+    if (same.count + 1 > this.maxEdgeRepeats) {
       state.tripped = true
       return {
         allowed: false,
         reason: 'ping_pong_loop_detected',
         hopCount: state.hops,
-        summary: `检测到重复定向交接循环（同一路径超过 ${this.maxEdgeRepeats} 次），熔断器已暂停自动交接，请人工介入决策。`
+        summary: `连续 ${same.count + 1} 次交接的内容几乎一样，没有新的进展，已暂停自动交接，请你决定是否继续。`
       }
     }
 
     state.hops += 1
-    state.edgeCounts.set(edgeKey, nextEdgeCount)
+    same.count += 1
+    state.edges.set(edgeKey, seen.includes(same) ? seen : [...seen, same])
     return { allowed: true, hopCount: state.hops }
   }
 
@@ -268,7 +325,7 @@ export class HandoffCircuitBreaker {
   begin(groupId: string, rootRequestId: string): void {
     const chainKey = this.key(groupId, rootRequestId)
     if (!this.chains.has(chainKey)) {
-      this.chains.set(chainKey, { hops: 0, edgeCounts: new Map(), tripped: false })
+      this.chains.set(chainKey, { hops: 0, edges: new Map(), tripped: false })
     }
   }
 

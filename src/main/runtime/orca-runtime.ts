@@ -1,3 +1,4 @@
+import { moveMembersToBotAgent } from '../bots/bot-group-member-agent'
 import { announceAgentCliUpdatesFinished } from '../agent-cli-update/agent-cli-update-events'
 import type { QueuedMessageAdmission } from '../native-chat/agent-session-wire/delivery/structured-agent-session-queued-mail'
 import type { AgentMessageSource } from '../../shared/agent-session/journal/agent-session-message-source'
@@ -96,6 +97,10 @@ class OrcaRuntimeService extends OrcaRuntimeWithClosedTabReopen {
       await import('./orchestration/federation/paired-server-asks/paired-server-ask-removal')
     forgetPairedServerAsksOf(this, botId)
     return botGroups.runtimeBotGroups(this).removeBot(botId)
+  }
+
+  protected override moveBotGroups(botId: string): Promise<void> {
+    return moveMembersToBotAgent(this, botId)
   }
 
   /** Moves a bot's saved tool values out of its folder and Claude's config before its CLI runs. */

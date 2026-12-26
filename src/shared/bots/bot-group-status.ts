@@ -25,6 +25,22 @@ export function botGroupStatus(
   })
 }
 
+/** How many members answer in the group's rooms now, as its dot reads each one. */
+export function botGroupWorkingCount(
+  group: Pick<BotGroup, 'members' | 'threads'>,
+  statusByPaneKey: Pick<ReadonlyMap<string, AgentStatusEntry>, 'get'>,
+  now: number
+): number {
+  const members = botGroupRoomMembers(group).flat()
+  return new Set(
+    members.flatMap((member) =>
+      botGroupStatus({ members: [member] }, statusByPaneKey, now) === 'working'
+        ? [member.botId]
+        : []
+    )
+  ).size
+}
+
 /** The same dot from any reader's live member statuses; a phone reads them off the host's rows. */
 export function botGroupStatusOf(
   group: Pick<BotGroup, 'members' | 'threads'>,

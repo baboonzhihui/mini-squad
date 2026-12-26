@@ -232,10 +232,21 @@ export const BotGroupTurn = memo(function BotGroupTurn({
   const memberChatLabel = t('bots.groups.openMemberChat', "Open {{name}}'s chat in this group", {
     name: turn.botName
   })
-  const openMemberChat = (): void => openGroupTurnMemberChat(hostId, turn)
+  const openMemberChat = (): void => openGroupTurnMemberChat(hostId, turn, { groupId, threadId })
   const hasVisibleBody = Boolean(rejection || endLabel || rows.length > 0 || handoffPayload)
+  const steps = working ? items.filter((item) => item.body.kind === 'tool-call').length : 0
   const liveStatusText = working
-    ? t('components.native-chat.status.responding', 'Responding…')
+    ? [
+        t('components.native-chat.status.responding', 'Responding…'),
+        steps > 0
+          ? t('bots.groups.turnSteps', '{{count}} steps', {
+              count: steps,
+              defaultValue_one: '{{count}} step'
+            })
+          : null
+      ]
+        .filter(Boolean)
+        .join(' · ')
     : pendingLabel
   const showPausedLine = line && botGroupPeerLine(line).kind === 'paused'
   return (

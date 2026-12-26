@@ -111,7 +111,7 @@ export function SquadBotDefinitionFields({
         <Field key={key} label={label}>
           <Textarea
             rows={2}
-            className="min-h-0 resize-none"
+            className="field-sizing-content max-h-40 min-h-0 resize-none"
             value={bot[key] ?? ''}
             maxLength={SQUAD_BOT_LIMITS[key]}
             disabled={disabled}

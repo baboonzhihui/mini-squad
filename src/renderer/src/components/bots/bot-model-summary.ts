@@ -18,6 +18,7 @@ import type { Bot } from '../../../../shared/bot-types'
 import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import { useBotSettingsModel } from '../settings/bots/use-bot-settings-model'
 import { botAgentLabel } from './bot-presentation'
+import { useClaudeThirdPartyService } from './use-claude-third-party-service'
 import { setBotSettingsPlace } from './settings-view/bot-settings-place'
 
 export type BotModelDisplay = {
@@ -106,8 +107,10 @@ export function formatBotModelDisplay(args: {
   catalog?: AgentSessionModelCatalogResult
   fallbackModel?: { id: string; label: string }
   defaultModelCopy: string
+  /** Claude Code set to another company's service, and what to call that. */
+  thirdParty?: { model: string | null; label: string }
 }): BotModelDisplay {
-  const { agent, launch, catalog, fallbackModel, defaultModelCopy } = args
+  const { agent, launch, catalog, fallbackModel, defaultModelCopy, thirdParty } = args
   const engineLabel = botAgentLabel(agent)
   const staticCatalog = getAgentSessionOptionLaunchCatalog(agent)
   const listedModels = catalog && catalog.origin !== 'unknown' ? catalog.models : undefined
@@ -118,6 +121,8 @@ export function formatBotModelDisplay(args: {
     const resolved = formatModelLabel(launch.model, agent, listedModels, staticCatalog)
     modelLabel = resolved.label
     includesEffort = resolved.includesEffort
+  } else if (thirdParty?.model) {
+    modelLabel = thirdParty.model
   } else if (fallbackModel?.label) {
     modelLabel = fallbackModel.label
   }
@@ -135,7 +140,13 @@ export function formatBotModelDisplay(args: {
 
   const fastLabel = launch?.options?.fastMode === 'true' ? 'Fast' : null
   const includeEnginePrefix = !modelLabel.toLowerCase().startsWith(engineLabel.toLowerCase())
-  const fullLabel = [includeEnginePrefix ? engineLabel : null, modelLabel, effortLabel, fastLabel]
+  const fullLabel = [
+    includeEnginePrefix ? engineLabel : null,
+    modelLabel,
+    effortLabel,
+    fastLabel,
+    thirdParty?.label
+  ]
     .filter(Boolean)
     .join(' · ')
   const compactLabel = (
@@ -220,6 +231,8 @@ export function useBotModelDisplay(
     }
   }, [agent, cacheKey, hostId])
 
+  const service = useClaudeThirdPartyService(hostId, agent === 'claude')
+
   if (!agent) {
     return EMPTY_MODEL_DISPLAY
   }
@@ -233,7 +246,15 @@ export function useBotModelDisplay(
     launch: bot.launch,
     catalog,
     fallbackModel: inherited?.model,
-    defaultModelCopy
+    defaultModelCopy,
+    ...(service
+      ? {
+          thirdParty: {
+            model: service.model,
+            label: t('bots.model.thirdParty', 'Third-party service, not a Claude subscription')
+          }
+        }
+      : {})
   })
 }
 

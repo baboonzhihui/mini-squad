@@ -5744,7 +5744,8 @@
       "unverifiable": "Yakın zamanda güncelleme yok",
       "waiting": "Girdi bekleniyor",
       "working": "Çalışıyor",
-      "permission": "Dikkat gerekiyor"
+      "permission": "Dikkat gerekiyor",
+      "interruptedByUser": "Kullanıcı durdurdu"
     },
     "hostWorkspaceListStates": {
       "checkHost": "Bilgisayarınızın uyanık ve Orca'nın çalışır durumda olduğunu kontrol edin",

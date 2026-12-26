@@ -12,6 +12,7 @@ import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { BotGroupRemoteMemberSchema, StoredBotFailureSchema } from './bot-group-record-schema'
 
 export {
+  botGroupThreadTitleOf,
   cutBotGroupThreadTitle,
   BotGroupLatestSchema,
   BotGroupPeerScopeSchema,

@@ -31055,7 +31055,9 @@
       "notStarted": "Non démarré",
       "renameThreadNeedsHostUpdate": "Mettez à jour Orca sur {{host}} pour renommer les fils.",
       "peerReadItems": "{{bot}} a lu une mise à jour de ses éléments",
-      "pickLocalBot": "Choisissez un bot sur cet ordinateur"
+      "pickLocalBot": "Choisissez un bot sur cet ordinateur",
+      "turnSteps_one": "{{count}} étape",
+      "turnSteps_other": "{{count}} étapes"
     },
     "import": {
       "nudgeOne": "Nous avons trouvé un bot dans {{app}}.",
@@ -32326,6 +32328,9 @@
           "you": "Vous"
         }
       }
+    },
+    "model": {
+      "thirdParty": "Service tiers, hors abonnement Claude"
     }
   },
   "plugins": {

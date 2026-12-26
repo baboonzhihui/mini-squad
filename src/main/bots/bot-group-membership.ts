@@ -181,7 +181,7 @@ export function createBotGroupThread(
 
 /** Saves `next` as the following revision; members it dropped keep their turns frozen as
  *  they stood, and their sessions close. A default that left falls back to mentions only. */
-async function retireMembers(groups: BotGroupRuntime, next: BotGroup): Promise<BotGroup> {
+export async function retireMembers(groups: BotGroupRuntime, next: BotGroup): Promise<BotGroup> {
   const previous = groups.store.get(next.id)
   const { replyMode } = next
   const group: BotGroup = {
@@ -273,7 +273,7 @@ function withFormerSessions(previous: BotGroup, next: BotGroup): BotGroup {
 }
 
 /** One background native session per bot; if any fails to start, the others close. */
-async function startMembers(
+export async function startMembers(
   groups: BotGroupRuntime,
   bots: readonly Bot[]
 ): Promise<BotGroupMember[]> {

@@ -5744,7 +5744,8 @@
       "unconfirmed": "Bestätigung nicht möglich",
       "unverifiable": "Keine aktuelle Meldung",
       "waiting": "Wartet auf Eingabe",
-      "working": "In Arbeit"
+      "working": "In Arbeit",
+      "interruptedByUser": "Vom Nutzer unterbrochen"
     },
     "hostWorkspaceListStates": {
       "checkHost": "Prüfen, ob der Computer wach ist und Orca läuft",

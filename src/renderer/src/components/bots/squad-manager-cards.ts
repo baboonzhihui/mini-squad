@@ -11,6 +11,7 @@ import {
   type SquadProposalMember
 } from '../../../../shared/bots/squad-proposal'
 import { createNonSecureContextUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
+import { parseBotAvatar, PICKABLE_BOT_MASCOT_IDS } from '../../../../shared/bot-avatar'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 
 /** By member key or operation index; `''` holds what is wrong with the card itself. */
@@ -115,6 +116,37 @@ export function withKnownProject(
   return projectIds.has(proposal.projectId)
     ? proposal
     : { ...proposal, projectId: projectIds.size === 1 ? [...projectIds][0] : '' }
+}
+
+/** New bots the manager gave no picture each get one of their own, not the same first letter. */
+export function withDistinctFaces(proposal: SquadProposal, bots: readonly Bot[]): SquadProposal {
+  const used = new Set(
+    proposal.members.flatMap((member) => {
+      const avatar =
+        member.kind === 'existing'
+          ? parseBotAvatar(bots.find((bot) => bot.id === member.botId)?.avatar ?? null)
+          : null
+      return avatar?.kind === 'mascot'
+        ? [avatar.id]
+        : member.kind === 'new' && member.bot.mascot
+          ? [member.bot.mascot]
+          : []
+    })
+  )
+  return {
+    ...proposal,
+    members: proposal.members.map((member) => {
+      if (member.kind !== 'new' || member.bot.mascot) {
+        return member
+      }
+      const mascot = PICKABLE_BOT_MASCOT_IDS.find((id) => !used.has(id))
+      if (!mascot) {
+        return member
+      }
+      used.add(mascot)
+      return { ...member, bot: { ...member.bot, mascot } }
+    })
+  }
 }
 
 export function addExistingMember(proposal: SquadProposal, botId: string): SquadProposal {

@@ -68,6 +68,7 @@ export const SquadBotsApplyParams = lazyZodSchema(() =>
 )
 export const SquadBotsAddCommonParams = lazyZodSchema(emptyParams)
 export const SquadGroupsStatusParams = lazyZodSchema(emptyParams)
+export const SquadClaudeServiceParams = lazyZodSchema(emptyParams)
 
 export const SquadProposalApplyParams = lazyZodSchema(() =>
   z

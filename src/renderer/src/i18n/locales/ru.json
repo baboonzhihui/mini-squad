@@ -31416,7 +31416,9 @@
       "deliveryUnconfirmed": "Доставка не подтверждена",
       "starting": "Запуск…",
       "notStarted": "Не запущен",
-      "renameThreadNeedsHostUpdate": "Чтобы переименовывать обсуждения, обновите Orca на {{host}}."
+      "renameThreadNeedsHostUpdate": "Чтобы переименовывать обсуждения, обновите Orca на {{host}}.",
+      "turnSteps_one": "{{count}} шаг",
+      "turnSteps_other": "{{count}} шаг."
     },
     "host": {
       "errors": {
@@ -33237,6 +33239,9 @@
           "you": "Вы"
         }
       }
+    },
+    "model": {
+      "thirdParty": "Сторонний сервис, не подписка Claude"
     }
   },
   "plugins": {

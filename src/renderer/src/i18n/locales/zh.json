@@ -31557,7 +31557,8 @@
       "notStarted": "尚未启动",
       "renameThreadNeedsHostUpdate": "需要先更新 {{host}} 上的 Squad，才能重命名话题",
       "pickLocalBot": "请选择此电脑上的 bot",
-      "turnStopped": "已停止"
+      "turnStopped": "已停止",
+      "turnSteps_other": "已执行 {{count}} 步"
     },
     "settingsView": {
       "project": "项目",
@@ -33124,6 +33125,9 @@
         "diagnosticsCopyFailed": "无法将诊断信息复制到剪贴板",
         "removeFailed": "无法移除 {{service}}，请重试"
       }
+    },
+    "model": {
+      "thirdParty": "第三方服务，不用 Claude 订阅"
     }
   },
   "speechModelUpdate": {

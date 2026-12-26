@@ -48,7 +48,13 @@ const phoneRows = (t: Translate): BotRowLineReader<RuntimeWorktreeAgentRow> => (
       now,
       labels: {
         stopping: t('worktree.agentRowDisplay.stopping', 'Stopping…'),
-        monitoring: t('worktree.agentRowDisplay.monitoring', 'Monitoring background tasks')
+        monitoring: t('worktree.agentRowDisplay.monitoring', 'Monitoring background tasks'),
+        verdict: {
+          interruptedByUser: t('worktree.agentRowDisplay.interruptedByUser', 'Interrupted by user'),
+          interrupted: t('worktree.agentRowDisplay.interrupted', 'Interrupted'),
+          failed: t('worktree.agentRowDisplay.failed', 'Failed'),
+          unconfirmed: t('worktree.agentRowDisplay.unconfirmed', 'Couldn’t confirm')
+        }
       }
     })
   },

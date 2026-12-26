@@ -31038,7 +31038,9 @@
       "starting": "Starting…",
       "notStarted": "Not started",
       "renameThreadNeedsHostUpdate": "Update Squad on {{host}} to rename threads.",
-      "turnStopped": "Stopped"
+      "turnStopped": "Stopped",
+      "turnSteps": "{{count}} steps",
+      "turnSteps_one": "{{count}} step"
     },
     "google": {
       "turnOn": {
@@ -33587,6 +33589,9 @@
     "manager": {
       "chooseFolder": "Choose folder…",
       "groupCreated": "Created project group “{{name}}”: {{created}} new members, {{reused}} reused"
+    },
+    "model": {
+      "thirdParty": "Third-party service, not a Claude subscription"
     }
   },
   "plugins": {

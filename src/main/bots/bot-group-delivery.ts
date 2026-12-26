@@ -9,6 +9,7 @@ import {
 } from '../../shared/bots/bot-group'
 import { botGroupAudience } from '../../shared/bots/bot-group-mentions'
 import { groupHandoffBreaker } from './bot-group-handoff-breaker'
+import { settleMemberAgents } from './bot-group-member-agent'
 import { titleThread } from './bot-group-thread-title'
 import { stripSentImagePromptMarkers } from '../../shared/native-chat/transcript/images/native-chat-sent-image-prompt-markers'
 import { runKeyedSerializedOperation } from '../../shared/concurrency/keyed-serialized-operations'
@@ -60,7 +61,7 @@ export async function sendBotGroupMessage(
       }
       return existing
     }
-    const group = groups.store.room(input.groupId, input.threadId)
+    let group = groups.store.room(input.groupId, input.threadId)
     if (group.revision !== input.revision) {
       throw new BotFailureError('groupChangedBeforeSend')
     }
@@ -77,6 +78,8 @@ export async function sendBotGroupMessage(
       group,
       bots
     )
+    await settleMemberAgents(groups, group.id, audience)
+    group = groups.store.room(input.groupId, input.threadId)
     if (requestedImages.length > 0 || hasAttachmentStoreReference(input.text)) {
       await groups.runtime.ensureStructuredAgentSessionHost().catch(() => undefined)
     }

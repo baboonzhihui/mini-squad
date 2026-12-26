@@ -5903,7 +5903,8 @@
       "unconfirmed": "Não foi possível confirmar",
       "unverifiable": "Nenhuma atualização recente",
       "waiting": "Esperando entrada",
-      "working": "Trabalhando"
+      "working": "Trabalhando",
+      "interruptedByUser": "Interrompido pelo usuário"
     },
     "hostWorkspaceListStates": {
       "checkHost": "Verifique se o computador não está suspenso e se o Orca está em execução",

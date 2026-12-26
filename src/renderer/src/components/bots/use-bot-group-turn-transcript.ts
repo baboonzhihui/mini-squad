@@ -35,7 +35,12 @@ function isVisibleGroupBlock(block: NativeChatBlock): boolean {
 function filterGroupDialogueMessages(messages: readonly NativeChatMessage[]): NativeChatMessage[] {
   const visible: NativeChatMessage[] = []
   for (const message of messages) {
-    if (message.role === 'reasoning' || message.role === 'tool') {
+    // A background command's result is a trace too: without its block only raw output would be left.
+    if (
+      message.role === 'reasoning' ||
+      message.role === 'tool' ||
+      message.blocks.some((block) => block.type === 'background-task')
+    ) {
       continue
     }
     if (message.botItemNote) {

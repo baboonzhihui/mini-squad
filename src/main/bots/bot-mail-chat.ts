@@ -7,6 +7,7 @@ import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { closeStructuredAgentSessionChild } from '../runtime/agent-session/lifecycle/structured-agent-session-close'
 import { readAgentSessionRecordStore } from '../runtime/orchestration/addressing/session-lineage/structured-session-lineage'
 import { botChatTakingMail, botChatTakingMailNow } from '../runtime/rpc/methods/bots-chats'
+import { currentMemberChat } from './bot-group-room-chat'
 import { runtimeBotChats } from './bot-chat-session'
 import { handOverBotChatToHome, isBotHandoverSuppressed } from './bot-side-chat-handover'
 import { botHomeOfChat } from './bot-conversation-acts-for'
@@ -19,7 +20,7 @@ export async function botMailSession(
   bot: Bot,
   chatId: string
 ): Promise<string> {
-  const original = await botChatTakingMail(runtime, bot, chatId)
+  const original = await botChatTakingMail(runtime, bot, currentMemberChat(runtime, bot.id, chatId))
   if (original) {
     return original.sessionId
   }
@@ -49,7 +50,8 @@ export function botMailSessionStillCurrent(
   }
   const home = botHome(bot, botHomeOfChat(runtime, bot, chatId))
   const recipient =
-    botChatTakingMailNow(runtime, bot, chatId) ?? (home && botChatTakingMailNow(runtime, bot, home))
+    botChatTakingMailNow(runtime, bot, currentMemberChat(runtime, bot.id, chatId)) ??
+    (home && botChatTakingMailNow(runtime, bot, home))
   // The saved Home id can still name a retired chat while a reset creates its successor.
   return !!recipient && recipient.sessionId === sessionId
 }

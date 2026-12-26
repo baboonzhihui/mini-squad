@@ -6062,7 +6062,8 @@
       "unverifiable": "Давно не было обновлений",
       "waiting": "Ожидает ввода",
       "working": "В работе",
-      "permission": "Требует внимания"
+      "permission": "Требует внимания",
+      "interruptedByUser": "Прервано пользователем"
     },
     "hostWorkspaceListStates": {
       "checkHost": "Убедитесь, что компьютер не спит и Orca запущена",

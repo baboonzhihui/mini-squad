@@ -29910,7 +29910,9 @@
         "membersCount": "Üye sayısı: {{count}}",
         "noMembers": "Bu grupta bot yok"
       },
-      "renameThreadNeedsHostUpdate": "İleti dizilerini yeniden adlandırmak için {{host}} üzerindeki Orca'yı güncelleyin."
+      "renameThreadNeedsHostUpdate": "İleti dizilerini yeniden adlandırmak için {{host}} üzerindeki Orca'yı güncelleyin.",
+      "turnSteps_one": "{{count}} adım",
+      "turnSteps_other": "{{count}} adım"
     },
     "host": {
       "botWorkspaceUnavailable": "Bu ajanın çalışma alanı şu anda burada kullanılamıyor, bu yüzden sayfa orada açılamıyor.",
@@ -31623,6 +31625,9 @@
           "you": "Siz"
         }
       }
+    },
+    "model": {
+      "thirdParty": "Üçüncü taraf hizmet, Claude aboneliği değil"
     }
   },
   "plugins": {

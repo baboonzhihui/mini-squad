@@ -30874,7 +30874,9 @@
         "members": "Membros",
         "membersCount": "Membros {{count}}",
         "noMembers": "Nenhum bot neste grupo"
-      }
+      },
+      "turnSteps_one": "{{count}} etapa",
+      "turnSteps_other": "{{count}} etapas"
     },
     "host": {
       "botWorkspaceUnavailable": "O espaço de trabalho deste agente não está disponível aqui agora, então a página não pode ser aberta nele.",
@@ -32259,6 +32261,9 @@
           "you": "Você"
         }
       }
+    },
+    "model": {
+      "thirdParty": "Serviço de terceiros, sem assinatura do Claude"
     }
   },
   "speechModelUpdate": {

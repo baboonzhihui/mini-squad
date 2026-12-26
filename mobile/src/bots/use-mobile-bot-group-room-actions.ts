@@ -149,10 +149,11 @@ export function useMobileBotGroupRoomActions({
     if (!bot) {
       return undefined
     }
-    const isActiveMember =
-      !turn.revoked && (group?.members.some((member) => member.botId === turn.botId) ?? false)
-    return isActiveMember
-      ? { onPress: () => memberChatOpener.open(bot, turn.sessionId), opensHome: false }
+    const member = group?.members.find((entry) => entry.botId === turn.botId)
+    // A bot moved to another agent is still a member, on a newer chat than an older turn names.
+    const sessionId = member && turn.revoked ? member.sessionId : turn.sessionId
+    return member
+      ? { onPress: () => memberChatOpener.open(bot, sessionId), opensHome: false }
       : { onPress: () => memberChatOpener.home(bot), opensHome: true }
   }
 

@@ -83,7 +83,7 @@ export function SquadManagerComposer({
               }
             }}
             placeholder="说说要改哪个 Bot、想建什么群，或问问进展"
-            className="scrollbar-sleek max-h-32 w-full resize-none bg-transparent text-sm leading-relaxed text-foreground placeholder:text-muted-foreground focus:outline-none"
+            className="scrollbar-sleek field-sizing-content max-h-60 min-h-11 w-full resize-none bg-transparent text-sm leading-relaxed text-foreground placeholder:text-muted-foreground focus:outline-none"
           />
           <div className="mt-1.5 flex min-w-0 items-center justify-between gap-1.5">
             {engine ? (

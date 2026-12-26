@@ -49,6 +49,41 @@ describe('squad 6-field handoff protocol', () => {
     expect(split?.payload.changedFiles).toEqual(['`a.ts`（新增校验，处理空值）'])
   })
 
+  it('reads fields written as headings, lists and all, up to the mention after them', () => {
+    const split = splitSquadHandoff(
+      [
+        '@验收 首轮问题已修完，请复测。',
+        '',
+        '### 目标',
+        '修复离线卡死',
+        '',
+        '### 2. 已完成',
+        '1. **离线不卡死**：',
+        '   - 约束：保留旧提示',
+        '**变更文件**',
+        '- `mobile/src/a.ts`',
+        '- `mobile/src/b.ts`',
+        '### 待接力事项（验收）',
+        '断网后打开一次',
+        '### 约束与边界',
+        '不改接口',
+        '### 验收标准',
+        '- 不再转圈',
+        '',
+        '@验收 辛苦了'
+      ].join('\n')
+    )
+    expect(split?.payload).toEqual({
+      goal: '修复离线卡死',
+      completed: '1. **离线不卡死**：\n   - 约束：保留旧提示',
+      changedFiles: ['mobile/src/a.ts', 'mobile/src/b.ts'],
+      nextAction: '断网后打开一次',
+      constraints: '不改接口',
+      acceptanceCriteria: '- 不再转圈'
+    })
+    expect(split?.rest).toBe('@验收 首轮问题已修完，请复测。\n\n@验收 辛苦了')
+  })
+
   it('reports missing fields when a handoff block is incomplete', () => {
     const parsed = parseSquadHandoffFromText('- 目标：修 bug\n- 已完成：看完了')
     expect(parsed.ok).toBe(false)
@@ -72,6 +107,24 @@ describe('HandoffCircuitBreaker', () => {
     if (!tripped.allowed) {
       expect(tripped.reason).toBe('ping_pong_loop_detected')
     }
+  })
+
+  it('lets a fix-and-recheck exchange go on while each hand-off says something new', () => {
+    const breaker = new HandoffCircuitBreaker({ maxHops: 12, maxEdgeRepeats: 2 })
+    const fixes = [
+      '第一批六项都做完了，请按列表逐条验收',
+      '离线卡死已经修好，改了启动时的判断，请复测第二项',
+      '长名字截断也处理了，状态文字固定宽度，请做最后一次验收'
+    ]
+    for (const fix of fixes) {
+      expect(breaker.recordAndCheck('g1', 'req-3', 'dev', 'qa', fix).allowed).toBe(true)
+      expect(breaker.recordAndCheck('g1', 'req-3', 'qa', 'dev', `还有问题：${fix}`).allowed).toBe(
+        true
+      )
+    }
+    const again = `${fixes[2]}。`
+    expect(breaker.recordAndCheck('g1', 'req-3', 'dev', 'qa', again).allowed).toBe(true)
+    expect(breaker.recordAndCheck('g1', 'req-3', 'dev', 'qa', again).allowed).toBe(false)
   })
 
   it('trips when maxHops is reached', () => {

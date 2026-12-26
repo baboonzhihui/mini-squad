@@ -1030,6 +1030,7 @@ import {
 import {
   SquadBotsAddCommonParams,
   SquadBotsApplyParams,
+  SquadClaudeServiceParams,
   SquadGroupsStatusParams,
   SquadHandoffResetCircuitBreakerParams,
   SquadHandoffStatusParams,
@@ -2461,6 +2462,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'speech.openAiKey.status': null,
   'squad.bots.addCommon': SquadBotsAddCommonParams,
   'squad.bots.apply': SquadBotsApplyParams,
+  'squad.claude.service': SquadClaudeServiceParams,
   'squad.groups.status': SquadGroupsStatusParams,
   'squad.handoff.resetCircuitBreaker': SquadHandoffResetCircuitBreakerParams,
   'squad.handoff.status': SquadHandoffStatusParams,

@@ -30618,7 +30618,8 @@
       "deliveryUnconfirmed": "配信未確認",
       "starting": "開始中…",
       "notStarted": "未開始",
-      "renameThreadNeedsHostUpdate": "スレッド名を変更するには、{{host}} の Orca を更新してください。"
+      "renameThreadNeedsHostUpdate": "スレッド名を変更するには、{{host}} の Orca を更新してください。",
+      "turnSteps_other": "{{count}} ステップ実行"
     },
     "import": {
       "nudgeOne": "{{app}} にボットが見つかりました。",
@@ -31456,6 +31457,9 @@
           "you": "あなた"
         }
       }
+    },
+    "model": {
+      "thirdParty": "サードパーティのサービス（Claude サブスクリプション対象外）"
     }
   },
   "speechModelUpdate": {
