@@ -1,32 +1,32 @@
 import { resolve } from 'node:path'
 import { parseSquadHandoffFromText } from '../../../../shared/squad/handoff-protocol'
 import {
+  SquadBotsAddCommonParams,
+  SquadBotsApplyParams,
+  SquadGroupsStatusParams,
   SquadHandoffResetCircuitBreakerParams,
   SquadHandoffStatusParams,
   SquadHandoffValidateParams,
   SquadManagerFollowParams,
   SquadManagerHistoryParams,
-  SquadManagerResetParams,
   SquadManagerSendParams,
   SquadManagerStatusParams,
   SquadManagerStopParams,
   SquadProposalApplyParams,
-  SquadRolesDeleteParams,
-  SquadRolesListParams,
-  SquadRolesSaveParams,
   SquadTempWorktreeCreateParams,
   SquadTempWorktreeHandleParams,
   SquadTempWorktreeListParams,
   SquadWriteLockStatusParams
 } from '../../../../shared/rpc-contract/squad-params'
-import { defaultSquadRoleLibrary } from '../../../squad/squad-role-library'
+import { applySquadBotOperations } from '../../../squad/squad-bots-apply'
+import { readSquadGroupsStatus } from '../../../squad/squad-groups-status'
+import { addCommonSquadBots } from '../../../squad/squad-roles-to-bots'
 import { applySquadProposal } from '../../../squad/squad-proposal-apply'
 import { stopSquadManagerTurns } from '../../../squad/squad-manager-live-turn'
 import { followSquadManagerTurn } from '../../../squad/squad-manager-follow'
 import {
   readSquadManagerHistory,
   readSquadManagerStatus,
-  resetSquadManagerConversation,
   sendSquadManagerMessage
 } from '../../../squad/squad-manager-runtime'
 import { defineMethod, defineStreamingMethod, InvalidArgumentError, type RpcContext } from '../core'
@@ -47,7 +47,7 @@ function assertSquadOwner(context: Pick<RpcContext, 'caller' | 'callerScope'>): 
     caller?.kind === 'desktop' || (caller?.kind === 'paired-device' && caller.agent !== true)
   const scope = context.callerScope?.kind
   if (!humanOwner || scope === 'bot-share' || scope === 'mobile') {
-    throw new InvalidArgumentError('Only the owner can use squad manager and role library RPCs.')
+    throw new InvalidArgumentError('Only the owner can use the squad manager.')
   }
 }
 
@@ -149,34 +149,35 @@ export const SQUAD_METHODS = [
     handler: (params) => groupHandoffBreaker.getGroupStatus(params.groupId)
   }),
   defineMethod({
-    name: 'squad.roles.list',
+    name: 'squad.groups.status',
     permission: 'workspace',
     share: 'not-shared',
-    params: SquadRolesListParams,
+    params: SquadGroupsStatusParams,
     handler: async (_params, context) => {
       assertSquadOwner(context)
-      return { roles: await defaultSquadRoleLibrary().list() }
+      return { groups: await readSquadGroupsStatus(context.runtime) }
     }
   }),
   defineMethod({
-    name: 'squad.roles.save',
+    name: 'squad.bots.apply',
     permission: 'workspace',
     share: 'not-shared',
-    params: SquadRolesSaveParams,
+    params: SquadBotsApplyParams,
     handler: async (params, context) => {
       assertSquadOwner(context)
-      const role = await defaultSquadRoleLibrary().save(params.role)
-      return { role }
+      return {
+        results: await applySquadBotOperations(context, params.operations, params.soulBases)
+      }
     }
   }),
   defineMethod({
-    name: 'squad.roles.delete',
+    name: 'squad.bots.addCommon',
     permission: 'workspace',
     share: 'not-shared',
-    params: SquadRolesDeleteParams,
-    handler: async (params, context) => {
+    params: SquadBotsAddCommonParams,
+    handler: async (_params, context) => {
       assertSquadOwner(context)
-      return defaultSquadRoleLibrary().delete(params.id)
+      return { created: await addCommonSquadBots(context.runtime) }
     }
   }),
   defineMethod({
@@ -207,16 +208,6 @@ export const SQUAD_METHODS = [
     handler: async (_params, context) => {
       assertSquadOwner(context)
       return readSquadManagerHistory(context.runtime)
-    }
-  }),
-  defineMethod({
-    name: 'squad.manager.reset',
-    permission: 'workspace',
-    share: 'not-shared',
-    params: SquadManagerResetParams,
-    handler: async (params, context) => {
-      assertSquadOwner(context)
-      return resetSquadManagerConversation(context.runtime, params)
     }
   }),
   defineStreamingMethod({

@@ -2,11 +2,7 @@ import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { BOT_AGENTS } from '../bot-types'
 import { BotLaunchSchema } from '../bots/bot-launch'
-import {
-  SquadRoleIdSchema,
-  SquadRoleProfileInputSchema,
-  SquadRoleProfileSchema
-} from '../bots/squad-role-profile'
+import { SQUAD_SOUL_MAX_LENGTH, SquadBotOperationsSchema } from '../bots/squad-bot-action'
 import { SquadProposalSchema } from '../bots/squad-proposal'
 
 export const SquadWriteLockStatusParams = lazyZodSchema(() =>
@@ -61,23 +57,15 @@ export const SquadHandoffStatusParams = lazyZodSchema(() =>
 
 const emptyParams = () => z.object({}).optional()
 
-export const SquadRolesListParams = lazyZodSchema(emptyParams)
-
-/** Accepts `{ role }` (recommended) or a bare role profile; built-in ids store a user override. */
-export const SquadRolesSaveParams = lazyZodSchema(() =>
-  z.union([
-    z.object({ role: SquadRoleProfileInputSchema }).strict(),
-    SquadRoleProfileInputSchema.transform((role) => ({ role }))
-  ])
+/** `soulBases`: each changed bot's SOUL.md as the owner saw it on the card, by bot id. */
+export const SquadBotsApplyParams = lazyZodSchema(() =>
+  z.object({
+    operations: SquadBotOperationsSchema,
+    soulBases: z.record(z.string(), z.string().max(SQUAD_SOUL_MAX_LENGTH * 10)).default({})
+  })
 )
-
-export const SquadRolesDeleteParams = lazyZodSchema(() =>
-  z
-    .object({
-      id: SquadRoleIdSchema
-    })
-    .strict()
-)
+export const SquadBotsAddCommonParams = lazyZodSchema(emptyParams)
+export const SquadGroupsStatusParams = lazyZodSchema(emptyParams)
 
 export const SquadProposalApplyParams = lazyZodSchema(() =>
   z
@@ -92,16 +80,6 @@ export const SquadManagerHistoryParams = lazyZodSchema(emptyParams)
 export const SquadManagerFollowParams = lazyZodSchema(emptyParams)
 export const SquadManagerStopParams = lazyZodSchema(emptyParams)
 
-export const SquadManagerResetParams = lazyZodSchema(() =>
-  z
-    .object({
-      agent: z.enum(BOT_AGENTS).optional(),
-      launch: BotLaunchSchema.nullable().optional()
-    })
-    .strict()
-    .optional()
-)
-
 export const SquadManagerSendParams = lazyZodSchema(() =>
   z
     .object({
@@ -112,9 +90,5 @@ export const SquadManagerSendParams = lazyZodSchema(() =>
     .strict()
 )
 
-export type SquadRolesSaveParams = z.infer<typeof SquadRolesSaveParams>
 export type SquadProposalApplyParams = z.infer<typeof SquadProposalApplyParams>
 export type SquadManagerSendParams = z.infer<typeof SquadManagerSendParams>
-export type SquadManagerResetParams = z.infer<typeof SquadManagerResetParams>
-
-export { SquadRoleProfileSchema, SquadRoleProfileInputSchema, SquadRoleIdSchema }

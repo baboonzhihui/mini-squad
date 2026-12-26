@@ -12,6 +12,8 @@ export type BotPanelFoldId =
   | 'items-snoozed'
   | 'items-stale'
   | 'items-closed'
+  | 'manager-groups'
+  | 'manager-bots'
 
 const FOLDS_KEY = 'orca.bots.panelFolds'
 

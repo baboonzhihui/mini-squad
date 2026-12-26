@@ -156,7 +156,7 @@ export default function Landing(): React.JSX.Element {
               onClick={openSquadManagerPage}
             >
               <Users className="size-3.5" />
-              管理员 · 一键建队
+              管理员 · 建 Bot、建群
             </button>
 
             <button className={LANDING_ACTION_BUTTON_CLASS} onClick={() => openModal('add-repo')}>

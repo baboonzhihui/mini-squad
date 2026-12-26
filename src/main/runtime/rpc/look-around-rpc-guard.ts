@@ -3,14 +3,22 @@ import {
   lookAroundOrchestrationAllowed,
   REPLY_ONLY_REFUSAL
 } from '../../bots/bot-look-around-policy'
+import type { BotController } from '../../bots/bot-controller'
 import type { BotLookAroundStore } from '../../bots/bot-look-around-store'
+import { botOfSession } from '../../bots/bot-session-tabs'
 import { InvalidArgumentError } from './core'
 
+const MANAGER_REFUSAL =
+  'The Squad manager only reads how groups are doing. Your owner messages bots and hands out work.'
+
 /** An orchestration call from a look-around run may only read: no workers, runs or messages. A
- *  tidy-up run calls nothing: its inputs are all in its prompt. */
+ *  tidy-up run calls nothing: its inputs are all in its prompt. The Squad manager's chat reads too. */
 export function assertLookAroundMayCall(
   // Runtime test fakes may omit the store.
-  runtime: { lookAround?: Pick<BotLookAroundStore, 'botOfLook' | 'botOfTidyUp'> },
+  runtime: {
+    lookAround?: Pick<BotLookAroundStore, 'botOfLook' | 'botOfTidyUp'>
+    bots?: Pick<BotController, 'listAll'>
+  },
   request: { method: string; orchestrationCompatibilityEvidence?: { agentSessionId?: string } },
   pairedDeviceId: string | undefined,
   params?: unknown
@@ -29,11 +37,17 @@ export function assertLookAroundMayCall(
     }
   }
   if (
-    sessionId &&
-    request.method.startsWith('orchestration.') &&
-    !lookAroundOrchestrationAllowed(request.method) &&
-    runtime.lookAround?.botOfLook(sessionId)
+    !sessionId ||
+    !request.method.startsWith('orchestration.') ||
+    lookAroundOrchestrationAllowed(request.method)
   ) {
+    return
+  }
+  if (runtime.lookAround?.botOfLook(sessionId)) {
     throw new InvalidArgumentError(LOOK_AROUND_REFUSAL)
+  }
+  const { bots } = runtime
+  if (bots?.listAll && botOfSession({ list: () => bots.listAll() }, sessionId)?.systemRole) {
+    throw new InvalidArgumentError(MANAGER_REFUSAL)
   }
 }

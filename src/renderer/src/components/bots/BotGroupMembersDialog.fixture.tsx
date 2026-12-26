@@ -7,7 +7,6 @@ import type { Bot } from '../../../../shared/bot-types'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { ConfirmationDialogProvider } from '../dismiss/confirmation/confirmation-dialog'
 import { BotGroupMembersDialog } from './BotGroupMembersDialog'
-import { SQUAD_BUILTIN_ROLE_PROFILES } from '../../../../shared/bots/squad-role-profile'
 import { Toaster } from '../ui/sonner'
 import { useState } from 'react'
 
@@ -196,35 +195,3 @@ export const acrossComputers = scene('Star 管家王|Workstation 管家')
 
 /** 5 · Two workstation bots: the group lives on the workstation, as before. */
 export const onlyWorkstation = scene('Workstation 管家|Nightly builds')
-
-export const projectRoles = defineFixture({
-  width: 560,
-  store: {
-    projects: [
-      {
-        id: 'demo',
-        displayName: 'mini-squad',
-        badgeColor: '',
-        sourceRepoIds: [],
-        createdAt: 1,
-        updatedAt: 1
-      }
-    ]
-  },
-  setup: () => {
-    const existing = [
-      { ...bot('product', '产品经理', 'B1'), projectId: 'demo', templateId: 'squad-pm' },
-      bot('audit', '安全审计', 'K2')
-    ]
-    stubBots(
-      existing,
-      {},
-      { results: { 'squad.roles.list': { roles: SQUAD_BUILTIN_ROLE_PROFILES } } }
-    )
-  },
-  render: () => (
-    <ConfirmationDialogProvider>
-      <BotGroupMembersDialog initialProjectId="demo" onClose={() => {}} />
-    </ConfirmationDialogProvider>
-  )
-})

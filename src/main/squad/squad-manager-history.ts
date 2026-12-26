@@ -6,9 +6,14 @@ import * as z from 'zod'
 import { BOT_AGENTS, type BotAgent } from '../../shared/bot-types'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import type { SquadManagerHistoryMessage } from '../../shared/bots/squad-manager'
-import { parseSquadManagerReply } from '../../shared/bots/squad-manager-reply'
+import {
+  parseSquadManagerReply,
+  type SquadManagerReplyParsed
+} from '../../shared/bots/squad-manager-reply'
+import { SquadBotActionSchema } from '../../shared/bots/squad-bot-action'
+import { SquadMemoryNoteSchema } from '../../shared/bots/squad-memory-note'
 import { SquadProposalSchema } from '../../shared/bots/squad-proposal'
-import { SquadRoleActionSchema } from '../../shared/bots/squad-role-action'
+import type { TidyUpChat } from '../bots/bot-memory-tidy-up'
 import { durableWriteTempPath, writeFileDurable } from '../filesystem/durable-file-write'
 import { getProfileUserDataPath } from '../orca-profiles/profile-storage-paths'
 import {
@@ -27,11 +32,14 @@ const HistoryMessageSchema = lazyZodSchema(() =>
     text: z.string().max(100_000),
     createdAt: z.number(),
     agent: z.enum(BOT_AGENTS).optional().catch(undefined),
+    sessionId: z.string().max(200).optional().catch(undefined),
     displayText: z.string().max(100_000).optional(),
-    proposal: SquadProposalSchema.optional(),
+    // A card an earlier release wrote reads as none, so its message keeps its words.
+    proposal: SquadProposalSchema.optional().catch(undefined),
     proposalError: z.string().max(4_000).optional(),
-    roleAction: SquadRoleActionSchema.optional(),
-    roleActionError: z.string().max(4_000).optional()
+    botAction: SquadBotActionSchema.optional().catch(undefined),
+    botActionError: z.string().max(4_000).optional(),
+    memory: SquadMemoryNoteSchema.optional().catch(undefined)
   })
 )
 
@@ -127,44 +135,66 @@ export class SquadManagerHistoryStore {
     await this.append({ id: randomUUID(), role: 'user', text, createdAt: Date.now() })
     return messages
   }
-
-  async clear(): Promise<void> {
-    await this.save([])
-  }
 }
 
-/** The saved conversation `agent` knows none of until it has answered in it. */
-export function unheardBy(
-  agent: BotAgent,
+/** The saved conversation as far as this session has not heard it: all of it until it has answered,
+ *  since an answer means it was told what came before. */
+export function unheardIn(
+  session: { id: string; agent: BotAgent },
   earlier: readonly SquadManagerHistoryMessage[]
 ): readonly SquadManagerHistoryMessage[] {
-  const engine = earlier.findLast((message) => message.role === 'assistant')?.agent
-  return engine === undefined || engine === agent ? [] : earlier
+  const last = earlier.findLast((message) => message.role === 'assistant')
+  if (!last) {
+    return []
+  }
+  // Answers saved by earlier releases name no session, or no engine either.
+  const heard =
+    (last.agent === undefined || last.agent === session.agent) &&
+    (last.sessionId === undefined || last.sessionId === session.id)
+  return heard ? [] : earlier
 }
 
 /** A finished reply as the conversation keeps it, with the cards it carried. */
 export function squadManagerReplyMessage(
-  agent: BotAgent,
-  replyText: string
+  session: { id: string; agent: BotAgent },
+  replyText: string,
+  parsed: SquadManagerReplyParsed = parseSquadManagerReply(replyText)
 ): SquadManagerHistoryMessage {
-  const parsed = parseSquadManagerReply(replyText)
   return {
     id: randomUUID(),
     role: 'assistant',
     text: replyText,
     createdAt: Date.now(),
-    agent: agent,
+    agent: session.agent,
+    sessionId: session.id,
     displayText: parsed.displayText,
     // The model repeats ids, some copied from the prompt's own example, so they are minted here.
     ...(parsed.proposal
       ? { proposal: { ...parsed.proposal, proposalId: `team-${randomUUID()}` } }
       : {}),
     ...(parsed.proposalError ? { proposalError: parsed.proposalError } : {}),
-    ...(parsed.roleAction
-      ? { roleAction: { ...parsed.roleAction, actionId: `role-${randomUUID()}` } }
+    ...(parsed.botAction
+      ? { botAction: { ...parsed.botAction, actionId: `bot-${randomUUID()}` } }
       : {}),
-    ...(parsed.roleActionError ? { roleActionError: parsed.roleActionError } : {})
+    ...(parsed.botActionError ? { botActionError: parsed.botActionError } : {}),
+    ...(parsed.memory ? { memory: parsed.memory } : {})
   }
+}
+
+/** The conversation since `since` as the nightly tidy-up reads it: the words alone. An engine session
+ *  holds each message wrapped in how the groups stood then, which is no memory to keep. */
+export async function squadManagerChatsSince(
+  since: number,
+  store: SquadManagerHistoryStore = defaultSquadManagerHistoryStore()
+): Promise<TidyUpChat[]> {
+  const lines = (await store.load())
+    .filter((message) => message.createdAt >= since)
+    .map((message) => ({
+      by: message.role === 'user' ? ('owner' as const) : ('bot' as const),
+      text: message.displayText ?? message.text
+    }))
+    .filter((line) => line.text.trim() !== '')
+  return lines.some((line) => line.by === 'owner') ? [{ title: null, lines }] : []
 }
 
 export function defaultSquadManagerHistoryStore(): SquadManagerHistoryStore {

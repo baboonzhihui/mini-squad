@@ -33,6 +33,8 @@ import { hostSalvageStore } from './bot-memory-salvage-store'
 import { hostOwnerNames } from './bot-owner-names'
 import { BotTidyUpRunner } from './bot-memory-tidy-up-runner'
 import { watchBotTurnEnds } from './bot-run-turn-watch'
+import { squadManagerChatsSince } from '../squad/squad-manager-history'
+import { renewSquadManagerSession } from '../squad/squad-manager-runtime'
 
 const runners = new WeakMap<object, BotTidyUpRunner>()
 
@@ -113,10 +115,17 @@ export function runtimeTidyUpRunner(runtime: OrcaRuntimeService): BotTidyUpRunne
   }
   const store = runtime.lookAround
   const runner = new BotTidyUpRunner({
-    bots: () => (runtime.bots.enabled() ? runtime.bots.list() : []),
+    // The Squad manager keeps a memory too, though no list shows it.
+    bots: () => {
+      const manager = runtime.bots.systemBot('squad-manager')
+      return runtime.bots.enabled() ? [...runtime.bots.list(), ...(manager ? [manager] : [])] : []
+    },
     unsettled: runtime.unsettledBotSessions,
     store,
     newChats: async (bot, since) => {
+      if (bot.systemRole) {
+        return squadManagerChatsSince(since)
+      }
       const reads = botChatReads(runtime)
       const chats: TidyUpChat[] = []
       // Newest first, and no more than the prompt reads.
@@ -156,6 +165,13 @@ export function runtimeTidyUpRunner(runtime: OrcaRuntimeService): BotTidyUpRunne
     watchTurns: async () => watchBotTurnEnds(await requireStructuredHost(runtime)),
     noteTidied: (bot, note) =>
       writeInChat(bot.chatSessionId ?? undefined, tidyUpNoteBody(note), 'tidy-up'),
+    applied: (bot) => {
+      if (bot.systemRole) {
+        void renewSquadManagerSession(runtime).catch((error: unknown) =>
+          console.warn('[squad-manager] could not start a fresh session:', error)
+        )
+      }
+    },
     turnOff: async (bot, lastError) => {
       await runtime.bots.update(bot.id, { tidyUp: { on: false } })
       writeInChat(

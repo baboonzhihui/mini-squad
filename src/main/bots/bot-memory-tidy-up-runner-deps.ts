@@ -37,6 +37,8 @@ export type BotTidyUpRunnerDeps = {
   turnRunning: (sessionId: string) => boolean
   /** A line in the bot's Home Chat: this tidy-up changed something. */
   noteTidied: (bot: Bot, note: BotTidyUpNote) => void
+  /** A run whose draft was written ended, whether or not it changed anything. */
+  applied?: (bot: Bot) => void
   /** Turns the bot's Tidy-up off after too many failed runs in a row, saying why. */
   turnOff: (bot: Bot, lastError: string) => Promise<void>
   power: BackgroundRunPower

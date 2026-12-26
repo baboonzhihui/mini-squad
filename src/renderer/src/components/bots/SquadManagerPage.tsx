@@ -1,266 +1,221 @@
-import React, { useEffect, useMemo, useRef } from 'react'
-import { ArrowLeft, RefreshCw, TriangleAlert, Users } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { PanelRight, Users, X } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Sheet, SheetClose, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { useBots } from '@/lib/bot-catalog'
-import { useAppStore } from '@/store'
-import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
+import { useBotGroups } from '@/lib/bot-group-list'
+import type { SquadTemplatesConverted } from '../../../../shared/bots/squad-manager'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import { useBotHostProjects } from './BotProjectPicker'
-import { useBotAgentMenu } from './use-bot-agent-choices'
+import { SquadManagerBotCard } from './SquadManagerBotCard'
 import { SquadManagerChatTimeline } from './SquadManagerChatTimeline'
 import { SquadManagerComposer } from './SquadManagerComposer'
 import { SquadManagerProposalCard } from './SquadManagerProposalCard'
-import { SquadManagerRoleActionCard } from './SquadManagerRoleActionCard'
-import { SquadRoleLibraryPanel } from './SquadRoleLibraryPanel'
+import { SquadManagerStatusPanel } from './SquadManagerStatusPanel'
+import { useSquadGroupViews } from './squad-group-views'
+import type { SquadCards } from './squad-manager-messages'
+import { useBotAgentMenu } from './use-bot-agent-choices'
+import { useSquadManagerBotAction } from './use-squad-manager-bot-action'
 import { useSquadManagerChat } from './use-squad-manager-chat'
 import { useSquadManagerProposal } from './use-squad-manager-proposal'
-import { useSquadManagerRoleAction } from './use-squad-manager-role-action'
-import { useSquadRoles } from './use-squad-roles'
+
+const CONVERSION_SEEN_KEY = 'mini-squad:squad-manager:templates-converted-seen'
+
+/** Said once: the role templates of earlier releases are bots now. */
+function ConversionNotice({
+  converted
+}: {
+  converted: SquadTemplatesConverted
+}): React.JSX.Element | null {
+  const [seen, setSeen] = useState(
+    () => localStorage.getItem(CONVERSION_SEEN_KEY) === String(converted.at)
+  )
+  if (seen) {
+    return null
+  }
+  const { created, kept } = converted
+  return (
+    <div className="flex shrink-0 items-start gap-3 border-b border-border bg-secondary px-5 py-2.5 text-xs">
+      <div className="min-w-0 flex-1 space-y-0.5">
+        <p>角色模板已经去掉，以后直接用 Bot。</p>
+        {created.length > 0 ? (
+          <p className="text-muted-foreground">已转成 Bot：{created.join('、')}</p>
+        ) : null}
+        {kept.length > 0 ? (
+          <p className="text-muted-foreground">
+            这些模板你改过，但已有对应的 Bot，保留了 Bot 现在的内容：{kept.join('、')}
+          </p>
+        ) : null}
+      </div>
+      <Button
+        type="button"
+        variant="ghost"
+        size="xs"
+        onClick={() => {
+          localStorage.setItem(CONVERSION_SEEN_KEY, String(converted.at))
+          setSeen(true)
+        }}
+      >
+        知道了
+      </Button>
+    </div>
+  )
+}
 
 export default function SquadManagerPage(): React.JSX.Element {
-  const existingBots = useBots()
-  const hostProjects = useBotHostProjects(LOCAL_EXECUTION_HOST_ID)
-  const defaultProjectId = hostProjects[0]?.id ?? ''
-  const worktreesByRepo = useAppStore(selectWorktreesByRepo)
-  const closeSquadManagerPage = useAppStore((s) => s.closeSquadManagerPage)
-  const rolesState = useSquadRoles()
-
-  const projectIds = useMemo(
-    () => new Set(hostProjects.map((project) => project.id)),
-    [hostProjects]
+  const bots = useBots()
+  const localBots = useMemo(
+    () => bots.filter((bot) => bot.hostId === LOCAL_EXECUTION_HOST_ID),
+    [bots]
   )
-  const projectBranches = useMemo(() => {
-    const map = new Map<string, string>()
-    for (const worktrees of Object.values(worktreesByRepo)) {
-      for (const wt of worktrees) {
-        if (wt.projectId && wt.branch && (wt.isMainWorktree || !map.has(wt.projectId))) {
-          map.set(wt.projectId, wt.branch.replace(/^refs\/heads\//, ''))
-        }
-      }
-    }
-    return map
-  }, [worktreesByRepo])
+  const groups = useBotGroups()
+  const views = useSquadGroupViews()
+  const needsCount = views.reduce((sum, view) => sum + view.needs.length, 0)
+  const projects = useBotHostProjects(LOCAL_EXECUTION_HOST_ID)
+  const projectIds = useMemo(() => new Set(projects.map((project) => project.id)), [projects])
+  const [statusOpen, setStatusOpen] = useState(false)
 
-  const proposalState = useSquadManagerProposal({
-    existingBots,
-    projectIds,
-    defaultProjectId,
-    roles: rolesState.roles,
-    saveRole: rolesState.saveRole
-  })
-
-  const roleActionState = useSquadManagerRoleAction({
-    roles: rolesState.roles,
-    saveRole: rolesState.saveRole,
-    removeRole: rolesState.removeRole
-  })
-
-  const chat = useSquadManagerChat({
-    defaultProjectId,
-    existingBots,
-    onIncomingCards: (cards) => {
-      if (cards.proposal) {
-        proposalState.applyIncomingProposal(cards.proposal)
-      }
-      if (cards.roleAction) {
-        roleActionState.applyIncomingRoleAction(cards.roleAction)
-      }
-    },
-    onResetCards: () => {
-      proposalState.resetProposal()
-      roleActionState.resetRoleAction()
-    }
-  })
+  const showCards = (cards: SquadCards): void => {
+    proposal.show(cards.proposal ?? null)
+    botAction.show(cards.botAction ?? null)
+  }
+  const chat = useSquadManagerChat({ onCards: (cards) => showCards(cards) })
+  const proposal = useSquadManagerProposal(localBots, projectIds, chat.settleCard)
+  const botAction = useSquadManagerBotAction(localBots, chat.settleCard)
+  const applying = proposal.applying || botAction.applying
 
   const timelineRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    const el = timelineRef.current
-    if (el) {
-      el.scrollTop = el.scrollHeight
+    const timeline = timelineRef.current
+    if (timeline) {
+      timeline.scrollTop = timeline.scrollHeight
     }
   }, [
     chat.messages,
     chat.streamingText,
     chat.sending,
     chat.sendError,
-    proposalState.proposal?.proposalId,
-    roleActionState.roleAction?.actionId
+    proposal.proposal?.proposalId,
+    botAction.action?.actionId
   ])
 
   const agentMenu = useBotAgentMenu(
     LOCAL_EXECUTION_HOST_ID,
-    chat.fallbackReason === null,
+    chat.unavailable === null,
     chat.engine ?? undefined
   )
-  const managerWorktreeId = chat.status?.folderWorkspaceId
-    ? folderWorkspaceKey(chat.status.folderWorkspaceId)
-    : undefined
-  const availableAgents = chat.status?.agents ?? []
-  const baseAgents = availableAgents.length > 0 ? availableAgents : agentMenu.choices
-  const agentOptions =
-    chat.engine && !baseAgents.includes(chat.engine) ? [...baseAgents, chat.engine] : baseAgents
-  const selectedProjectBranch =
-    (proposalState.proposal?.projectId
-      ? projectBranches.get(proposalState.proposal.projectId)
-      : undefined) ?? (proposalState.proposal?.projectId ? '当前主分支' : '请选择绑定项目')
-  const anyApplying = proposalState.applying || roleActionState.applying
-  const composerDisabled = anyApplying || chat.booting || Boolean(chat.initError)
-  const { proposal, validation } = proposalState
+  const agents = chat.status?.agents.length ? chat.status.agents : agentMenu.choices
+  const ready = !chat.booting && !chat.initError
 
   return (
-    <div className="flex min-h-0 flex-1 overflow-hidden">
+    <div className="@container/manager flex min-h-0 flex-1 overflow-hidden">
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-5 py-3">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
-              <Users className="size-4" />
+        <header className="flex shrink-0 items-center gap-2.5 border-b border-border px-5 py-3">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
+            <Users className="size-4" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h1 className="text-sm font-semibold">管理员</h1>
+            <p className="truncate text-xs text-muted-foreground">
+              维护 Bot，按需求建群，查看各群组进展
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="@4xl/manager:hidden"
+            onClick={() => setStatusOpen(true)}
+          >
+            <PanelRight />
+            群组状态
+            {needsCount > 0 ? <Badge>{needsCount}</Badge> : null}
+          </Button>
+        </header>
+        {chat.status?.templatesConverted ? (
+          <ConversionNotice converted={chat.status.templatesConverted} />
+        ) : null}
+        {chat.unavailable !== null ? (
+          <div
+            role="alert"
+            className="flex shrink-0 items-center gap-3 border-b border-status-warning-border bg-status-warning-background px-5 py-2.5 text-xs"
+          >
+            <span className="min-w-0 flex-1 break-words">
+              {chat.unavailable || '现在没有可用的 AI 引擎。'}管理员暂时不能回答，群组状态照常可看。
             </span>
-            <div className="min-w-0">
-              <h1 className="text-[15px] font-semibold text-foreground">管理员</h1>
-              <p className="truncate text-[11px] text-muted-foreground">
-                AI 多轮对话维护全局角色模板或生成可编辑建队方案，确认后保存或拉群绑定项目分支
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-1.5">
             <Button
               type="button"
               variant="outline"
               size="xs"
-              disabled={
-                chat.booting ||
-                anyApplying ||
-                Boolean(chat.initError) ||
-                (!chat.fallbackReason && chat.sending)
-              }
-              onClick={() => void chat.startNewSession()}
-            >
-              <RefreshCw />
-              新会话
-            </Button>
-            <Button type="button" variant="outline" size="xs" onClick={closeSquadManagerPage}>
-              <ArrowLeft />
-              返回
-            </Button>
-          </div>
-        </div>
-
-        {chat.fallbackReason ? (
-          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-status-warning/40 bg-status-warning/10 px-5 py-2 text-[11px] text-status-warning-foreground">
-            <div className="flex min-w-0 items-start gap-1.5">
-              <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
-              <span className="break-words">{chat.fallbackReason}</span>
-            </div>
-            <Button
-              type="button"
-              variant="outline"
-              size="xs"
-              disabled={chat.booting || chat.sending || anyApplying}
+              disabled={chat.booting}
               onClick={() => void chat.loadSession()}
             >
-              重新检测 AI 引擎
+              重新检测
             </Button>
           </div>
         ) : null}
-
-        <SquadManagerChatTimeline
-          timelineRef={timelineRef}
-          booting={chat.booting}
-          initError={chat.initError}
-          messages={chat.messages}
-          sending={chat.sending}
-          streamingText={chat.streamingText}
-          sendError={chat.sendError}
-          fallbackMode={chat.fallbackReason !== null}
-          applying={anyApplying}
-          onRetryConnect={() => void chat.loadSession()}
-          onRetrySend={() => {
-            if (!anyApplying) {
-              chat.retryLastSend()
-            }
-          }}
-        >
-          {roleActionState.roleAction &&
-          roleActionState.validation &&
-          !chat.booting &&
-          !chat.initError ? (
-            <SquadManagerRoleActionCard
-              roleAction={roleActionState.roleAction}
-              validation={roleActionState.validation}
-              roles={rolesState.roles}
-              applying={roleActionState.applying}
-              applyError={roleActionState.applyError}
+        <SquadManagerChatTimeline timelineRef={timelineRef} chat={chat} applying={applying}>
+          {ready && botAction.action ? (
+            <SquadManagerBotCard
+              action={botAction.action}
+              bots={localBots}
+              groups={groups}
+              card={botAction}
               sending={chat.sending}
-              onUpdateRole={roleActionState.updateUpsertRole}
-              onRemoveOperation={roleActionState.removeOperation}
-              onApply={() => {
-                if (!chat.sending) {
-                  void roleActionState.handleConfirm()
-                }
-              }}
-              onCancel={roleActionState.cancelRoleAction}
             />
           ) : null}
-          {proposal && validation && !chat.booting && !chat.initError ? (
+          {ready && proposal.proposal ? (
             <SquadManagerProposalCard
-              proposal={proposal}
-              validation={validation}
-              existingBots={existingBots}
-              roles={rolesState.roles}
-              projectBranch={selectedProjectBranch}
-              applying={proposalState.applying}
-              progress={proposalState.applyProgress}
-              applyError={proposalState.applyError}
-              notice={proposalState.proposalNotice}
-              fallbackMode={chat.fallbackReason !== null}
+              proposal={proposal.proposal}
+              bots={localBots}
+              card={proposal}
               sending={chat.sending}
-              savingTemplateKeys={proposalState.savingTemplateKeys}
-              onChange={proposalState.handleChange}
-              onApply={() => {
-                if (!chat.sending) {
-                  void proposalState.handleConfirm()
-                }
-              }}
-              onCancel={proposalState.cancelProposal}
-              onSaveTemplate={(member) => void proposalState.handleSaveTemplate(member.key)}
             />
           ) : null}
         </SquadManagerChatTimeline>
-
         <SquadManagerComposer
-          disabled={composerDisabled}
+          disabled={applying || !ready || chat.unavailable !== null}
           sending={chat.sending}
-          fallbackMode={chat.fallbackReason !== null}
+          empty={!chat.messages.some((message) => message.role === 'user')}
           engine={chat.engine}
           launch={chat.launch}
-          worktreeId={managerWorktreeId}
+          worktreeId={
+            chat.status?.folderWorkspaceId
+              ? folderWorkspaceKey(chat.status.folderWorkspaceId)
+              : undefined
+          }
           agentMenuModel={agentMenu.model}
-          agentOptions={agentOptions}
-          onSend={(text) => {
-            if (anyApplying) {
-              return false
-            }
-            return chat.sendText(text)
-          }}
+          agentOptions={
+            chat.engine && !agents.includes(chat.engine) ? [...agents, chat.engine] : agents
+          }
+          onSend={chat.sendText}
           onCancel={chat.cancelSending}
           onChangeAgentSetup={chat.setAgentSetup}
         />
       </div>
-
-      <SquadRoleLibraryPanel
-        roles={rolesState.roles}
-        loading={rolesState.loading}
-        error={rolesState.error}
-        onRetry={() => void rolesState.refresh()}
-        onSaveRole={async (role) => {
-          await rolesState.saveRole(role)
-        }}
-        onDeleteRole={async (id) => {
-          await rolesState.removeRole(id)
-        }}
-        onUseRole={proposalState.handleUseRole}
-      />
+      <aside
+        aria-label="群组状态"
+        className="hidden w-80 shrink-0 flex-col border-l border-border bg-worktree-sidebar @4xl/manager:flex @6xl/manager:w-96"
+      >
+        <SquadManagerStatusPanel views={views} />
+      </aside>
+      <Sheet open={statusOpen} onOpenChange={setStatusOpen}>
+        {/* Its own header, below the window's buttons: the sheet's close would sit under theirs. */}
+        <SheetContent side="right" showCloseButton={false} aria-describedby={undefined}>
+          <div className="h-[var(--window-controls-height,0px)] shrink-0" />
+          <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-2">
+            <SheetTitle>群组状态</SheetTitle>
+            <SheetClose asChild>
+              <Button type="button" variant="ghost" size="icon-sm" aria-label="关闭">
+                <X />
+              </Button>
+            </SheetClose>
+          </div>
+          <SquadManagerStatusPanel views={views} />
+        </SheetContent>
+      </Sheet>
     </div>
   )
 }

@@ -1,9 +1,7 @@
 import type { BotAgent } from '../../../../shared/bot-types'
-import {
-  subscribeSquadManagerTurn,
-  type BotLaunch,
-  type SquadManagerHistoryMessage
-} from './squad-manager-contract'
+import type { BotLaunch } from '../../../../shared/bots/bot-launch'
+import type { SquadManagerHistoryMessage } from '../../../../shared/bots/squad-manager'
+import { subscribeSquadManagerTurn } from './squad-manager-contract'
 import { squadManagerErrorCode, squadManagerErrorMessage } from './squad-manager-errors'
 
 /** Subscribes to one manager turn, settling at most once; a null `text` follows the one under way. */

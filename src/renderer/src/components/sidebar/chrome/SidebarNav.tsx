@@ -6,6 +6,7 @@ import { cn } from '@/lib/class-names'
 import { useShortcutKeyComboDetails } from '@/lib/keyboard/useShortcutLabel'
 import { ShortcutKeyCombo } from '@/components/ui/ShortcutKeyCombo'
 import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { HideSidebarMenu, SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME } from './sidebar-nav-controls'
@@ -13,6 +14,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { useBotsEnabled } from '@/lib/bot-catalog'
+import { useSquadGroupViews } from '../../bots/squad-group-views'
 import { selectAppRailVisible } from '../../app-rail/app-rail-layout'
 
 export function shouldShowMobileButton(
@@ -56,6 +58,13 @@ const LazySidebarTaskNavButton = lazyWithRetry(
     })),
   { reloadKey: 'sidebar-task-nav-button' }
 )
+
+/** What waits on the owner across every group; nothing while nothing does. */
+function SquadManagerNeedsBadge(): React.JSX.Element | null {
+  const views = useSquadGroupViews(useBotsEnabled())
+  const count = views.reduce((sum, view) => sum + view.needs.length, 0)
+  return count > 0 ? <Badge aria-label={`${count} 件事需要你处理`}>{count}</Badge> : null
+}
 
 const SidebarNav = React.memo(function SidebarNav() {
   const t = useTranslate()
@@ -256,7 +265,7 @@ const SidebarNav = React.memo(function SidebarNav() {
                   strokeWidth={mobileActive ? 2.25 : 1.75}
                 />
                 <span className="min-w-0 flex-1 truncate">
-                  {t('auto.components.sidebar.SidebarNav.1b5c41caee', 'squad Mobile')}
+                  {t('auto.components.sidebar.SidebarNav.1b5c41caee', 'Mobile')}
                 </span>
               </button>
               <Tooltip>
@@ -314,9 +323,7 @@ const SidebarNav = React.memo(function SidebarNav() {
             </span>
             <span className="truncate">管理员</span>
           </span>
-          <span className="shrink-0 rounded-md bg-primary/15 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
-            建队
-          </span>
+          <SquadManagerNeedsBadge />
         </button>
       </div>
     </div>

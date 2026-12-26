@@ -58,7 +58,7 @@ export function squadManagerUnavailableMessage(
     return 'Bots 功能当前已关闭，请先在设置中启用 Bots 后再使用管理员 AI。'
   }
   if (reason === 'no_engine') {
-    return '本机暂未检测到可用的 AI 引擎或尚未登录，请先安装并登录 Claude、Codex 等 Agent；当前可使用关键词降级模式。'
+    return '本机暂未检测到可用的 AI 引擎或尚未登录，请先安装并登录 Claude、Codex 等 Agent。'
   }
   return ''
 }
@@ -133,8 +133,7 @@ export async function ensureSquadManagerBot(
       ...(launch ? { launch } : {}),
       skipKickoff: true,
       seed: {
-        purpose:
-          '系统级管理员（完整工具权限）：维护全局角色模板库与生成可编辑建队方案，通过结构化确认卡片交由 owner 确认。'
+        purpose: '系统级管理员：维护 Bot、按需求建群、说明各群组进展，改动都经 owner 确认。'
       }
     },
     { systemRole: SQUAD_MANAGER_SYSTEM_ROLE }

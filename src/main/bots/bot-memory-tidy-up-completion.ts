@@ -59,7 +59,7 @@ export function applyOutcome(outcome: Awaited<Applying>, readAt: number): Ended 
 }
 
 export function recordTidyUpEnd(
-  deps: Pick<BotTidyUpRunnerDeps, 'store' | 'bots' | 'now' | 'noteTidied'>,
+  deps: Pick<BotTidyUpRunnerDeps, 'store' | 'bots' | 'now' | 'noteTidied' | 'applied'>,
   run: Run,
   ended: Ended,
   applied: TidyUpApplied | null,
@@ -113,11 +113,14 @@ export function recordTidyUpEnd(
   if (summary && recorded) {
     deps.noteTidied(bot, { botId: bot.id, changes: tidyUpChangeCount(summary) })
   }
+  if (applied && recorded && !('error' in ended)) {
+    deps.applied?.(bot)
+  }
   return recorded
 }
 
 export async function settleLateTidyUpApply(
-  deps: Pick<BotTidyUpRunnerDeps, 'store' | 'bots' | 'now' | 'noteTidied' | 'turnOff'>,
+  deps: Pick<BotTidyUpRunnerDeps, 'store' | 'bots' | 'now' | 'noteTidied' | 'applied' | 'turnOff'>,
   pending: {
     run: Run
     applying: Applying

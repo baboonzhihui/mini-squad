@@ -1,21 +1,30 @@
-import type { JSX } from 'react'
+import { useState, type JSX } from 'react'
 import { Plus, Users } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { HideSidebarMenu } from '@/components/sidebar/chrome/sidebar-nav-controls'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { useAppStore } from '@/store'
+import { addCommonSquadBots } from './squad-manager-contract'
+import { squadManagerErrorMessage } from './squad-manager-errors'
 
-/**
- * Empty state for the Squad sidebar section: opens the Squad Manager to batch-create a team,
- * or lets users create a single bot directly or hide the section via context menu.
- */
+/** No bots yet: add the common roles at once, or make one. */
 export function SidebarBotsEmptyState({ onNewBot }: { onNewBot: () => void }): JSX.Element {
   const updateSettings = useAppStore((s) => s.updateSettings)
-  const openSquadManagerPage = useAppStore((s) => s.openSquadManagerPage)
+  const [adding, setAdding] = useState(false)
   const canSkip = !isWebClientLocation()
   const skipBots = (): void => {
     void updateSettings({ botsEnabled: false })
+  }
+  const addCommon = async (): Promise<void> => {
+    setAdding(true)
+    try {
+      await addCommonSquadBots()
+    } catch (error) {
+      toast.error(squadManagerErrorMessage(error))
+    }
+    setAdding(false)
   }
 
   const card = (
@@ -25,17 +34,20 @@ export function SidebarBotsEmptyState({ onNewBot }: { onNewBot: () => void }): J
           <Users className="size-3.5" />
         </span>
         <div className="min-w-0 flex-1">
-          <div className="text-xs font-semibold text-foreground">组建特战小队</div>
+          <div className="text-xs font-semibold text-foreground">还没有 Bot</div>
           <p className="mt-0.5 text-2xs leading-relaxed text-muted-foreground">
-            由管理员按角色模板批量建队拉群
+            先添加常用的产品、前端、后端、测试等 Bot，或自己新建一个
           </p>
         </div>
       </div>
       <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-        <Button type="button" size="xs" onClick={openSquadManagerPage}>
-          管理员 · 一键建队
-        </Button>
-        <Button type="button" size="xs" variant="ghost-muted" onClick={onNewBot}>
+        {/* They are made on this computer, which a browser window is not. */}
+        {canSkip ? (
+          <Button type="button" size="xs" disabled={adding} onClick={() => void addCommon()}>
+            {adding ? '正在添加…' : '添加常用 Bot'}
+          </Button>
+        ) : null}
+        <Button type="button" size="xs" variant="ghost-muted" disabled={adding} onClick={onNewBot}>
           <Plus />
           新建 Bot
         </Button>

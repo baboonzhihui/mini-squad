@@ -129,14 +129,27 @@ export function bindLookAroundToAutomations(
   })
   let tidyUpLoaded = false
   const hasEnabledBots = (): boolean => runtime.bots.enabled() && runtime.bots.list().length > 0
+  const hasMemoryToTidy = (): boolean => runtime.bots.enabled() && runtime.bots.listAll().length > 0
+  const convertRoleTemplates = (): void => {
+    if (runtime.bots.enabled()) {
+      void import('../squad/squad-roles-to-bots')
+        .then(({ squadRolesToBots }) => squadRolesToBots(runtime))
+        .catch((error: unknown) =>
+          console.warn('[squad] could not turn role templates into bots:', error)
+        )
+    }
+  }
+  // At start, before a new owner's first bot could pass for an earlier install's.
+  convertRoleTemplates()
   // Deferred so a failure here, even building a runner, never stops the scheduler's own tick.
   service.onTick = () => {
+    convertRoleTemplates()
     if (runners.has(runtime) || hasEnabledBots()) {
       void Promise.resolve()
         .then(() => runtimeLookAroundRunner(runtime).tick())
         .catch((error: unknown) => console.warn('[bots] look-around tick failed', error))
     }
-    if (tidyUpLoaded || hasEnabledBots()) {
+    if (tidyUpLoaded || hasMemoryToTidy()) {
       void import('./bot-memory-tidy-up-runtime')
         .then(({ runtimeTidyUpRunner }) => {
           tidyUpLoaded = true

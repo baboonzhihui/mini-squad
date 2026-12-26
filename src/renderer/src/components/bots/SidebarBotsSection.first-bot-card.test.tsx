@@ -65,7 +65,7 @@ function renderSection(): void {
 }
 
 function expectNoCard(): void {
-  expect(screen.queryByText('组建特战小队')).toBeNull()
+  expect(screen.queryByText('还没有 Bot')).toBeNull()
   expect(screen.queryByRole('button', { name: '管理员 · 一键建队' })).toBeNull()
 }
 

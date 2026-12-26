@@ -1,25 +1,26 @@
-// System-level Squad manager session: status, persistent transcript, reset and send orchestration.
+// System-level Squad manager session: status, persistent transcript and answering its owner.
 import type { BotAgent } from '../../shared/bot-types'
-import type { BotLaunch } from '../../shared/bots/bot-launch'
 import { sameBotAgentSetup } from '../../shared/bots/bot-agent-setup'
 import type {
   SquadManagerHistory,
   SquadManagerStatus,
   SquadManagerStreamFrame
 } from '../../shared/bots/squad-manager'
+import { parseSquadManagerReply } from '../../shared/bots/squad-manager-reply'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { runtimeBotChats } from '../bots/bot-chat-session'
 import { syncBotHomePermission } from '../bots/bot-home-permission-sync'
 import { syncBotLaunchOptions } from '../bots/bot-launch-sync'
 import { requireStructuredHost } from '../bots/bot-structured-host'
-import { defaultSquadRoleLibrary, type SquadRoleLibrary } from './squad-role-library'
 import {
   defaultSquadManagerHistoryStore,
   squadManagerReplyMessage,
-  unheardBy,
+  unheardIn,
   type SquadManagerHistoryStore
 } from './squad-manager-history'
 import { buildSquadManagerSystemPrompt, formatSquadManagerUserTurn } from './squad-manager-prompt'
+import { withCardIds } from './squad-manager-card-names'
+import { keepSquadMemory } from './squad-manager-memory'
 import { collectSquadManagerPromptContext } from './squad-manager-context'
 import {
   SQUAD_MANAGER_SYSTEM_ROLE,
@@ -30,19 +31,12 @@ import {
   writeSquadManagerSoul
 } from './squad-manager-session'
 import { runSquadManagerTurn } from './squad-manager-stream'
-import {
-  liveSquadManagerTurn,
-  openSquadManagerTurn,
-  stopSquadManagerTurns
-} from './squad-manager-live-turn'
+import { liveSquadManagerTurn, openSquadManagerTurn } from './squad-manager-live-turn'
 import { publicSquadErrorText } from './squad-public-error'
-import type {
-  SquadManagerResetParams,
-  SquadManagerSendParams
-} from '../../shared/rpc-contract/squad-params'
+import { squadRolesToBots } from './squad-roles-to-bots'
+import type { SquadManagerSendParams } from '../../shared/rpc-contract/squad-params'
 
 export type SquadManagerOptions = {
-  roleLibrary?: SquadRoleLibrary
   historyStore?: SquadManagerHistoryStore
 }
 
@@ -70,6 +64,7 @@ export async function readSquadManagerStatus(
     defaultAgent: null,
     unavailable: {}
   }))
+  const templatesConverted = await squadRolesToBots(runtime).catch(() => null)
   const existing = runtime.bots.systemBot(SQUAD_MANAGER_SYSTEM_ROLE)
   const available = botsEnabled && engines.agents.length > 0
   const reason: SquadManagerStatus['reason'] = !botsEnabled
@@ -91,7 +86,8 @@ export async function readSquadManagerStatus(
     defaultAgent: engines.defaultAgent,
     unavailable: engines.unavailable,
     sessionId: existing?.chatSessionId ?? null,
-    folderWorkspaceId: existing?.folderWorkspaceId ?? null
+    folderWorkspaceId: existing?.folderWorkspaceId ?? null,
+    ...(templatesConverted ? { templatesConverted } : {})
   }
 }
 
@@ -111,57 +107,13 @@ export async function readSquadManagerHistory(
   }
 }
 
-export async function resetSquadManagerConversation(
-  runtime: OrcaRuntimeService,
-  params: SquadManagerResetParams = {},
-  options: SquadManagerOptions = {}
-): Promise<{
-  sessionId: string
-  agent: BotAgent
-  launch?: BotLaunch
-  status: SquadManagerStatus
-}> {
-  stopSquadManagerTurns(runtime)
+/** Starts the manager on a fresh engine session once nothing is being answered. The page's messages
+ *  stay; its next answer is told the recent ones, and MEMORY.md carries the rest. */
+export function renewSquadManagerSession(runtime: OrcaRuntimeService): Promise<void> {
   return serializeForRuntime(runtime, async () => {
-    if (!runtime.bots.enabled()) {
-      throw new Error(squadManagerUnavailableMessage('bots_disabled', false))
-    }
-    let engines
-    try {
-      engines = await resolveSquadManagerEngines(runtime)
-    } catch {
-      throw new Error('检测可用 AI 引擎失败，请稍后重试')
-    }
-    if (engines.agents.length === 0) {
-      throw new Error(squadManagerUnavailableMessage('no_engine', true))
-    }
-    const existing = runtime.bots.systemBot(SQUAD_MANAGER_SYSTEM_ROLE)
-    const agent = pickSquadManagerEngine(engines, params?.agent, existing)
-    if (!agent) {
-      throw new Error(
-        `AI 引擎 ${params?.agent ?? ''} 当前不可用，可用引擎：${engines.agents.join(', ')}`
-      )
-    }
-    let bot
-    try {
-      bot = await ensureSquadManagerBot(runtime, agent, existing, params?.launch)
-    } catch (error) {
-      throw new Error(`初始化管理员会话失败：${publicSquadErrorText(error)}`)
-    }
-    await writeSquadManagerSoul(bot, buildSquadManagerSystemPrompt())
-    const history = options.historyStore ?? defaultSquadManagerHistoryStore()
-    await history.clear()
-    let sessionId: string
-    try {
-      sessionId = await runtimeBotChats(runtime).reset(bot.id, 'owner')
-    } catch (error) {
-      throw new Error(`开启管理员新会话失败：${publicSquadErrorText(error)}`)
-    }
-    return {
-      sessionId,
-      agent: bot.agent,
-      ...(bot.launch ? { launch: bot.launch } : {}),
-      status: await readSquadManagerStatus(runtime)
+    const bot = runtime.bots.systemBot(SQUAD_MANAGER_SYSTEM_ROLE)
+    if (bot?.chatSessionId && !liveSquadManagerTurn(runtime)) {
+      await runtimeBotChats(runtime).reset(bot.id, 'owner')
     }
   })
 }
@@ -253,45 +205,69 @@ async function answerSquadManagerMessage(
   }
   const history = options.historyStore ?? defaultSquadManagerHistoryStore()
   const earlier = await history.fileQuestion(params.text)
-  const context = await collectSquadManagerPromptContext(
-    runtime,
-    engines,
-    options.roleLibrary ?? defaultSquadRoleLibrary()
-  )
+  const talk = [...earlier.slice(-2).map((message) => message.text), params.text].join('\n')
+  const context = await collectSquadManagerPromptContext(runtime, engines, talk)
   await writeSquadManagerSoul(bot, buildSquadManagerSystemPrompt())
   const chats = runtimeBotChats(runtime)
-  let sessionId: string
-  try {
-    sessionId = await chats.ensure(bot.id, 'owner')
-  } catch (error) {
-    emit({
-      type: 'error',
-      code: 'send_failed',
-      message: `初始化管理员会话失败：${publicSquadErrorText(error)}`
-    })
-    return
-  }
-  await syncBotHomePermission(runtime, bot.id)
-  emit({ type: 'start', sessionId, agent: bot.agent })
   const host = await requireStructuredHost(runtime)
-  const result = await runSquadManagerTurn({
-    host,
-    chats,
-    bot,
-    sessionId,
-    turnText: formatSquadManagerUserTurn(
-      params.text,
-      context,
-      engineChanged ? earlier : unheardBy(agent, earlier)
-    ),
-    emit,
-    signal
-  })
-  if (!result.ok) {
+  /** Null when the session itself can't take the message, which a fresh one may. */
+  const answerIn = async (open: () => Promise<string>, last: boolean) => {
+    let sessionId: string
+    try {
+      sessionId = await open()
+      await syncBotHomePermission(runtime, bot.id)
+    } catch (error) {
+      if (!last) {
+        console.warn('[squad-manager] could not open the session; starting a new one:', error)
+        return null
+      }
+      emit({
+        type: 'error',
+        code: 'send_failed',
+        message: `初始化管理员会话失败：${publicSquadErrorText(error)}`
+      })
+      return { ok: false as const }
+    }
+    emit({ type: 'start', sessionId, agent: bot.agent })
+    const result = await runSquadManagerTurn({
+      host,
+      chats,
+      bot,
+      sessionId,
+      turnText: formatSquadManagerUserTurn(
+        params.text,
+        context,
+        engineChanged ? earlier : unheardIn({ id: sessionId, agent }, earlier)
+      ),
+      emit,
+      signal
+    })
+    if (result.ok) {
+      return { ok: true as const, sessionId, text: result.replyText }
+    }
+    if (!last && result.frame.type === 'error' && result.frame.code === 'send_failed') {
+      return null
+    }
     emit(result.frame)
+    return { ok: false as const }
+  }
+  const answer =
+    (await answerIn(() => chats.ensure(bot.id, 'owner'), false)) ??
+    (await answerIn(() => chats.reset(bot.id, 'owner'), true))
+  if (!answer?.ok) {
     return
   }
-  const assistantMessage = squadManagerReplyMessage(bot.agent, result.replyText)
+  const reply = withCardIds(
+    parseSquadManagerReply(answer.text),
+    runtime.bots.list(),
+    runtime.listProjects()
+  )
+  const memory = reply.memory && (await keepSquadMemory(runtime, bot, reply.memory))
+  const assistantMessage = squadManagerReplyMessage(
+    { id: answer.sessionId, agent: bot.agent },
+    answer.text,
+    { ...reply, memory }
+  )
   await history.append(assistantMessage)
-  emit({ type: 'done', sessionId, agent: bot.agent, message: assistantMessage })
+  emit({ type: 'done', sessionId: answer.sessionId, agent: bot.agent, message: assistantMessage })
 }

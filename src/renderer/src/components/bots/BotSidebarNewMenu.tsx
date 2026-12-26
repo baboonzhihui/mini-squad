@@ -64,7 +64,7 @@ export function BotSidebarNewMenu({
             <DropdownMenuItem onSelect={onOpenSquadManager}>
               <span className={BOT_MENU_ROW}>
                 <ShieldCheck className="size-3.5 text-primary" />
-                管理员 · 一键组建特战队
+                让管理员帮忙
               </span>
             </DropdownMenuItem>
             <DropdownMenuSeparator />

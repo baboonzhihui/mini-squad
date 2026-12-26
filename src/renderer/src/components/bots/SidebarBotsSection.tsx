@@ -74,7 +74,7 @@ export function SidebarBotsSection({
     setNewMenuOpen(false)
     setNewBotOpen(true)
   }
-  const openBatchSquad = (): void => {
+  const askManager = (): void => {
     setNewMenuOpen(false)
     openSquadManagerPage()
   }
@@ -238,7 +238,7 @@ export function SidebarBotsSection({
     <div className={cn('flex min-h-0 flex-col', searchOpen && 'grow')}>
       {/* Each folded face is a button of its own above the shared fold button. */}
       <SidebarSectionHeader
-        title={t('bots.section.title', '特战小队')}
+        title={t('bots.section.title', 'Bots')}
         sectionId="bots"
         reorderable={reorderable}
         fold={{
@@ -284,7 +284,7 @@ export function SidebarBotsSection({
                 onNewBot={openNewBot}
                 onImport={() => setImportOpen(true)}
                 onNewGroup={() => setEditingGroup('new')}
-                onOpenSquadManager={openBatchSquad}
+                onOpenSquadManager={askManager}
               />
             </>
           )

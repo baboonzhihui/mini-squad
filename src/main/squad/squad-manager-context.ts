@@ -1,10 +1,19 @@
-// Gathers real host state for the manager prompt: projects/branches, bots, role library and groups.
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+// What the manager is told of this computer each turn: projects, bots and what each can do, groups and
+// how their work stands.
+import { join } from 'node:path'
+import type { Bot, BotAgent } from '../../shared/bot-types'
+import type { BotGroup } from '../../shared/bots/bot-group-schema'
+import type { SquadGroupStatus } from '../../shared/bots/squad-group-status'
+import { BOT_OWN_SKILLS_FOLDER } from '../../shared/bots/bot-package'
+import { botHomeFolder, localBotHomeFilesystem } from '../bots/bot-home'
+import { botMentionNames } from '../../shared/bots/bot-mention-names'
 import { runtimeBotGroups } from '../bots/bot-group-runtime'
-import { defaultSquadRoleLibrary, type SquadRoleLibrary } from './squad-role-library'
+import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import { readSquadGroupsStatus } from './squad-groups-status'
 import type { SquadManagerPromptContext } from './squad-manager-prompt'
-import type { BotAgent } from '../../shared/bot-types'
-import type { SquadRoleProfile } from '../../shared/bots/squad-role-profile'
+
+/** Each is a page or so of text. */
+const SOULS_MAX = 20
 
 export type SquadManagerEngineChoices = {
   agents: BotAgent[]
@@ -20,71 +29,100 @@ async function readProjectBranch(
     const main =
       listed.worktrees.find((worktree) => worktree.isMainWorktree && worktree.branch) ??
       listed.worktrees.find((worktree) => worktree.branch)
-    if (!main?.branch) {
-      return null
-    }
-    return main.branch.replace(/^refs\/heads\//, '')
+    return main?.branch?.replace(/^refs\/heads\//, '') ?? null
   } catch {
     return null
+  }
+}
+
+async function readProjects(
+  runtime: OrcaRuntimeService
+): Promise<SquadManagerPromptContext['projects']> {
+  const repoIds = new Set(runtime.listRepos().map((repo) => repo.id))
+  return Promise.all(
+    runtime.listProjects().map(async (project) => {
+      const repoId = project.sourceRepoIds.find((id) => repoIds.has(id))
+      return {
+        id: project.id,
+        name: project.displayName,
+        branch: repoId ? await readProjectBranch(runtime, repoId) : null
+      }
+    })
+  )
+}
+
+/** The bots the talk names, whose SOUL.md the manager may be asked to edit; all when it says so. */
+function talkedAbout(bots: readonly Bot[], talk: string): Set<string> {
+  const text = talk.toLowerCase()
+  const everyone = /(所有|全部|每个|all|every)[^\n，。,.]{0,4}(bot|机器人|成员|角色)/.test(text)
+  return new Set(
+    bots
+      .filter(
+        (bot) => everyone || botMentionNames(bot).some((name) => text.includes(name.toLowerCase()))
+      )
+      .slice(0, SOULS_MAX)
+      .map((bot) => bot.id)
+  )
+}
+
+async function readBots(
+  runtime: OrcaRuntimeService,
+  talk: string
+): Promise<SquadManagerPromptContext['bots']> {
+  const roster = await runtime.bots.roster().catch(() => [])
+  const named = talkedAbout(runtime.bots.list(), talk)
+  return Promise.all(
+    runtime.bots.list().map(async (bot) => ({
+      id: bot.id,
+      name: bot.name,
+      role: roster.find((entry) => entry.id === bot.id)?.specialty ?? null,
+      agent: bot.agent,
+      model: bot.launch?.model ?? null,
+      paused: bot.paused,
+      projectId: bot.projectId ?? null,
+      skills: await localBotHomeFilesystem.listNames(
+        join(botHomeFolder(bot), BOT_OWN_SKILLS_FOLDER)
+      ),
+      soul: named.has(bot.id)
+        ? await localBotHomeFilesystem.readText(join(botHomeFolder(bot), 'SOUL.md'))
+        : null
+    }))
+  )
+}
+
+function listGroups(runtime: OrcaRuntimeService): BotGroup[] {
+  try {
+    return runtimeBotGroups(runtime).store.list()
+  } catch (error) {
+    console.warn('[squad-manager] could not list the groups:', error)
+    return []
   }
 }
 
 export async function collectSquadManagerPromptContext(
   runtime: OrcaRuntimeService,
   engines: SquadManagerEngineChoices,
-  roleLibrary: SquadRoleLibrary = defaultSquadRoleLibrary()
+  /** The owner's message and the exchange before it. */
+  talk: string
 ): Promise<SquadManagerPromptContext> {
-  const repos = runtime.listRepos()
-  const projects = runtime.listProjects()
-  const repoById = new Map(repos.map((repo) => [repo.id, repo]))
-  const projectRepo = (sourceRepoIds: readonly string[]) =>
-    sourceRepoIds.map((id) => repoById.get(id)).find((repo) => repo !== undefined) ?? null
-  const [branches, roles, roster] = await Promise.all([
-    Promise.all(
-      projects.map((project) => {
-        const repo = projectRepo(project.sourceRepoIds)
-        return repo ? readProjectBranch(runtime, repo.id) : Promise.resolve(null)
-      })
-    ),
-    roleLibrary.list().catch(() => [] as SquadRoleProfile[]),
-    runtime.bots.roster().catch(() => [])
+  const [projects, bots, statuses] = await Promise.all([
+    readProjects(runtime),
+    readBots(runtime, talk),
+    readSquadGroupsStatus(runtime).catch((error: unknown): SquadGroupStatus[] | null => {
+      console.warn('[squad-manager] could not read how the groups stand:', error)
+      return null
+    })
   ])
-  const records = runtime.bots.list()
-  const bots = roster.slice(0, 60).map((entry) => {
-    const record = records.find((bot) => bot.id === entry.id)
-    return {
-      id: entry.id,
-      name: entry.name,
-      role: entry.specialty,
-      projectId: record?.projectId ?? null,
-      agent: entry.agent
-    }
-  })
-  let groups: SquadManagerPromptContext['groups'] = []
-  if (runtime.bots.enabled()) {
-    try {
-      groups = runtimeBotGroups(runtime)
-        .store.list()
-        .map((group) => ({
-          id: group.id,
-          name: group.name,
-          projectId: group.projectId ?? null,
-          botIds: group.members.map((member) => member.botId),
-          replyBotId: group.replyMode.kind === 'bot' ? group.replyMode.botId : null
-        }))
-    } catch {
-      groups = []
-    }
-  }
   return {
-    projects: projects.map((project, index) => ({
-      id: project.id,
-      name: project.displayName,
-      branch: branches[index] ?? null
-    })),
+    projects,
     bots,
-    roles,
-    groups,
+    groups: listGroups(runtime).map((group) => ({
+      id: group.id,
+      name: group.name,
+      projectId: group.projectId ?? null,
+      botIds: group.members.map((member) => member.botId),
+      status: statuses?.find((status) => status.groupId === group.id) ?? null
+    })),
     engines: engines.agents,
     defaultEngine: engines.defaultAgent
   }

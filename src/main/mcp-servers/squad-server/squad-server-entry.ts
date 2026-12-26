@@ -1,4 +1,5 @@
 import type { BotToolServer } from '../../../shared/bot-tools'
+import type { Bot } from '../../../shared/bot-types'
 import { sessionCallerEnv } from '../../runtime/agent-session/environment/structured-session-child-env'
 import { cmdShimArgument } from '../../bots/bot-tools-claude'
 import {
@@ -38,19 +39,22 @@ export function squadServerForBotChat(input: {
     : { name: SQUAD_SERVER_NAME, command: launcher, args, env }
 }
 
-/** What a bot's chat adds to its launch's servers. */
+/** What a bot's chat adds to its launch's servers. The Squad manager is no member of the team: it
+ *  neither messages bots nor holds to-dos. */
 export function botChatLaunchInputs(
-  bot: Parameters<typeof getBotMcpWorkspaceKey>[0],
+  bot: Parameters<typeof getBotMcpWorkspaceKey>[0] & Pick<Bot, 'systemRole'>,
   sessionId: string,
   home: string,
   store: Parameters<typeof getBotMcpWorkspaceKey>[1]
 ) {
   return {
     workspaceKey: getBotMcpWorkspaceKey(bot, store),
-    squad: squadServerForBotChat({
-      sessionId,
-      home,
-      projectPath: getBotPrimaryProjectPath(bot, store)
-    })
+    squad: bot.systemRole
+      ? null
+      : squadServerForBotChat({
+          sessionId,
+          home,
+          projectPath: getBotPrimaryProjectPath(bot, store)
+        })
   }
 }

@@ -3,7 +3,8 @@ import type { BotAgent } from '../bot-types'
 import type { BotLaunch } from './bot-launch'
 import type { BotGroup } from './bot-group-schema'
 import type { SquadProposal } from './squad-proposal'
-import type { SquadRoleAction } from './squad-role-action'
+import type { SquadBotAction } from './squad-bot-action'
+import type { SquadMemoryNote } from './squad-memory-note'
 
 export type SquadManagerUnavailableReason = 'bots_disabled' | 'no_engine'
 
@@ -21,6 +22,16 @@ export type SquadManagerStatus = {
   unavailable: Partial<Record<BotAgent, string>>
   sessionId: string | null
   folderWorkspaceId?: string | null
+  /** What became of the role templates of earlier releases, once they were turned into bots. */
+  templatesConverted?: SquadTemplatesConverted
+}
+
+export type SquadTemplatesConverted = {
+  at: number
+  /** Bots made from templates, by name. */
+  created: string[]
+  /** Templates the owner had edited whose bot already existed, so the bot's own words were kept. */
+  kept: string[]
 }
 
 export type SquadManagerHistoryMessage = {
@@ -30,12 +41,16 @@ export type SquadManagerHistoryMessage = {
   createdAt: number
   /** The engine that wrote this reply. */
   agent?: BotAgent
-  /** Assistant reply with proposal / role-action blocks stripped, when the reply had any. */
+  /** The engine session that wrote it. */
+  sessionId?: string
+  /** Assistant reply without its card blocks, when the reply had any. */
   displayText?: string
   proposal?: SquadProposal
   proposalError?: string
-  roleAction?: SquadRoleAction
-  roleActionError?: string
+  botAction?: SquadBotAction
+  botActionError?: string
+  /** Facts this reply put in the manager's memory, and ones it took out. */
+  memory?: SquadMemoryNote
 }
 
 export type SquadManagerHistory = {
@@ -73,7 +88,6 @@ export type SquadProposalApplyResult = {
   group: BotGroup
   /** Bots newly created by this call. */
   created: number
-  /** Bots reused in this call (existing bots plus bots created by an earlier interrupted attempt). */
+  /** Bots that already existed, those an earlier interrupted attempt made included. */
   reused: number
-  botIds: string[]
 }

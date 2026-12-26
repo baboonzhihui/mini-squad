@@ -1,9 +1,10 @@
-// Thin adapter between the squad manager UI and the shared backend contract.
+// The Squad manager page's calls to the host it runs on.
 import type { BotAgent } from '../../../../shared/bot-types'
 import type { BotLaunch } from '../../../../shared/bots/bot-launch'
-import { callBotRpc, ownBotHost } from '@/lib/bot-hosts'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
-import { subscribeRuntimeRpc } from '@/runtime/rpc/subscriptions/runtime-rpc-subscribe'
+import type {
+  SquadBotOperation,
+  SquadBotOperationResult
+} from '../../../../shared/bots/squad-bot-action'
 import type {
   SquadManagerHistory,
   SquadManagerStatus,
@@ -11,133 +12,41 @@ import type {
   SquadProposalApplyResult
 } from '../../../../shared/bots/squad-manager'
 import type { SquadProposal } from '../../../../shared/bots/squad-proposal'
-import type {
-  SquadRoleProfile,
-  SquadRoleProfileInput
-} from '../../../../shared/bots/squad-role-profile'
+import { callBotRpc, ownBotHost } from '@/lib/bot-hosts'
+import { subscribeRuntimeRpc } from '@/runtime/rpc/subscriptions/runtime-rpc-subscribe'
 
-export type { BotLaunch } from '../../../../shared/bots/bot-launch'
-export type {
-  SquadManagerHistory,
-  SquadManagerHistoryMessage,
-  SquadManagerStatus,
-  SquadManagerStreamFrame,
-  SquadManagerUnavailableReason,
-  SquadProposalApplyResult
-} from '../../../../shared/bots/squad-manager'
-export type {
-  SquadProposal,
-  SquadProposalMember,
-  SquadProposalParseResult,
-  SquadProposalStaffing
-} from '../../../../shared/bots/squad-proposal'
-export {
-  extractSquadProposalBlocks,
-  formatSquadProposalBlock,
-  parseSquadProposal,
-  parseSquadProposalJson,
-  SquadProposalSchema,
-  SQUAD_PROPOSAL_FENCE,
-  SQUAD_PROPOSAL_FIELD_LIMITS,
-  SQUAD_PROPOSAL_MAX_MEMBERS,
-  SQUAD_PROPOSAL_MIN_MEMBERS,
-  SQUAD_PROPOSAL_VERSION,
-  stripSquadProposalBlocks
-} from '../../../../shared/bots/squad-proposal'
-export type {
-  SquadRoleAction,
-  SquadRoleActionOperation,
-  SquadRoleActionParseResult
-} from '../../../../shared/bots/squad-role-action'
-export {
-  formatSquadRoleActionBlock,
-  parseSquadRoleAction,
-  parseSquadRoleActionJson,
-  SquadRoleActionSchema,
-  SQUAD_ROLE_ACTION_FENCE,
-  SQUAD_ROLE_ACTION_MAX_OPS,
-  SQUAD_ROLE_ACTION_VERSION,
-  stripSquadRoleActionBlocks
-} from '../../../../shared/bots/squad-role-action'
-export type { SquadManagerReplyParsed } from '../../../../shared/bots/squad-manager-reply'
-export {
-  parseSquadManagerReply,
-  stripSquadManagerBlocks
-} from '../../../../shared/bots/squad-manager-reply'
-export type {
-  SquadRoleProfile,
-  SquadRoleProfileInput
-} from '../../../../shared/bots/squad-role-profile'
-export {
-  builtinSquadRoleProfile,
-  isBuiltinSquadRoleId,
-  isBuiltinSquadRoleModified,
-  sameSquadRoleDefinition,
-  SQUAD_BUILTIN_ROLE_PROFILES,
-  SQUAD_ROLE_ID_PATTERN,
-  SQUAD_ROLE_ID_RULE,
-  SQUAD_ROLE_LIMITS,
-  SQUAD_SKILL_NAME_PATTERN,
-  SQUAD_SKILL_NAME_RULE,
-  SquadRoleHandleSchema,
-  SquadRoleIdSchema,
-  SquadRoleProfileSchema,
-  squadRoleProfilesFromBuiltins
-} from '../../../../shared/bots/squad-role-profile'
-
-export const localSquadManagerHost = { hostId: LOCAL_EXECUTION_HOST_ID } as const
-
-export async function listSquadRoles(): Promise<SquadRoleProfile[]> {
-  const result = await callBotRpc<{ roles: SquadRoleProfile[] }>(
-    localSquadManagerHost,
-    'squad.roles.list',
-    {}
+/** Each operation's outcome, in the order sent. */
+export async function applySquadBotOperations(
+  operations: readonly SquadBotOperation[],
+  soulBases: Readonly<Record<string, string>>
+): Promise<SquadBotOperationResult[]> {
+  const { results } = await callBotRpc<{ results: SquadBotOperationResult[] }>(
+    ownBotHost(),
+    'squad.bots.apply',
+    { operations, soulBases }
   )
-  return result.roles
+  return results
 }
 
-export async function saveSquadRole(role: SquadRoleProfileInput): Promise<SquadRoleProfile> {
-  const result = await callBotRpc<{ role: SquadRoleProfile }>(
-    localSquadManagerHost,
-    'squad.roles.save',
-    { role }
-  )
-  return result.role
-}
-
-export async function deleteSquadRole(id: string): Promise<void> {
-  await callBotRpc(localSquadManagerHost, 'squad.roles.delete', { id })
+/** The names of the bots it made. */
+export async function addCommonSquadBots(): Promise<string[]> {
+  return (await callBotRpc<{ created: string[] }>(ownBotHost(), 'squad.bots.addCommon', {})).created
 }
 
 export async function applySquadProposal(
   proposal: SquadProposal
 ): Promise<SquadProposalApplyResult> {
-  return callBotRpc<SquadProposalApplyResult>(localSquadManagerHost, 'squad.proposal.apply', {
+  return callBotRpc<SquadProposalApplyResult>(ownBotHost(), 'squad.proposal.apply', {
     proposal
   })
 }
 
 export async function fetchSquadManagerStatus(): Promise<SquadManagerStatus> {
-  return callBotRpc<SquadManagerStatus>(localSquadManagerHost, 'squad.manager.status', {})
+  return callBotRpc<SquadManagerStatus>(ownBotHost(), 'squad.manager.status', {})
 }
 
 export async function fetchSquadManagerHistory(): Promise<SquadManagerHistory> {
-  return callBotRpc<SquadManagerHistory>(localSquadManagerHost, 'squad.manager.history', {})
-}
-
-export async function resetSquadManagerSession(
-  agent?: BotAgent,
-  launch?: BotLaunch | null
-): Promise<{
-  sessionId: string
-  agent: BotAgent | null
-  launch?: BotLaunch
-  status: SquadManagerStatus
-}> {
-  return callBotRpc(localSquadManagerHost, 'squad.manager.reset', {
-    ...(agent ? { agent } : {}),
-    ...(launch !== undefined ? { launch } : {})
-  })
+  return callBotRpc<SquadManagerHistory>(ownBotHost(), 'squad.manager.history', {})
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -192,7 +101,7 @@ export function readSquadManagerStreamFrame(value: unknown): SquadManagerStreamF
 }
 
 export async function stopSquadManagerTurn(): Promise<void> {
-  await callBotRpc(localSquadManagerHost, 'squad.manager.stop', {})
+  await callBotRpc(ownBotHost(), 'squad.manager.stop', {})
 }
 
 /** Sends a message and watches its answer; without one, watches the answer already under way. */

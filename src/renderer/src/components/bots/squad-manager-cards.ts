@@ -1,0 +1,179 @@
+// Checks and edits on the manager's cards before the owner confirms them.
+import type { Bot } from '../../../../shared/bot-types'
+import type { SquadBotAction, SquadBotOperation } from '../../../../shared/bots/squad-bot-action'
+import { SquadBotOperationsSchema } from '../../../../shared/bots/squad-bot-action'
+import { SquadBotDefinitionSchema } from '../../../../shared/bots/squad-bot-definition'
+import type { BotGroup } from '../../../../shared/bots/bot-group'
+import {
+  SQUAD_PROPOSAL_MAX_MEMBERS,
+  SQUAD_PROPOSAL_MIN_MEMBERS,
+  type SquadProposal,
+  type SquadProposalMember
+} from '../../../../shared/bots/squad-proposal'
+import { createNonSecureContextUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
+import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
+
+/** By member key or operation index; `''` holds what is wrong with the card itself. */
+export type SquadCardErrors = ReadonlyMap<string, string>
+
+const FIELD_LABELS: Record<string, string> = {
+  name: '名称',
+  handle: '@名称',
+  purpose: '定位',
+  does: '职责',
+  watches: '关注',
+  reports: '汇报',
+  skills: '技能',
+  model: '模型',
+  soul: '职责说明'
+}
+
+function firstIssue(error: {
+  issues: readonly { path: readonly PropertyKey[]; message: string }[]
+}): string {
+  const issue = error.issues[0]
+  const field = FIELD_LABELS[String(issue.path.findLast((part) => typeof part === 'string'))]
+  return field ? `${field}：${issue.message}` : issue.message
+}
+
+function localBots(bots: readonly Bot[]): Bot[] {
+  return bots.filter((bot) => bot.hostId === LOCAL_EXECUTION_HOST_ID)
+}
+
+function nameTaken(name: string, bots: readonly Bot[], exceptId?: string): boolean {
+  const key = name.trim().toLowerCase()
+  return localBots(bots).some((bot) => bot.id !== exceptId && bot.name.toLowerCase() === key)
+}
+
+/** Bots that can join a group on this project: a bot bound to another one carries its secrets. */
+export function joinableBots(bots: readonly Bot[], projectId: string): Bot[] {
+  return localBots(bots).filter(
+    (bot) => !bot.paused && (!bot.projectId || bot.projectId === projectId)
+  )
+}
+
+function memberError(
+  member: SquadProposalMember,
+  bots: readonly Bot[],
+  projectId: string
+): string | null {
+  if (member.kind === 'new') {
+    const parsed = SquadBotDefinitionSchema.safeParse(member.bot)
+    return !parsed.success
+      ? firstIssue(parsed.error)
+      : nameTaken(member.bot.name, bots)
+        ? '已有同名的 Bot，请换个名称，或改为添加已有的'
+        : null
+  }
+  const bot = localBots(bots).find((entry) => entry.id === member.botId)
+  return !bot
+    ? `没有找到这个 Bot（${member.botId}）`
+    : bot.paused
+      ? '这个 Bot 已暂停'
+      : joinableBots([bot], projectId).length === 0
+        ? '它绑定在别的项目上，不能加入'
+        : null
+}
+
+export function proposalErrors(
+  proposal: SquadProposal,
+  bots: readonly Bot[],
+  projectIds: ReadonlySet<string>
+): SquadCardErrors {
+  const errors = new Map<string, string>()
+  const names = new Set<string>()
+  for (const member of proposal.members) {
+    const name = member.kind === 'new' ? member.bot.name.trim().toLowerCase() : null
+    const error =
+      memberError(member, bots, proposal.projectId) ??
+      (name && names.has(name) ? '这份方案里有两个同名的 Bot' : null)
+    if (name) {
+      names.add(name)
+    }
+    if (error) {
+      errors.set(member.key, error)
+    }
+  }
+  const card = !proposal.groupName.trim()
+    ? '请填写群组名称'
+    : !projectIds.has(proposal.projectId)
+      ? '请选择项目'
+      : proposal.members.length < SQUAD_PROPOSAL_MIN_MEMBERS
+        ? `一个群至少要 ${SQUAD_PROPOSAL_MIN_MEMBERS} 个 Bot`
+        : null
+  if (card) {
+    errors.set('', card)
+  }
+  return errors
+}
+
+/** The model may name a project that isn't there; the owner then picks one. */
+export function withKnownProject(
+  proposal: SquadProposal,
+  projectIds: ReadonlySet<string>
+): SquadProposal {
+  return projectIds.has(proposal.projectId)
+    ? proposal
+    : { ...proposal, projectId: projectIds.size === 1 ? [...projectIds][0] : '' }
+}
+
+export function addExistingMember(proposal: SquadProposal, botId: string): SquadProposal {
+  return proposal.members.length >= SQUAD_PROPOSAL_MAX_MEMBERS
+    ? proposal
+    : {
+        ...proposal,
+        members: [
+          ...proposal.members,
+          { kind: 'existing', key: `m-${createNonSecureContextUuid().slice(0, 8)}`, botId }
+        ]
+      }
+}
+
+export function botActionErrors(action: SquadBotAction, bots: readonly Bot[]): SquadCardErrors {
+  const errors = new Map<string, string>()
+  action.operations.forEach((operation, index) => {
+    const error = operationError(operation, bots)
+    if (error) {
+      errors.set(String(index), error)
+    }
+  })
+  const whole = SquadBotOperationsSchema.safeParse(action.operations)
+  if (errors.size === 0 && !whole.success) {
+    errors.set('', firstIssue(whole.error))
+  }
+  return errors
+}
+
+function operationError(operation: SquadBotOperation, bots: readonly Bot[]): string | null {
+  const parsed = SquadBotOperationsSchema.safeParse([operation])
+  if (!parsed.success) {
+    return firstIssue(parsed.error)
+  }
+  if (operation.action === 'create') {
+    return nameTaken(operation.bot.name, bots) ? '已有同名的 Bot，请换个名称' : null
+  }
+  if (!localBots(bots).some((bot) => bot.id === operation.botId)) {
+    return `没有找到这个 Bot（${operation.botId}）`
+  }
+  return operation.action === 'update' &&
+    operation.name !== undefined &&
+    nameTaken(operation.name, bots, operation.botId)
+    ? '已有同名的 Bot，请换个名称'
+    : null
+}
+
+export function groupsOfBot(bot: Pick<Bot, 'id' | 'hostId'>, groups: readonly BotGroup[]) {
+  return groups.filter(
+    (group) =>
+      group.hostId === bot.hostId &&
+      [group, ...(group.threads ?? [])].some((room) =>
+        room.members.some((member) => member.botId === bot.id)
+      )
+  )
+}
+
+const SKILL_SPLIT = /[\s,，、;；]+/u
+
+export function parseSkillNames(text: string): string[] {
+  return [...new Set(text.split(SKILL_SPLIT).filter(Boolean))]
+}

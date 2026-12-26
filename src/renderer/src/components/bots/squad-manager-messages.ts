@@ -1,36 +1,28 @@
-import {
-  parseSquadManagerReply,
-  SquadProposalSchema,
-  type SquadManagerHistoryMessage,
-  type SquadProposal,
-  type SquadRoleAction
-} from './squad-manager-contract'
+// The manager's messages as the page shows them, and which of their cards the owner already settled.
+import type { SquadBotAction } from '../../../../shared/bots/squad-bot-action'
+import type { SquadManagerHistoryMessage } from '../../../../shared/bots/squad-manager'
+import type { SquadMemoryNote } from '../../../../shared/bots/squad-memory-note'
+import { parseSquadManagerReply } from '../../../../shared/bots/squad-manager-reply'
+import type { SquadProposal } from '../../../../shared/bots/squad-proposal'
+
+export type SquadCards = { proposal?: SquadProposal; botAction?: SquadBotAction }
 
 export type SquadUiMessage = {
   id: string
   role: 'user' | 'assistant'
-  /** Raw text as sent or received (assistant text may still carry structured fences). */
   text: string
-  /** Natural-language text shown in the chat; assistant text has structured blocks stripped. */
+  /** Without the card blocks a reply carries. */
   displayText: string
   createdAt: number
-  proposal?: SquadProposal
-  proposalError?: string
-  /** Set when this reply's proposal was already applied; never restored as a pending card. */
-  proposalApplied?: boolean
-  proposalDismissed?: boolean
-  roleAction?: SquadRoleAction
-  roleActionError?: string
-  /** Set when this reply's role action was already applied; never restored as a pending card. */
-  roleActionApplied?: boolean
-  roleActionDismissed?: boolean
+  /** What a reply asked to change, and where that stands; only the newest waiting one shows a card. */
+  card?: { kind: 'group' | 'bots'; state: 'waiting' | 'applied' | 'dismissed' }
+  cardError?: string
+  cards?: SquadCards
+  memory?: SquadMemoryNote
 }
 
-const FALLBACK_STORAGE_KEY = 'mini-squad:squad-manager:fallback:v1'
-const APPLIED_PROPOSALS_KEY = 'mini-squad:squad-manager:applied-proposals:v1'
-const APPLIED_ROLE_ACTIONS_KEY = 'mini-squad:squad-manager:applied-role-actions:v1'
-const DISMISSED_CARDS_KEY = 'mini-squad:squad-manager:dismissed-cards:v1'
-const FALLBACK_HISTORY_LIMIT = 60
+const APPLIED_KEY = 'mini-squad:squad-manager:applied-cards:v2'
+const DISMISSED_KEY = 'mini-squad:squad-manager:dismissed-cards:v1'
 const SETTLED_IDS_LIMIT = 200
 
 function readSettledIds(key: string): Set<string> {
@@ -49,180 +41,79 @@ function markSettled(key: string, id: string): void {
     const ids = readSettledIds(key).add(id)
     localStorage.setItem(key, JSON.stringify([...ids].slice(-SETTLED_IDS_LIMIT)))
   } catch {
-    // Storage can be unavailable; applying the same card again stays idempotent on the host.
+    // Without storage the card comes back next time, still waiting for the owner.
   }
 }
 
-export function isSquadProposalApplied(proposalId: string): boolean {
-  return readSettledIds(APPLIED_PROPOSALS_KEY).has(proposalId)
+export type SettleSquadCard = (id: string, state: 'applied' | 'dismissed') => void
+
+/** The messages once the owner confirmed or canceled the card named `id`, here and on later visits. */
+export function settleCard(
+  messages: readonly SquadUiMessage[],
+  id: string,
+  state: 'applied' | 'dismissed'
+): SquadUiMessage[] {
+  markSettled(state === 'applied' ? APPLIED_KEY : DISMISSED_KEY, id)
+  return messages.map((message) => {
+    const { cards, card, ...rest } = message
+    return card && (cards?.proposal?.proposalId ?? cards?.botAction?.actionId) === id
+      ? { ...rest, card: { kind: card.kind, state } }
+      : message
+  })
 }
 
-export function markSquadProposalApplied(proposalId: string): void {
-  markSettled(APPLIED_PROPOSALS_KEY, proposalId)
+function cardState(id: string): NonNullable<SquadUiMessage['card']>['state'] {
+  return readSettledIds(APPLIED_KEY).has(id)
+    ? 'applied'
+    : readSettledIds(DISMISSED_KEY).has(id)
+      ? 'dismissed'
+      : 'waiting'
 }
 
-export function isSquadRoleActionApplied(actionId: string): boolean {
-  return readSettledIds(APPLIED_ROLE_ACTIONS_KEY).has(actionId)
-}
-
-export function markSquadRoleActionApplied(actionId: string): void {
-  markSettled(APPLIED_ROLE_ACTIONS_KEY, actionId)
-}
-
-function isCardDismissed(id: string): boolean {
-  return readSettledIds(DISMISSED_CARDS_KEY).has(id)
-}
-
-/** The owner cancelled this proposal or role change, so it never comes back as a pending card. */
-export function markSquadCardDismissed(id: string): void {
-  markSettled(DISMISSED_CARDS_KEY, id)
-}
-
-export function createWelcomeMessage(fallback: boolean): SquadUiMessage {
+export function createWelcomeMessage(): SquadUiMessage {
   return {
-    id: fallback ? 'welcome-fallback' : 'welcome',
+    id: 'welcome',
     role: 'assistant',
     text: '',
-    displayText: fallback
-      ? '当前没有可用的 AI 引擎，已切换到关键词降级模式。告诉我项目目标与需要的人手，我会用内置示例模板生成一份可编辑的建队方案；仍需你确认后才会创建。'
-      : '你好，我是管理员。你可以让我新建/修改/删除全局角色模板，也可以告诉我项目目标和需要的人手，我会结合项目、现有成员与角色库生成可编辑的确认卡片；你确认后才会保存或拉起项目群。',
+    displayText:
+      '你好，我是管理员。你可以让我新建或修改 Bot、按需求建群，也可以问我各群做到哪一步了。所有改动都会先给你确认。',
     createdAt: Date.now()
   }
 }
 
-/** Turns a host history/stream message into UI state using the shared reply parser. */
 export function uiMessageFromHistory(message: SquadManagerHistoryMessage): SquadUiMessage {
-  const createdAt =
-    typeof message.createdAt === 'number' && Number.isFinite(message.createdAt)
-      ? message.createdAt
-      : Date.now()
-  if (message.role === 'user') {
-    return {
-      id: message.id,
-      role: 'user',
-      text: message.text,
-      displayText: message.text,
-      createdAt
-    }
-  }
-  const parsed = parseSquadManagerReply(message.text)
-  // The host mints the card's id; the block in the text still carries the model's own.
-  const proposal = message.proposal ?? parsed.proposal
-  const proposalError =
-    parsed.proposalError ?? (parsed.proposal ? undefined : message.proposalError)
-  const proposalApplied = proposal ? isSquadProposalApplied(proposal.proposalId) : false
-  const proposalDismissed =
-    proposal !== undefined && !proposalApplied && isCardDismissed(proposal.proposalId)
-
-  const roleAction = message.roleAction ?? parsed.roleAction
-  const roleActionError =
-    parsed.roleActionError ?? (parsed.roleAction ? undefined : message.roleActionError)
-  const roleActionApplied = roleAction ? isSquadRoleActionApplied(roleAction.actionId) : false
-  const roleActionDismissed =
-    roleAction !== undefined && !roleActionApplied && isCardDismissed(roleAction.actionId)
-
-  return {
+  const base = {
     id: message.id,
-    role: 'assistant',
+    role: message.role,
     text: message.text,
-    displayText: parsed.displayText || message.displayText || '',
-    createdAt,
-    ...(proposal && !proposalApplied && !proposalDismissed ? { proposal } : {}),
-    ...(proposalApplied ? { proposalApplied: true } : {}),
-    ...(proposalDismissed ? { proposalDismissed: true } : {}),
-    ...(proposalError ? { proposalError } : {}),
-    ...(roleAction && !roleActionApplied && !roleActionDismissed ? { roleAction } : {}),
-    ...(roleActionApplied ? { roleActionApplied: true } : {}),
-    ...(roleActionDismissed ? { roleActionDismissed: true } : {}),
-    ...(roleActionError ? { roleActionError } : {})
+    createdAt: message.createdAt
+  }
+  if (message.role === 'user') {
+    return { ...base, displayText: message.text }
+  }
+  // The host names each card itself; the block in the text still carries the model's own id.
+  const { proposal, botAction } = message
+  const cardError = message.proposalError ?? message.botActionError
+  const settled = proposal ? cardState(proposal.proposalId) : cardState(botAction?.actionId ?? '')
+  const kind = proposal ? ('group' as const) : botAction ? ('bots' as const) : null
+  return {
+    ...base,
+    displayText: message.displayText ?? parseSquadManagerReply(message.text).displayText,
+    ...(kind ? { card: { kind, state: settled } } : {}),
+    ...(kind && settled === 'waiting'
+      ? {
+          cards: {
+            ...(proposal ? { proposal } : {}),
+            ...(!proposal && botAction ? { botAction } : {})
+          }
+        }
+      : {}),
+    ...(cardError ? { cardError } : {}),
+    ...(message.memory ? { memory: message.memory } : {})
   }
 }
 
-/** The newest proposal while it still waits; a settled one never uncovers an older draft. */
-export function lastProposalOf(messages: readonly SquadUiMessage[]): SquadProposal | null {
-  return (
-    messages.findLast(
-      (message) => message.proposal || message.proposalApplied || message.proposalDismissed
-    )?.proposal ?? null
-  )
-}
-
-export function lastRoleActionOf(messages: readonly SquadUiMessage[]): SquadRoleAction | null {
-  return (
-    messages.findLast(
-      (message) => message.roleAction || message.roleActionApplied || message.roleActionDismissed
-    )?.roleAction ?? null
-  )
-}
-
-export function readFallbackMessages(): SquadUiMessage[] {
-  try {
-    const raw = localStorage.getItem(FALLBACK_STORAGE_KEY)
-    if (!raw) {
-      return []
-    }
-    const parsed: unknown = JSON.parse(raw)
-    if (!Array.isArray(parsed)) {
-      return []
-    }
-    const messages: SquadUiMessage[] = []
-    for (const item of parsed) {
-      if (typeof item !== 'object' || item === null) {
-        continue
-      }
-      const record = item as Record<string, unknown>
-      if (
-        typeof record.id !== 'string' ||
-        (record.role !== 'user' && record.role !== 'assistant') ||
-        typeof record.displayText !== 'string' ||
-        typeof record.createdAt !== 'number'
-      ) {
-        continue
-      }
-      const proposalResult =
-        record.proposal === undefined ? null : SquadProposalSchema.safeParse(record.proposal)
-      const applied =
-        record.proposalApplied === true ||
-        (proposalResult?.success === true && isSquadProposalApplied(proposalResult.data.proposalId))
-      const dismissed =
-        !applied &&
-        (record.proposalDismissed === true ||
-          (proposalResult?.success === true && isCardDismissed(proposalResult.data.proposalId)))
-      messages.push({
-        id: record.id,
-        role: record.role,
-        text: typeof record.text === 'string' ? record.text : record.displayText,
-        displayText: record.displayText,
-        createdAt: record.createdAt,
-        ...(proposalResult?.success && !applied && !dismissed
-          ? { proposal: proposalResult.data }
-          : {}),
-        ...(applied ? { proposalApplied: true } : {}),
-        ...(dismissed ? { proposalDismissed: true } : {}),
-        ...(typeof record.proposalError === 'string' ? { proposalError: record.proposalError } : {})
-      })
-    }
-    return messages.slice(-FALLBACK_HISTORY_LIMIT)
-  } catch {
-    return []
-  }
-}
-
-export function writeFallbackMessages(messages: readonly SquadUiMessage[]): void {
-  try {
-    localStorage.setItem(
-      FALLBACK_STORAGE_KEY,
-      JSON.stringify(messages.slice(-FALLBACK_HISTORY_LIMIT))
-    )
-  } catch {
-    // Storage can be full or unavailable; the in-memory conversation still works.
-  }
-}
-
-export function clearFallbackMessages(): void {
-  try {
-    localStorage.removeItem(FALLBACK_STORAGE_KEY)
-  } catch {
-    // Ignore unavailable storage.
-  }
+/** The newest card while it still waits; a settled one never uncovers an older one. */
+export function lastCardsOf(messages: readonly SquadUiMessage[]): SquadCards {
+  return messages.findLast((message) => message.card)?.cards ?? {}
 }
