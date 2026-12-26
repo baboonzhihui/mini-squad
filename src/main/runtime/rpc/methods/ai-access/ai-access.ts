@@ -2,12 +2,16 @@ import {
   AiAccessAct,
   AiAccessActivity,
   AiAccessEmpty,
+  AiAccessGroup,
   AiAccessScreenshot,
   AiAccessSeed,
+  AiAccessStopChat,
   AiAccessWait
 } from '../../../../../shared/rpc-contract/ai-access-params'
+import { runAiGroupAction, stopAiChat } from '../../../../ai-access/ai-team-control'
 import {
   requireAppWindowView,
+  requireControlledAppWindowView,
   requireTestAppWindowView
 } from '../../../../ai-access/app-window-view'
 import { seedTestInstance } from '../../../../ai-access/test-instance-seed'
@@ -49,7 +53,7 @@ export const AI_ACCESS_METHODS = [
     permission: 'desktop-control',
     share: 'not-shared',
     params: AiAccessAct,
-    handler: ({ action }) => requireTestAppWindowView().act(action)
+    handler: ({ action }) => requireControlledAppWindowView().act(action)
   }),
   defineMethod({
     name: 'aiAccess.waitForText',
@@ -57,12 +61,33 @@ export const AI_ACCESS_METHODS = [
     share: 'not-shared',
     params: AiAccessWait,
     handler: async ({ text, gone, timeoutMs }) => ({
-      met: await requireTestAppWindowView().waitForText(
+      met: await requireAppWindowView().waitForText(
         text,
         gone === true,
         timeoutMs ?? DEFAULT_WAIT_MS
       )
     })
+  }),
+  defineMethod({
+    // Groups answer only to their owner, who allowed this from the window.
+    name: 'aiAccess.group',
+    permission: 'desktop-control',
+    share: 'not-shared',
+    params: AiAccessGroup,
+    handler: ({ action }, { runtime }) => {
+      requireControlledAppWindowView().noteActed()
+      return runAiGroupAction(runtime, action)
+    }
+  }),
+  defineMethod({
+    name: 'aiAccess.stopChat',
+    permission: 'desktop-control',
+    share: 'not-shared',
+    params: AiAccessStopChat,
+    handler: async ({ id }, { runtime }) => {
+      requireControlledAppWindowView().noteActed()
+      return stopAiChat(runtime, id)
+    }
   }),
   defineMethod({
     name: 'aiAccess.seed',

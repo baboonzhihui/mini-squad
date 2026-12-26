@@ -47,6 +47,17 @@ export function AiAccessSettings({
         />
       </SearchableSetting>
       {enabled ? (
+        <SettingsSwitchRow
+          label={t('aiAccess.settings.control', 'Let AI operate this Squad')}
+          description={t(
+            'aiAccess.settings.controlDescription',
+            'For development and testing. Any AI on this computer that connects to Squad can click and type here, start chats and groups, and send messages as you, without asking each time. Turn it off when you are done.'
+          )}
+          checked={settings.aiAccessControl === true}
+          onChange={() => updateSettings({ aiAccessControl: settings.aiAccessControl !== true })}
+        />
+      ) : null}
+      {enabled ? (
         <div data-settings-row="" className="flex items-center justify-between gap-4 py-2">
           <div className="min-w-0 space-y-0.5">
             <p className="text-sm font-medium">{t('aiAccess.settings.connect', 'Connect an AI')}</p>

@@ -1,4 +1,4 @@
-// One window's page over the DevTools protocol: what it shows, and in a test window, input to it.
+// One window's page over the DevTools protocol: what it shows, and input to it.
 import { nativeImage, type WebContents } from 'electron'
 import type {
   AppWindowAction,
@@ -15,6 +15,8 @@ import { parseAppWindowKeys, type AppWindowKey } from './app-window-keys'
 /** The widest image vision models read without shrinking it themselves. */
 const MAX_IMAGE_WIDTH = 1568
 const COMMAND_TIMEOUT_MS = 10_000
+/** Long enough for an AI to look between two inputs with a menu still open. */
+const FOCUS_HELD_MS = 60_000
 /** A spinner or a running reply never stops changing, so this gives up after 1.5 s. */
 const SETTLED = `new Promise((resolve) => {
   const done = () => { observer.disconnect(); clearTimeout(quiet); clearTimeout(limit); resolve() }
@@ -47,21 +49,47 @@ const inPixels = (region: AppWindowRegion, ratio: number): AppWindowRegion => ({
 export class AppWindowPage {
   private refs: ReadonlyMap<string, RefEntry> = new Map()
 
+  private focus: { release: () => void; timer: NodeJS.Timeout } | null = null
+
   constructor(private readonly webContents: WebContents) {}
+
+  /** A window behind others stops drawing and drops focus, which closes menus and loses typing. For a
+   *  while after the last input its page acts as if in front; the window itself never comes forward. */
+  async focusForInput(): Promise<void> {
+    if (this.focus) {
+      this.focus.timer.refresh()
+      return
+    }
+    const lease = acquireElectronDebugger(this.webContents)
+    const timer = setTimeout(() => this.dropFocus(), FOCUS_HELD_MS)
+    timer.unref()
+    this.focus = { release: () => lease.release(), timer }
+    await this.using(drawAndFocus).catch((error: unknown) => {
+      this.dropFocus()
+      throw error
+    })
+  }
+
+  private dropFocus(): void {
+    const held = this.focus
+    this.focus = null
+    if (!held) {
+      return
+    }
+    clearTimeout(held.timer)
+    void this.using(async (send) => {
+      await send('Page.stopScreencast')
+      await send('Emulation.setFocusEmulationEnabled', { enabled: false })
+    })
+      // The page is gone, and its focus with it.
+      .catch(() => {})
+      .finally(held.release)
+  }
 
   /** For a hidden window: its page draws and takes keys as if shown, for as long as this holds. */
   async actShown(): Promise<void> {
     acquireElectronDebugger(this.webContents)
-    await this.using(async (send) => {
-      await send('Emulation.setFocusEmulationEnabled', { enabled: true })
-      // Never acknowledged, so it sends a frame or two and then only keeps the page drawn.
-      await send('Page.startScreencast', {
-        format: 'jpeg',
-        quality: 1,
-        maxWidth: 16,
-        maxHeight: 16
-      })
-    })
+    await this.using(drawAndFocus)
   }
 
   private async using<T>(run: (send: CdpCommandSender) => Promise<T>): Promise<T> {
@@ -218,6 +246,12 @@ export class AppWindowPage {
       await pressKey(send, parseAppWindowKeys('Enter'))
     }
   }
+}
+
+async function drawAndFocus(send: CdpCommandSender): Promise<void> {
+  await send('Emulation.setFocusEmulationEnabled', { enabled: true })
+  // Never acknowledged, so it sends a frame or two and then only keeps the page drawn.
+  await send('Page.startScreencast', { format: 'jpeg', quality: 1, maxWidth: 16, maxHeight: 16 })
 }
 
 async function evaluate(send: CdpCommandSender, expression: string): Promise<unknown> {

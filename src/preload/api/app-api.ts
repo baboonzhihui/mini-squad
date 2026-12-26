@@ -1,6 +1,6 @@
 import type { UiLanguageDetection } from '../../shared/i18n/ui-locale'
 import type { WindowMaterial } from '../../shared/app-lifecycle/windows/window-material'
-import type { AppLocation } from '../../shared/ai-access/ai-access-contract'
+import type { AiAccessUse, AppLocation } from '../../shared/ai-access/ai-access-contract'
 import type { AppIdentity } from '../../shared/app-lifecycle/identity/app-identity'
 import type { MacosUpgradeSupport } from '../../shared/updater/requirements/macos-upgrade-support'
 import type { E2EConfig } from '../../shared/app-lifecycle/launch/e2e-config'
@@ -56,8 +56,8 @@ export type AppApi = {
   onRestartRequested: (callback: () => void) => () => void
   /** Desktop only: what the window shows now, for AI access. */
   reportLocation?: (location: AppLocation) => void
-  /** Desktop only: an AI just looked at this window. */
-  onAiViewed?: (callback: () => void) => () => void
+  /** Desktop only: an AI just looked at this window, or did something in it. */
+  onAiViewed?: (callback: (use: AiAccessUse) => void) => () => void
   /** Ordinary user quit, like the app menu Quit; close guards may cancel it. */
   quit: () => Promise<void>
   /** Main classifies teardown before Electron emits process-gone events. */

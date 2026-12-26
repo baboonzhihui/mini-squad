@@ -6,8 +6,9 @@ import { registerSquadTeamTools, type SquadTeam } from './squad-team-tools'
 import { registerSquadWindowTools, type SquadWindows } from './squad-window-tools'
 
 const INSTRUCTIONS = `Look at Squad, a desktop app for teams of AI coding bots, and test it.
-- squad_* tools look at the Squad its owner is using. They cannot click or type in it.
-- test_* tools drive a separate hidden Squad with made-up data. Call test_start first; click, type and break things there freely.
+- squad_status, squad_screenshot, squad_snapshot, squad_activity and squad_wait look at the Squad its owner is using.
+- The other squad_* tools operate it, once its owner allows that in Settings › General › AI access: squad_new_chat, squad_new_group, squad_send, squad_read and squad_stop work in the background; squad_click, squad_type, squad_key and squad_scroll use its window, which its owner may be using too. Prefer the background ones. Everything there is real: chats spend quota, bots change real files.
+- test_* tools drive a separate hidden Squad with made-up data. Call test_start first; click, type and break things there freely. Use it unless the owner's own bots or data are needed.
 - To check a page: test_snapshot for its controls, test_click a ref, then test_screenshot. test_click answers with the page, workspace and tab ids it led to, so a wrong jump shows there.
 - What the test window does to the computer itself is real: leave its command-line registration and update controls alone, and expect copy buttons to replace the clipboard.
 - After changing Squad's source, build it, then test_start again.

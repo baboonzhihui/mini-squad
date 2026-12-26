@@ -11,6 +11,8 @@ import type {
 
 export type AppWindowView = {
   isEnabled: () => boolean
+  /** Shows its owner that an AI did something here other than through the window. */
+  noteActed: () => void
   status: () => AppWindowStatus
   screenshot: (region?: AppWindowRegion) => Promise<AppWindowScreenshot>
   snapshot: () => Promise<AppWindowSnapshot>
@@ -36,11 +38,21 @@ export function requireAppWindowView(): AppWindowView {
   return installed
 }
 
-/** Input only ever reaches a Squad started for testing, never the window someone is using. */
+/** The Squad in use takes input only while its owner allows it; one started for testing always does. */
+export function requireControlledAppWindowView(): AppWindowView {
+  const view = requireAppWindowView()
+  if (!view.status().canAct) {
+    throw new Error(
+      'AI access only looks at this Squad. Its owner can allow more in Settings › General › AI access › Let AI operate this Squad. Or use the test window.'
+    )
+  }
+  return view
+}
+
 export function requireTestAppWindowView(): AppWindowView {
   const view = requireAppWindowView()
   if (!view.status().testInstance) {
-    throw new Error('This is the Squad in use, which AI access only looks at. Use the test window.')
+    throw new Error('Only the test window does this.')
   }
   return view
 }

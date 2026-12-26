@@ -34116,10 +34116,14 @@
   },
   "aiAccess": {
     "viewing": "AI is viewing this window",
+    "operating": "AI is operating Squad",
+    "stopOperating": "Turn off",
     "settings": {
       "title": "AI access",
-      "description": "A connected AI can take pictures of this window, including chats and terminals, and send them to its model. It cannot click or type here; it tests in a separate hidden Squad.",
+      "description": "A connected AI can take pictures of this window, including chats and terminals, and send them to its model. It tests in a separate hidden Squad.",
       "enable": "Let AI see this window and test Squad",
+      "control": "Let AI operate this Squad",
+      "controlDescription": "For development and testing. Any AI on this computer that connects to Squad can click and type here, start chats and groups, and send messages as you, without asking each time. Turn it off when you are done.",
       "connect": "Connect an AI",
       "connectDescription": "Add this to the MCP servers of Claude Code, Codex, Orca or another AI app.",
       "copy": "Copy MCP configuration",

@@ -1,10 +1,17 @@
-// The tools `orca mcp serve` offers: looking at the Squad in use, and driving a test window.
+// The tools `orca mcp serve` offers for windows: the Squad in use, and a test window.
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
 import { z } from 'zod'
+import { registerSquadControlTools } from './squad-control-tools'
+import {
+  actOn,
+  answer,
+  json,
+  registerInputTools,
+  registerWaitTool
+} from './squad-window-input-tools'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import type {
-  AppWindowActionResult,
   AppWindowActivity,
   AppWindowScreenshot,
   AppWindowSnapshot,
@@ -29,6 +36,8 @@ export type SquadWindows = {
   /** One of Squad's own bots tests in the test window, and never sees its owner's. */
   fromSquadBot: boolean
   live(): Promise<SquadCall>
+  /** The Squad in use, once its owner lets an AI operate it. */
+  control(): Promise<SquadCall>
   test(): Promise<SquadCall>
   startTest(options: TestWindowOptions): Promise<unknown>
   stopTest(): Promise<void>
@@ -45,24 +54,8 @@ const region = lazyZodSchema(() =>
     .optional()
     .describe('Part of the window, in window pixels, to see small text up close.')
 )
-const ref = lazyZodSchema(() =>
-  z.string().describe('A ref from the latest snapshot, such as @e12.')
-)
 const LOOK = { readOnlyHint: true, openWorldHint: false }
 const TEST = { readOnlyHint: false, destructiveHint: false, openWorldHint: false }
-
-const json = (value: unknown): CallToolResult => ({
-  content: [{ type: 'text', text: JSON.stringify(value, null, 1) }]
-})
-
-async function answer(run: () => Promise<CallToolResult>): Promise<CallToolResult> {
-  try {
-    return await run()
-  } catch (error) {
-    const text = error instanceof Error ? error.message : String(error)
-    return { isError: true, content: [{ type: 'text', text }] }
-  }
-}
 
 async function screenshot(call: Call, area: z.infer<typeof region>): Promise<CallToolResult> {
   const { window } = await call<AppWindowStatus>('aiAccess.status')
@@ -127,6 +120,7 @@ function registerLookTools(
         )
       )
   )
+  registerWaitTool(server, prefix, which, getCall)
 }
 
 export function registerSquadWindowTools(server: McpServer, windows: SquadWindows): void {
@@ -138,6 +132,7 @@ export function registerSquadWindowTools(server: McpServer, windows: SquadWindow
         answer(async () => json(await (await windows.live())<AppWindowStatus>('aiAccess.status')))
     )
     registerLookTools(server, 'squad', 'the Squad its owner is using', () => windows.live())
+    registerSquadControlTools(server, windows)
   }
   registerLookTools(server, 'test', 'the test window', () => windows.test())
 
@@ -185,61 +180,7 @@ export function registerSquadWindowTools(server: McpServer, windows: SquadWindow
         return json({ stopped: true })
       })
   )
-  registerTestInput(server, () => windows.test())
-}
-
-function registerTestInput(server: McpServer, getCall: () => Promise<Call>): void {
-  const act = (action: Record<string, unknown>): Promise<CallToolResult> =>
-    answer(async () =>
-      json(await (await getCall())<AppWindowActionResult>('aiAccess.act', { action }))
-    )
-  const after = 'Answers with where the window is then, where it went, and new errors.'
-
-  server.registerTool(
-    'test_click',
-    {
-      description: `Click a control in the test window. ${after}`,
-      inputSchema: {
-        ref,
-        button: z.enum(['left', 'right']).optional(),
-        clicks: z.number().int().min(1).max(3).optional()
-      },
-      annotations: TEST
-    },
-    (input) => act({ kind: 'click', ...input })
-  )
-  server.registerTool(
-    'test_type',
-    {
-      description: `Type into the test window's control, or where its focus is. ${after}`,
-      inputSchema: {
-        ref: ref.optional(),
-        text: z.string(),
-        replace: z.boolean().optional().describe('Replace what the field holds.'),
-        submit: z.boolean().optional().describe('Press Enter afterwards.')
-      },
-      annotations: TEST
-    },
-    (input) => act({ kind: 'type', ...input })
-  )
-  server.registerTool(
-    'test_key',
-    {
-      description: `Press a key in the test window, such as Escape or Control+K. ${after}`,
-      inputSchema: { keys: z.string() },
-      annotations: TEST
-    },
-    (input) => act({ kind: 'key', ...input })
-  )
-  server.registerTool(
-    'test_scroll',
-    {
-      description: 'Scroll the test window over a control, or its middle, by pixels.',
-      inputSchema: { ref: ref.optional(), x: z.number().optional(), y: z.number().optional() },
-      annotations: TEST
-    },
-    (input) => act({ kind: 'scroll', ...input })
-  )
+  registerInputTools(server, 'test', 'the test window', () => windows.test())
   server.registerTool(
     'test_resize',
     {
@@ -247,26 +188,6 @@ function registerTestInput(server: McpServer, getCall: () => Promise<Call>): voi
       inputSchema: { width: z.number().int(), height: z.number().int() },
       annotations: TEST
     },
-    (input) => act({ kind: 'resize', ...input })
-  )
-  server.registerTool(
-    'test_wait',
-    {
-      description: 'Wait until the test window shows some text, or no longer does.',
-      inputSchema: {
-        text: z.string(),
-        gone: z.boolean().optional(),
-        timeout_ms: z.number().int().min(0).max(60_000).optional()
-      },
-      annotations: LOOK
-    },
-    ({ text, gone, timeout_ms = 10_000 }) =>
-      answer(async () =>
-        json(
-          await (
-            await getCall()
-          )('aiAccess.waitForText', { text, gone, timeoutMs: timeout_ms }, timeout_ms + 10_000)
-        )
-      )
+    (input) => actOn(() => windows.test(), { kind: 'resize', ...input })
   )
 }
