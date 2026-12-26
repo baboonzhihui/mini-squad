@@ -33582,6 +33582,10 @@
     },
     "plugins": {
       "unavailableOnPage": "在此页面不可用"
+    },
+    "claudeThirdParty": {
+      "title": "Claude Code 现在走 {{host}}，不用你的 Claude 订阅",
+      "label": "第三方服务"
     }
   },
   "workspaceCleanup": {
@@ -33663,10 +33667,20 @@
       "enable": "允许 AI 查看此窗口并测试 Squad",
       "control": "允许 AI 操作这个 Squad",
       "controlDescription": "用于开发和测试。打开后，这台电脑上连接了 Squad 的 AI 可以在这里点击、输入、新建聊天和群组，并以你的身份发消息，不会逐次询问。用完请关闭",
-      "connect": "连接 AI",
-      "connectDescription": "把配置添加到 Claude Code、Codex、Orca 等 AI 应用的 MCP 服务器中",
+      "connect": "接入其他 AI",
+      "connectDescription": "把这段配置加到 Codex、Orca 或其他 AI 工具的 MCP 服务里",
       "copy": "复制 MCP 配置",
       "copied": "已复制 MCP 配置"
+    },
+    "claudeCode": {
+      "connected": "已接入。之后新开的 Claude Code 会话都能使用 Squad",
+      "other": "现在接入的是另一份 Squad，更新后改用当前这份",
+      "disconnected": "未接入。接入后，会把 Squad 加到本机 Claude Code 的 MCP 服务里",
+      "notInstalled": "这台电脑上没有找到 Claude Code",
+      "checking": "正在检查是否已接入…",
+      "connect": "一键接入",
+      "disconnect": "断开",
+      "update": "更新"
     }
   }
 }

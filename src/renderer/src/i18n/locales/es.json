@@ -32708,6 +32708,10 @@
     },
     "plugins": {
       "unavailableOnPage": "No disponible en esta página"
+    },
+    "claudeThirdParty": {
+      "title": "Claude Code usa ahora {{host}}, no tu suscripción a Claude",
+      "label": "De terceros"
     }
   },
   "workspaceCleanup": {
@@ -32720,6 +32724,22 @@
     "changedFile": {
       "openInOrcaBrowserToSide": "Abrir en el navegador de Orca al lado",
       "openMarkdownPreviewToSide": "Abrir vista previa de Markdown al lado"
+    }
+  },
+  "aiAccess": {
+    "settings": {
+      "connect": "Conectar otra IA",
+      "connectDescription": "Añade esto a los servidores MCP de Codex, Orca u otra app de IA."
+    },
+    "claudeCode": {
+      "connected": "Conectado. Las nuevas sesiones de Claude Code pueden usar Squad.",
+      "other": "Inicia otra copia de Squad. Actualízalo para usar esta.",
+      "disconnected": "Sin conectar. Al conectar, Squad se añade a los servidores MCP de Claude Code en este equipo.",
+      "notInstalled": "No se encontró Claude Code en este equipo.",
+      "checking": "Comprobando la conexión…",
+      "connect": "Conectar",
+      "disconnect": "Desconectar",
+      "update": "Actualizar"
     }
   }
 }

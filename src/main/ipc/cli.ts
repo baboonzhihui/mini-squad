@@ -2,6 +2,11 @@ import { ipcMain } from 'electron'
 import type { IpcHandleRegistrar } from './lazy-ipc-handle-group'
 import type { CliInstallStatus } from '../../shared/cli/cli-install-types'
 import { resolveAppImageCacheKey } from '../../shared/desktop-distribution/appimage/appimage-cache-identity'
+import { squadMcpServer } from '../../shared/ai-access/claude-code-connection'
+import {
+  readClaudeCodeConnection,
+  setClaudeCodeConnection
+} from '../ai-access/claude-code-connection'
 import { CliInstaller } from '../cli/cli-installer'
 import { runKeyedSerializedOperation } from '../../shared/concurrency/keyed-serialized-operations'
 import {
@@ -156,6 +161,14 @@ export function registerCliHandlers(ipc: IpcHandleRegistrar = ipcMain): void {
   })
 
   ipc.handle('cli:remove', removeLocalCliRegistration)
+
+  const mcpServer = async () => squadMcpServer(await readLocalCliInstallStatus())
+  ipc.handle('cli:getClaudeCodeConnection', async () => readClaudeCodeConnection(await mcpServer()))
+  ipc.handle('cli:setClaudeCodeConnection', (_event, connect: unknown) =>
+    runLocalCliRegistrationOperation(async () =>
+      setClaudeCodeConnection(await mcpServer(), connect === true)
+    )
+  )
 
   ipc.handle(
     'cli:getWslInstallStatus',

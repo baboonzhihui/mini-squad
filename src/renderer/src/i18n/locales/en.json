@@ -34076,6 +34076,10 @@
     },
     "plugins": {
       "unavailableOnPage": "Not available on this page"
+    },
+    "claudeThirdParty": {
+      "title": "Claude Code uses {{host}} now, not your Claude subscription",
+      "label": "Third-party"
     }
   },
   "files": {
@@ -34129,10 +34133,20 @@
       "enable": "Let AI see this window and test Squad",
       "control": "Let AI operate this Squad",
       "controlDescription": "For development and testing. Any AI on this computer that connects to Squad can click and type here, start chats and groups, and send messages as you, without asking each time. Turn it off when you are done.",
-      "connect": "Connect an AI",
-      "connectDescription": "Add this to the MCP servers of Claude Code, Codex, Orca or another AI app.",
+      "connect": "Connect another AI",
+      "connectDescription": "Add this to the MCP servers of Codex, Orca or another AI app.",
       "copy": "Copy MCP configuration",
       "copied": "MCP configuration copied"
+    },
+    "claudeCode": {
+      "connected": "Connected. Claude Code sessions you start from now on can use Squad.",
+      "other": "It starts another copy of Squad. Update it to use this one.",
+      "disconnected": "Not connected. Connecting adds Squad to the MCP servers of Claude Code on this computer.",
+      "notInstalled": "Claude Code was not found on this computer.",
+      "checking": "Checking whether it is connected…",
+      "connect": "Connect",
+      "disconnect": "Disconnect",
+      "update": "Update"
     }
   }
 }

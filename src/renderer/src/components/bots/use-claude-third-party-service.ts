@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { callBotRpc } from '@/lib/bot-hosts'
+import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import {
   SquadClaudeServiceResultSchema,
   type ClaudeThirdPartyService
@@ -7,6 +8,7 @@ import {
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 
 const FRESH_MS = 30_000
+const REFRESH_MS = 60_000
 const reads = new Map<
   ExecutionHostId,
   { at: number; answer: Promise<ClaudeThirdPartyService | null> }
@@ -40,13 +42,23 @@ export function useClaudeThirdPartyService(
       return
     }
     let live = true
-    void read(hostId).then((service) => {
-      if (live) {
-        setFound({ hostId, service })
-      }
+    const refresh = (): void => {
+      void read(hostId).then((service) => {
+        if (live) {
+          setFound({ hostId, service })
+        }
+      })
+    }
+    refresh()
+    // Claude Code's settings can change outside Squad at any time.
+    const stop = installWindowVisibilityInterval({
+      run: refresh,
+      intervalMs: REFRESH_MS,
+      slowWhileUnfocused: true
     })
     return () => {
       live = false
+      stop()
     }
   }, [hostId, enabled])
   return enabled && found?.hostId === hostId ? found.service : null

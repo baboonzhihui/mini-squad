@@ -20,8 +20,10 @@ export function createCliApi(): NonNullable<Partial<PreloadApi>['cli']> {
     getInstallStatus: () => Promise.resolve(status),
     install: () => Promise.resolve(status),
     remove: () => Promise.resolve(status),
+    getClaudeCodeConnection: () => Promise.resolve('not-installed' as const),
+    setClaudeCodeConnection: () => Promise.resolve('not-installed' as const),
     getWslInstallStatus: (_args?: { distro?: string | null }) => Promise.resolve(status),
     installWsl: (_args?: { distro?: string | null }) => Promise.resolve(status),
     removeWsl: (_args?: { distro?: string | null }) => Promise.resolve(status)
-  } as NonNullable<Partial<PreloadApi>['cli']>
+  }
 }

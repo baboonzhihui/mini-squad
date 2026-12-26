@@ -1,21 +1,20 @@
 import { toast } from 'sonner'
+import {
+  SQUAD_MCP_SERVER_NAME,
+  squadMcpServer
+} from '../../../../shared/ai-access/claude-code-connection'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '../ui/button'
 import { SettingsSwitchRow } from '../settings/form-controls/SettingsFormControls'
 import { SearchableSetting } from '../settings/section-layout/SearchableSetting'
 import { SettingsGroup } from '../settings/section-layout/SettingsGroup'
+import { ClaudeCodeConnectionRow } from './ClaudeCodeConnectionRow'
 import { getAiAccessSearchEntry } from './ai-access-search'
 
 async function readMcpConfig(): Promise<string> {
-  const { launcherPath, commandName } = await window.api.cli.getInstallStatus()
-  const server = {
-    command: launcherPath ?? commandName,
-    args: ['mcp', 'serve'],
-    // An AI running in Orca hands its tools Orca's own data folder.
-    env: { ORCA_USER_DATA_PATH: '' }
-  }
-  return JSON.stringify({ mcpServers: { squad: server } }, null, 2)
+  const server = squadMcpServer(await window.api.cli.getInstallStatus())
+  return JSON.stringify({ mcpServers: { [SQUAD_MCP_SERVER_NAME]: server } }, null, 2)
 }
 
 export function AiAccessSettings({
@@ -57,14 +56,17 @@ export function AiAccessSettings({
           onChange={() => updateSettings({ aiAccessControl: settings.aiAccessControl !== true })}
         />
       ) : null}
+      {enabled ? <ClaudeCodeConnectionRow /> : null}
       {enabled ? (
         <div data-settings-row="" className="flex items-center justify-between gap-4 py-2">
           <div className="min-w-0 space-y-0.5">
-            <p className="text-sm font-medium">{t('aiAccess.settings.connect', 'Connect an AI')}</p>
+            <p className="text-sm font-medium">
+              {t('aiAccess.settings.connect', 'Connect another AI')}
+            </p>
             <p className="text-settings-detail text-muted-foreground">
               {t(
                 'aiAccess.settings.connectDescription',
-                'Add this to the MCP servers of Claude Code, Codex, Orca or another AI app.'
+                'Add this to the MCP servers of Codex, Orca or another AI app.'
               )}
             </p>
           </div>

@@ -32195,6 +32195,10 @@
     },
     "plugins": {
       "unavailableOnPage": "Bu sayfada kullanılamaz"
+    },
+    "claudeThirdParty": {
+      "title": "Claude Code şu anda Claude aboneliğini değil {{host}} hizmetini kullanıyor",
+      "label": "Üçüncü taraf"
     }
   },
   "workspaceCleanup": {
@@ -32207,6 +32211,22 @@
     "changedFile": {
       "openInOrcaBrowserToSide": "Orca Tarayıcısında Yanda Aç",
       "openMarkdownPreviewToSide": "Markdown Önizlemesini Yanda Aç"
+    }
+  },
+  "aiAccess": {
+    "settings": {
+      "connect": "Başka bir yapay zekâ bağla",
+      "connectDescription": "Bunu Codex, Orca veya başka bir yapay zekâ uygulamasının MCP sunucularına ekle."
+    },
+    "claudeCode": {
+      "connected": "Bağlı. Bundan sonra başlattığın Claude Code oturumları Squad’ı kullanabilir.",
+      "other": "Başka bir Squad kopyasını başlatıyor. Bunu kullanmak için güncelle.",
+      "disconnected": "Bağlı değil. Bağlamak, Squad’ı bu bilgisayardaki Claude Code’un MCP sunucularına ekler.",
+      "notInstalled": "Bu bilgisayarda Claude Code bulunamadı.",
+      "checking": "Bağlantı denetleniyor…",
+      "connect": "Bağla",
+      "disconnect": "Bağlantıyı kes",
+      "update": "Güncelle"
     }
   }
 }

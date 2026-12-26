@@ -9,6 +9,8 @@ export const CLI_IPC_CHANNELS = [
   'cli:getInstallStatus',
   'cli:install',
   'cli:remove',
+  'cli:getClaudeCodeConnection',
+  'cli:setClaudeCodeConnection',
   'cli:getWslInstallStatus',
   'cli:installWsl',
   'cli:removeWsl'

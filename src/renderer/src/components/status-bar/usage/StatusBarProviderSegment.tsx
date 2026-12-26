@@ -46,6 +46,8 @@ import {
 } from '../../../../../shared/agent-usage/display/grouped-usage-pool'
 import { useResetCountdownClock } from '@/components/status-bar/usage/useResetCountdownClock'
 import { useNow } from '@/lib/window-activity/use-now'
+import { useClaudeThirdPartyService } from '@/components/bots/use-claude-third-party-service'
+import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
 
 const CALM_STALE_USAGE_MAX_AGE_MS = 30 * 60_000
 
@@ -246,6 +248,11 @@ export function ProviderSegment({
 }: ProviderSegmentProps): React.JSX.Element {
   const t = useTranslate()
   const provider = p?.provider ?? 'claude'
+  // A paired computer's readings carry its label, and its Claude Code isn't this one's.
+  const service = useClaudeThirdPartyService(
+    LOCAL_EXECUTION_HOST_ID,
+    p?.provider === 'claude' && !hostLabel
+  )
   const usageFormat = useAppStore((state) => state.statusBarUsageFormat)
   const template = resolveStatusBarUsageTemplate(usageFormat, provider)
   const statusLabel = p ? getProviderUsageStatusLabel(p, t) : ''
@@ -283,6 +290,27 @@ export function ProviderSegment({
       <span className={`${chipClass} text-muted-foreground`}>
         <ProviderIcon provider={provider} size={12} />
         <span>{provider === 'antigravity' ? '--' : '···'}</span>
+      </span>
+    )
+  }
+
+  // What is left of a subscription Claude Code isn't using reads as if it were.
+  if (service) {
+    return (
+      <span
+        className={`${chipClass} text-muted-foreground`}
+        title={
+          measuring
+            ? undefined
+            : t(
+                'statusBar.claudeThirdParty.title',
+                'Claude Code uses {{host}} now, not your Claude subscription',
+                { host: service.host }
+              )
+        }
+      >
+        <ProviderIcon provider={provider} size={12} />
+        <span>{t('statusBar.claudeThirdParty.label', 'Third-party')}</span>
       </span>
     )
   }

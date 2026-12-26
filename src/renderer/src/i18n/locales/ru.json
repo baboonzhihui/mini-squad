@@ -33783,6 +33783,10 @@
     },
     "plugins": {
       "unavailableOnPage": "Недоступно на этой странице"
+    },
+    "claudeThirdParty": {
+      "title": "Claude Code сейчас использует {{host}}, а не вашу подписку Claude",
+      "label": "Сторонний"
     }
   },
   "files": {
@@ -33801,6 +33805,22 @@
     "progressNote": {
       "earlierSuffix": "(предыдущая заметка)",
       "fromSuffix": "(заметка от {{clock}})"
+    }
+  },
+  "aiAccess": {
+    "settings": {
+      "connect": "Подключить другой ИИ",
+      "connectDescription": "Добавьте это в MCP-серверы Codex, Orca или другого ИИ-приложения."
+    },
+    "claudeCode": {
+      "connected": "Подключено. Новые сеансы Claude Code могут использовать Squad.",
+      "other": "Запускает другую копию Squad. Обновите, чтобы использовать эту.",
+      "disconnected": "Не подключено. Подключение добавит Squad в MCP-серверы Claude Code на этом компьютере.",
+      "notInstalled": "Claude Code не найден на этом компьютере.",
+      "checking": "Проверка подключения…",
+      "connect": "Подключить",
+      "disconnect": "Отключить",
+      "update": "Обновить"
     }
   }
 }

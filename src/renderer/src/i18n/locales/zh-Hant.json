@@ -31805,12 +31805,32 @@
   "statusBar": {
     "plugins": {
       "unavailableOnPage": "在此頁面無法使用"
+    },
+    "claudeThirdParty": {
+      "title": "Claude Code 目前走 {{host}}，不使用你的 Claude 訂閱",
+      "label": "第三方服務"
     }
   },
   "files": {
     "changedFile": {
       "openInOrcaBrowserToSide": "在側邊以 Orca 瀏覽器開啟",
       "openMarkdownPreviewToSide": "在側邊開啟 Markdown 預覽"
+    }
+  },
+  "aiAccess": {
+    "settings": {
+      "connect": "接入其他 AI",
+      "connectDescription": "把這段設定加到 Codex、Orca 或其他 AI 工具的 MCP 服務裡"
+    },
+    "claudeCode": {
+      "connected": "已接入。之後新開的 Claude Code 工作階段都能使用 Squad",
+      "other": "目前接入的是另一份 Squad，更新後改用這一份",
+      "disconnected": "未接入。接入後，會把 Squad 加到本機 Claude Code 的 MCP 服務裡",
+      "notInstalled": "這台電腦上沒有找到 Claude Code",
+      "checking": "正在檢查是否已接入…",
+      "connect": "一鍵接入",
+      "disconnect": "中斷連線",
+      "update": "更新"
     }
   }
 }
