@@ -13,9 +13,12 @@ import { SIDEBAR_HEADER_REVEAL_ON_HOVER_CLASS } from '../sidebar-header-reveal'
 
 function AddProjectButton({
   preserveWorkspaceBoardOpen,
+  main,
   onMenuOpenChange
 }: {
   preserveWorkspaceBoardOpen: boolean
+  /** The header's only `+`: project rows below create the workspaces. */
+  main: boolean
   onMenuOpenChange?: (open: boolean) => void
 }): React.JSX.Element {
   const t = useTranslate()
@@ -46,7 +49,11 @@ function AddProjectButton({
         aria-label={label}
         data-workspace-board-preserve-open={preserveWorkspaceBoardOpen ? '' : undefined}
       >
-        <FolderPlus className="size-3.5" strokeWidth={2.25} />
+        {main ? (
+          <Plus className="size-3.5" strokeWidth={2.25} />
+        ) : (
+          <FolderPlus className="size-3.5" strokeWidth={2.25} />
+        )}
       </Button>
     </AddProjectMenu>
   )
@@ -99,6 +106,8 @@ export function SidebarHeaderActions({
   const openMenusRef = useRef({ options: false, addProject: false })
   const [optionsOpen, setOptionsOpen] = useState(false)
   const [addProjectOpen, setAddProjectOpen] = useState(false)
+  // Without project rows, the header is the sidebar's one place to create a workspace.
+  const projectRows = useAppStore((s) => s.groupBy === 'repo')
   const keptHintOpen = useAppStore((s) => s.worktreeCardsIntroKeptHintOpen)
   const updateMenuOpen = useCallback(
     (menu: 'options' | 'addProject', open: boolean) => {
@@ -133,16 +142,17 @@ export function SidebarHeaderActions({
       <div
         className={cn(
           'flex shrink-0 items-center',
-          SIDEBAR_HEADER_REVEAL_ON_HOVER_CLASS,
-          addProjectOpen && 'can-hover:opacity-100'
+          !projectRows && SIDEBAR_HEADER_REVEAL_ON_HOVER_CLASS,
+          !projectRows && addProjectOpen && 'can-hover:opacity-100'
         )}
       >
         <AddProjectButton
           preserveWorkspaceBoardOpen
+          main={projectRows}
           onMenuOpenChange={(open) => updateMenuOpen('addProject', open)}
         />
       </div>
-      <NewWorkspaceButton preserveWorkspaceBoardOpen />
+      {projectRows ? null : <NewWorkspaceButton preserveWorkspaceBoardOpen />}
     </div>
   )
 }

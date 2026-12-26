@@ -2,7 +2,11 @@ import { useMemo } from 'react'
 import { Laptop, Server, Terminal } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
 import type { ProjectHostSetup } from '../../../../../shared/project/project-types'
-import { parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
+import type { Repo } from '../../../../../shared/repository/repo-types'
+import {
+  getRepoExecutionHostId,
+  parseExecutionHostId
+} from '../../../../../shared/execution-host/execution-host'
 import type { RepoIcon } from '../../../../../shared/repository/appearance/repo-icon'
 import { useAppStore } from '@/store'
 import type { AppState } from '@/store/types'
@@ -45,6 +49,27 @@ export function selectSettingsCheckoutHostLabel(
         value1: selectExecutionHostDisplayLabel(state, setup.hostId, { t })
       })
     : label
+}
+
+/** Which host's copy a project page shows, once the project is on several. */
+export function SettingsProjectHostNote({
+  setups,
+  repo
+}: {
+  setups: readonly ProjectHostSetup[]
+  repo: Repo
+}): React.JSX.Element | null {
+  const t = useTranslate()
+  const shown =
+    setups.length > 1
+      ? setups.find(
+          (setup) => setup.repoId === repo.id && setup.hostId === getRepoExecutionHostId(repo)
+        )
+      : undefined
+  const host = useAppStore((state) =>
+    shown ? selectSettingsCheckoutHostLabel(state, shown, t) : null
+  )
+  return shown ? <>{` · ${host} · ${shown.path}`}</> : null
 }
 
 export function useSettingsProjectSuffixes(

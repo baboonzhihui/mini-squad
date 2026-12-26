@@ -137,6 +137,7 @@ export function RepoHeaderCreateMenu({
               size="icon-xs"
               className={REPO_HEADER_ACTION_BUTTON_CLASS}
               data-repo-header-action=""
+              data-contextual-tour-target="workspace-create-control"
               aria-label={createLabel}
               onKeyDown={stopRepoHeaderKeyboardToggle}
               onPointerDown={handleRepoHeaderActionPointerDown}

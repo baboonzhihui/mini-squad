@@ -105,6 +105,8 @@ export function renderSettingsPage(
           hostPicker={
             !model.isWebClient &&
             !isBotsSettingsSection(model.activeSectionId) &&
+            // A project page is one host's copy, chosen in the project list.
+            !model.activeSectionId?.startsWith('repo-') &&
             shouldShowSettingsHostScopePicker(
               model.settingsHostScope,
               model.runtimeEnvironments

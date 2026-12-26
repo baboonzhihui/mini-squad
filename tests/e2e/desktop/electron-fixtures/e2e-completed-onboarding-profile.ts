@@ -18,6 +18,8 @@ const SEEN_FIRST_RUN_FEATURE_INTERACTION_TIMESTAMP = Date.parse('2026-01-01T00:0
 export function getE2ECompletedOnboardingProfile() {
   return {
     settings: {
+      // Specs find controls by their English names, on any system language.
+      uiLanguage: 'en',
       telemetry: {
         optedIn: true,
         installId: '00000000-0000-4000-8000-000000000000',
@@ -31,6 +33,9 @@ export function getE2ECompletedOnboardingProfile() {
       lastCompletedStep: ONBOARDING_FINAL_STEP
     },
     ui: {
+      // Specs switch back to a project's own checkout, whose row Squad hides by default.
+      hideDefaultBranchWorkspace: false,
+      _squadEmptyProjectDefaultV1Migrated: true,
       // Suppress first-run education overlays in completed-user fixtures.
       featureTipsSeenIds: [...FEATURE_TIP_IDS],
       featureInteractions: Object.fromEntries(

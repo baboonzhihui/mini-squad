@@ -9,12 +9,14 @@ import {
 import { isRepoHeaderActionTarget } from '../drag/project-header-drag-contract'
 import type { ProjectHeaderHostContext } from './project-header-host-context'
 import { useTranslate } from '@/i18n/use-translate'
+import { translateExecutionHostLabel } from '@/runtime/hosts/display/execution-host-label'
 
 export function ProjectHeaderHostLabel({
   context
 }: {
   context: ProjectHeaderHostContext
 }): React.JSX.Element {
+  const t = useTranslate()
   const wslDistro = useWslHostDistro(context.hostId)
   if (wslDistro) {
     // The header's identity tooltip names the host, so the mark has none of its own.
@@ -23,7 +25,7 @@ export function ProjectHeaderHostLabel({
   return (
     <span className="flex min-w-0 max-w-1/2 shrink-0 items-center gap-1 text-xs font-normal leading-4 text-muted-foreground">
       <HostRowIcon hostId={context.hostId} className="size-3.5 shrink-0" />
-      <span className="truncate">{context.label}</span>
+      <span className="truncate">{translateExecutionHostLabel(context.label, t)}</span>
     </span>
   )
 }
@@ -92,8 +94,13 @@ function ProjectHeaderIdentityTooltip({
         sideOffset={8}
         className="max-w-80 whitespace-normal break-words text-left"
       >
-        {label} — {wslDistro ? wslHostRunsOnLabel(wslDistro, t) : context.label}
-        {context.detail !== context.label ? <div>{context.detail}</div> : null}
+        {label} —{' '}
+        {wslDistro
+          ? wslHostRunsOnLabel(wslDistro, t)
+          : translateExecutionHostLabel(context.label, t)}
+        {context.detail !== context.label ? (
+          <div>{translateExecutionHostLabel(context.detail, t)}</div>
+        ) : null}
       </TooltipContent>
     </Tooltip>
   )

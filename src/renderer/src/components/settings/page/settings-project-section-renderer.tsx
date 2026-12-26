@@ -15,6 +15,7 @@ import {
   getSettingsEntryHostSelection,
   getSettingsProjectHostRepo
 } from '../navigation/settings-project-list'
+import { SettingsProjectHostNote } from '../navigation/settings-project-display'
 import { getSettingsGroupSectionId } from '../navigation/settings-project-tree'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
@@ -105,7 +106,12 @@ export function renderProjectSettingsSections(
                 <span>{projectTitle}</span>
               </>
             }
-            description={formatProjectHeaderSummary(project, repo, t)}
+            description={
+              <>
+                {formatProjectHeaderSummary(project, repo, t)}
+                <SettingsProjectHostNote setups={settingsProject.setups} repo={repo} />
+              </>
+            }
             searchEntries={navigation.getSectionSearchEntries(repoSectionId)}
           >
             {view.isSectionMounted(repoSectionId) ? (

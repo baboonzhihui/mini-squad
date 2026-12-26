@@ -11,10 +11,9 @@ export async function openSidebarProjectMenu(page: Page): Promise<void> {
 }
 
 export async function openSidebarWorkspaceComposer(page: Page): Promise<void> {
-  const createButton = sidebarHeaderActions(page).getByRole('button', {
-    name: 'New workspace',
-    exact: true
-  })
-  await expect(createButton).toBeVisible()
-  await createButton.click()
+  // A project row's buttons show on hover or focus.
+  const createButton = page.getByRole('button', { name: /^Create in / }).first()
+  await createButton.focus()
+  await createButton.press('Enter')
+  await page.getByRole('menuitem', { name: 'New workspace', exact: true }).click()
 }

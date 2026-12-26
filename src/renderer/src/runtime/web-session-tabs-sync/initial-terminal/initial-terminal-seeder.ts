@@ -12,7 +12,16 @@ import { hasRecordIndependentRenderableTab } from '../../../store/slices/tabs/ta
 import { findPendingWorktreeCreationId } from '@/lib/workspace/creation/pending-worktree-creation'
 import { hasStructuredAgentLaunchInWorktree } from '@/lib/agent-session/launch/structured-agent-session-launch-status'
 import { isEmptyWorkspaceDefaultSurfacePending } from '@/lib/workspace/activation/initial-surface/empty-workspace-default-surface-claims'
+import { readBots } from '@/lib/bot-catalog-snapshot'
+import { readBotGroups } from '@/lib/bot-group-catalog-snapshot'
+import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 import { isTeammateViewOwner } from '../../../../../shared/workspace/identity/teammate-view-owner-name'
+
+function isBotOrGroupHome(worktreeId: string): boolean {
+  return [...readBots(), ...readBotGroups()].some(
+    (home) => folderWorkspaceKey(home.folderWorkspaceId) === worktreeId
+  )
+}
 
 type SessionTabsFrame = RuntimeMobileSessionTabsResult & { type: 'snapshot' | 'updated' }
 
@@ -50,6 +59,10 @@ export function createInitialTerminalSeeder(
     }
     // Looking at a teammate's workspace is never its first open.
     if (isTeammateViewOwner(environmentId)) {
+      return false
+    }
+    // A bot's page opens on its Chat and a group's on its room, never on a shell.
+    if (isBotOrGroupHome(worktreeId)) {
       return false
     }
     const state = useAppStore.getState()
