@@ -130,7 +130,7 @@ async function applyInner(
     .store.list()
     .find((group) => group.id === finishedId)
   if (finished && record?.fingerprint !== fingerprint) {
-    throw new Error('这份方案已经按别的内容执行过，请让管理员重新生成')
+    throw new Error('这份方案已经按别的内容执行过，请重新生成一份')
   }
   if (finished) {
     return { group: finished, created: 0, reused: finished.members.length }

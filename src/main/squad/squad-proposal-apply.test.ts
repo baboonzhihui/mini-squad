@@ -155,7 +155,7 @@ describe('applySquadProposal', () => {
     const paused = await bots.create({ name: '停着', agent: 'claude', skipKickoff: true })
     await bots.update(paused.id, { paused: true })
     const manager = await bots.create(
-      { name: '管理员', agent: 'claude', skipKickoff: true },
+      { name: '管家', agent: 'claude', skipKickoff: true },
       { systemRole: 'squad-manager' }
     )
     const refusals: [string, string][] = [

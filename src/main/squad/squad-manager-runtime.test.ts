@@ -260,7 +260,7 @@ afterEach(() => {
 function managerBot(overrides: Partial<Bot> = {}): Bot {
   return makeTestBot({
     id: 'manager-bot',
-    name: 'Squad 管理员',
+    name: '管家',
     folder: 'manager',
     folderWorkspaceId: 'ws-manager',
     agent: 'claude',
@@ -452,7 +452,7 @@ describe('squad manager runtime', () => {
       join(botHomeFolder(managerBot(), botsRootFolder()), 'SOUL.md'),
       'utf8'
     )
-    expect(soul).toContain('迷你特战队管理员')
+    expect(soul).toContain('Squad 的管家')
     expect(soul).not.toContain('<<<SQUAD_CONTEXT_DATA_JSON')
     expect(soul).not.toContain('"projectId":"project-checkout"')
     expect(soul).not.toContain('"branch":"main"')
@@ -471,6 +471,7 @@ describe('squad manager runtime', () => {
 
   it('builds a stable system prompt and keeps live context in the user turn', () => {
     const context = {
+      managerName: '管家',
       projects: [
         {
           id: 'project-checkout',

@@ -9,7 +9,7 @@ export type SquadRolePreset = {
   summary: string
 }
 
-/** 迷你特战队（Squad）标准 6 角色预设，供「管理员」一键批量建队使用。 */
+/** 迷你特战队（Squad）标准 6 角色预设，供一键添加常用 Bot 使用。 */
 export const SQUAD_ROLE_PRESETS: readonly SquadRolePreset[] = [
   {
     templateId: 'squad-pm',

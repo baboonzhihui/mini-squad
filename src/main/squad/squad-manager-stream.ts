@@ -92,7 +92,7 @@ async function awaitTurnEnd(
 const cancelledFrame: SquadManagerStreamFrame = {
   type: 'error',
   code: 'cancelled',
-  message: '已取消本次管理员 AI 请求。'
+  message: '已取消本次回答。'
 }
 
 /** Stops the turn and waits for it to end, so the next message starts a turn of its own. */
@@ -191,7 +191,7 @@ export async function runSquadManagerTurn(
         frame: {
           type: 'error',
           code: 'send_failed',
-          message: `发送给管理员 AI 失败：${publicSquadErrorText(error)}`
+          message: `发送失败：${publicSquadErrorText(error)}`
         }
       }
     }
@@ -230,7 +230,7 @@ export async function runSquadManagerTurn(
     if (outcome.kind === 'timeout') {
       return {
         ok: false,
-        frame: { type: 'error', code: 'timeout', message: '管理员 AI 回复超时，请稍后重试。' }
+        frame: { type: 'error', code: 'timeout', message: '回答超时，请稍后重试。' }
       }
     }
     if (outcome.kind === 'aborted') {

@@ -7,7 +7,6 @@ import { cn } from '@/lib/class-names'
 import { isImeCompositionKeyDown } from '@/lib/text-input/ime/ime-composition-keyboard-event'
 import { useBlurSaveOnUnmount } from '@/lib/text-input/focus/use-blur-save-on-unmount'
 import { BOT_NAME_MAX_LENGTH, type Bot } from '../../../../shared/bot-types'
-import type { BotUpdateParams } from '../../../../shared/rpc-contract/bots-params'
 import { BOT_EDIT_HINT } from './bot-edit-hint'
 import { getWorktreeTitleRenameCommit } from '../sidebar/workspace-card/identity/WorktreeTitleInlineRename'
 
@@ -16,9 +15,9 @@ export function BotNameInlineEdit({
   update,
   className
 }: {
-  bot: Bot
-  /** Resolves null when the name is refused; the field then shows the saved name again. */
-  update: (updates: BotUpdateParams['updates']) => Promise<Bot | null>
+  bot: Pick<Bot, 'name'>
+  /** Resolves when the name is refused too; the field then shows the saved name again. */
+  update: (updates: { name: string }) => Promise<unknown>
   /** The name's type: the field keeps it so editing doesn't move anything. */
   className: string
 }): React.JSX.Element {

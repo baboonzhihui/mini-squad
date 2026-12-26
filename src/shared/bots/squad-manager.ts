@@ -8,6 +8,15 @@ import type { SquadMemoryNote } from './squad-memory-note'
 
 export type SquadManagerUnavailableReason = 'bots_disabled' | 'no_engine'
 
+/** What it is called until its owner names it, and what it is once they have. */
+export const SQUAD_MANAGER_TITLE = '管家'
+
+export type SquadManagerProfile = {
+  name: string
+  /** The picture its owner picked; null keeps its own icon. */
+  avatar: string | null
+}
+
 export type SquadManagerStatus = {
   available: boolean
   reason: SquadManagerUnavailableReason | null

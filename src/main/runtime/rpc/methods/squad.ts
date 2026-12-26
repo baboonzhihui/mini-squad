@@ -9,9 +9,11 @@ import {
   SquadHandoffValidateParams,
   SquadManagerFollowParams,
   SquadManagerHistoryParams,
+  SquadManagerProfileParams,
   SquadManagerSendParams,
   SquadManagerStatusParams,
   SquadManagerStopParams,
+  SquadManagerUpdateParams,
   SquadProposalApplyParams,
   SquadTempWorktreeCreateParams,
   SquadTempWorktreeHandleParams,
@@ -22,6 +24,10 @@ import { applySquadBotOperations } from '../../../squad/squad-bots-apply'
 import { readSquadGroupsStatus } from '../../../squad/squad-groups-status'
 import { addCommonSquadBots } from '../../../squad/squad-roles-to-bots'
 import { applySquadProposal } from '../../../squad/squad-proposal-apply'
+import {
+  readSquadManagerProfile,
+  updateSquadManagerProfile
+} from '../../../squad/squad-manager-session'
 import { stopSquadManagerTurns } from '../../../squad/squad-manager-live-turn'
 import { followSquadManagerTurn } from '../../../squad/squad-manager-follow'
 import {
@@ -188,6 +194,26 @@ export const SQUAD_METHODS = [
     handler: async (params, context) => {
       assertSquadOwner(context)
       return applySquadProposal(context.runtime, params.proposal)
+    }
+  }),
+  defineMethod({
+    name: 'squad.manager.profile',
+    permission: 'workspace',
+    share: 'not-shared',
+    params: SquadManagerProfileParams,
+    handler: (_params, context) => {
+      assertSquadOwner(context)
+      return readSquadManagerProfile(context.runtime)
+    }
+  }),
+  defineMethod({
+    name: 'squad.manager.update',
+    permission: 'workspace',
+    share: 'not-shared',
+    params: SquadManagerUpdateParams,
+    handler: async (params, context) => {
+      assertSquadOwner(context)
+      return updateSquadManagerProfile(context.runtime, params)
     }
   }),
   defineMethod({

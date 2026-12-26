@@ -12,6 +12,7 @@ import { useShortcutKeyDetails } from '@/lib/keyboard/useShortcutLabel'
 import { useTranslate } from '@/i18n/use-translate'
 import type { PreflightIssue } from './landing-preflight-issues'
 import { useLandingPreflightRuntime } from './landing-preflight-runtime'
+import { useSquadManagerProfile } from '../../bots/squad-manager-profile-store'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import {
   LANDING_ACTION_BUTTON_CLASS,
@@ -100,6 +101,7 @@ export default function Landing(): React.JSX.Element {
   const repos = useAppStore((s) => s.repos)
   const openModal = useAppStore((s) => s.openModal)
   const openSquadManagerPage = useAppStore((s) => s.openSquadManagerPage)
+  const { name: managerName } = useSquadManagerProfile()
 
   const createActionLabel =
     repos.length > 0 && repos.every((repo) => isGitRepoKind(repo))
@@ -156,7 +158,7 @@ export default function Landing(): React.JSX.Element {
               onClick={openSquadManagerPage}
             >
               <Users className="size-3.5" />
-              管理员 · 建 Bot、建群
+              {managerName} · 建 Bot、建群
             </button>
 
             <button className={LANDING_ACTION_BUTTON_CLASS} onClick={() => openModal('add-repo')}>

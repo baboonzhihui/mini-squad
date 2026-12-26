@@ -1,5 +1,5 @@
 import React from 'react'
-import { BookOpen, CalendarClock, EyeOff, Files, Search, Smartphone, Users } from 'lucide-react'
+import { BookOpen, CalendarClock, EyeOff, Files, Search, Smartphone } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '@/store/index'
 import { cn } from '@/lib/class-names'
@@ -14,7 +14,9 @@ import { useTranslate } from '@/i18n/use-translate'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { useBotsEnabled } from '@/lib/bot-catalog'
+import { SquadManagerFace, SquadManagerTitleTag } from '../../bots/SquadManagerFace'
 import { useSquadGroupViews } from '../../bots/squad-group-views'
+import { useSquadManagerProfile } from '../../bots/squad-manager-profile-store'
 import { selectAppRailVisible } from '../../app-rail/app-rail-layout'
 
 export function shouldShowMobileButton(
@@ -69,6 +71,7 @@ function SquadManagerNeedsBadge(): React.JSX.Element | null {
 const SidebarNav = React.memo(function SidebarNav() {
   const t = useTranslate()
   const botsEnabled = useBotsEnabled()
+  const { name: managerName } = useSquadManagerProfile()
   // Subscribe across this memo boundary; translate still handles pseudo-localization.
   useTranslation()
   const worktreePaletteShortcutCombos = useShortcutKeyComboDetails('worktree.palette')
@@ -318,10 +321,9 @@ const SidebarNav = React.memo(function SidebarNav() {
           )}
         >
           <span className="flex min-w-0 items-center gap-2">
-            <span className="flex size-5 shrink-0 items-center justify-center rounded-md bg-primary/15 text-primary">
-              <Users className="size-3.5" />
-            </span>
-            <span className="truncate">管理员</span>
+            <SquadManagerFace className="size-5 rounded-md" />
+            <span className="truncate">{managerName}</span>
+            <SquadManagerTitleTag />
           </span>
           <SquadManagerNeedsBadge />
         </button>

@@ -106,7 +106,7 @@ export class SquadManagerHistoryStore {
       ) {
         throw error
       }
-      throw new Error('保存管理员会话历史失败，请检查磁盘权限后重试')
+      throw new Error('保存聊天记录失败，请检查磁盘权限后重试')
     }
   }
 

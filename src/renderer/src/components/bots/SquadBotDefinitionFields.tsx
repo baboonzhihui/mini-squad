@@ -38,6 +38,18 @@ const LONG_FIELDS = [
   ['reports', '汇报', '在哪里汇报什么（可不填）']
 ] as const
 
+type OptionalField = 'watches' | 'does' | 'reports' | 'model'
+
+function withField(bot: SquadBotDefinition, key: OptionalField, value: string): SquadBotDefinition {
+  const next = { ...bot }
+  if (value) {
+    next[key] = value
+  } else {
+    delete next[key]
+  }
+  return next
+}
+
 /** A new bot as the owner may edit it before it is made. */
 export function SquadBotDefinitionFields({
   bot,
@@ -49,10 +61,7 @@ export function SquadBotDefinitionFields({
   onChange: (bot: SquadBotDefinition) => void
 }): React.JSX.Element {
   const [skills, setSkills] = useState(() => bot.skills.join(', '))
-  const set = (key: 'watches' | 'does' | 'reports' | 'model', value: string): void => {
-    const { [key]: _previous, ...rest } = bot
-    onChange(value ? { ...rest, [key]: value } : rest)
-  }
+  const set = (key: OptionalField, value: string): void => onChange(withField(bot, key, value))
   return (
     <div className="space-y-2">
       <div className="grid gap-2 sm:grid-cols-3">

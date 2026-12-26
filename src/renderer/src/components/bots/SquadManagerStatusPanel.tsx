@@ -20,6 +20,7 @@ import { groupsOfBot } from './squad-manager-cards'
 import type { SquadGroupView, SquadNeed } from './squad-group-views'
 import { useBotHostLabel } from './use-bot-host-label'
 import { useBotPanelFold } from './use-bot-panel-fold'
+import { useSquadManagerProfile } from './squad-manager-profile-store'
 
 const ROW_CLASS =
   'flex w-full min-w-0 items-center gap-2.5 px-3 py-2 text-left transition-colors hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring'
@@ -155,6 +156,7 @@ export function SquadManagerStatusPanel({
   const bots = useBots()
   const groups = useMemo(() => views.map((view) => view.group), [views])
   const needs = views.flatMap((view) => view.needs.map((need) => ({ need, view })))
+  const { name: managerName } = useSquadManagerProfile()
   const groupsFold = useBotPanelFold('squad-manager', 'manager-groups')
   const botsFold = useBotPanelFold('squad-manager', 'manager-bots')
   return (
@@ -177,7 +179,7 @@ export function SquadManagerStatusPanel({
           </div>
         ) : (
           <p className="px-2 py-1 text-xs text-muted-foreground">
-            还没有群组。告诉管理员你要做什么，它会帮你挑 Bot 建群。
+            还没有群组。告诉{managerName}你要做什么，它会帮你挑 Bot 建群。
           </p>
         )}
       </BotPanelSection>
@@ -205,7 +207,7 @@ export function SquadManagerStatusPanel({
           </div>
         ) : (
           <p className="px-2 py-1 text-xs text-muted-foreground">
-            还没有 Bot。让管理员新建一个，或在左侧 Bot 列表里添加。
+            还没有 Bot。让{managerName}新建一个，或在左侧 Bot 列表里添加。
           </p>
         )}
       </BotPanelSection>

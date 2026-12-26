@@ -3,14 +3,15 @@ import { join } from 'node:path'
 import type { Bot, BotAgent } from '../../shared/bot-types'
 import { BOT_AGENTS } from '../../shared/bot-types'
 import type { BotLaunch } from '../../shared/bots/bot-launch'
+import { SQUAD_MANAGER_TITLE, type SquadManagerProfile } from '../../shared/bots/squad-manager'
 import { sameBotAgentSetup } from '../../shared/bots/bot-agent-setup'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { botHomeFolder, botsRootFolder, localBotHomeFilesystem } from '../bots/bot-home'
 import { hostBotAgentChoices } from '../runtime/rpc/methods/bots-agent-choices'
 
 export const SQUAD_MANAGER_SYSTEM_ROLE = 'squad-manager' as const
-export const SQUAD_MANAGER_BOT_NAME = 'Squad 管理员'
-const LEGACY_SQUAD_MANAGER_BOT_NAME = 'Orca 管理员'
+/** Names earlier releases gave it, never its owner's choice. */
+const EARLIER_NAMES: readonly string[] = ['Orca 管理员', 'Squad 管理员']
 export const SQUAD_MANAGER_PERMISSION_MODE = 'full-access' as const
 
 export type SquadManagerEngineResolution = {
@@ -55,7 +56,7 @@ export function squadManagerUnavailableMessage(
   botsEnabled: boolean
 ): string {
   if (!botsEnabled) {
-    return 'Bots 功能当前已关闭，请先在设置中启用 Bots 后再使用管理员 AI。'
+    return 'Bots 功能当前已关闭，请先在设置中启用 Bots。'
   }
   if (reason === 'no_engine') {
     return '本机暂未检测到可用的 AI 引擎或尚未登录，请先安装并登录 Claude、Codex 等 Agent。'
@@ -90,8 +91,48 @@ export async function writeSquadManagerSoul(bot: Bot, prompt: string): Promise<v
     }
     await localBotHomeFilesystem.writeText(path, next)
   } catch {
-    throw new Error('初始化管理员提示词失败，请检查磁盘权限后重试')
+    throw new Error('准备对话失败，请检查磁盘权限后重试')
   }
+}
+
+/** Its title, numbered past a bot of the owner's that already goes by it. */
+function freeTitle(runtime: OrcaRuntimeService): string {
+  const taken = new Set(runtime.bots.list().map((bot) => bot.name.toLowerCase()))
+  let name: string = SQUAD_MANAGER_TITLE
+  for (let n = 2; taken.has(name.toLowerCase()); n += 1) {
+    name = `${SQUAD_MANAGER_TITLE} ${n}`
+  }
+  return name
+}
+
+export function readSquadManagerProfile(
+  runtime: Pick<OrcaRuntimeService, 'bots'>
+): SquadManagerProfile {
+  const bot = runtime.bots.systemBot(SQUAD_MANAGER_SYSTEM_ROLE)
+  return {
+    name: !bot || EARLIER_NAMES.includes(bot.name) ? SQUAD_MANAGER_TITLE : bot.name,
+    // A new bot gets a random picture; only a picked one has a revision.
+    avatar: bot?.avatarRevision ? bot.avatar : null
+  }
+}
+
+/** Its owner may name it before its first message, so it is made here when it isn't yet. */
+export async function updateSquadManagerProfile(
+  runtime: OrcaRuntimeService,
+  changes: { name?: string; avatar?: string | null }
+): Promise<SquadManagerProfile> {
+  runtime.bots.assertEnabled()
+  const existing = runtime.bots.systemBot(SQUAD_MANAGER_SYSTEM_ROLE)
+  const bot =
+    existing ??
+    (await ensureSquadManagerBot(
+      runtime,
+      pickSquadManagerEngine(await resolveSquadManagerEngines(runtime), undefined, null) ??
+        'claude',
+      null
+    ))
+  await runtime.bots.update(bot.id, changes)
+  return readSquadManagerProfile(runtime)
 }
 
 export async function ensureSquadManagerBot(
@@ -113,27 +154,27 @@ export async function ensureSquadManagerBot(
     )
     const permissionsOk =
       existing.permissionMode === SQUAD_MANAGER_PERMISSION_MODE && existing.hostMcpServers === true
-    const hasLegacyName = existing.name === LEGACY_SQUAD_MANAGER_BOT_NAME
-    if (setupSame && permissionsOk && !hasLegacyName) {
+    const hasEarlierName = EARLIER_NAMES.includes(existing.name)
+    if (setupSame && permissionsOk && !hasEarlierName) {
       return existing
     }
     return runtime.bots.update(existing.id, {
       agent,
       permissionMode: SQUAD_MANAGER_PERMISSION_MODE,
       hostMcpServers: true,
-      ...(hasLegacyName ? { name: SQUAD_MANAGER_BOT_NAME } : {}),
+      ...(hasEarlierName ? { name: freeTitle(runtime) } : {}),
       ...(launch !== undefined ? { launch } : {})
     })
   }
   const created = await runtime.bots.create(
     {
-      name: SQUAD_MANAGER_BOT_NAME,
+      name: freeTitle(runtime),
       agent,
       permissionMode: SQUAD_MANAGER_PERMISSION_MODE,
       ...(launch ? { launch } : {}),
       skipKickoff: true,
       seed: {
-        purpose: '系统级管理员：维护 Bot、按需求建群、说明各群组进展，改动都经 owner 确认。'
+        purpose: 'Squad 的管家：维护 Bot、按需求建群、说明各群组进展，改动都经 owner 确认。'
       }
     },
     { systemRole: SQUAD_MANAGER_SYSTEM_ROLE }

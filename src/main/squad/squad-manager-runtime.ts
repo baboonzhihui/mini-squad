@@ -189,7 +189,7 @@ async function answerSquadManagerMessage(
     emit({
       type: 'error',
       code: 'send_failed',
-      message: `初始化管理员会话失败：${publicSquadErrorText(error)}`
+      message: `打开对话失败：${publicSquadErrorText(error)}`
     })
     return
   }
@@ -224,7 +224,7 @@ async function answerSquadManagerMessage(
       emit({
         type: 'error',
         code: 'send_failed',
-        message: `初始化管理员会话失败：${publicSquadErrorText(error)}`
+        message: `打开对话失败：${publicSquadErrorText(error)}`
       })
       return { ok: false as const }
     }

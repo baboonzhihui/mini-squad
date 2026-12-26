@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
+import { useSquadManagerProfile } from './squad-manager-profile-store'
 import { openBotTemplates } from './templates/bot-templates-open'
 
 // The + menu's rows only: 28px tall (a 20px line in the item's own 4px padding), roomier than other menus.
@@ -36,6 +37,7 @@ export function BotSidebarNewMenu({
   onOpenSquadManager?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const { name: managerName } = useSquadManagerProfile()
   const newBotLabel = t('bots.section.newBot', 'New bot')
   const newLabel = t('bots.section.new', 'New bot or group')
   return (
@@ -63,8 +65,7 @@ export function BotSidebarNewMenu({
           <>
             <DropdownMenuItem onSelect={onOpenSquadManager}>
               <span className={BOT_MENU_ROW}>
-                <ShieldCheck className="size-3.5 text-primary" />
-                让管理员帮忙
+                <ShieldCheck className="size-3.5 text-primary" />让{managerName}帮忙
               </span>
             </DropdownMenuItem>
             <DropdownMenuSeparator />

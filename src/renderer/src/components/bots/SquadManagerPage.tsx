@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { PanelRight, Users, X } from 'lucide-react'
+import { PanelRight, X } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetClose, SheetContent, SheetTitle } from '@/components/ui/sheet'
@@ -12,10 +12,12 @@ import { useBotHostProjects } from './BotProjectPicker'
 import { SquadManagerBotCard } from './SquadManagerBotCard'
 import { SquadManagerChatTimeline } from './SquadManagerChatTimeline'
 import { SquadManagerComposer } from './SquadManagerComposer'
+import { SquadManagerIdentity } from './SquadManagerIdentity'
 import { SquadManagerProposalCard } from './SquadManagerProposalCard'
 import { SquadManagerStatusPanel } from './SquadManagerStatusPanel'
 import { useSquadGroupViews } from './squad-group-views'
 import type { SquadCards } from './squad-manager-messages'
+import { useSquadManagerProfile } from './squad-manager-profile-store'
 import { useBotAgentMenu } from './use-bot-agent-choices'
 import { useSquadManagerBotAction } from './use-squad-manager-bot-action'
 import { useSquadManagerChat } from './use-squad-manager-chat'
@@ -76,6 +78,7 @@ export default function SquadManagerPage(): React.JSX.Element {
   const projects = useBotHostProjects(LOCAL_EXECUTION_HOST_ID)
   const projectIds = useMemo(() => new Set(projects.map((project) => project.id)), [projects])
   const [statusOpen, setStatusOpen] = useState(false)
+  const { name: managerName } = useSquadManagerProfile()
 
   const showCards = (cards: SquadCards): void => {
     proposal.show(cards.proposal ?? null)
@@ -113,15 +116,7 @@ export default function SquadManagerPage(): React.JSX.Element {
     <div className="@container/manager flex min-h-0 flex-1 overflow-hidden">
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex shrink-0 items-center gap-2.5 border-b border-border px-5 py-3">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
-            <Users className="size-4" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <h1 className="text-sm font-semibold">管理员</h1>
-            <p className="truncate text-xs text-muted-foreground">
-              维护 Bot，按需求建群，查看各群组进展
-            </p>
-          </div>
+          <SquadManagerIdentity />
           <Button
             type="button"
             variant="outline"
@@ -143,7 +138,8 @@ export default function SquadManagerPage(): React.JSX.Element {
             className="flex shrink-0 items-center gap-3 border-b border-status-warning-border bg-status-warning-background px-5 py-2.5 text-xs"
           >
             <span className="min-w-0 flex-1 break-words">
-              {chat.unavailable || '现在没有可用的 AI 引擎。'}管理员暂时不能回答，群组状态照常可看。
+              {chat.unavailable || '现在没有可用的 AI 引擎。'}
+              {managerName}暂时不能回答，群组状态照常可看。
             </span>
             <Button
               type="button"

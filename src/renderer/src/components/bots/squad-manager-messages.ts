@@ -70,13 +70,15 @@ function cardState(id: string): NonNullable<SquadUiMessage['card']>['state'] {
       : 'waiting'
 }
 
+export const WELCOME_MESSAGE_ID = 'welcome'
+
 export function createWelcomeMessage(): SquadUiMessage {
   return {
-    id: 'welcome',
+    id: WELCOME_MESSAGE_ID,
     role: 'assistant',
     text: '',
     displayText:
-      '你好，我是管理员。你可以让我新建或修改 Bot、按需求建群，也可以问我各群做到哪一步了。所有改动都会先给你确认。',
+      '你好，我是你的管家。你可以让我新建或修改 Bot、按需求建群，也可以问我各群做到哪一步了。所有改动都会先给你确认。',
     createdAt: Date.now()
   }
 }

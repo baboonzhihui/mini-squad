@@ -1,9 +1,12 @@
-import { RefreshCw, Users } from 'lucide-react'
+import { RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
+import { SQUAD_MANAGER_TITLE } from '../../../../shared/bots/squad-manager'
 import { stripSquadManagerBlocks } from '../../../../shared/bots/squad-manager-reply'
+import { SquadManagerFace } from './SquadManagerFace'
 import { SquadManagerMessageText } from './SquadManagerMessageText'
-import type { SquadUiMessage } from './squad-manager-messages'
+import { type SquadUiMessage, WELCOME_MESSAGE_ID } from './squad-manager-messages'
+import { useSquadManagerProfile } from './squad-manager-profile-store'
 import type { useSquadManagerChat } from './use-squad-manager-chat'
 
 const CARD_LINES = {
@@ -22,13 +25,12 @@ function ManagerFrame({
   note: string
   children: React.ReactNode
 }): React.JSX.Element {
+  const { name } = useSquadManagerProfile()
   return (
     <div className="mx-auto max-w-3xl space-y-1.5">
       <div className="flex items-center gap-2 text-xs text-muted-foreground">
-        <span className="flex size-6 items-center justify-center rounded-md bg-primary/15 text-primary">
-          <Users className="size-3.5" />
-        </span>
-        <span className="font-medium">管理员</span>
+        <SquadManagerFace className="size-6 rounded-md" />
+        <span className="font-medium">{name}</span>
         <span className="tabular-nums">{note}</span>
       </div>
       {children}
@@ -37,6 +39,7 @@ function ManagerFrame({
 }
 
 function Message({ message }: { message: SquadUiMessage }): React.JSX.Element {
+  const { name } = useSquadManagerProfile()
   const { card, cardError, displayText, memory } = message
   if (message.role === 'user') {
     return (
@@ -52,8 +55,21 @@ function Message({ message }: { message: SquadUiMessage }): React.JSX.Element {
   return (
     <ManagerFrame note={timeOf(message.createdAt)}>
       {displayText ? <SquadManagerMessageText text={displayText} /> : null}
+      {message.id === WELCOME_MESSAGE_ID && name === SQUAD_MANAGER_TITLE ? (
+        <p className="text-xs text-muted-foreground">
+          想给我起个名字也可以：点页面上方的名字就能改，或者直接告诉我。
+        </p>
+      ) : null}
       {cardLine ? (
         <p className="text-xs text-muted-foreground">{CARD_LINES[card.kind][card.state]}</p>
+      ) : null}
+      {memory?.name ? (
+        <p className="text-xs text-muted-foreground">已改名为：{memory.name}</p>
+      ) : null}
+      {memory?.nameError ? (
+        <p role="alert" className="text-xs break-words text-status-warning-text">
+          没有改名：{memory.nameError}
+        </p>
       ) : null}
       {memory?.remember.length ? (
         <p className="text-xs text-muted-foreground">已记住：{memory.remember.join('；')}</p>
@@ -63,7 +79,7 @@ function Message({ message }: { message: SquadUiMessage }): React.JSX.Element {
       ) : null}
       {cardError ? (
         <p role="alert" className="text-xs break-words text-status-warning-text">
-          这次的确认卡片格式不对，没有显示出来。可以让管理员重新生成。（{cardError}）
+          这次的确认卡片格式不对，没有显示出来。可以让它重新生成。（{cardError}）
         </p>
       ) : null}
     </ManagerFrame>
@@ -82,6 +98,7 @@ export function SquadManagerChatTimeline({
   /** The waiting cards, after the newest message. */
   children?: React.ReactNode
 }): React.JSX.Element {
+  const { name } = useSquadManagerProfile()
   const { booting, initError, messages, sending, streamingText, sendError } = chat
   return (
     <div ref={timelineRef} className="scrollbar-sleek flex-1 space-y-5 overflow-y-auto px-5 py-5">
@@ -96,7 +113,9 @@ export function SquadManagerChatTimeline({
           role="alert"
           className="mx-auto flex max-w-3xl items-center justify-between gap-3 text-xs text-destructive"
         >
-          <span className="min-w-0 break-words">没有连上管理员：{initError}</span>
+          <span className="min-w-0 break-words">
+            没有连上{name}：{initError}
+          </span>
           <Button type="button" variant="outline" size="xs" onClick={() => void chat.loadSession()}>
             <RefreshCw />
             重试

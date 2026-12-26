@@ -10,6 +10,7 @@ import { botMentionNames } from '../../shared/bots/bot-mention-names'
 import { runtimeBotGroups } from '../bots/bot-group-runtime'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { readSquadGroupsStatus } from './squad-groups-status'
+import { readSquadManagerProfile } from './squad-manager-session'
 import type { SquadManagerPromptContext } from './squad-manager-prompt'
 
 /** Each is a page or so of text. */
@@ -114,6 +115,7 @@ export async function collectSquadManagerPromptContext(
     })
   ])
   return {
+    managerName: readSquadManagerProfile(runtime).name,
     projects,
     bots,
     groups: listGroups(runtime).map((group) => ({

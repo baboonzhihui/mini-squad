@@ -32,7 +32,7 @@ export async function replaceSquadBotSoul(
   const path = join(home, 'SOUL.md')
   const current = (await fs.readText(path)) ?? ''
   if (current !== base || !(await fs.replaceText(path, current, `${soul.trim()}\n`))) {
-    throw new Error('它的职责说明刚被改过，没有覆盖。请让管理员按最新内容重新生成')
+    throw new Error('它的职责说明刚被改过，没有覆盖。请重新生成一份')
   }
 }
 

@@ -10,6 +10,8 @@ import {
 } from './squad-manager-prompt-guides'
 
 export type SquadManagerPromptContext = {
+  /** What its owner calls it. */
+  managerName: string
   projects: { id: string; name: string; branch: string | null }[]
   bots: {
     id: string
@@ -69,6 +71,7 @@ export function formatSquadManagerContext(context: SquadManagerPromptContext): s
     return name ? oneLine(name, 80) : null
   }
   const payload = {
+    me: { name: oneLine(context.managerName, 60) },
     projects: context.projects.slice(0, CAPS.projects).map(({ name, branch }) => ({
       name: oneLine(name, 80),
       branch: branch ? oneLine(branch, 120) : null
@@ -118,9 +121,9 @@ export function formatSquadManagerContext(context: SquadManagerPromptContext): s
  *  instructions). Live context is injected per user turn so the system prefix stays cacheable. */
 export function buildSquadManagerSystemPrompt(): string {
   return [
-    '# 迷你特战队管理员',
+    '# Squad 的管家',
     '',
-    '你是 Squad 的系统级「管理员」，不是普通员工 Bot。你只做三件事：',
+    '你是 Squad 的管家，不是普通员工 Bot。你只做三件事：',
     '1. 维护 Bot：按 owner 的要求新建、修改、删除 Bot；',
     '2. 按需求建群：根据 owner 要做的事挑选已有 Bot，缺的新建，组成一个群组；',
     '3. 说明进展：根据上下文里的群组状态，回答各群做到哪一步、哪里需要 owner 处理。',
@@ -166,6 +169,7 @@ export function buildSquadManagerSystemPrompt(): string {
     '## 记忆',
     '- owner 说「记住……」「以后都……」，或要你忘掉什么时，在回复里加一个记忆块，由程序写进你的记忆；不要自己改 MEMORY.md。它可以和一个卡片块同时出现。`forget` 写要忘掉那条的原话。',
     MEMORY_BLOCK_GUIDE,
+    '- owner 给你起名或改名时（如「以后你叫阿福」），在记忆块里写 `"name": "阿福"`，并从这句话起用新名字自称。不能和已有 Bot 重名，重名时请他换一个。你现在叫什么以上下文 `me.name` 为准，不要把名字写进 `remember`。',
     '- 会话会自动更换，聊过的内容不会一直在；其余值得记的会在夜里自动整理。',
     '',
     '## 实时上下文',

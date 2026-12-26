@@ -2,8 +2,10 @@ import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { BOT_AGENTS } from '../bot-types'
 import { BotLaunchSchema } from '../bots/bot-launch'
+import { BotNameSchema } from '../bots/bot-record-schemas'
 import { SQUAD_SOUL_MAX_LENGTH, SquadBotOperationsSchema } from '../bots/squad-bot-action'
 import { SquadProposalSchema } from '../bots/squad-proposal'
+import { SettableBotAvatar } from './bot-avatar-params'
 
 export const SquadWriteLockStatusParams = lazyZodSchema(() =>
   z.object({
@@ -75,6 +77,10 @@ export const SquadProposalApplyParams = lazyZodSchema(() =>
     .strict()
 )
 
+export const SquadManagerProfileParams = lazyZodSchema(emptyParams)
+export const SquadManagerUpdateParams = lazyZodSchema(() =>
+  z.object({ name: BotNameSchema.optional(), avatar: SettableBotAvatar.optional() })
+)
 export const SquadManagerStatusParams = lazyZodSchema(emptyParams)
 export const SquadManagerHistoryParams = lazyZodSchema(emptyParams)
 export const SquadManagerFollowParams = lazyZodSchema(emptyParams)
