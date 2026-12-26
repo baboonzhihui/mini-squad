@@ -1,7 +1,8 @@
-import { ipcRenderer } from 'electron'
+import { ipcRenderer, type IpcRendererEvent } from 'electron'
 import {
   AI_VIEWED_CHANNEL,
   APP_LOCATION_CHANNEL,
+  type AiAccessUse,
   type AppLocation
 } from '../../shared/ai-access/ai-access-contract'
 import type { AppIdentity } from '../../shared/app-lifecycle/identity/app-identity'
@@ -86,8 +87,8 @@ export const appApi = {
     return () => ipcRenderer.removeListener('app:restartRequested', listener)
   },
   reportLocation: (location: AppLocation): void => ipcRenderer.send(APP_LOCATION_CHANNEL, location),
-  onAiViewed: (callback: () => void): (() => void) => {
-    const listener = (): void => callback()
+  onAiViewed: (callback: (use: AiAccessUse) => void): (() => void) => {
+    const listener = (_event: IpcRendererEvent, use: AiAccessUse): void => callback(use)
     ipcRenderer.on(AI_VIEWED_CHANNEL, listener)
     return () => ipcRenderer.removeListener(AI_VIEWED_CHANNEL, listener)
   },

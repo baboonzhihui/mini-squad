@@ -3,6 +3,7 @@ import {
   AI_TEST_INSTANCE_ENV,
   AI_VIEWED_CHANNEL,
   APP_LOCATION_CHANNEL,
+  type AiAccessUse,
   type AppErrorEntry,
   type AppLocation,
   type AppNavigationEntry,
@@ -50,7 +51,11 @@ export class DesktopAppWindowView implements AppWindowView {
   private readonly testInstance = process.env[AI_TEST_INSTANCE_ENV] === '1'
 
   constructor(
-    private readonly deps: { getWindow: () => BrowserWindow | null; isEnabled: () => boolean }
+    private readonly deps: {
+      getWindow: () => BrowserWindow | null
+      isEnabled: () => boolean
+      canAct: () => boolean
+    }
   ) {
     ipcMain.on(APP_LOCATION_CHANNEL, (event, value: unknown) => {
       const location = readLocation(value)
@@ -91,6 +96,7 @@ export class DesktopAppWindowView implements AppWindowView {
     return {
       version: app.getVersion(),
       testInstance: this.testInstance,
+      canAct: this.testInstance || this.deps.canAct(),
       window: { open: window !== null, width, height, visible: window?.isVisible() ?? false },
       location: this.location
     }
@@ -99,14 +105,14 @@ export class DesktopAppWindowView implements AppWindowView {
   async screenshot(region?: Parameters<AppWindowView['screenshot']>[0]) {
     const { window, page } = this.open()
     const shot = await page.screenshot(region)
-    this.showViewed(window)
+    this.showUse(window, 'viewed')
     return shot
   }
 
   async snapshot() {
     const { window, page } = this.open()
     const text = await page.snapshot()
-    this.showViewed(window)
+    this.showUse(window, 'viewed')
     return {
       text: text.slice(0, MAX_SNAPSHOT_CHARS),
       truncated: text.length > MAX_SNAPSHOT_CHARS,
@@ -138,8 +144,15 @@ export class DesktopAppWindowView implements AppWindowView {
     const { window, page } = this.open()
     const startedAt = Date.now()
     if (action.kind === 'resize') {
+      if (!this.testInstance) {
+        throw new Error('Only the test window changes size.')
+      }
       window.setContentSize(action.width, action.height)
     } else {
+      this.showUse(window, 'acted')
+      if (!this.testInstance) {
+        await page.focusForInput()
+      }
       await page.act(action)
     }
     await page.settle()
@@ -165,9 +178,16 @@ export class DesktopAppWindowView implements AppWindowView {
     return this.page.page
   }
 
-  private showViewed(window: BrowserWindow): void {
+  noteActed(): void {
+    const window = this.deps.getWindow()
+    if (window && !window.isDestroyed()) {
+      this.showUse(window, 'acted')
+    }
+  }
+
+  private showUse(window: BrowserWindow, use: AiAccessUse): void {
     if (!this.testInstance) {
-      window.webContents.send(AI_VIEWED_CHANNEL)
+      window.webContents.send(AI_VIEWED_CHANNEL, use)
     }
   }
 

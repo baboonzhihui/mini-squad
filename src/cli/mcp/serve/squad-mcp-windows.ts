@@ -1,6 +1,9 @@
 import { existsSync, watch, type FSWatcher } from 'node:fs'
 import { join } from 'node:path'
-import { AI_ACCESS_OFF_FILE } from '../../../shared/ai-access/ai-access-contract'
+import {
+  AI_ACCESS_OFF_FILE,
+  type AppWindowStatus
+} from '../../../shared/ai-access/ai-access-contract'
 import type {
   SquadCall,
   SquadWindows,
@@ -29,9 +32,10 @@ export class SquadMcpWindows implements SquadWindows {
   async live(): Promise<SquadCall> {
     this.assertOn()
     const client = new RuntimeClient(this.userData, 30_000, null, null)
-    return async <T>(method: string, params: unknown = {}) => {
+    return async <T>(method: string, params: unknown = {}, timeoutMs?: number) => {
       try {
-        return (await client.call<T>(method, params)).result
+        const options = timeoutMs === undefined ? undefined : { timeoutMs }
+        return (await client.call<T>(method, params, options)).result
       } catch (error) {
         if (error instanceof RuntimeClientError && error.code === 'method_not_found') {
           throw new RuntimeClientError(
@@ -42,6 +46,18 @@ export class SquadMcpWindows implements SquadWindows {
         throw error
       }
     }
+  }
+
+  async control(): Promise<SquadCall> {
+    const call = await this.live()
+    // The host refuses input itself; this covers the calls any local command may make.
+    if ((await call<AppWindowStatus>('aiAccess.status')).canAct !== true) {
+      throw new RuntimeClientError(
+        'forbidden',
+        'AI access only looks at this Squad. Its owner can allow more in Settings › General › AI access › Let AI operate this Squad (Squad 0.1.14 or later). Or use the test window.'
+      )
+    }
+    return call
   }
 
   async test(): Promise<SquadCall> {

@@ -10,7 +10,7 @@ import type { GlobalSettings } from '../../shared/settings/global-settings-types
 import { installAppWindowView } from './app-window-view'
 import { DesktopAppWindowView } from './desktop-app-window-view'
 
-type AiAccessSettings = Pick<GlobalSettings, 'aiAccessEnabled'>
+type AiAccessSettings = Pick<GlobalSettings, 'aiAccessEnabled' | 'aiAccessControl'>
 
 const isOn = (settings: AiAccessSettings): boolean => settings.aiAccessEnabled !== false
 
@@ -32,7 +32,8 @@ type AiAccessDeps = {
 function installAiAccess(deps: AiAccessDeps): (window: BrowserWindow) => void {
   const view = new DesktopAppWindowView({
     getWindow: deps.getWindow,
-    isEnabled: () => isOn(deps.getSettings())
+    isEnabled: () => isOn(deps.getSettings()),
+    canAct: () => deps.getSettings().aiAccessControl === true
   })
   installAppWindowView(view)
   const ownerSocket = process.env[AI_TEST_OWNER_SOCKET_ENV]

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { BotNameSchema } from '../bots/bot-record-schemas'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 
 const Size = lazyZodSchema(() => z.number().int().min(320).max(4096))
@@ -60,6 +61,33 @@ export const AiAccessWait = lazyZodSchema(() =>
     timeoutMs: z.number().int().min(0).max(60_000).optional()
   })
 )
+
+const Named = lazyZodSchema(() => z.string().trim().min(1).max(256))
+const Room = lazyZodSchema(() => z.object({ group: Named, thread: Named.optional() }))
+
+/** Groups and bots by name or id. */
+export const AiAccessGroup = lazyZodSchema(() =>
+  z.object({
+    action: z.discriminatedUnion('kind', [
+      z.object({
+        kind: z.literal('create'),
+        name: BotNameSchema,
+        bots: z.array(Named).min(1).max(32),
+        project: Named.optional()
+      }),
+      z.object({ kind: z.literal('thread'), group: Named }),
+      Room.extend({ kind: z.literal('send'), text: z.string().trim().min(1).max(100_000) }),
+      Room.extend({
+        kind: z.literal('read'),
+        limit: z.number().int().min(1).max(100).optional()
+      }),
+      Room.extend({ kind: z.literal('stop'), bot: Named.optional() })
+    ])
+  })
+)
+export type AiGroupAction = z.infer<typeof AiAccessGroup>['action']
+
+export const AiAccessStopChat = lazyZodSchema(() => z.object({ id: Named }))
 
 export const AiAccessSeed = lazyZodSchema(() =>
   z.object({ projectIds: z.array(z.string().min(1)).max(8) })
