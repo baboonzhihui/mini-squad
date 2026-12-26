@@ -33,7 +33,9 @@ export type LiveWorktreeName = {
   hostId: string | null
   /** The checked-out branch without refs/heads/; null for folders, detached heads and until the record arrives. */
   branch: string | null
+  systemBotRole: 'squad-manager' | null
   resolution: WorktreeShowResolution
+  probeSettled: boolean
 }
 
 export function useLiveWorktreeName({
@@ -52,12 +54,17 @@ export function useLiveWorktreeName({
     path?: string | null
     hostId?: string | null
     branch?: string | null
+    systemBotRole?: 'squad-manager' | null
   }>(() => ({ worktreeId, name: routeNameHint }))
   // Key verdicts by route so a previous workspace’s deletion cannot escape into the new one.
   const [resolved, setResolved] = useState<{
     worktreeId: string
     resolution: WorktreeShowResolution
   }>(() => ({ worktreeId, resolution: 'unknown' }))
+  const [probeSettled, setProbeSettled] = useState<{
+    worktreeId: string
+    settled: boolean
+  }>(() => ({ worktreeId, settled: false }))
   // Repo-scan failures can misreport live workspaces as missing; require a confirming fallback read.
   const missingStreakRef = useRef({ worktreeId, count: 0 })
 
@@ -68,10 +75,15 @@ export function useLiveWorktreeName({
     setWorktreeName((current) =>
       current.worktreeId === worktreeId && current.name === routeNameHint
         ? current
-        : { worktreeId, name: routeNameHint }
+        : current.worktreeId === worktreeId
+          ? { ...current, name: routeNameHint }
+          : { worktreeId, name: routeNameHint }
     )
     setResolved((current) =>
       current.worktreeId === worktreeId ? current : { worktreeId, resolution: 'unknown' }
+    )
+    setProbeSettled((current) =>
+      current.worktreeId === worktreeId ? current : { worktreeId, settled: false }
     )
   }
 
@@ -129,20 +141,24 @@ export function useLiveWorktreeName({
           }
           const worktree = accepted.value
           const liveName = worktree ? getLiveWorktreeDisplayName([worktree], worktreeId) : null
-          if (liveName) {
+          const systemBotRole = worktree?.systemBotRole ?? null
+          if (liveName || systemBotRole) {
             const path = worktree?.path || null
             const hostId = worktree?.hostId ?? null
             // Match desktop formatBranchName by hiding the refs/heads/ prefix.
             const branch = worktree?.branch?.replace(/^refs\/heads\//, '') || null
-            setWorktreeName((current) =>
-              current.worktreeId === worktreeId &&
-              current.name === liveName &&
-              current.path === path &&
-              current.hostId === hostId &&
-              current.branch === branch
+            setWorktreeName((current) => {
+              const nextName =
+                liveName ?? (current.worktreeId === worktreeId ? current.name : routeNameHint)
+              return current.worktreeId === worktreeId &&
+                current.name === nextName &&
+                current.path === path &&
+                current.hostId === hostId &&
+                current.branch === branch &&
+                current.systemBotRole === systemBotRole
                 ? current
-                : { worktreeId, name: liveName, path, hostId, branch }
-            )
+                : { worktreeId, name: nextName, path, hostId, branch, systemBotRole }
+            })
           }
           hasSuccessfulRefresh = true
           if (eventStreamReady) {
@@ -152,6 +168,13 @@ export function useLiveWorktreeName({
           // Non-fatal: the route param remains a usable label until the next refresh.
         } finally {
           refreshInFlight = false
+          if (!stale && !refreshSuperseded) {
+            setProbeSettled((current) =>
+              current.worktreeId === worktreeId && current.settled
+                ? current
+                : { worktreeId, settled: true }
+            )
+          }
           if (refreshSuperseded) {
             refreshSuperseded = false
             void refreshWorktreeName()
@@ -225,7 +248,9 @@ export function useLiveWorktreeName({
       path: null,
       hostId: 'local',
       branch: null,
-      resolution: 'unknown'
+      systemBotRole: null,
+      resolution: 'unknown',
+      probeSettled: true
     }
   }
   return {
@@ -233,6 +258,9 @@ export function useLiveWorktreeName({
     path: worktreeName.worktreeId === worktreeId ? (worktreeName.path ?? null) : null,
     hostId: worktreeName.worktreeId === worktreeId ? (worktreeName.hostId ?? null) : null,
     branch: worktreeName.worktreeId === worktreeId ? (worktreeName.branch ?? null) : null,
-    resolution: resolved.worktreeId === worktreeId ? resolved.resolution : 'unknown'
+    systemBotRole:
+      worktreeName.worktreeId === worktreeId ? (worktreeName.systemBotRole ?? null) : null,
+    resolution: resolved.worktreeId === worktreeId ? resolved.resolution : 'unknown',
+    probeSettled: probeSettled.worktreeId === worktreeId ? probeSettled.settled : false
   }
 }

@@ -12,6 +12,7 @@ import { withNativeChatCutTurnNotices } from '../../../../../../src/shared/nativ
 import { omitNativeChatThreadGoalRows } from '../../../../../../src/shared/native-chat/transcript/turns/native-chat-thread-goal-rows'
 import { createStructuredQuestionProjection } from '../../../../../../src/shared/native-chat/transcript/messages/structured-agent-question-projection'
 import { projectStructuredAgentStartItem } from '../../../../../../src/shared/native-chat/transcript/messages/structured-agent-start-projection'
+import { withBotGroupRoomPost } from '../../../../../../src/shared/bots/bot-group-room-prompt'
 import {
   projectAutomationRunNotStartedItem,
   projectAutomationSavedItem,
@@ -23,7 +24,7 @@ const mobileStructuredTranscript = createStructuredQuestionProjection(
     projectAutomationRunNotStartedItem(item) ??
     projectAutomationSavedItem(item) ??
     projectBotItemNoteItem(item) ??
-    projectStructuredAgentStartItem(item)
+    withBotGroupRoomPost(projectStructuredAgentStartItem(item))
 )
 
 /** The chat's transcript rows, its messages with this phone's sends in flight, and the prompts they resolved.

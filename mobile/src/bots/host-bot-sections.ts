@@ -43,6 +43,19 @@ export type HostBotSections = {
 
 const NO_BOTS: HostBotSections = { sections: [], listedIdentities: new Set() }
 
+function botHomeIdentities(
+  rows: readonly Worktree[],
+  hostOf: (row: Worktree) => ExecutionHostId
+): string[] {
+  const identities: string[] = []
+  for (const row of rows) {
+    if (row.botHome === true) {
+      identities.push(composeWorktreeHostIdentity(hostOf(row), row.worktreeId))
+    }
+  }
+  return identities
+}
+
 /** The computer "+" makes a bot on first: this one, else the first that takes one. */
 export function defaultNewBotHostId(listings: readonly HostBotListing[]): ExecutionHostId | null {
   const takers = listings.filter(
@@ -60,13 +73,14 @@ export function defaultNewBotHostId(listings: readonly HostBotListing[]): Execut
  *  which the project list leaves out as the desktop's does. */
 export function buildHostBotSections(inputs: HostBotSectionInputs): HostBotSections {
   const { listings, t } = inputs
+  const hostOf = (row: Worktree) => resolveWorktreeHostId(row, inputs.repoHostIdByRepoId)
   if (listings.length === 0) {
-    return NO_BOTS
+    const hidden = botHomeIdentities(inputs.rows, hostOf)
+    return hidden.length > 0 ? { sections: [], listedIdentities: new Set(hidden) } : NO_BOTS
   }
   const local = listings.find((listing) => listing.hostId === LOCAL_EXECUTION_HOST_ID)
   // The paired computer's Bots switch, off, hides every bot, as its sidebar does; a failed read never does.
   const botsOff = local?.kind === 'listed' && local.createRefusal === 'bots-off'
-  const hostOf = (row: Worktree) => resolveWorktreeHostId(row, inputs.repoHostIdByRepoId)
   const listedIdentities = new Set<string>()
   const endLines: BotsListEndLine[] = []
   /** A host whose bots don't list keeps the homes it marks out of its folders, and says why in one
@@ -155,6 +169,8 @@ export function buildHostBotSections(inputs: HostBotSectionInputs): HostBotSecti
     drawnHost.listed.forEach((identity) => listedIdentities.add(identity))
     total += drawnHost.total
     groupHomes(listing, hostRows).forEach((identity) => listedIdentities.add(identity))
+    // Keep unlisted system bot homes (e.g. squad-manager) out of project rows and search.
+    botHomeIdentities(hostRows, hostOf).forEach((identity) => listedIdentities.add(identity))
   }
   const newBotHostId = defaultNewBotHostId(listings)
   if (total === 0 && !newBotHostId && endLines.length === 0) {

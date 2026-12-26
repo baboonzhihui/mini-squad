@@ -66,7 +66,9 @@ export function useMobileSessionFoundation() {
     path: worktreePath,
     hostId: worktreeHostId,
     branch: worktreeBranch,
-    resolution: worktreeResolution
+    systemBotRole: worktreeSystemBotRole,
+    resolution: worktreeResolution,
+    probeSettled: worktreeProbeSettled
   } = useLiveWorktreeName({
     client,
     connState,
@@ -142,8 +144,10 @@ export function useMobileSessionFoundation() {
     worktreePath,
     worktreeHostId,
     worktreeBranch,
+    worktreeSystemBotRole,
     worktreeRepo,
     worktreeResolution,
+    worktreeProbeSettled,
     isWideLayout,
     activePanel,
     setActivePanel,

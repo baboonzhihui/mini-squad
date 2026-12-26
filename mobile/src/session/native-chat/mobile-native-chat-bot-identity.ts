@@ -12,6 +12,9 @@ export type MobileNativeChatBotIdentity = {
   avatar: MobileBotAvatarSource
   /** Its waits cancelled before they ended, so their rows say so. */
   cancelledWaits?: readonly { automationId: string; at: number }[]
+  /** Optional tap handler on the turn's avatar and name (e.g. group chat member chat / home). */
+  onPressAvatar?: () => void
+  avatarAccessibilityLabel?: string
 }
 
 export const MobileNativeChatBotIdentityContext = createContext<MobileNativeChatBotIdentity | null>(

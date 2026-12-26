@@ -8,24 +8,11 @@ import {
 } from '../../../../../../shared/agent-session/view/structured-agent-session-message-projection'
 import { createStructuredAgentSessionMessageProjection } from '../../../../../../shared/agent-session/view/structured-agent-session-message-stream'
 import { createStructuredQuestionProjection } from '../../../../../../shared/native-chat/transcript/messages/structured-agent-question-projection'
-import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
-import { botGroupRoomPostOfPrompt } from '../../../../../../shared/bots/bot-group-room-prompt'
+import { withBotGroupRoomPost } from '../../../../../../shared/bots/bot-group-room-prompt'
 import { projectStructuredOrcaCardItem } from '../../../../../../shared/structured-automation-saved-projection'
 
-/** A room turn's prompt in a member's own chat reads as the post that woke it. */
-function projectItem(item: AgentJournalRenderItem): NativeChatMessage | null {
-  const message = projectStructuredOrcaCardItem(item)
-  if (message?.role !== 'user') {
-    return message
-  }
-  const blocks = message.blocks.map((block) => {
-    const post = block.type === 'text' ? botGroupRoomPostOfPrompt(block.text) : null
-    return post
-      ? { type: 'text' as const, text: post.from ? `**${post.from}**\n\n${post.text}` : post.text }
-      : block
-  })
-  return { ...message, blocks }
-}
+const projectItem = (item: AgentJournalRenderItem) =>
+  withBotGroupRoomPost(projectStructuredOrcaCardItem(item))
 
 export const desktopStructuredTranscript = createStructuredQuestionProjection(projectItem)
 

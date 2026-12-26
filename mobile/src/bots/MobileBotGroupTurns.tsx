@@ -1,5 +1,5 @@
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
-import { memo, useCallback, useEffect, useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { folderWorkspaceKey } from '../../../src/shared/workspace/identity/workspace-scope'
 import type { AgentJournalRenderItem } from '../../../src/shared/agent-session/journal/agent-session-journal-types'
@@ -11,9 +11,6 @@ import { MobileNativeChatRowOverlaysHost } from '../session/native-chat/transcri
 import { Reply, Square } from 'lucide-react-native'
 import { foldMobileNativeChatMessages } from '../session/native-chat/transcript/projection/mobile-native-chat-render-data'
 import {
-  botGroupOperationAdmitted,
-  createBotGroupJournalIndexer,
-  type indexBotGroupJournal,
   type BotGroupMessage,
   type BotGroupTurn,
   withBotGroupTurnAnswer
@@ -21,10 +18,12 @@ import {
 import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import { groupStylesSheet } from './mobile-bot-group-styles'
 import { mobileBotAvatarSource } from './host-bot-row-facts'
-import { useMobileStructuredAgentSession } from '../session/native-chat/agent-session/use-mobile-structured-agent-session'
-import type { StructuredAgentSessionHostSupport } from '../session/native-chat/agent-session/mobile-structured-agent-session-host-support'
-import type { StructuredMobileSession } from '../session/native-chat/agent-session/mobile-structured-agent-session-contract'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
+import {
+  MobileBotGroupReader,
+  useMobileBotGroupSessions,
+  type MobileBotGroupSession
+} from './MobileBotGroupReader'
 import { MobileNativeChatBotIdentityContext } from '../session/native-chat/mobile-native-chat-bot-identity'
 import { MobileNativeChatTurnStatus } from '../session/native-chat/transcript/messages/MobileNativeChatTurnStatus'
 import { MobileNativeChatMessage } from '../session/native-chat/transcript/messages/MobileNativeChatMessage'
@@ -48,6 +47,8 @@ import { projectStructuredAgentStartItem } from '../../../src/shared/native-chat
 import { botCodedText } from '../../../src/shared/bots/bot-failure-copy'
 import { isQuietBotGroupWake } from '../../../src/shared/bots/bot-group-quiet-wake'
 import { MobileBotGroupPeerRequestLine } from './MobileBotGroupPeerRequestLine'
+import { MobileSquadHandoffCard } from './MobileSquadHandoffCard'
+import { withoutHandoffBlock } from './mobile-squad-handoff'
 import {
   deriveMobileBotGroupTurnHeader,
   deriveMobileBotGroupTurnNoReply,
@@ -57,99 +58,9 @@ import { useThemedStyles } from '../theme/themed-styles'
 
 const NO_ITEMS: AgentJournalRenderItem[] = []
 
-export type MobileBotGroupSession = StructuredMobileSession & {
-  groupTurnItems: ReturnType<typeof indexBotGroupJournal>
-}
+export { MobileBotGroupReader, useMobileBotGroupSessions, type MobileBotGroupSession }
 
-export function useMobileBotGroupSessions() {
-  const [sessions, setSessions] = useState<ReadonlyMap<string, MobileBotGroupSession>>(new Map())
-  const report = useCallback(
-    (id: string, session: MobileBotGroupSession | null) =>
-      setSessions((previous) => {
-        const next = new Map(previous)
-        if (session) {
-          next.set(id, session)
-        } else {
-          next.delete(id)
-        }
-        return next
-      }),
-    []
-  )
-  return { sessions, report }
-}
 const transcript = createStructuredQuestionProjection(projectStructuredAgentStartItem)
-
-export const MobileBotGroupReader = memo(function Reader({
-  turn,
-  client,
-  pairedHostClient = client,
-  sourceIdentity,
-  support,
-  report,
-  onError,
-  visible,
-  connected
-}: {
-  turn: Pick<BotGroupTurn, 'sessionId' | 'agent'> & { operationIds: readonly string[] }
-  client: RpcClient
-  pairedHostClient?: RpcClient
-  sourceIdentity?: string
-  support: StructuredAgentSessionHostSupport
-  visible: boolean
-  connected: boolean
-  report: (id: string, session: MobileBotGroupSession | null) => void
-  onError: (message: string) => void
-}) {
-  const session = useMobileStructuredAgentSession({
-    client,
-    pairedHostClient,
-    sourceIdentity,
-    sessionId: turn.sessionId,
-    agent: turn.agent,
-    enabled: visible,
-    connected,
-    hostSupport: support,
-    onSendError: onError
-  })
-  const indexJournal = useMemo(() => createBotGroupJournalIndexer(), [])
-  const groupTurnItems = useMemo(
-    () => indexJournal(session.journal, turn.operationIds),
-    [indexJournal, session.journal.items, session.journal.submissions, turn.operationIds]
-  )
-  const { hasMore, loadingEarlier, loadEarlier, status } = session.session
-  useEffect(() => {
-    if (
-      visible &&
-      connected &&
-      status === 'ready' &&
-      hasMore &&
-      !loadingEarlier &&
-      // Page only for a turn the session admitted; queued or refused ones have no older rows to find.
-      turn.operationIds.some(
-        (id) => groupTurnItems(id).length === 0 && botGroupOperationAdmitted(session.journal, id)
-      )
-    ) {
-      void loadEarlier()
-    }
-  }, [
-    visible,
-    connected,
-    status,
-    hasMore,
-    loadingEarlier,
-    loadEarlier,
-    turn.operationIds,
-    groupTurnItems,
-    session.journal
-  ])
-  const view = useMemo(() => ({ ...session, groupTurnItems }), [session, groupTurnItems])
-  useEffect(() => {
-    report(turn.sessionId, view)
-  }, [turn.sessionId, view, report])
-  useEffect(() => () => report(turn.sessionId, null), [turn.sessionId, report])
-  return null
-})
 
 export function MobileBotGroupTurn({
   groupId,
@@ -161,6 +72,10 @@ export function MobileBotGroupTurn({
   fontScale,
   onStop,
   onReply,
+  onResumeCircuitBreaker,
+  resumeDisabled = false,
+  onOpenMemberChat,
+  memberChatOpensHome,
   client,
   visible = true,
   folderId
@@ -180,6 +95,10 @@ export function MobileBotGroupTurn({
   fontScale: number
   onStop: () => void
   onReply: () => void
+  onResumeCircuitBreaker?: (message: BotGroupMessage) => Promise<void> | void
+  resumeDisabled?: boolean
+  onOpenMemberChat?: () => void
+  memberChatOpensHome?: boolean
 }) {
   const styles = useThemedStyles(groupStylesSheet)
   const messageStyles = useThemedStyles(stylesSheet)
@@ -243,9 +162,30 @@ export function MobileBotGroupTurn({
         avatarColor: turn.avatarColor,
         avatarOutfit: turn.avatarOutfit
       }),
-      showName: true
+      showName: true,
+      ...(onOpenMemberChat
+        ? {
+            onPressAvatar: onOpenMemberChat,
+            avatarAccessibilityLabel:
+              (memberChatOpensHome ?? Boolean(turn.revoked))
+                ? t('bots.groups.openBotHome', "Open {{name}}'s Home", { name: turn.botName })
+                : t('bots.groups.openMemberChat', "Open {{name}}'s chat in this group", {
+                    name: turn.botName
+                  })
+          }
+        : {})
     }),
-    [turn.botId, turn.botName, turn.avatar, turn.avatarColor, turn.avatarOutfit]
+    [
+      turn.botId,
+      turn.botName,
+      turn.avatar,
+      turn.avatarColor,
+      turn.avatarOutfit,
+      turn.revoked,
+      memberChatOpensHome,
+      onOpenMemberChat,
+      t
+    ]
   )
   const undrawn = useMemo(() => {
     const turnKeys = messages.map(() => turn.operationId)
@@ -268,7 +208,7 @@ export function MobileBotGroupTurn({
   )
   // The saved reply and the answer a member asked for close what shows; the unfolded messages are the
   // journal, so prose that folding hid is not drawn again.
-  const shown = useMemo(
+  const rawShown = useMemo(
     () =>
       withBotGroupTurnAnswer(
         messages.filter(
@@ -283,10 +223,12 @@ export function MobileBotGroupTurn({
       ),
     [messages, fold, undrawn, turn.operationId, turn.answer, turn.reply]
   )
+  const { shown, handoffPayload } = useMemo(() => withoutHandoffBlock(rawShown), [rawShown])
+  const hasShownBody = shown.length > 0 || handoffPayload !== null
   const noReplyLabel = deriveMobileBotGroupTurnNoReply({
     turn,
     clock,
-    shownCount: shown.length,
+    shownCount: shown.length + (handoffPayload ? 1 : 0),
     t
   })
   const canExpand =
@@ -305,7 +247,14 @@ export function MobileBotGroupTurn({
       <MobileNativeChatVisualContext.Provider value={visuals}>
         <MobileNativeChatItemSourceContext.Provider value={itemSource}>
           <MobileNativeChatBotIdentityContext.Provider value={identity}>
-            {line ? <MobileBotGroupPeerRequestLine message={line} fontScale={fontScale} /> : null}
+            {line ? (
+              <MobileBotGroupPeerRequestLine
+                message={line}
+                fontScale={fontScale}
+                onResumeCircuitBreaker={onResumeCircuitBreaker}
+                resumeDisabled={resumeDisabled}
+              />
+            ) : null}
             <View style={styles.turn}>
               <MobileNativeChatTurnStatus
                 pendingLabel={header.pendingLabel}
@@ -369,12 +318,15 @@ export function MobileBotGroupTurn({
                   withoutMeta
                 />
               ))}
-              {!working && (settled || turn.error || shown.length > 0) ? (
+              {handoffPayload ? (
+                <MobileSquadHandoffCard payload={handoffPayload} fontScale={fontScale} />
+              ) : null}
+              {!working && (settled || turn.error || hasShownBody) ? (
                 <View
                   style={[
                     messageStyles.meta,
                     styles.turnMeta,
-                    shown.length > 0 && styles.turnMetaUnderRow
+                    hasShownBody && styles.turnMetaUnderRow
                   ]}
                 >
                   <MobileNativeChatMessageTime

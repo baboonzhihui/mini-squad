@@ -137,6 +137,8 @@ export const MOBILE_BOT_RPC_METHODS = [
   'google.signIn.start',
   'google.signIn.wait',
   'google.status',
+  // Resumes a paused group handoff circuit breaker from the phone.
+  'squad.handoff.resetCircuitBreaker',
   'webhooks.calls',
   'webhooks.card',
   'webhooks.delete',

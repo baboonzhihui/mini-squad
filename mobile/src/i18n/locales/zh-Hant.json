@@ -6572,7 +6572,31 @@
       "starting": "正在啟動…",
       "peerReadReplyFrom": "{{reader}} 已讀取 {{peer}} 的回覆",
       "stopValue": "停止 {{value0}}",
-      "peerNeedsNewerOrca": "將其機器人加入群組需要更新的版本。"
+      "peerNeedsNewerOrca": "將其機器人加入群組需要更新的版本。",
+      "continueExecution": "繼續執行",
+      "clearLimit": "解除限制",
+      "resuming": "處理中…",
+      "resumed": "已繼續",
+      "limitCleared": "已解除限制",
+      "resumedWithMembers": "已繼續，由 {{names}} 接手",
+      "memberSeparator": "、",
+      "circuitBreakerReleased": "已解除自動交接限制，回覆或 @成員 即可繼續",
+      "handoffCard": {
+        "badge": "定向交接摘要",
+        "goal": "目標",
+        "completed": "已完成",
+        "changedFiles": "變更檔案",
+        "nextAction": "待接力事項",
+        "constraints": "約束與邊界",
+        "acceptanceCriteria": "驗收標準"
+      },
+      "openMemberChat": "打開 {{name}} 在本群組的對話",
+      "openBotHome": "打開 {{name}} 的主頁",
+      "projectLabel": "專案",
+      "projectNone": "不綁定專案（獨立資料夾）",
+      "members": "成員",
+      "pickAllRoles": "全選",
+      "clearRoles": "取消全選"
     },
     "templates": {
       "title": "機器人範本",
@@ -8818,6 +8842,10 @@
       "longerPurposeNeedsNewerOrca": "用途超過 200 個字元。請縮短，或更新以支援更長的內容。",
       "agentAsked": "{{bot}} 要求使用 {{agent}}。",
       "agentAskedUnavailableOn": "{{bot}} 要求使用 {{agent}}，但 {{computer}} 無法執行它。"
+    },
+    "squadManager": {
+      "title": "管家",
+      "openOnDesktop": "請在電腦上打開管家"
     }
   },
   "hostMutation": {

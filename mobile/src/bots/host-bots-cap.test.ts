@@ -145,4 +145,51 @@ describe('the phone Bots cap', () => {
   it('lists every bot in a sidebar or wide layout', () => {
     expect(drawnNames(build({ count: 30 }), false)).toHaveLength(30)
   })
+
+  it('excludes unlisted botHome rows (e.g. squad-manager) from project rows and search', () => {
+    const unlistedHome = row('folder:squad-manager-home', {
+      displayName: '管家',
+      workspaceKind: 'folder-workspace',
+      botHome: true
+    })
+    const result = buildHostBotSections({
+      rows: [unlistedHome],
+      listings: [
+        {
+          kind: 'listed',
+          hostId: LOCAL_EXECUTION_HOST_ID,
+          hostLabel: 'Mac',
+          bots: [],
+          hideBotCreated: true,
+          view: DEFAULT_BOT_SIDEBAR_VIEW,
+          workspaceLineage: {},
+          worktreeLineage: {}
+        }
+      ],
+      collapsedGroups: new Set(),
+      repoHostIdByRepoId: new Map(),
+      search: '管家',
+      drawRow: (r) => ({ row: r, view: {} }),
+      pairedHostId: 'paired',
+      chatTrees: new Map(),
+      chatFolds: {},
+      chatSteps: {},
+      t
+    })
+    expect(result.listedIdentities.has('local|folder:squad-manager-home')).toBe(true)
+    const emptyListings = buildHostBotSections({
+      rows: [unlistedHome],
+      listings: [],
+      collapsedGroups: new Set(),
+      repoHostIdByRepoId: new Map(),
+      search: '',
+      drawRow: (r) => ({ row: r, view: {} }),
+      pairedHostId: 'paired',
+      chatTrees: new Map(),
+      chatFolds: {},
+      chatSteps: {},
+      t
+    })
+    expect(emptyListings.listedIdentities.has('local|folder:squad-manager-home')).toBe(true)
+  })
 })

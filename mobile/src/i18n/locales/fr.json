@@ -6761,7 +6761,31 @@
       "starting": "Démarrage…",
       "peerReadReplyFrom": "{{reader}} a lu la réponse de {{peer}}",
       "stopValue": "Arrêter {{value0}}",
-      "peerNeedsNewerOrca": "Ajouter ses bots à un groupe nécessite une version plus récente."
+      "peerNeedsNewerOrca": "Ajouter ses bots à un groupe nécessite une version plus récente.",
+      "continueExecution": "Continuer",
+      "clearLimit": "Lever la limite",
+      "resuming": "Reprise…",
+      "resumed": "Repris",
+      "limitCleared": "Limite levée",
+      "resumedWithMembers": "Repris, transmis à {{names}}",
+      "memberSeparator": ", ",
+      "circuitBreakerReleased": "Limite de relais automatique levée. Répondez ou mentionnez un membre avec @ pour continuer.",
+      "handoffCard": {
+        "badge": "Résumé de relais",
+        "goal": "Objectif",
+        "completed": "Terminé",
+        "changedFiles": "Fichiers modifiés",
+        "nextAction": "Prochaine étape",
+        "constraints": "Contraintes",
+        "acceptanceCriteria": "Critères d'acceptation"
+      },
+      "openMemberChat": "Ouvrir la discussion de {{name}} dans ce groupe",
+      "openBotHome": "Ouvrir la page d’accueil de {{name}}",
+      "projectLabel": "Projet",
+      "projectNone": "Aucun projet (dossier autonome)",
+      "members": "Membres",
+      "pickAllRoles": "Tout sélectionner",
+      "clearRoles": "Tout désélectionner"
     },
     "templates": {
       "title": "Modèles de bots",
@@ -9046,6 +9070,10 @@
       "newBot": "Nouveau bot",
       "reorderTitle": "Réordonner les bots",
       "reorder": "Réordonner…"
+    },
+    "squadManager": {
+      "title": "Gestionnaire de Squad",
+      "openOnDesktop": "Veuillez ouvrir le Gestionnaire de Squad sur votre ordinateur."
     }
   },
   "hostMutation": {

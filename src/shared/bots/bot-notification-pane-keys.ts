@@ -1,6 +1,11 @@
 // Bot places a notification opens: the push carries only worktree and pane strings.
 const ROOM_PREFIX = 'bot-group-room:'
 const ITEM_PREFIX = 'bot-item:'
+export const SQUAD_MANAGER_NOTIFICATION_PANE_KEY = 'squad-manager'
+
+export function isSquadManagerNotificationPaneKey(paneKey: string | null | undefined): boolean {
+  return paneKey === SQUAD_MANAGER_NOTIFICATION_PANE_KEY
+}
 
 function afterPrefix(paneKey: string | null | undefined, prefix: string): string | null {
   return paneKey?.startsWith(prefix) && paneKey.length > prefix.length

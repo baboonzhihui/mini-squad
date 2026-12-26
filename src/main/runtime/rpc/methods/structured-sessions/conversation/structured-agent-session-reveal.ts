@@ -1,4 +1,5 @@
 import { assertBotLinkOpenAuthority } from '../../../../../bots/bot-link-open-authority'
+import { folderWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
 import { callerTabPerson } from '../../../../../bots/team-share/teammate-rules'
 import { holdAgentSessionPublicationFence } from '../../../../agent-session/agent-session-publication-fence'
 import { getStructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
@@ -26,10 +27,31 @@ import {
   structuredSessionSurfaceIsCurrent,
   type StructuredSessionSurface
 } from '../../../../agent-session/lifecycle/structured-agent-session-close'
+import type { RpcContext } from '../../../core'
 import { RevealParams } from '../../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-params'
 import '../../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-continue-params'
 import '../../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-rename-params'
 import '../../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-queued-edit-params'
+
+function isSquadManagerHomeWorkspace(
+  ctx: Pick<RpcContext, 'runtime'>,
+  workspaceId: string | undefined
+): boolean {
+  if (!workspaceId) {
+    return false
+  }
+  const manager = ctx.runtime.bots.systemBot('squad-manager')
+  return manager !== null && folderWorkspaceKey(manager.folderWorkspaceId) === workspaceId
+}
+
+function refuseSquadManagerMobileReveal() {
+  return refuseAgentSessionMutation(
+    agentSessionRefusalFromReference(
+      { code: 'structured_agent_session_unsupported' },
+      'Please open Squad Manager on your computer.'
+    )
+  )
+}
 
 export const STRUCTURED_AGENT_SESSION_REVEAL_METHODS = [
   defineLayoutWriteMethod({
@@ -59,7 +81,22 @@ export const STRUCTURED_AGENT_SESSION_REVEAL_METHODS = [
       try {
         const host = requireStructuredHost(ctx)
         requireStructuredAgentAudience(ctx, host.sessionAgent(params.sessionId) ?? '')
+        if (
+          ctx.callerScope?.kind === 'mobile' &&
+          isSquadManagerHomeWorkspace(
+            ctx,
+            host.deps.store.getConversation(params.sessionId)?.location.workspaceId
+          )
+        ) {
+          return refuseSquadManagerMobileReveal()
+        }
         revealed = await host.revealSession(params.sessionId)
+        if (
+          ctx.callerScope?.kind === 'mobile' &&
+          isSquadManagerHomeWorkspace(ctx, revealed.workspaceId)
+        ) {
+          return refuseSquadManagerMobileReveal()
+        }
       } catch (error) {
         // Translate only typed host refusal codes; genuine faults must not masquerade as missing chats.
         const code = error instanceof Error ? error.message : ''

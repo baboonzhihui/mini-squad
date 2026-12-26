@@ -26,7 +26,10 @@ import {
   folderWorkspaceKey,
   parseWorkspaceKey
 } from '../../../../shared/workspace/identity/workspace-scope'
-import { botGroupRoomPaneKey } from '../../../../shared/bots/bot-notification-pane-keys'
+import {
+  botGroupRoomPaneKey,
+  SQUAD_MANAGER_NOTIFICATION_PANE_KEY
+} from '../../../../shared/bots/bot-notification-pane-keys'
 import type { BotGroup } from '../../../../shared/bots/bot-group'
 import {
   buildNotificationOptions,
@@ -60,6 +63,8 @@ export type StructuredAttentionMobileDeliveryDeps = {
   readOrchestration: (paneKey: string) => AgentStatusOrchestrationContext | undefined
   /** Where the session's workspace sits among bots; absent leaves bot-spawned muting off. */
   readBotWorkspacePlace?: (scope: AgentSessionExecutionLocation) => BotWorkspacePlace
+  /** True when the workspace is the Squad Manager's home, which phones must not open directly. */
+  isSquadManagerHome?: (workspaceId: string) => boolean
   /** The group room a member session talks in; null for any other session. */
   readBotGroupRoom?: (sessionId: string) => BotGroupRoomOfSession | null
   /** Whether the session answers a Slack thread; its replies are written in Slack's markup. */
@@ -139,8 +144,12 @@ function readBotGroupRoomSafe(
 function tapDestination(
   room: BotGroupRoomOfSession | null,
   scope: AgentSessionExecutionLocation,
-  paneKey: string
+  paneKey: string,
+  squadManagerHome: boolean
 ): { worktreeId: string; paneKey: string } {
+  if (squadManagerHome) {
+    return { worktreeId: scope.workspaceId, paneKey: SQUAD_MANAGER_NOTIFICATION_PANE_KEY }
+  }
   return room && !room.threadId
     ? {
         worktreeId: folderWorkspaceKey(room.group.folderWorkspaceId),
@@ -218,7 +227,12 @@ export function createStructuredAttentionMobileDelivery(
         ...(!desktopAllowed ? { desktopAllowed: false } : {}),
         title,
         body,
-        ...tapDestination(groupRoom, scope, paneKey),
+        ...tapDestination(
+          groupRoom,
+          scope,
+          paneKey,
+          deps.isSquadManagerHome?.(scope.workspaceId) === true
+        ),
         notificationId: attentionKey,
         attentionKey,
         ...(structuredAttentionOrigin(edge)

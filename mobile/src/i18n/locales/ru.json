@@ -6842,7 +6842,31 @@
       "membersHere_few": "{{names}} здесь.",
       "membersHere_many": "{{names}} здесь.",
       "membersHere_other": "{{names}} здесь.",
-      "peerNeedsNewerOrca": "Чтобы добавить его ботов в группу, нужна более новая версия."
+      "peerNeedsNewerOrca": "Чтобы добавить его ботов в группу, нужна более новая версия.",
+      "continueExecution": "Продолжить",
+      "clearLimit": "Снять ограничение",
+      "resuming": "Возобновление…",
+      "resumed": "Возобновлено",
+      "limitCleared": "Ограничение снято",
+      "resumedWithMembers": "Возобновлено, передано: {{names}}",
+      "memberSeparator": ", ",
+      "circuitBreakerReleased": "Ограничение на автоматическую передачу снято. Ответьте или упомяните участника через @, чтобы продолжить.",
+      "handoffCard": {
+        "badge": "Сводка передачи",
+        "goal": "Цель",
+        "completed": "Выполнено",
+        "changedFiles": "Изменённые файлы",
+        "nextAction": "Следующий шаг",
+        "constraints": "Ограничения",
+        "acceptanceCriteria": "Критерии приёмки"
+      },
+      "openMemberChat": "Открыть чат {{name}} в этой группе",
+      "openBotHome": "Открыть главную страницу {{name}}",
+      "projectLabel": "Проект",
+      "projectNone": "Без проекта (отдельная папка)",
+      "members": "Участники",
+      "pickAllRoles": "Выбрать всех",
+      "clearRoles": "Снять выбор"
     },
     "templates": {
       "title": "Шаблоны ботов",
@@ -9160,6 +9184,10 @@
     },
     "memoryHistory": {
       "tidyUp": "Уборка"
+    },
+    "squadManager": {
+      "title": "Менеджер Squad",
+      "openOnDesktop": "Откройте Менеджер Squad на компьютере."
     }
   },
   "sidebar": {

@@ -14,6 +14,7 @@ export type HomeWorktreeSummary = {
   status?: 'working' | 'active' | 'permission' | 'done' | 'inactive'
   hasHostSidebarActivity?: boolean
   unread?: boolean
+  botHome?: true
   isArchived?: boolean
   isActive?: boolean
   lastOutputAt?: number

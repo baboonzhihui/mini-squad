@@ -1,5 +1,7 @@
 // What a member's own chat shows for a room turn: the words that woke it, not the prompt around them.
 // Reads what `botGroupTurnBody` writes; anything else, an older format included, shows as it is.
+import type { NativeChatMessage } from '../native-chat/native-chat-types'
+
 const ROOM_PROMPT_START =
   /^(?:This room is bound to the local project |You are responding in the shared group )/u
 // The history between the tags is one JSON line, so a quoted tag never has a real newline beside it.
@@ -49,4 +51,18 @@ export function botGroupRoomPostOfPrompt(prompt: string): BotGroupRoomPost | nul
   return mentioned
     ? { from: mentioned[1], text: lastReplyBy(history[1], mentioned[1]) ?? instruction[1] }
     : { text: instruction[1] }
+}
+
+/** A room turn's prompt in a member's own chat reads as the post that woke it. */
+export function withBotGroupRoomPost(message: NativeChatMessage | null): NativeChatMessage | null {
+  if (message?.role !== 'user') {
+    return message
+  }
+  const blocks = message.blocks.map((block) => {
+    const post = block.type === 'text' ? botGroupRoomPostOfPrompt(block.text) : null
+    return post
+      ? { type: 'text' as const, text: post.from ? `**${post.from}**\n\n${post.text}` : post.text }
+      : block
+  })
+  return { ...message, blocks }
 }

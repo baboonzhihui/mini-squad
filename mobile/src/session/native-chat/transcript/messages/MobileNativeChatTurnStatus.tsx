@@ -88,6 +88,62 @@ export function MobileNativeChatTurnStatus({
     </View>
   ) : null
 
+  if (bot?.onPressAvatar) {
+    const toggleLabel = `${bot.name}, ${label}, ${nativeChatTurnStatusCopy(t).toggleDetails}`
+    return (
+      <View style={[styles.row, settled && onToggleExpanded && styles.hit]}>
+        <Pressable
+          onPress={bot.onPressAvatar}
+          accessibilityRole="button"
+          accessibilityLabel={bot.avatarAccessibilityLabel ?? bot.name}
+          hitSlop={8}
+          style={({ pressed }) => [styles.identityButton, pressed && styles.pressed]}
+        >
+          <View style={styles.identity}>
+            <MobileBotAvatar avatar={bot.avatar} size={24} />
+          </View>
+          {bot.showName ? (
+            <Text style={[styles.name, nameScale]} numberOfLines={1}>
+              {bot.name}
+            </Text>
+          ) : null}
+        </Pressable>
+        {settled && onToggleExpanded ? (
+          <Pressable
+            onPress={onToggleExpanded}
+            accessibilityRole="button"
+            accessibilityState={{ expanded }}
+            accessibilityLabel={toggleLabel}
+            hitSlop={8}
+            style={({ pressed }) => [
+              styles.statusToggle,
+              bot.showName && styles.statusToggleBesideName,
+              pressed && styles.pressed
+            ]}
+          >
+            <Text style={[styles.label, styles.statusToggleLabel, labelScale]} numberOfLines={1}>
+              {label}
+            </Text>
+            <View style={[styles.caret, expanded && styles.caretOpen]}>
+              <ChevronRight size={16 * fontScale} color={colors.textMuted} strokeWidth={2} />
+            </View>
+          </Pressable>
+        ) : (
+          <>
+            {live ? <LoadingSpinner size={12 * fontScale} color={colors.textMuted} /> : null}
+            <Text
+              style={[styles.label, bot.showName && styles.labelBesideName, labelScale]}
+              numberOfLines={1}
+            >
+              {label}
+            </Text>
+            {trailing ? <View style={styles.trailing}>{trailing}</View> : null}
+          </>
+        )}
+      </View>
+    )
+  }
+
   if (settled && onToggleExpanded) {
     return (
       <Pressable
@@ -155,6 +211,34 @@ const stylesSheet = themedStyleSheet((colors) => ({
   // With the row's 6 pt gap, words start on the transcript's text column.
   identity: {
     marginRight: TRANSCRIPT_TEXT_INDENT - TRANSCRIPT_GLYPH_SLOT - spacing.xsm
+  },
+  identityButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xsm,
+    flexShrink: 1,
+    minWidth: 0,
+    minHeight: spacing.xxl
+  },
+  statusToggle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xsm,
+    flexShrink: 1,
+    minWidth: 0,
+    minHeight: spacing.xxl
+  },
+  statusToggleBesideName: {
+    flexShrink: 0,
+    maxWidth: '60%'
+  },
+  statusToggleLabel: {
+    ...type.chatMeta,
+    flexShrink: 1,
+    minWidth: 0
+  },
+  caret: {
+    flexShrink: 0
   },
   pressed: {
     opacity: feedback.pressedOpacity

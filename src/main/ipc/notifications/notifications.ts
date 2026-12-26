@@ -22,6 +22,7 @@ import {
 } from '../../notifications/announced-notification-registry'
 import { registerLazyIpcHandleGroup } from '../lazy-ipc-handle-group'
 import { botOfHomeWorkspace } from '../../../shared/bots/bot-homes'
+import { SQUAD_MANAGER_NOTIFICATION_PANE_KEY } from '../../../shared/bots/bot-notification-pane-keys'
 import { setSquadManagerHomeLookup } from './notification-click-route'
 import { isStructuredAttentionRead } from '../../../shared/agent-session/view/agent-session-attention'
 import { isAgentSessionExecutionLocation } from '../../../shared/agent-session/lifecycle/agent-session-record'
@@ -35,9 +36,9 @@ const NOTIFICATION_PERMISSION_IPC_CHANNELS = [
 let stopRuntimeAttentionEvents: (() => void) | undefined
 
 export function registerNotificationHandlers(store: Store, runtime?: OrcaRuntimeService): void {
-  setSquadManagerHomeLookup(
-    (worktreeId) => botOfHomeWorkspace(store.getBots(), worktreeId)?.systemRole === 'squad-manager'
-  )
+  const isSquadManagerHome = (worktreeId: string): boolean =>
+    botOfHomeWorkspace(store.getBots(), worktreeId)?.systemRole === 'squad-manager'
+  setSquadManagerHomeLookup(isSquadManagerHome)
   ipcMain.removeHandler('notifications:getDesktopAwayState')
   ipcMain.handle('notifications:getDesktopAwayState', () => readDesktopAwayState(powerMonitor))
 
@@ -199,7 +200,14 @@ export function registerNotificationHandlers(store: Store, runtime?: OrcaRuntime
             setTrayAttention,
             isNotificationSupported: () => Notification.isSupported(),
             dispatchMobileNotification: runtime
-              ? (payload) => runtime.dispatchMobileNotification(payload)
+              ? (payload) =>
+                  runtime.dispatchMobileNotification(
+                    payload.type === 'notification' &&
+                      payload.worktreeId &&
+                      isSquadManagerHome(payload.worktreeId)
+                      ? { ...payload, paneKey: SQUAD_MANAGER_NOTIFICATION_PANE_KEY }
+                      : payload
+                  )
               : null,
             readAuthorizationStatus: readNotificationAuthorizationStatus,
             recordDeliveryOutcome: recordNotificationDeliveryOutcome,

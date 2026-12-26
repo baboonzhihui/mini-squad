@@ -6,6 +6,8 @@ import { MobileBotGroupTranscript } from './MobileBotGroupTranscript'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { MobileBotGroupReader, useMobileBotGroupSessions } from './MobileBotGroupTurns'
 import { useMemo, useState } from 'react'
+import { TransientToast } from '../components/feedback/TransientToast'
+import { useMobileBotGroupRoomActions } from './use-mobile-bot-group-room-actions'
 import { Keyboard, View } from 'react-native'
 import { ChevronLeft, Ellipsis, ListChecks } from 'lucide-react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -27,7 +29,7 @@ import { botGroupReplyDraft } from '../../../src/shared/bots/bot-group-mentions'
 import { useMobileBotGroupComposer } from './use-mobile-bot-group-composer'
 import { MobileBotGroupDeleteConfirm } from './MobileBotGroupDeleteConfirm'
 import { botGroupMenuActions } from './bot-group-menu-actions'
-import { groupNewThread, groupSend, groupStop } from './bot-group-operations'
+import { groupSend } from './bot-group-operations'
 import { MobileBotGroupRoomBar } from './MobileBotGroupRoomBar'
 import { useMobileBotGroupThreads } from './use-closed-bot-group-threads'
 import { MobileBotFaceStack } from './MobileBotFaceStack'
@@ -96,7 +98,6 @@ export function MobileBotGroupRoom({
   const { text: draft, edit: setDraft } = composerDraft
   const [error, setError] = useState<string | null>(null)
   const [menu, setMenu] = useState<'actions' | 'members' | 'replies' | 'delete' | null>(null)
-  const [startingThread, setStartingThread] = useState(false)
   const [itemsOpen, setItemsOpen] = useState(false)
   const itemsOnPhone = useRouteCapability(BOTS_ITEMS_RUNTIME_CAPABILITY)
   const takesPhotos = useRouteCapability(BOTS_GROUP_ATTACHMENTS_RUNTIME_CAPABILITY)
@@ -128,36 +129,24 @@ export function MobileBotGroupRoom({
   })
   const dockComposer = { draftKey: composerDraft.key, photos, mic: dictation.mic }
   const selectedMember = group?.members.find((member) => member.botId === recipientId)
-  const stop = async (botId?: string) => {
-    try {
-      const result = groupStop.interpret(
-        await groupStop.request(client, { groupId, botId, threadId: threads.threadId })
-      )
-      const refused = result.results.find((result) => !result.ok)
-      if (refused) {
-        setError(
-          refused.refusal?.message ??
-            t('bots.groups.stopCouldNotBeConfirmed', 'Stop could not be confirmed.')
-        )
-      }
-    } catch (error) {
-      setError(botFailureMessage(error) ?? String(error))
-    }
-  }
-  const startThread = async () => {
-    if (startingThread) {
-      return
-    }
-    setStartingThread(true)
-    try {
-      const result = groupNewThread.interpret(await groupNewThread.request(client, { groupId }))
-      threads.openRoom(result.threadId)
-    } catch (error) {
-      setError(botFailureMessage(error) ?? String(error))
-    } finally {
-      setStartingThread(false)
-    }
-  }
+  const {
+    startingThread,
+    toastMessage,
+    toastAction,
+    stop,
+    startThread,
+    resumeCircuitBreaker,
+    memberChatForTurn
+  } = useMobileBotGroupRoomActions({
+    client,
+    place,
+    threadId: threads.threadId,
+    group,
+    bots,
+    openRoom: threads.openRoom,
+    refreshTranscript: transcript.refresh,
+    setError
+  })
   const workingCount =
     group?.members.filter((member) => sessions.get(member.sessionId)?.isWorking).length ?? 0
   return (
@@ -248,6 +237,9 @@ export function MobileBotGroupRoom({
                 onReply={(botId) =>
                   group && setDraft(botGroupReplyDraft(botId, draft, group, bots))
                 }
+                onResumeCircuitBreaker={resumeCircuitBreaker}
+                resumeDisabled={!connected}
+                memberChatForTurn={memberChatForTurn}
               />
             ))
           }
@@ -403,6 +395,12 @@ export function MobileBotGroupRoom({
           }}
         />
       ) : null}
+      <TransientToast
+        message={toastMessage}
+        action={toastAction}
+        bottomInset={insets.bottom}
+        lift={keyboardLift}
+      />
     </View>
   )
 }

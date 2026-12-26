@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { MOBILE_RPC_METHOD_ALLOWLIST } from '../server/runtime-rpc-mobile-method-allowlist'
 import { SQUAD_METHODS } from './squad'
 
 const calls = vi.hoisted(() => ({
@@ -90,5 +91,12 @@ describe('squad owner-only RPC boundaries', () => {
     for (const fn of Object.values(calls)) {
       expect(fn).toHaveBeenCalledTimes(2)
     }
+  })
+
+  it('allowlists only squad.handoff.resetCircuitBreaker for mobile among squad.* methods', () => {
+    const mobileSquadMethods = [...MOBILE_RPC_METHOD_ALLOWLIST].filter((name) =>
+      name.startsWith('squad.')
+    )
+    expect(mobileSquadMethods).toEqual(['squad.handoff.resetCircuitBreaker'])
   })
 })

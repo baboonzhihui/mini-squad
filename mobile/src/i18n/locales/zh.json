@@ -6519,7 +6519,31 @@
       "membersHere": "{{names}} 都在这里",
       "starting": "正在启动…",
       "peerReadReplyFrom": "{{reader}} 已读取 {{peer}} 的回复",
-      "peerNeedsNewerOrca": "将其机器人加入群组需要更新的版本。"
+      "peerNeedsNewerOrca": "将其机器人加入群组需要更新的版本。",
+      "continueExecution": "继续执行",
+      "clearLimit": "解除限制",
+      "resuming": "处理中…",
+      "resumed": "已继续",
+      "limitCleared": "已解除限制",
+      "resumedWithMembers": "已继续，由 {{names}} 接手",
+      "memberSeparator": "、",
+      "circuitBreakerReleased": "已解除自动交接限制，回复或 @成员 即可继续",
+      "handoffCard": {
+        "badge": "定向交接摘要",
+        "goal": "目标",
+        "completed": "已完成",
+        "changedFiles": "变更文件",
+        "nextAction": "待接力事项",
+        "constraints": "约束与边界",
+        "acceptanceCriteria": "验收标准"
+      },
+      "openMemberChat": "打开 {{name}} 在本群的对话",
+      "openBotHome": "打开 {{name}} 的主页",
+      "projectLabel": "项目",
+      "projectNone": "不绑定项目（独立文件夹）",
+      "members": "成员",
+      "pickAllRoles": "全选",
+      "clearRoles": "取消全选"
     },
     "templates": {
       "title": "Bot 模板",
@@ -8733,6 +8757,10 @@
     },
     "memoryHistory": {
       "tidyUp": "整理"
+    },
+    "squadManager": {
+      "title": "管家",
+      "openOnDesktop": "请在电脑上打开管家"
     }
   },
   "hostMutation": {

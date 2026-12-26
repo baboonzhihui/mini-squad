@@ -1,4 +1,4 @@
-import { radii, spacing, typography } from '../theme/mobile-theme'
+import { feedback, radii, spacing, type, typography } from '../theme/mobile-theme'
 import { themedStyleSheet } from '../theme/themed-styles'
 export const groupStylesSheet = themedStyleSheet((colors) => ({
   screen: { flex: 1, backgroundColor: colors.bgBase },
@@ -41,5 +41,17 @@ export const groupStylesSheet = themedStyleSheet((colors) => ({
   label: { color: colors.textSecondary, fontSize: typography.metaSize },
   grow: { flex: 1 },
   repliesSlot: { flex: 1, minWidth: 0, alignItems: 'flex-start' },
-  centered: { textAlign: 'center' }
+  centered: { textAlign: 'center' },
+  selectAllButton: {
+    justifyContent: 'center',
+    paddingHorizontal: spacing.sm,
+    minHeight: 32
+  },
+  selectAllText: {
+    ...type.sectionHeader,
+    color: colors.accentBlue
+  },
+  disabled: {
+    opacity: feedback.disabledOpacity
+  }
 }))

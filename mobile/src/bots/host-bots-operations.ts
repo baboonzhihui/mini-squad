@@ -40,6 +40,7 @@ export const phoneBotSchema = z.looseObject({
   tidyUp: BotSchema.shape.tidyUp,
   // The projects whose skills it loads, for Settings › Skills.
   skillProjects: salvagedOptional('skillProjects', z.array(z.string())),
+  projectId: BotSchema.shape.projectId,
   // When eligible items go stale, so the Stale group matches the desktop's.
   itemsStale: BotSchema.shape.itemsStale,
   // So a wait's row in its chats says it was cancelled.

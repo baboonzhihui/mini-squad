@@ -17,7 +17,8 @@ export const sessionWorktreeRecordSchema = z
         branch: salvagedOptional('branch', z.string().nullable()),
         diffComments: z.unknown().optional()
       })
-    )
+    ),
+    systemBotRole: salvagedOptional('systemBotRole', z.enum(['squad-manager']))
   })
   .transform(
     (
@@ -28,6 +29,10 @@ export const sessionWorktreeRecordSchema = z
           hostId?: string
           branch?: string | null
           diffComments?: unknown
+          systemBotRole?: 'squad-manager'
         })
-      | undefined => reply.worktree
+      | undefined =>
+      reply.worktree && reply.systemBotRole
+        ? { ...reply.worktree, systemBotRole: reply.systemBotRole }
+        : reply.worktree
   )

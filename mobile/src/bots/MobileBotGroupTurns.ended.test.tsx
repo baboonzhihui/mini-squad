@@ -34,6 +34,10 @@ vi.mock('../session/native-chat/agent-session/use-mobile-structured-agent-sessio
 }))
 vi.mock('./MobileBotAvatar', () => ({ MobileBotAvatar: () => null }))
 vi.mock('./MobileBotGroupPeerRequestLine', () => ({ MobileBotGroupPeerRequestLine: () => null }))
+vi.mock('./MobileSquadHandoffCard', () => ({
+  MobileSquadHandoffCard: ({ payload }: { payload: { goal: string } }) =>
+    createElement('HandoffCard', { goal: payload.goal })
+}))
 vi.mock('../session/native-chat/visual/MobileNativeChatVisual', () => ({
   useMobileNativeChatVisualRenderer: () => ({})
 }))
@@ -143,6 +147,8 @@ function renderTurn(
     groupId?: string
     threadId?: string
     visible?: boolean
+    onOpenMemberChat?: () => void
+    memberChatOpensHome?: boolean
     session?: {
       groupTurnItems: MobileBotGroupSession['groupTurnItems']
       queued: Pick<MobileBotGroupSession['queued'], 'holds'>
@@ -163,7 +169,9 @@ function renderTurn(
         session: options.session,
         fontScale: 1,
         onStop: () => {},
-        onReply: () => {}
+        onReply: () => {},
+        onOpenMemberChat: options.onOpenMemberChat,
+        memberChatOpensHome: options.memberChatOpensHome
       })
     )
   })
@@ -455,5 +463,45 @@ describe('MobileBotGroupTurn ended turns', () => {
     })
     expect(collectText(renderer)).toContain('Complete recovered report.')
     expect(collectText(renderer)).not.toContain('Earlier commentary only.')
+  })
+
+  it('opens member chat on avatar tap without toggling turn details', () => {
+    const onOpenMemberChat = vi.fn()
+    const renderer = renderTurn(
+      makeTurn({ outcome: 'success', durationMs: 6_000, reply: 'Hello.' }),
+      { onOpenMemberChat }
+    )
+    const avatarButton = renderer.root
+      .findAllByType(Pressable)
+      .find((node) => node.props.accessibilityLabel === "Open Atlas's chat in this group")
+    expect(avatarButton).toBeDefined()
+    act(() => {
+      avatarButton!.props.onPress()
+    })
+    expect(onOpenMemberChat).toHaveBeenCalledTimes(1)
+    expect(findHeaderToggle(renderer)?.props.accessibilityState?.expanded).toBe(false)
+
+    const onOpenHome = vi.fn()
+    const leftGroup = renderTurn(
+      makeTurn({ operationId: 'op-home', outcome: 'success', durationMs: 4_000, reply: 'Bye.' }),
+      { onOpenMemberChat: onOpenHome, memberChatOpensHome: true }
+    )
+    const homeButton = leftGroup.root
+      .findAllByType(Pressable)
+      .find((node) => node.props.accessibilityLabel === "Open Atlas's Home")
+    expect(homeButton).toBeDefined()
+    act(() => {
+      homeButton!.props.onPress()
+    })
+    expect(onOpenHome).toHaveBeenCalledTimes(1)
+
+    const deleted = renderTurn(
+      makeTurn({ operationId: 'op-deleted', outcome: 'success', durationMs: 3_000, reply: 'Gone.' })
+    )
+    expect(
+      deleted.root
+        .findAllByType(Pressable)
+        .some((node) => String(node.props.accessibilityLabel ?? '').startsWith('Open Atlas'))
+    ).toBe(false)
   })
 })

@@ -7064,7 +7064,31 @@
       "starting": "시작 중…",
       "peerReadReplyFrom": "{{reader}}이(가) {{peer}}의 답장을 읽음",
       "stopValue": "{{value0}} 중지",
-      "peerNeedsNewerOrca": "해당 봇을 그룹에 추가하려면 더 최신 버전이 필요합니다."
+      "peerNeedsNewerOrca": "해당 봇을 그룹에 추가하려면 더 최신 버전이 필요합니다.",
+      "continueExecution": "계속 실행",
+      "clearLimit": "제한 해제",
+      "resuming": "재개 중…",
+      "resumed": "재개됨",
+      "limitCleared": "제한 해제됨",
+      "resumedWithMembers": "재개됨, {{names}}에게 인계됨",
+      "memberSeparator": ", ",
+      "circuitBreakerReleased": "자동 인계 제한이 해제되었습니다. 계속하려면 답장하거나 @멘션하세요.",
+      "handoffCard": {
+        "badge": "인계 요약",
+        "goal": "목표",
+        "completed": "완료",
+        "changedFiles": "변경된 파일",
+        "nextAction": "다음 작업",
+        "constraints": "제약 사항",
+        "acceptanceCriteria": "수락 기준"
+      },
+      "openMemberChat": "이 그룹에서 {{name}}의 대화 열기",
+      "openBotHome": "{{name}}의 홈 열기",
+      "projectLabel": "프로젝트",
+      "projectNone": "프로젝트 없음(독립 폴더)",
+      "members": "멤버",
+      "pickAllRoles": "모두 선택",
+      "clearRoles": "선택 해제"
     },
     "templates": {
       "title": "봇 템플릿",
@@ -8850,6 +8874,10 @@
       "longerPurposeNeedsNewerOrca": "용도가 200자를 넘습니다. 줄이거나 업데이트하면 더 길게 쓸 수 있습니다.",
       "agentAsked": "{{bot}}에서 {{agent}} 사용을 요청했습니다.",
       "agentAskedUnavailableOn": "{{bot}}에서 {{agent}} 사용을 요청했지만 {{computer}}에서는 실행할 수 없습니다."
+    },
+    "squadManager": {
+      "title": "Squad 관리자",
+      "openOnDesktop": "컴퓨터에서 Squad 관리자를 열어 주세요."
     }
   },
   "sidebar": {

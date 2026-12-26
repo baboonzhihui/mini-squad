@@ -2,6 +2,7 @@ import { structuredSessionIdFromNotificationPane } from '../../../../src/shared/
 import type { StructuredSessionOpenSource } from '../../../../src/shared/agent-session/view/open-structured-agent-session'
 import { useEffect, useRef } from 'react'
 import { BOT_ITEMS_OPEN_PANE_KEY } from '../../bots/bot-items-page-host'
+import { isSquadManagerNotificationPaneKey } from '../../../../src/shared/bots/bot-notification-pane-keys'
 import { setPendingOpenTarget } from '../../terminal/session/streaming/mobile-terminal-stream-subscribe'
 import { useSessionRouteRequest } from '../use-session-route-request'
 import type { MobileSessionTab } from './mobile-session-tabs'
@@ -39,7 +40,7 @@ export function useNotificationPaneNavigation({
     if (!terminalsLoaded) {
       return
     }
-    if (paneKey === BOT_ITEMS_OPEN_PANE_KEY) {
+    if (paneKey === BOT_ITEMS_OPEN_PANE_KEY || isSquadManagerNotificationPaneKey(paneKey)) {
       applied.current = request
       return
     }

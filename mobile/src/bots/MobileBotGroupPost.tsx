@@ -3,7 +3,11 @@ import type { BotGroupRoomRow } from '../../../src/shared/bots/bot-group-room-or
 // its questions to bots on paired computers.
 import { useMemo } from 'react'
 import { View } from 'react-native'
-import { botGroupOwnerMessageBlocks } from '../../../src/shared/bots/bot-group'
+import {
+  botGroupOwnerMessageBlocks,
+  type BotGroupMessage,
+  type BotGroupTurn
+} from '../../../src/shared/bots/bot-group'
 import type { NativeChatMessage } from '../../../src/shared/native-chat/native-chat-types'
 import { stripSentImagePromptMarkers } from '../../../src/shared/native-chat/transcript/images/native-chat-sent-image-prompt-markers'
 import { MobileNativeChatMessage } from '../session/native-chat/transcript/messages/MobileNativeChatMessage'
@@ -15,6 +19,7 @@ import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import { MobileBotGroupPeerRequestLine } from './MobileBotGroupPeerRequestLine'
 import { MobileBotGroupRemoteAsk } from './MobileBotGroupRemoteAsk'
 import { MobileBotGroupTurn, type MobileBotGroupSession } from './MobileBotGroupTurns'
+import type { BotGroupMemberChatAction } from './use-mobile-bot-group-room-actions'
 
 export function MobileBotGroupPost({
   message,
@@ -24,7 +29,10 @@ export function MobileBotGroupPost({
   sessions,
   fontScale,
   onStop,
-  onReply
+  onReply,
+  onResumeCircuitBreaker,
+  resumeDisabled = false,
+  memberChatForTurn
 }: {
   message: BotGroupRoomRow
   client: RpcClient
@@ -34,6 +42,11 @@ export function MobileBotGroupPost({
   fontScale: number
   onStop: (botId: string) => void
   onReply: (botId: string) => void
+  onResumeCircuitBreaker?: (message: BotGroupMessage) => Promise<void> | void
+  resumeDisabled?: boolean
+  memberChatForTurn?: (
+    turn: Pick<BotGroupTurn, 'botId' | 'sessionId' | 'revoked'>
+  ) => BotGroupMemberChatAction | undefined
 }) {
   const messageStyles = useThemedStyles(messageStylesSheet)
   const styles = useThemedStyles(stylesSheet)
@@ -66,25 +79,37 @@ export function MobileBotGroupPost({
           </View>
         </>
       ) : message.fromItems && message.turns.length === 1 ? null : (
-        <MobileBotGroupPeerRequestLine message={message} fontScale={fontScale} />
-      )}
-      {message.turns.map((turn) => (
-        <MobileBotGroupTurn
-          key={turn.operationId}
-          groupId={message.groupId}
-          threadId={message.threadId}
-          turn={turn}
-          line={message.fromItems && message.turns.length === 1 ? message : undefined}
-          detached={message.detached}
-          client={client}
-          visible={visible}
-          folderId={botFolderById.get(turn.botId)}
-          session={sessions.get(turn.sessionId)}
+        <MobileBotGroupPeerRequestLine
+          message={message}
           fontScale={fontScale}
-          onStop={() => onStop(turn.botId)}
-          onReply={() => onReply(turn.botId)}
+          onResumeCircuitBreaker={onResumeCircuitBreaker}
+          resumeDisabled={resumeDisabled}
         />
-      ))}
+      )}
+      {message.turns.map((turn) => {
+        const memberChat = memberChatForTurn?.(turn)
+        return (
+          <MobileBotGroupTurn
+            key={turn.operationId}
+            groupId={message.groupId}
+            threadId={message.threadId}
+            turn={turn}
+            line={message.fromItems && message.turns.length === 1 ? message : undefined}
+            detached={message.detached}
+            client={client}
+            visible={visible}
+            folderId={botFolderById.get(turn.botId)}
+            session={sessions.get(turn.sessionId)}
+            fontScale={fontScale}
+            onStop={() => onStop(turn.botId)}
+            onReply={() => onReply(turn.botId)}
+            onResumeCircuitBreaker={onResumeCircuitBreaker}
+            resumeDisabled={resumeDisabled}
+            onOpenMemberChat={memberChat?.onPress}
+            memberChatOpensHome={memberChat?.opensHome}
+          />
+        )
+      })}
       {message.remoteAsks?.map((ask) => (
         <MobileBotGroupRemoteAsk key={ask.requestId} ask={ask} fontScale={fontScale} />
       ))}

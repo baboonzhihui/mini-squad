@@ -29,17 +29,8 @@ import { isLocalOnlyWorktreeMetaId } from '../../../../shared/worktree/metadata/
 import type { WorktreeMeta } from '../../../../shared/worktree/meta-types'
 import { runtimeWorktreePsRowKey } from './runtime-worktree-summary-paths'
 
-function hasOwnEntries(record: Readonly<Record<string, unknown>> | undefined): boolean {
-  if (!record) {
-    return false
-  }
-  for (const key in record) {
-    if (Object.hasOwn(record, key)) {
-      return true
-    }
-  }
-  return false
-}
+const hasOwnEntries = (record: Readonly<Record<string, unknown>> | undefined): boolean =>
+  record !== undefined && Object.keys(record).length > 0
 
 export function buildRuntimeWorktreePsSummaries(args: {
   store: RuntimeStore | null
@@ -182,10 +173,15 @@ export function buildRuntimeWorktreePsSummaries(args: {
   const projectGroupById = new Map(
     (args.store?.getProjectGroups?.() ?? []).map((group) => [group.id, group])
   )
+  const systemBotHomeIds = new Set(
+    (args.store?.getBots?.() ?? []).flatMap((bot) =>
+      bot.systemRole ? [bot.folderWorkspaceId] : []
+    )
+  )
   for (const folderWorkspace of runtimeVisibleFolderWorkspaces(args.store)) {
     if (
-      args.worktreeId !== undefined &&
-      folderWorkspaceKey(folderWorkspace.id) !== args.worktreeId
+      systemBotHomeIds.has(folderWorkspace.id) ||
+      (args.worktreeId !== undefined && folderWorkspaceKey(folderWorkspace.id) !== args.worktreeId)
     ) {
       continue
     }

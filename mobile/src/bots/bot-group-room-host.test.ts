@@ -3,7 +3,10 @@ import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
 } from '../../../src/shared/execution-host/execution-host'
-import { botGroupRoomPaneKey } from '../../../src/shared/bots/bot-notification-pane-keys'
+import {
+  botGroupRoomPaneKey,
+  SQUAD_MANAGER_NOTIFICATION_PANE_KEY
+} from '../../../src/shared/bots/bot-notification-pane-keys'
 import { MOBILE_DESKTOP_RELAY_RUNTIME_CAPABILITY } from '../../../src/shared/remote-runtime/relay/mobile-desktop-relay-contract'
 import { BridgePageReaders } from '../mobile-web-shell/host-bridge/bridge-page-readers'
 import { isSameScreen } from '../navigation/host-stack-route-match'
@@ -147,5 +150,35 @@ describe('botGroupRoomKey and botGroupRouteHref', () => {
         { name: '[hostId]/group/[groupId]', params: { hostId: 'desktop', groupId: 'g1' } }
       )
     ).toBe(false)
+  })
+
+  it('routes squad-manager notifications to the desktop-only pane sentinel', () => {
+    expect(
+      getNotificationNavigationTarget({
+        hostId: 'desktop',
+        worktreeId: 'folder:mgr-home',
+        paneKey: SQUAD_MANAGER_NOTIFICATION_PANE_KEY
+      })?.sessionTarget
+    ).toMatchObject({
+      name: '[hostId]/session/[worktreeId]',
+      params: {
+        hostId: 'desktop',
+        worktreeId: 'folder:mgr-home',
+        paneKey: SQUAD_MANAGER_NOTIFICATION_PANE_KEY
+      }
+    })
+    expect(
+      getNotificationNavigationTarget({
+        hostId: 'desktop',
+        paneKey: SQUAD_MANAGER_NOTIFICATION_PANE_KEY
+      })?.sessionTarget
+    ).toMatchObject({
+      name: '[hostId]/session/[worktreeId]',
+      params: {
+        hostId: 'desktop',
+        worktreeId: SQUAD_MANAGER_NOTIFICATION_PANE_KEY,
+        paneKey: SQUAD_MANAGER_NOTIFICATION_PANE_KEY
+      }
+    })
   })
 })

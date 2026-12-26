@@ -10,6 +10,10 @@ import type { RpcResponse } from '../transport/rpc/rpc-wire-types'
 export function useMobileSessionStartup(scope: MobileSessionKeyboardStateModel) {
   const {
     worktreeId,
+    isFolderWorkspaceRoute,
+    worktreeResolution,
+    worktreeProbeSettled,
+    worktreeSystemBotRole,
     created,
     isFloatingWorkspaceRoute,
     connState,
@@ -120,7 +124,11 @@ export function useMobileSessionStartup(scope: MobileSessionKeyboardStateModel) 
   // Every setTimeout goes through addTimer into `timers`, which the returned cleanup clears.
   // react-doctor-disable-next-line react-doctor/effect-needs-cleanup
   useEffect(() => {
-    if (connState !== 'connected') {
+    if (
+      connState !== 'connected' ||
+      worktreeSystemBotRole === 'squad-manager' ||
+      (isFolderWorkspaceRoute && worktreeResolution === 'unknown' && !worktreeProbeSettled)
+    ) {
       return
     }
     // Keep xterm visible while reconnect history hydrates.
@@ -212,8 +220,12 @@ export function useMobileSessionStartup(scope: MobileSessionKeyboardStateModel) 
     fetchTerminals,
     ensureSessionTabs,
     isFloatingWorkspaceRoute,
+    isFolderWorkspaceRoute,
     showToast,
     terminalResume,
-    worktreeId
+    worktreeId,
+    worktreeProbeSettled,
+    worktreeResolution,
+    worktreeSystemBotRole
   ])
 }

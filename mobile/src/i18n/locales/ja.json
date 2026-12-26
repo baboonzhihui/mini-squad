@@ -6572,7 +6572,31 @@
       "starting": "開始中…",
       "peerReadReplyFrom": "{{reader}} が {{peer}} からの返信を読みました",
       "stopValue": "{{value0}} を停止",
-      "peerNeedsNewerOrca": "そのボットをグループに追加するには新しいバージョンが必要です。"
+      "peerNeedsNewerOrca": "そのボットをグループに追加するには新しいバージョンが必要です。",
+      "continueExecution": "続行",
+      "clearLimit": "制限を解除",
+      "resuming": "再開中…",
+      "resumed": "再開済み",
+      "limitCleared": "制限を解除済み",
+      "resumedWithMembers": "再開しました（{{names}} が引き継ぎます）",
+      "memberSeparator": "、",
+      "circuitBreakerReleased": "自動引き継ぎの制限を解除しました。返信または @メンション で続行できます。",
+      "handoffCard": {
+        "badge": "引き継ぎ概要",
+        "goal": "目標",
+        "completed": "完了済み",
+        "changedFiles": "変更ファイル",
+        "nextAction": "次の対応",
+        "constraints": "制約と境界",
+        "acceptanceCriteria": "受け入れ基準"
+      },
+      "openMemberChat": "このグループ内の {{name}} のチャットを開く",
+      "openBotHome": "{{name}} のホームを開く",
+      "projectLabel": "プロジェクト",
+      "projectNone": "プロジェクトなし（単独フォルダ）",
+      "members": "メンバー",
+      "pickAllRoles": "すべて選択",
+      "clearRoles": "選択を解除"
     },
     "templates": {
       "title": "ボットテンプレート",
@@ -8824,6 +8848,10 @@
       "newBot": "新規ボット",
       "reorderTitle": "ボットを並べ替え",
       "reorder": "並べ替え…"
+    },
+    "squadManager": {
+      "title": "Squad マネージャー",
+      "openOnDesktop": "パソコンで Squad マネージャーを開いてください。"
     }
   },
   "hostMutation": {

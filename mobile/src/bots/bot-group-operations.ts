@@ -1,4 +1,5 @@
 import * as z from 'zod'
+import { salvagingArray } from '../../../src/shared/validation/zod-salvage'
 import { isAdmissibleAgentJournalRenderItem } from '../../../src/shared/agent-session/journal/agent-session-journal-schemas'
 import type { AgentJournalRenderItem } from '../../../src/shared/agent-session/journal/agent-session-journal-types'
 import {
@@ -126,6 +127,21 @@ export const groupDelete = bindDeferredRpcOperation(
     read: rpcResultVariant('group-deleted', z.object({}))
   })
 )
+export const groupResumeCircuitBreaker = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'bot-groups.resume-circuit-breaker',
+    method: 'squad.handoff.resetCircuitBreaker',
+    acceptance: 'require-result-or-throw-message',
+    barrier: 'after-caller-barrier',
+    read: rpcResultVariant(
+      'group-resumed',
+      z.object({
+        ok: z.boolean().optional(),
+        woken: z.array(z.string()).optional()
+      })
+    )
+  })
+)
 
 /** What each bot is for, from its SOUL.md. */
 export const botRoster = bindDeferredRpcOperation(
@@ -138,6 +154,21 @@ export const botRoster = bindDeferredRpcOperation(
       'roster',
       z.object({
         bots: z.array(z.object({ id: z.string(), specialty: z.string().nullable() }))
+      })
+    )
+  })
+)
+
+export const groupProjectsRead = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'bot-groups.projects',
+    method: 'project.list',
+    acceptance: 'success-result-or-skip',
+    barrier: 'after-caller-barrier',
+    read: rpcResultVariant(
+      'group-projects',
+      z.object({
+        projects: salvagingArray(z.looseObject({ id: z.string().min(1), displayName: z.string() }))
       })
     )
   })

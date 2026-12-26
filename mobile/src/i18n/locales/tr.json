@@ -7101,7 +7101,31 @@
       "remoteShortened": "Kısaltıldı. Yanıtın tamamı {{computer}} üzerinde.",
       "needsLocalBot": "Bu grubun bu bilgisayarda en az bir botu olmalı.",
       "remoteOnComputer": "Başka bilgisayarlardaki botları eklemek veya kaldırmak için {{host}} üzerinde Orca’yı açın.",
-      "peerNeedsNewerOrca": "Botlarını bir gruba eklemek için daha yeni bir sürüm gerekiyor."
+      "peerNeedsNewerOrca": "Botlarını bir gruba eklemek için daha yeni bir sürüm gerekiyor.",
+      "continueExecution": "Devam et",
+      "clearLimit": "Sınırı kaldır",
+      "resuming": "Devam ettiriliyor…",
+      "resumed": "Devam ettirildi",
+      "limitCleared": "Sınır kaldırıldı",
+      "resumedWithMembers": "Devam ettirildi, {{names}} kişisine devredildi",
+      "memberSeparator": ", ",
+      "circuitBreakerReleased": "Otomatik devir sınırı kaldırıldı. Devam etmek için yanıtlayın veya bir üyeyi @ile etiketleyin.",
+      "handoffCard": {
+        "badge": "Devir özeti",
+        "goal": "Hedef",
+        "completed": "Tamamlanan",
+        "changedFiles": "Değiştirilen dosyalar",
+        "nextAction": "Sonraki adım",
+        "constraints": "Kısıtlamalar",
+        "acceptanceCriteria": "Kabul kriterleri"
+      },
+      "openMemberChat": "Bu grupta {{name}} sohbetini aç",
+      "openBotHome": "{{name}} ana sayfasını aç",
+      "projectLabel": "Proje",
+      "projectNone": "Proje yok (bağımsız klasör)",
+      "members": "Üyeler",
+      "pickAllRoles": "Tümünü seç",
+      "clearRoles": "Seçimi kaldır"
     },
     "templates": {
       "title": "Bot şablonları",
@@ -8784,6 +8808,10 @@
     },
     "memoryHistory": {
       "tidyUp": "Hafıza temizliği"
+    },
+    "squadManager": {
+      "title": "Squad Yöneticisi",
+      "openOnDesktop": "Lütfen bilgisayarınızda Squad Yöneticisini açın."
     }
   },
   "sidebar": {

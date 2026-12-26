@@ -56,20 +56,25 @@ export const homeWorktreeCountsQuery = defineHostQuery<
     // Bot homes are listed as bots, not worktrees; a host too old to name them keeps today's count.
     const bots = readHostBots(client, hostBotsKey(hostId))
     const catalog = await readWorktreeCatalogSnapshot(client, previous?.catalog)
-    const botByHomeId = botsByHomeWorktreeId(await bots)
+    const botsAnswer = await bots
+    const botByHomeId = botsByHomeWorktreeId(botsAnswer)
     const folderRecords =
       botByHomeId.size > 0 ? await readFolderRecords(client, catalog, previous) : undefined
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the rows stay opaque because three screens project a row differently. Home reads `status`, `sidebarStatus` and its counts through their own guards, plus the host-typed `agents` the Agents list shows, and the `worktree-home-catalog` golden records the row it is given as `{worktreeId, displayName, repo, status}`.
     const worktrees = catalog.worktrees as HomeWorktreeSummary[]
     // Count what the list shows: archived rows are hidden, and active is the sleeping filter's rule.
     const unarchived = worktrees.filter((w) => w.isArchived !== true)
-    const listed = unarchived.filter((w) => !botByHomeId.has(w.worktreeId))
+    const listed = unarchived.filter((w) => w.botHome !== true && !botByHomeId.has(w.worktreeId))
+    const agentRows =
+      botsAnswer.kind === 'bots'
+        ? unarchived.filter((w) => w.botHome !== true || botByHomeId.has(w.worktreeId))
+        : unarchived
     return {
       totalWorktrees: listed.length,
       activeCount: listed.filter(isWorktreeActive).length,
       // A bot's chats stay agents: one waiting on the user reaches Active and the badge.
-      agents: homeAgentEntries(unarchived, botByHomeId),
-      unreadWorktreeIds: unarchived.flatMap((w) => (w.unread === true ? [w.worktreeId] : [])),
+      agents: homeAgentEntries(agentRows, botByHomeId),
+      unreadWorktreeIds: agentRows.flatMap((w) => (w.unread === true ? [w.worktreeId] : [])),
       catalog,
       ...(folderRecords ? { folderRecords } : {})
     }

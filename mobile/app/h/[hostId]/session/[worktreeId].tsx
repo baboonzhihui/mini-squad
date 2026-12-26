@@ -22,6 +22,11 @@ import {
 import { MobileWebShellScreen } from '../../../../src/mobile-web-shell/MobileWebShellScreen'
 import type { BridgeClearableRouteParam } from '../../../../src/mobile-web-shell/bridge/page-lifecycle/bridge-route-update'
 import { PageRouteUnavailableScreen } from '../../../../src/mobile-web-shell/presentation/PageRouteUnavailableScreen'
+import { MobileSquadManagerDesktopOnlyScreen } from '../../../../src/bots/MobileSquadManagerDesktopOnlyScreen'
+import {
+  isSquadManagerNotificationPaneKey,
+  SQUAD_MANAGER_NOTIFICATION_PANE_KEY
+} from '../../../../../src/shared/bots/bot-notification-pane-keys'
 
 // paneKey selects a tab within the current session, not a new identity; remounting on it reloads the page and loses repeated taps.
 // Deliver it as a route update via repeated init only to supporting pages, then clear the native param so later init cannot replay it (ruling 33.1).
@@ -94,6 +99,12 @@ export default withWorkspaceRoute(function MobileSessionScreen() {
         })
       : null
 
+  if (
+    isSquadManagerNotificationPaneKey(paneKey) ||
+    worktreeId === SQUAD_MANAGER_NOTIFICATION_PANE_KEY
+  ) {
+    return <MobileSquadManagerDesktopOnlyScreen />
+  }
   if (route === null) {
     return <PageRouteUnavailableScreen hostId={hostId} />
   }

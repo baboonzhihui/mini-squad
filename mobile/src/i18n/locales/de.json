@@ -6590,7 +6590,31 @@
       "starting": "Wird gestartet…",
       "peerReadReplyFrom": "{{reader}} hat die Antwort von {{peer}} gelesen",
       "stopValue": "{{value0}} stoppen",
-      "peerNeedsNewerOrca": "Um seine Bots einer Gruppe hinzuzufügen, ist eine neuere Version nötig."
+      "peerNeedsNewerOrca": "Um seine Bots einer Gruppe hinzuzufügen, ist eine neuere Version nötig.",
+      "continueExecution": "Fortfahren",
+      "clearLimit": "Limit aufheben",
+      "resuming": "Wird fortgesetzt…",
+      "resumed": "Fortgesetzt",
+      "limitCleared": "Limit aufgehoben",
+      "resumedWithMembers": "Fortgesetzt, übergeben an {{names}}",
+      "memberSeparator": ", ",
+      "circuitBreakerReleased": "Limit für automatische Übergaben aufgehoben. Antworte oder erwähne ein Mitglied mit @, um fortzufahren.",
+      "handoffCard": {
+        "badge": "Übergabe-Zusammenfassung",
+        "goal": "Ziel",
+        "completed": "Erledigt",
+        "changedFiles": "Geänderte Dateien",
+        "nextAction": "Nächster Schritt",
+        "constraints": "Einschränkungen",
+        "acceptanceCriteria": "Abnahmekriterien"
+      },
+      "openMemberChat": "Chat von {{name}} in dieser Gruppe öffnen",
+      "openBotHome": "Startseite von {{name}} öffnen",
+      "projectLabel": "Projekt",
+      "projectNone": "Kein Projekt (eigenständiger Ordner)",
+      "members": "Mitglieder",
+      "pickAllRoles": "Alle auswählen",
+      "clearRoles": "Auswahl aufheben"
     },
     "templates": {
       "title": "Bot-Vorlagen",
@@ -8857,6 +8881,10 @@
       "newBot": "Neuer Bot",
       "reorderTitle": "Bots neu anordnen",
       "reorder": "Neu anordnen…"
+    },
+    "squadManager": {
+      "title": "Squad-Manager",
+      "openOnDesktop": "Bitte öffne den Squad-Manager auf deinem Computer."
     }
   },
   "hostMutation": {
