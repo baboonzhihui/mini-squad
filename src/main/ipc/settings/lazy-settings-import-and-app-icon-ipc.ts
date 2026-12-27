@@ -14,6 +14,8 @@ const CUSTOM_APP_ICON_CHANNELS = [
   'appIcon:removeCustom'
 ] as const
 
+const USER_AVATAR_CHANNELS = ['userAvatar:read', 'userAvatar:save', 'userAvatar:remove'] as const
+
 export function registerLazySettingsImportAndAppIconHandlers(store: Store): void {
   for (const channel of SETTINGS_IMPORT_CHANNELS) {
     ipcMain.removeHandler(channel)
@@ -28,5 +30,12 @@ export function registerLazySettingsImportAndAppIconHandlers(store: Store): void
   registerLazyIpcHandleGroup(CUSTOM_APP_ICON_CHANNELS, async (ipc) => {
     const { registerCustomAppIconHandlers } = await import('../custom-app-icon')
     registerCustomAppIconHandlers(store, ipc)
+  })
+  for (const channel of USER_AVATAR_CHANNELS) {
+    ipcMain.removeHandler(channel)
+  }
+  registerLazyIpcHandleGroup(USER_AVATAR_CHANNELS, async (ipc) => {
+    const { registerUserAvatarHandlers } = await import('../user-avatar')
+    registerUserAvatarHandlers(store, ipc)
   })
 }

@@ -1,4 +1,5 @@
 import { botGroupRoom } from '../../../src/shared/bots/bot-group'
+import { createBotGroupTurnSidesHook } from '../../../src/shared/bots/use-bot-group-turn-sides'
 import type { BotGroupRoomPlace } from './bot-group-room-host'
 import { hostBotsKey } from './host-bots-read'
 import { botFailureMessage } from './bot-failure-message'
@@ -56,6 +57,7 @@ import { useThemedStyles } from '../theme/themed-styles'
 
 /** The group's picture before its name, a chat avatar's 24pt slot. */
 const NAV_FACES = 24
+const useBotGroupTurnSides = createBotGroupTurnSidesHook({ useMemo, useState })
 
 export function MobileBotGroupRoom({
   client,
@@ -115,6 +117,7 @@ export function MobileBotGroupRoom({
     [bots]
   )
   const group = data?.group
+  const turnSides = useBotGroupTurnSides(transcript.timeline, sessions)
   const { recipientId, roomMentions, faces, audience, photos, attachPhotos } =
     useMobileBotGroupComposer(group, bots, composerDraft, client, takesPhotos, setError)
   const dictation = useMobileBotGroupDictation({
@@ -218,6 +221,7 @@ export function MobileBotGroupRoom({
       <MobileNativeChatComposerMenuHost style={styles.grow}>
         <MobileBotGroupTranscript
           client={client}
+          paired={{ hostId, client: pairedHostClient }}
           roomId={roomId}
           data={data}
           members={faces}
@@ -227,8 +231,7 @@ export function MobileBotGroupRoom({
             transcript.timeline.map((message) => (
               <MobileBotGroupPost
                 key={message.id}
-                message={message}
-                client={client}
+                {...{ message, turnSides, client }}
                 visible={visible && connected}
                 botFolderById={botFolderById}
                 sessions={sessions}

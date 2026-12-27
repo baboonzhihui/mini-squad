@@ -751,6 +751,16 @@
       "uiZoom": {
         "zoomOut": "Zoom arrière",
         "zoomIn": "Zoom avant"
+      },
+      "userAvatar": {
+        "title": "Votre image",
+        "description": "Affichée à côté de vos messages dans les discussions de groupe, ici et sur votre téléphone.",
+        "upload": "Importer…",
+        "change": "Modifier…",
+        "reset": "Utiliser l’image par défaut",
+        "saveFailed": "Impossible d’enregistrer votre image. Réessayez.",
+        "avatarKeyword": "avatar",
+        "photoKeyword": "photo de profil"
       }
     },
     "browser": {

@@ -99,6 +99,8 @@ export const PAIRED_DESKTOP_METHODS = [
   'terminal.setAutoRestoreFit',
   // The desktop's own repo icons, as small data URLs.
   'sidebarInputs.repoIcons',
+  // The phone's user is this desktop's, in a server's rooms too.
+  'userAvatar.read',
   ...MOBILE_MANAGED_SERVER_RPC_METHODS,
   // Per-section collapse and the sidebar feed exist only with ORCA_SIDEBAR_INPUTS=main.
   ...(ORCA_SIDEBAR_INPUTS_IS_MAIN ? (['ui.setCollapsed', 'sidebarInputs.read'] as const) : [])

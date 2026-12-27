@@ -289,6 +289,16 @@
       "uiZoom": {
         "zoomOut": "ズームアウト",
         "zoomIn": "ズームイン"
+      },
+      "userAvatar": {
+        "title": "自分の画像",
+        "description": "グループチャットで自分のメッセージの横に表示されます。スマートフォンにも反映されます。",
+        "upload": "アップロード…",
+        "change": "変更…",
+        "reset": "デフォルトに戻す",
+        "saveFailed": "画像を保存できませんでした。もう一度お試しください。",
+        "avatarKeyword": "アバター",
+        "photoKeyword": "プロフィール写真"
       }
     },
     "browser": {

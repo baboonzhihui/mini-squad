@@ -66,6 +66,7 @@ import { avatarGenerationApi } from './api/avatar-generation-bridge'
 import { skillsApi } from './api/skills/skills-bridge'
 import { petApi } from './api/pets/pet-bridge'
 import { appIconApi } from './api/window-ui/app-icon-bridge'
+import { userAvatarApi } from './api/window-ui/user-avatar-bridge'
 import { browserPasswordsApi } from './api/browser/browser-passwords-bridge'
 import { browserApi } from './api/browser/browser-bridge'
 import { emulatorApi } from './api/emulator/emulator-bridge'
@@ -186,6 +187,7 @@ const api = {
   skills: skillsApi,
   pet: petApi,
   appIcon: appIconApi,
+  userAvatar: userAvatarApi,
   browser: browserApi,
   browserPasswords: browserPasswordsApi,
   emulator: emulatorApi,

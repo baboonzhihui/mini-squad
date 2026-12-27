@@ -1,4 +1,4 @@
-import type { RefObject } from 'react'
+import { useMemo, useState, type RefObject } from 'react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
@@ -7,9 +7,10 @@ import type { BotGroupRoomRow } from '../../../../shared/bots/bot-group-room-ord
 import type { NativeChatMessage } from '../../../../shared/native-chat/native-chat-types'
 import { NativeChatTranscriptColumn } from '../native-chat/NativeChatTranscriptColumn'
 import { BOT_GROUP_TRANSCRIPT_COLUMN_CLASS } from '../native-chat/appearance/native-chat-appearance-style'
-import { MessageRow } from '../native-chat/messages/rows/NativeChatMessageRow'
 import type { useBotTranscriptFollow } from './use-bot-transcript-follow'
 import { botGroupPeerLine } from '../../../../shared/bots/bot-group-peer-line'
+import { createBotGroupTurnSidesHook } from '../../../../shared/bots/use-bot-group-turn-sides'
+import { BotGroupOwnerMessage } from './BotGroupOwnerMessage'
 import { BotGroupPeerRequestLine } from './BotGroupPeerRequestLine'
 import { BotGroupRemoteAsk } from './BotGroupRemoteAsk'
 import type { BotGroupSession } from './BotGroupSessionReader'
@@ -17,6 +18,8 @@ import { BotGroupTranscriptOwner, type GroupFileContext } from './BotGroupTransc
 import { BotGroupTurn } from './BotGroupTurn'
 import type { BotGroupTranscriptRows } from './bot-group-transcript-rows'
 import type { BotGroupRoomLinks } from './use-bot-group-room-links'
+
+const useBotGroupTurnSides = createBotGroupTurnSidesHook({ useMemo, useState })
 
 type BotGroupTranscriptContentProps = {
   roomContext: GroupFileContext | null
@@ -40,26 +43,6 @@ type BotGroupTranscriptContentProps = {
   onResumeCircuitBreaker: (message: BotGroupMessage) => Promise<void>
   onStop: (botId?: string) => void
   onReply: (botId: string) => void
-}
-
-function buildTurnSides(
-  messages: readonly BotGroupRoomRow[]
-): ReadonlyMap<string, 'left' | 'right'> {
-  const sides = new Map<string, 'left' | 'right'>()
-  let lastBotId: string | null = null
-  let currentSide: 'left' | 'right' = 'left'
-  for (const message of messages) {
-    for (const turn of message.turns) {
-      if (lastBotId === null) {
-        currentSide = 'right'
-      } else if (turn.botId !== lastBotId) {
-        currentSide = currentSide === 'right' ? 'left' : 'right'
-      }
-      sides.set(turn.operationId, currentSide)
-      lastBotId = turn.botId
-    }
-  }
-  return sides
 }
 
 export function BotGroupTranscriptContent({
@@ -86,7 +69,7 @@ export function BotGroupTranscriptContent({
   onReply
 }: BotGroupTranscriptContentProps): React.JSX.Element {
   const t = useTranslate()
-  const turnSides = buildTurnSides(messages)
+  const turnSides = useBotGroupTurnSides(messages, sessions)
   return (
     <BotGroupTranscriptOwner
       context={roomContext}
@@ -123,10 +106,8 @@ export function BotGroupTranscriptContent({
             return (
               <div key={message.id} className="space-y-4 empty:hidden">
                 {message.detached ? null : ownerRows.has(message.id) ? (
-                  <MessageRow
+                  <BotGroupOwnerMessage
                     message={ownerRows.get(message.id)!}
-                    expandSignal={false}
-                    structuredAttachments
                     runtimeContext={roomContext?.runtimeContext ?? null}
                     onScrollMessageToTop={onScrollMessageToTop}
                   />

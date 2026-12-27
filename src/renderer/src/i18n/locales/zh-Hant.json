@@ -1051,6 +1051,16 @@
       "uiZoom": {
         "zoomOut": "縮小",
         "zoomIn": "放大"
+      },
+      "userAvatar": {
+        "title": "我的頭像",
+        "description": "顯示在群聊裡你傳送的訊息旁，手機上也會同步顯示。",
+        "upload": "上傳圖片…",
+        "change": "更換圖片…",
+        "reset": "恢復預設",
+        "saveFailed": "頭像沒有儲存成功，請重試。",
+        "avatarKeyword": "頭像",
+        "photoKeyword": "個人照片"
       }
     },
     "browser": {

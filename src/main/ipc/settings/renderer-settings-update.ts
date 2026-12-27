@@ -27,6 +27,8 @@ export function sanitizeRendererSettingsUpdate(
   delete sanitizedArgs.worktreeCardStyleInSettings
   delete sanitizedArgs.workspaceBoardAvailable
   delete sanitizedArgs.orcaChatHistoryNoticeEligible
+  // Names a file that only the picture's own save and remove handlers write.
+  delete sanitizedArgs.userAvatar
   // Telemetry identity, consent, and cohorts are main-owned.
   delete sanitizedArgs.telemetry
   if (

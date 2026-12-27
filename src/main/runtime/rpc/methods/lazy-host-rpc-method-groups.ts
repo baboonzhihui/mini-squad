@@ -37,6 +37,11 @@ export const LAZY_HOST_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
   ),
   prefixRpcMethodGroup(
     [],
+    async () => (await import('./client-state/user-avatar')).USER_AVATAR_METHODS,
+    { exactNames: ['userAvatar.read'] }
+  ),
+  prefixRpcMethodGroup(
+    [],
     async () =>
       (await import('./workspaces/workspace-cleanup-scan-method')).WORKSPACE_CLEANUP_SCAN_METHODS,
     {

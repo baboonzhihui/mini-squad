@@ -1081,6 +1081,16 @@
       "uiZoom": {
         "zoomOut": "Verkleinern",
         "zoomIn": "Vergrößern"
+      },
+      "userAvatar": {
+        "title": "Dein Bild",
+        "description": "Wird in Gruppenchats neben deinen Nachrichten angezeigt, hier und auf deinem Handy.",
+        "upload": "Hochladen…",
+        "change": "Ändern…",
+        "reset": "Standard verwenden",
+        "saveFailed": "Dein Bild konnte nicht gespeichert werden. Versuche es erneut.",
+        "avatarKeyword": "Avatar",
+        "photoKeyword": "Profilbild"
       }
     },
     "browser": {

@@ -13,6 +13,7 @@ import { getStatusBarUsageFormatEntry } from './appearance-status-bar-usage-form
 import { getMenuBarIconEntries, getSystemTrayEntries } from './appearance-system-presence-search'
 import { getReduceVisualEffectsEntries } from './appearance-reduce-visual-effects-search'
 import { getAppIconEntries } from './appearance-app-icon-search'
+import { getUserAvatarEntries } from './appearance-user-avatar-search'
 
 export const getThemeEntries = createLocalizedCatalog((): SettingsSearchEntry[] => [
   {
@@ -309,6 +310,8 @@ export function getAppearancePaneSearchEntries(
     ...getSidebarEntries(),
     ...(options.showWorkspaceCardLayout ? [getWorkspaceCardLayoutEntry()] : []),
     ...getAppIconEntries(),
+    // A browser has no picture of its own to store.
+    ...(options.showDesktopThemeImports ? getUserAvatarEntries() : []),
     ...getSystemTrayEntries(options),
     ...getMenuBarIconEntries(options)
   ]

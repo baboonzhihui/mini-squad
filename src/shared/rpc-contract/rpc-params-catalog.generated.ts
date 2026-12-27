@@ -428,6 +428,7 @@ import { UiSetWorkspaceNotificationMuted } from './client-ui/client-ui-notificat
 import { FeatureInteractionIdParam, UiUpdate } from './client-ui/client-ui-params'
 import { ClientWorkspaceViewParams } from './client-ui/client-workspace-view-params'
 import { SidebarSessionBeginParams } from './client-ui/sidebar-session-params'
+import { UserAvatarReadParams } from './client-ui/user-avatar-params'
 import {
   AbortImageUpload,
   AppendImageUploadChunk,
@@ -2558,6 +2559,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'updater.install': UpdaterInstallParams,
   'updater.restartImpact': null,
   'usage.call': UsageCallParams,
+  'userAvatar.read': UserAvatarReadParams,
   'webhooks.call': WebhookCallShow,
   'webhooks.calls': WebhookCalls,
   'webhooks.card': WebhookCard,

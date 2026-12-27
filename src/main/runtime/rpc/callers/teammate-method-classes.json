@@ -1329,6 +1329,7 @@
     "updater.install",
     "updater.restartImpact",
     "usage.call",
+    "userAvatar.read",
     "webhooks.call",
     "workspaceCleanup.codexHistoryDiskUsage",
     "workspaceCleanup.deleteOldOrcaChats",

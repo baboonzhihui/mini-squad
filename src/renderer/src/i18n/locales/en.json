@@ -1193,6 +1193,16 @@
       "worktreeCardStyle": {
         "prFocused": "PR focused",
         "minimal": "Minimal"
+      },
+      "userAvatar": {
+        "title": "Your picture",
+        "description": "Shown beside your messages in group chats, here and on your phone.",
+        "upload": "Upload…",
+        "change": "Change…",
+        "reset": "Use default",
+        "saveFailed": "Couldn't save your picture. Try again.",
+        "avatarKeyword": "avatar",
+        "photoKeyword": "profile photo"
       }
     },
     "browser": {

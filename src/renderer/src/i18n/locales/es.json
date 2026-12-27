@@ -289,6 +289,16 @@
       "uiZoom": {
         "zoomOut": "Alejar",
         "zoomIn": "Acercar"
+      },
+      "userAvatar": {
+        "title": "Tu imagen",
+        "description": "Aparece junto a tus mensajes en los chats de grupo, aquí y en tu teléfono.",
+        "upload": "Subir…",
+        "change": "Cambiar…",
+        "reset": "Usar la predeterminada",
+        "saveFailed": "No se pudo guardar tu imagen. Inténtalo de nuevo.",
+        "avatarKeyword": "avatar",
+        "photoKeyword": "foto de perfil"
       }
     },
     "browser": {

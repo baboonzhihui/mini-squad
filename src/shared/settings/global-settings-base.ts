@@ -126,6 +126,8 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
     aiAccessEnabled?: boolean
     /** AI access may also click, type and send messages in this Squad; absent means it only looks. */
     aiAccessControl?: boolean
+    /** Main-owned: the version of the user's uploaded picture (user-avatar.ts). Absent shows the default icon. */
+    userAvatar?: string | null
     /** Experimental: download and run Desktop helper processes via the compiled Bun AOT runtime. */
     experimentalBunAotRuntime?: boolean
   } & WslDriveRuntimeAskSetting &

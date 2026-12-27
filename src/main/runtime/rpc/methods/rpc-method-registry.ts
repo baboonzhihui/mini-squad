@@ -4,6 +4,7 @@ import { AGENT_HOOK_METHODS } from './agent-hooks/agent-hooks'
 import { HOST_CAPABILITY_METHODS } from './host-management/host-capabilities'
 import { RUNTIME_CLIENT_CAPABILITY_METHODS } from './client-events/runtime-client-capabilities'
 import { SIDEBAR_REPO_ICON_METHODS } from './sidebar-inputs/sidebar-repo-icons'
+import { USER_AVATAR_METHODS } from './client-state/user-avatar'
 import { REPO_METHODS } from './projects/repo'
 import { WORKTREE_METHODS } from './workspaces/worktree'
 import { SESSION_TAB_METHODS } from './session-tabs/session-tabs'
@@ -133,6 +134,7 @@ const SERVICE_RPC_METHODS = [
   ...HOST_CAPABILITY_METHODS,
   ...RUNTIME_CLIENT_CAPABILITY_METHODS,
   ...SIDEBAR_REPO_ICON_METHODS,
+  ...USER_AVATAR_METHODS,
   ...SESSION_TAB_METHODS,
   ...GOOGLE_METHODS,
   ...GOOGLE_READ_METHODS,

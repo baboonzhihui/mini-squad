@@ -16,6 +16,8 @@ import {
 import { getWorktreeCardStyleEntry } from './appearance-worktree-card-style-search'
 import { USAGE_PERCENTAGE_DISPLAY_SETTING_ID } from './appearance-usage-percentage-search'
 import { getAppIconEntries } from './appearance-app-icon-search'
+import { getUserAvatarEntries } from './appearance-user-avatar-search'
+import { UserAvatarSetting } from './UserAvatarSetting'
 import {
   getCodeEditorThemeEntries,
   getLanguageEntries,
@@ -160,9 +162,21 @@ export function AppearancePane({
     description: windowSidebarSummary
   })
   const appIconMatches = matchesSettingsSearch(searchQuery, getAppIconEntries())
+  // A browser client has no picture of its own to store.
+  const userAvatarEntry = isWebClient
+    ? undefined
+    : getUserAvatarEntries().find((entry) => matchesSettingsSearch(searchQuery, entry))
 
   return (
     <>
+      {userAvatarEntry ? (
+        <SettingsGroup>
+          <SearchableSetting {...userAvatarEntry}>
+            <UserAvatarSetting />
+          </SearchableSetting>
+        </SettingsGroup>
+      ) : null}
+
       {interfaceMatches ? (
         <SettingsGroup title={interfaceTitle}>
           <AppearanceInterfaceSection

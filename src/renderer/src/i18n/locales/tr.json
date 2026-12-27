@@ -1081,6 +1081,16 @@
       "uiZoom": {
         "zoomOut": "Uzaklaştır",
         "zoomIn": "Yakınlaştır"
+      },
+      "userAvatar": {
+        "title": "Resminiz",
+        "description": "Grup sohbetlerinde mesajlarınızın yanında, burada ve telefonunuzda gösterilir.",
+        "upload": "Yükle…",
+        "change": "Değiştir…",
+        "reset": "Varsayılanı kullan",
+        "saveFailed": "Resminiz kaydedilemedi. Tekrar deneyin.",
+        "avatarKeyword": "avatar",
+        "photoKeyword": "profil fotoğrafı"
       }
     },
     "browser": {

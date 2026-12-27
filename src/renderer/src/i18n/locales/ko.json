@@ -293,6 +293,16 @@
       "worktreeCardStyle": {
         "prFocused": "PR 중심",
         "minimal": "미니멀"
+      },
+      "userAvatar": {
+        "title": "내 사진",
+        "description": "그룹 채팅에서 내 메시지 옆에 표시되며 휴대폰에도 반영됩니다.",
+        "upload": "업로드…",
+        "change": "변경…",
+        "reset": "기본값 사용",
+        "saveFailed": "사진을 저장하지 못했습니다. 다시 시도하세요.",
+        "avatarKeyword": "아바타",
+        "photoKeyword": "프로필 사진"
       }
     },
     "browser": {

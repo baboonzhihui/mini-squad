@@ -20,6 +20,8 @@ import type { BotGroupTranscript } from '../../../src/shared/bots/bot-group-tran
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import { groupStylesSheet } from './mobile-bot-group-styles'
 import { MobileBotFaceStack } from './MobileBotFaceStack'
+import { MobileUserAvatarContext } from './MobileUserAvatar'
+import { useMobileUserAvatar } from './mobile-user-avatar'
 import type { MobileBotAvatarSource } from './host-bot-row-facts'
 import type { Translate } from '../i18n/mobile-i18n'
 import { useThemedStyles } from '../theme/themed-styles'
@@ -44,6 +46,7 @@ function memberNames(members: readonly { name: string }[], t: Translate): string
 
 export function MobileBotGroupTranscript({
   client,
+  paired,
   roomId,
   data,
   members,
@@ -51,6 +54,8 @@ export function MobileBotGroupTranscript({
   children
 }: {
   client: RpcClient
+  /** The computer the phone is paired with, whose user's picture sits beside their messages. */
+  paired: { hostId: string; client: RpcClient }
   /** The group's id for its original room, a thread's id for that thread. */
   roomId: string
   data: BotGroupTranscript | null
@@ -61,6 +66,7 @@ export function MobileBotGroupTranscript({
 }) {
   const styles = useThemedStyles(groupStylesSheet)
   const t = useMobileTranslation()
+  const userAvatar = useMobileUserAvatar(paired)
   const { fontScale, pinchGesture } = useMobileNativeChatPinchGesture()
   const hasItems = Boolean(data?.messages.length)
   const tail = useMobileNativeChatTailFollow({ scopeKey: roomId, hasItems })
@@ -149,7 +155,9 @@ export function MobileBotGroupTranscript({
                 </Text>
               </Pressable>
             ) : null}
-            {renderedPosts}
+            <MobileUserAvatarContext.Provider value={userAvatar}>
+              {renderedPosts}
+            </MobileUserAvatarContext.Provider>
           </ScrollView>
         </MobileNativeChatPinchZoom>
         <MobileNativeChatFloatingControls

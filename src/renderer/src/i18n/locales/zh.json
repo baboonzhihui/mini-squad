@@ -296,6 +296,16 @@
       "worktreeCardStyle": {
         "prFocused": "PR 优先",
         "minimal": "极简"
+      },
+      "userAvatar": {
+        "title": "我的头像",
+        "description": "显示在群聊里你发的消息旁，手机上也会同步显示。",
+        "upload": "上传图片…",
+        "change": "更换图片…",
+        "reset": "恢复默认",
+        "saveFailed": "头像没有保存成功，请重试。",
+        "avatarKeyword": "头像",
+        "photoKeyword": "个人照片"
       }
     },
     "browser": {
