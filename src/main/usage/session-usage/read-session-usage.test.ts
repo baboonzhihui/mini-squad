@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterAll, beforeAll, expect, it, vi } from 'vitest'
@@ -145,6 +145,15 @@ beforeAll(() => {
     model: 'gemini-3.5',
     ...more
   })
+  // Squad gives each of its chats a folder; a moved chat leaves an older, shorter copy behind.
+  const slot = (name: string) =>
+    join(home, 'data', 'agy-sessions', name, 'brain/agy-2/.system_generated/logs/transcript.jsonl')
+  writeLines(slot('old'), [step(0, { input_tokens: 1, output_tokens: 1 })])
+  writeLines(slot('new'), [
+    step(0, { input_tokens: 1, output_tokens: 1 }),
+    step(1, { input_tokens: 2, cache_read_tokens: 30, output_tokens: 4 })
+  ])
+  utimesSync(slot('old'), new Date(since), new Date(since))
   writeLines(
     join(home, '.gemini/antigravity-cli/brain/agy-1/.system_generated/logs/transcript.jsonl'),
     [
@@ -161,7 +170,6 @@ afterAll(() => {
 
 it('counts each request once, in one meaning for every engine, inside the window', async () => {
   const { readSessionUsage } = await import('./read-session-usage')
-  const { antigravityBrainDirs } = await import('./antigravity-session-usage')
   const results = await readSessionUsage(
     {
       sources: [
@@ -170,6 +178,7 @@ it('counts each request once, in one meaning for every engine, inside the window
         { agent: 'codex', nativeId: THREAD },
         { agent: 'opencode', nativeId: 'ses_a' },
         { agent: 'antigravity', nativeId: 'agy-1' },
+        { agent: 'antigravity', nativeId: 'agy-2' },
         { agent: 'antigravity', nativeId: '../../..' },
         { agent: 'claude', nativeId: 'never-here' },
         { agent: 'cursor', nativeId: 'any' }
@@ -177,11 +186,7 @@ it('counts each request once, in one meaning for every engine, inside the window
       since,
       until
     },
-    {
-      claudeProfileDirs: [],
-      openCodeAccountDataDirs: [],
-      antigravityBrainDirs: antigravityBrainDirs(join(home, 'data'))
-    }
+    { claudeProfileDirs: [], openCodeAccountDataDirs: [], userDataPath: join(home, 'data') }
   )
   const row = (
     model: string,
@@ -199,6 +204,7 @@ it('counts each request once, in one meaning for every engine, inside the window
     row('gpt-5.4', 3, 170, 280, null, 23),
     row('zen/pickle', 2, 8, 90, 3, 8),
     row('gemini-3.5', 1, 5, 40, null, 6),
+    row('gemini-3.5', 2, 3, 30, null, 5),
     { gap: 'not-found' },
     { gap: 'not-found' },
     { gap: 'unsupported' }

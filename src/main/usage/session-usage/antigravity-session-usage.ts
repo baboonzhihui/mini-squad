@@ -12,24 +12,53 @@ import {
 import { parseTranscriptLine } from '../../antigravity/antigravity-child-transcript-codec'
 import type { SessionUsageEvent, SessionUsageReader } from './session-usage-event'
 
-/** Its own folder, and the ones Squad's chats on an API key run in, under Squad's data folder. */
-export function antigravityBrainDirs(userDataPath: string): string[] {
+/** The folders Squad's Antigravity chats run in, whichever way they signed in. */
+const SQUAD_HOMES = ['antigravity-agy-chat', 'antigravity-chat']
+
+async function folders(dir: string): Promise<string[]> {
+  const entries = await readdir(dir, { withFileTypes: true }).catch(() => [])
+  return entries.flatMap((entry) => (entry.isDirectory() ? [join(dir, entry.name)] : []))
+}
+
+/** The CLI's own folder, Squad's homes, and the folder each Squad chat gets of its own: under
+ *  Squad's data folder, or inside a home on another drive. */
+async function brainDirs(userDataPath: string): Promise<string[]> {
+  const cli = join(homedir(), '.gemini')
+  const homes = SQUAD_HOMES.map((folder) => join(userDataPath, folder))
+  const slots = await Promise.all(
+    [
+      join(userDataPath, 'agy-sessions'),
+      ...[cli, ...homes].map((home) => join(home, 'sessions'))
+    ].map(folders)
+  )
   return [
-    join(homedir(), '.gemini', 'antigravity-cli', 'brain'),
-    ...['antigravity-agy-chat', 'antigravity-chat'].map((folder) =>
-      join(userDataPath, folder, ANTIGRAVITY_ACP_HOME, 'brain')
-    )
+    join(cli, 'antigravity-cli', 'brain'),
+    ...homes.map((home) => join(home, ANTIGRAVITY_ACP_HOME, 'brain')),
+    ...slots.flat().map((slot) => join(slot, 'brain'))
   ]
 }
 
-async function isTranscript(brainDir: string, id: string): Promise<boolean> {
-  return (
-    isSafeAntigravityConversationId(id) &&
-    (await stat(antigravityTranscriptPath(brainDir, id)).then(
-      (info) => info.isFile(),
-      () => false
-    ))
+/** When the transcript was last written; null when there is none. */
+async function writtenAt(brainDir: string, id: string): Promise<number | null> {
+  if (!isSafeAntigravityConversationId(id)) {
+    return null
+  }
+  return stat(antigravityTranscriptPath(brainDir, id)).then(
+    (info) => (info.isFile() ? info.mtimeMs : null),
+    () => null
   )
+}
+
+/** A chat moved to another folder leaves a shorter copy behind; the last written one is whole. */
+async function newestWith(dirs: readonly string[], id: string): Promise<string | null> {
+  const times = await Promise.all(dirs.map((dir) => writtenAt(dir, id)))
+  let newest: number | null = null
+  times.forEach((time, at) => {
+    if (time !== null && (newest === null || time > times[newest]!)) {
+      newest = at
+    }
+  })
+  return newest === null ? null : dirs[newest]!
 }
 
 /** The subagents a conversation started, which keep transcripts of their own. */
@@ -61,21 +90,22 @@ async function readTranscript(brainDir: string, id: string): Promise<SessionUsag
   return [...steps.values()]
 }
 
-export function antigravitySessionUsageReader(brainDirs: readonly string[]): SessionUsageReader {
+export function antigravitySessionUsageReader(userDataPath: string): SessionUsageReader {
   return async (ids) => {
+    const dirs = await brainDirs(userDataPath)
     const events = new Map<string, SessionUsageEvent[]>()
     for (const id of ids) {
-      for (const dir of brainDirs) {
-        if (!(await isTranscript(dir, id))) {
-          continue
-        }
-        const own = await readTranscript(dir, id)
-        for (const child of await subagentsOf(dir, id)) {
-          own.push(...((await isTranscript(dir, child)) ? await readTranscript(dir, child) : []))
-        }
-        events.set(id, own)
-        break
+      const dir = await newestWith(dirs, id)
+      if (dir === null) {
+        continue
       }
+      const own = await readTranscript(dir, id)
+      for (const child of await subagentsOf(dir, id)) {
+        own.push(
+          ...((await writtenAt(dir, child)) !== null ? await readTranscript(dir, child) : [])
+        )
+      }
+      events.set(id, own)
     }
     return events
   }

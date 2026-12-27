@@ -9,7 +9,6 @@ import {
   readSessionUsageViaWorker,
   stopUsageScanWorker
 } from '../usage/scan-worker/usage-scan-worker-spawn'
-import { antigravityBrainDirs } from '../usage/session-usage/antigravity-session-usage'
 import {
   SESSION_USAGE_CALL,
   SessionUsageRequestSchema
@@ -150,7 +149,7 @@ export function createUsageService(host: UsageStoreHost) {
     readSessionUsageViaWorker(SessionUsageRequestSchema.parse(raw), {
       claudeProfileDirs: await host.claudeProfileDirs(),
       openCodeAccountDataDirs: await host.openCodeAccountDataDirs(),
-      antigravityBrainDirs: antigravityBrainDirs(host.userDataPath)
+      userDataPath: host.userDataPath
     })
   )
   let accepting = true

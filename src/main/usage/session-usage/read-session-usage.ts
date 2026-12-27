@@ -12,7 +12,8 @@ import { sumSessionUsage, type SessionUsageReader } from './session-usage-event'
 export type SessionUsageRoots = {
   claudeProfileDirs: string[]
   openCodeAccountDataDirs: string[]
-  antigravityBrainDirs: string[]
+  /** Squad's own data folder, which holds its chats' records. */
+  userDataPath: string
 }
 
 export async function readSessionUsage(
@@ -25,7 +26,7 @@ export async function readSessionUsage(
     codex: readCodexSessionUsage,
     opencode: openCode,
     opencode2: openCode,
-    antigravity: antigravitySessionUsageReader(roots.antigravityBrainDirs)
+    antigravity: antigravitySessionUsageReader(roots.userDataPath)
   }
   const results: SessionUsageResponse = sources.map(() => ({ gap: 'unsupported' }))
   for (const agent of new Set(sources.map((source) => source.agent))) {
