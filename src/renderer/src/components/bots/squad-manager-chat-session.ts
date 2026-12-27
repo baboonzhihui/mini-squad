@@ -123,7 +123,7 @@ export function interpretBootstrap(
       ? (status.launch ?? (history.agent === engine ? history.launch : undefined))
       : undefined
   const loaded = history.messages.map(uiMessageFromHistory)
-  const last = loaded.at(-1)
+  const last = loaded.findLast((message) => !message.record)
   const question = last?.role === 'user' ? last : null
   let answering: SquadManagerPrompt | null = null
   if (history.answering !== undefined) {
@@ -137,7 +137,7 @@ export function interpretBootstrap(
     status,
     engine,
     launch,
-    messages: loaded.length > 0 ? loaded : [createWelcomeMessage()],
+    messages: last ? loaded : [createWelcomeMessage(), ...loaded],
     cards: lastCardsOf(loaded),
     answering,
     unanswered: answering === null ? question : null

@@ -1,7 +1,11 @@
 import { useState } from 'react'
-import { Pressable, Text, View } from 'react-native'
-import { Check, CornerDownRight, Play, ShieldAlert } from 'lucide-react-native'
+import { ActivityIndicator, Pressable, Text, View } from 'react-native'
+import { Check, CirclePause, CornerDownRight, Hand, Play } from 'lucide-react-native'
 import type { BotGroupMessage } from '../../../src/shared/bots/bot-group'
+import {
+  botGroupHoldLine,
+  type BotGroupHoldLine
+} from '../../../src/shared/bots/bot-group-handoff-hold'
 import {
   botGroupPeerLine,
   type BotGroupPeerLine
@@ -63,6 +67,81 @@ function marked(line: BotGroupPeerLine): BotGroupPeerLine {
   }
 }
 
+function HoldIcon({ state }: Pick<BotGroupHoldLine, 'state'>) {
+  const colors = useMobileColors()
+  switch (state) {
+    case 'judging':
+      return <ActivityIndicator size="small" color={colors.textMuted} />
+    case 'needs-you':
+      return <Hand size={16} color={colors.statusAmber} strokeWidth={2} />
+    case 'redirected':
+      return <CornerDownRight size={16} color={colors.textMuted} strokeWidth={2} />
+    case 'taken-over':
+      return <CirclePause size={16} color={colors.textMuted} strokeWidth={2} />
+    case 'continued':
+    case 'resumed':
+      return <Check size={16} color={colors.textMuted} strokeWidth={2} />
+  }
+}
+
+/** A stopped chain: a card while its owner is asked, a quiet line otherwise. */
+function HoldRow({
+  hold: { state, title, detail, guidance },
+  fontScale,
+  resuming,
+  disabled,
+  onContinue
+}: {
+  hold: BotGroupHoldLine
+  fontScale: number
+  resuming: boolean
+  disabled: boolean
+  onContinue: (() => void) | undefined
+}) {
+  const messageStyles = useThemedStyles(stylesSheet)
+  const styles = useThemedStyles(pausedStylesSheet)
+  const colors = useMobileColors()
+  const t = useMobileTranslation()
+  const words = scaledType(typography.metaSize, fontScale, 5)
+  return (
+    <View style={messageStyles.row}>
+      <View style={state === 'needs-you' ? styles.banner : styles.quiet}>
+        <View style={styles.holdRow}>
+          <View style={styles.holdIcon}>
+            <HoldIcon state={state} />
+          </View>
+          <View accessibilityLiveRegion="polite" style={styles.holdWords}>
+            <Text style={[styles.holdTitle, words]}>{title}</Text>
+            {guidance ? <Text style={[styles.holdTitle, words]}>{guidance}</Text> : null}
+            {detail ? <Text style={[styles.holdDetail, words]}>{detail}</Text> : null}
+          </View>
+        </View>
+        {onContinue ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ disabled, busy: resuming }}
+            disabled={disabled}
+            hitSlop={6}
+            onPress={onContinue}
+            style={({ pressed }) => [
+              styles.button,
+              disabled && styles.buttonDisabled,
+              pressed && !disabled && styles.buttonPressed
+            ]}
+          >
+            <Play size={13} color={colors.textPrimary} strokeWidth={2} />
+            <Text style={styles.buttonText}>
+              {resuming
+                ? t('bots.groups.resuming', 'Resuming…')
+                : t('bots.groups.continueExecution', 'Continue')}
+            </Text>
+          </Pressable>
+        ) : null}
+      </View>
+    </View>
+  )
+}
+
 /** A bot-to-bot hand-off, as one quiet line over the turn it starts: who asked or told whom, or whose reply the asker read. */
 export function MobileBotGroupPeerRequestLine({
   message,
@@ -84,6 +163,31 @@ export function MobileBotGroupPeerRequestLine({
   const resumed = released || message.pausedHandoff?.resumed === true
   const line = botGroupPeerLine(message)
 
+  const hold = botGroupHoldLine(message, t)
+  const resume = (): void => {
+    if (onResumeCircuitBreaker) {
+      setResuming(true)
+      void Promise.resolve(onResumeCircuitBreaker(message))
+        .then(
+          () => setReleased(true),
+          () => {}
+        )
+        .finally(() => setResuming(false))
+    }
+  }
+
+  if (hold) {
+    return (
+      <HoldRow
+        hold={hold}
+        fontScale={fontScale}
+        resuming={resuming}
+        disabled={resuming || resumeDisabled}
+        onContinue={hold.canContinue && !released && onResumeCircuitBreaker ? resume : undefined}
+      />
+    )
+  }
+
   if (line.kind === 'paused') {
     const noticeText = message.text.trim() || peerLineText(t, line)
     const buttonLabel = resumed
@@ -100,7 +204,7 @@ export function MobileBotGroupPeerRequestLine({
       <View style={messageStyles.row}>
         <View style={styles.banner}>
           <View style={styles.noticeRow}>
-            <ShieldAlert size={16} color={colors.statusAmber} strokeWidth={2} />
+            <CirclePause size={16} color={colors.textMuted} strokeWidth={2} />
             <Text style={[styles.noticeText, scaledType(typography.metaSize, fontScale, 5)]}>
               {noticeText}
             </Text>
@@ -111,15 +215,7 @@ export function MobileBotGroupPeerRequestLine({
               accessibilityState={{ disabled, busy: resuming }}
               disabled={disabled}
               hitSlop={6}
-              onPress={() => {
-                setResuming(true)
-                void Promise.resolve(onResumeCircuitBreaker(message))
-                  .then(
-                    () => setReleased(true),
-                    () => {}
-                  )
-                  .finally(() => setResuming(false))
-              }}
+              onPress={resume}
               style={({ pressed }) => [
                 styles.button,
                 disabled && styles.buttonDisabled,
@@ -171,8 +267,37 @@ const pausedStylesSheet = themedStyleSheet((colors) => ({
     paddingVertical: spacing.sm,
     borderRadius: radii.control,
     borderWidth: 1,
-    borderColor: colors.statusAmber,
-    backgroundColor: colors.agentQuestionTint
+    borderColor: colors.floatingCardBorder,
+    backgroundColor: colors.bgRaised
+  },
+  quiet: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm
+  },
+  holdRow: {
+    flex: 1,
+    minWidth: 180,
+    flexDirection: 'row',
+    gap: spacing.sm
+  },
+  holdIcon: {
+    flexShrink: 0,
+    width: 20,
+    alignItems: 'center',
+    paddingTop: spacing.xxs
+  },
+  holdWords: {
+    flex: 1,
+    gap: spacing.xxs
+  },
+  holdTitle: {
+    color: colors.textPrimary
+  },
+  holdDetail: {
+    color: colors.textSecondary
   },
   noticeRow: {
     flex: 1,

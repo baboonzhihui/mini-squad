@@ -71,7 +71,8 @@ const BotLookSchema = lazyZodSchema(() =>
         last: BotTidyUpSummarySchema.optional().catch(undefined),
         offeredAt: z.number().optional()
       })
-      .optional()
+      .optional(),
+    replyOnlySessionIds: z.array(z.string()).optional()
   })
 )
 
@@ -136,7 +137,8 @@ export class BotLookAroundStore {
     return this.owners().look.get(sessionId) ?? null
   }
 
-  /** The bot whose Tidy-up run this session is; null for any other session. */
+  /** The bot whose reply-only run (a Tidy-up, or a one-off question) this session is; null for any
+   *  other session. */
   botOfTidyUp(sessionId: string): string | null {
     return this.owners().tidyUp.get(sessionId) ?? null
   }
@@ -147,13 +149,22 @@ export class BotLookAroundStore {
       const tidyUp = new Map<string, string>()
       for (const [botId, state] of this.all()) {
         backgroundRunSessionIds(state).forEach((id) => look.set(id, botId))
-        if (state.tidyUp) {
-          backgroundRunSessionIds(state.tidyUp).forEach((id) => tidyUp.set(id, botId))
-        }
+        replyOnlySessionIds(state).forEach((id) => tidyUp.set(id, botId))
       }
       this.runOwners = { look, tidyUp }
     }
     return this.runOwners
+  }
+
+  /** Holds `sessionId` to replying, with no tools; called before the session starts. */
+  addReplyOnlySession(botId: string, sessionId: string): void {
+    this.update(botId, (state) => ({
+      state: {
+        ...state,
+        replyOnlySessionIds: [...(state.replyOnlySessionIds ?? []), sessionId]
+      },
+      result: null
+    }))
   }
 
   /** A look's or a tidy-up's turn is no news when it succeeds, whatever it ended with (its owner
@@ -167,6 +178,10 @@ export class BotLookAroundStore {
   ): boolean {
     const look = this.botOfLook(sessionId)
     const tidy = look === null ? this.botOfTidyUp(sessionId) : null
+    // Whoever asked a one-off question reads its answer, or that it failed.
+    if (tidy !== null && this.get(tidy).replyOnlySessionIds?.includes(sessionId)) {
+      return true
+    }
     const runs = look !== null ? this.get(look) : tidy !== null ? this.get(tidy).tidyUp : undefined
     return (
       runs !== undefined &&
@@ -217,11 +232,15 @@ export class BotLookAroundStore {
   }
 }
 
+function replyOnlySessionIds(state: BotLookState): string[] {
+  return [
+    ...(state.tidyUp ? backgroundRunSessionIds(state.tidyUp) : []),
+    ...(state.replyOnlySessionIds ?? [])
+  ]
+}
+
 function runSessionsOf(state: BotLookState): Set<string> {
-  return new Set([
-    ...backgroundRunSessionIds(state),
-    ...(state.tidyUp ? backgroundRunSessionIds(state.tidyUp) : [])
-  ])
+  return new Set([...backgroundRunSessionIds(state), ...replyOnlySessionIds(state)])
 }
 
 /** The sessions in one state's looks and tidy-ups but not the other's. */

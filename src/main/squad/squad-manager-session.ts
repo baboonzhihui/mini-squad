@@ -135,6 +135,25 @@ export async function updateSquadManagerProfile(
   return readSquadManagerProfile(runtime)
 }
 
+const creating = new WeakMap<OrcaRuntimeService, Promise<Bot>>()
+
+/** The manager as it is, made on `agent` if this is its first use. Two first uses at once, such as a
+ *  message and a stopped group, still make one. */
+export function requireSquadManagerBot(
+  runtime: OrcaRuntimeService,
+  agent: BotAgent,
+  launch?: BotLaunch | null
+): Promise<Bot> {
+  const existing = runtime.bots.systemBot(SQUAD_MANAGER_SYSTEM_ROLE)
+  const underWay = creating.get(runtime)
+  if (underWay || existing) {
+    return underWay ?? Promise.resolve(existing!)
+  }
+  const made = makeSquadManagerBot(runtime, agent, launch).finally(() => creating.delete(runtime))
+  creating.set(runtime, made)
+  return made
+}
+
 export async function ensureSquadManagerBot(
   runtime: OrcaRuntimeService,
   agent: BotAgent,
@@ -166,6 +185,16 @@ export async function ensureSquadManagerBot(
       ...(launch !== undefined ? { launch } : {})
     })
   }
+  return requireSquadManagerBot(runtime, agent, launch).then((bot) =>
+    bot.agent === agent ? bot : ensureSquadManagerBot(runtime, agent, bot, launch)
+  )
+}
+
+async function makeSquadManagerBot(
+  runtime: OrcaRuntimeService,
+  agent: BotAgent,
+  launch: BotLaunch | null | undefined
+): Promise<Bot> {
   const created = await runtime.bots.create(
     {
       name: freeTitle(runtime),

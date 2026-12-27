@@ -5,7 +5,7 @@ import { botItemGroupOf, botItemStaleDays } from '../../shared/bots/bot-item-gro
 import type { BotItem } from '../../shared/bots/bot-items'
 import { SQUAD_GROUP_NEEDS_MAX, type SquadGroupStatus } from '../../shared/bots/squad-group-status'
 import { botTurns } from '../bots/bot-automation-sessions'
-import { groupHandoffBreaker } from '../bots/bot-group-handoff-breaker'
+import { openHandoffHold } from '../bots/bot-group-handoff-hold'
 import { runtimeBotGroups } from '../bots/bot-group-runtime'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { allOpenItems } from '../runtime/rpc/methods/bots-items-owner-reads'
@@ -21,7 +21,10 @@ type MemberItems = {
 export function squadGroupStatus(
   groupId: string,
   members: readonly MemberItems[],
-  live: Pick<SquadGroupStatus, 'paused' | 'workingBotIds'> & { lastPostAt: number | null },
+  live: Pick<SquadGroupStatus, 'workingBotIds'> & {
+    hold: ReturnType<typeof openHandoffHold>
+    lastPostAt: number | null
+  },
   now: number
 ): SquadGroupStatus {
   const counts = { needsYou: 0, working: 0, planned: 0, done: 0, total: 0 }
@@ -57,7 +60,9 @@ export function squadGroupStatus(
       .toSorted((a, b) => a.at - b.at)
       .slice(0, SQUAD_GROUP_NEEDS_MAX)
       .map(({ at: _at, ...need }) => need),
-    paused: live.paused,
+    paused: live.hold?.state === 'waiting',
+    ...(live.hold?.state === 'waiting' ? { pausedNote: live.hold.text } : {}),
+    ...(live.hold?.state === 'judging' ? { judging: true as const } : {}),
     workingBotIds: live.workingBotIds,
     lastActivityAt: activity.length > 0 ? Math.max(...activity) : null
   }
@@ -82,19 +87,6 @@ async function memberItems(
   }
 }
 
-/** The person's Continue is still owed: this run's breaker tripped, or a room's newest paused line
- *  from before a restart holds members back. */
-function handoffsPaused(runtime: OrcaRuntimeService, group: BotGroup): boolean {
-  if (groupHandoffBreaker.getGroupStatus(group.id).tripped) {
-    return true
-  }
-  const { store } = runtimeBotGroups(runtime)
-  return [undefined, ...(group.threads ?? []).map((thread) => thread.id)].some((threadId) => {
-    const newest = store.roomMessages(group.id, threadId, 1)[0]
-    return newest?.pausedHandoff !== undefined && newest.pausedHandoff.resumed !== true
-  })
-}
-
 export async function readSquadGroupsStatus(
   runtime: OrcaRuntimeService
 ): Promise<SquadGroupStatus[]> {
@@ -103,32 +95,31 @@ export async function readSquadGroupsStatus(
   }
   const bots = runtime.bots.list()
   const now = Date.now()
+  const groups = runtimeBotGroups(runtime)
   return Promise.all(
-    runtimeBotGroups(runtime)
-      .store.listing()
-      .map(async (group) => {
-        const rooms = [group, ...(group.threads ?? [])]
-        const chatIds = [...new Set(botGroupSessionIds(rooms))]
-        const members = bots.filter((bot) => rooms.some((room) => inRoom(room, bot)))
-        return squadGroupStatus(
-          group.id,
-          await Promise.all(members.map((bot) => memberItems(runtime, bot, chatIds))),
-          {
-            paused: handoffsPaused(runtime, group),
-            workingBotIds: members
-              .filter((bot) =>
-                rooms.some((room) =>
-                  room.members.some(
-                    (member) => member.botId === bot.id && botTurns.running(member.sessionId)
-                  )
+    groups.store.listing().map(async (group) => {
+      const rooms = [group, ...(group.threads ?? [])]
+      const chatIds = [...new Set(botGroupSessionIds(rooms))]
+      const members = bots.filter((bot) => rooms.some((room) => inRoom(room, bot)))
+      return squadGroupStatus(
+        group.id,
+        await Promise.all(members.map((bot) => memberItems(runtime, bot, chatIds))),
+        {
+          hold: openHandoffHold(groups, group),
+          workingBotIds: members
+            .filter((bot) =>
+              rooms.some((room) =>
+                room.members.some(
+                  (member) => member.botId === bot.id && botTurns.running(member.sessionId)
                 )
               )
-              .map((bot) => bot.id),
-            lastPostAt: group.latest?.at ?? null
-          },
-          now
-        )
-      })
+            )
+            .map((bot) => bot.id),
+          lastPostAt: group.latest?.at ?? null
+        },
+        now
+      )
+    })
   )
 }
 

@@ -56,7 +56,7 @@ export const SQUAD_USER_MESSAGE_OPEN = '<<<SQUAD_OWNER_MESSAGE_JSON'
 export const SQUAD_USER_MESSAGE_CLOSE = 'SQUAD_OWNER_MESSAGE_JSON>>>'
 
 /** JSON for data blocks: escapes angle brackets so untrusted text can never contain the boundary markers. */
-function safeJsonBlock(value: unknown): string {
+export function safeJsonBlock(value: unknown): string {
   return JSON.stringify(value)
     .replace(/</g, '\\u003c')
     .replace(/>/g, '\\u003e')
@@ -100,6 +100,10 @@ export function formatSquadManagerContext(context: SquadManagerPromptContext): s
             items: group.status.counts,
             working: named(group.status.workingBotIds),
             handoffsPaused: group.status.paused,
+            ...(group.status.pausedNote
+              ? { handoffsNote: oneLine(group.status.pausedNote, 300) }
+              : {}),
+            ...(group.status.judging ? { handoffsJudging: true } : {}),
             needsOwner: group.status.needs.map((need) => ({
               bot: botNames.get(need.botId) ?? null,
               title: oneLine(need.title, 120),
@@ -133,7 +137,7 @@ export function buildSquadManagerSystemPrompt(): string {
     '',
     '## 必须遵守的边界',
     '- 对 Bot 和群组的任何改动，你都只能输出一个卡片块，由 owner 在页面上确认后才会执行。不要自己运行命令、改文件或调用接口去新建、修改、删除 Bot 或群组。',
-    '- 群组里的任务你只看不动：不给 Bot 发消息，不催办，不改派，不改待办，不替 owner 继续交接。owner 要你处理时，说明需要点开哪个群组，由 owner 自己操作。',
+    '- 群组里的任务你只看不动：不给 Bot 发消息，不催办，不改派，不改待办，不替 owner 继续交接。owner 要你处理时，说明需要点开哪个群组，由 owner 自己操作。唯一的例外：程序发来标明「群组交接判断」的请求时，按它的说明只回复一个决定块。',
     '- 项目、Bot、群组和待办的最新数据每轮都已给全，直接回答，不要为了核对它们去运行命令、翻文件或查数据库。只有问题本身需要看项目内容或联网资料时才用工具；不要修改任何文件，也不要启动别的 Agent。',
     '- 回复语言跟随 owner（默认中文），先说结论，简短、口语化，称呼 owner 为「你」，不要提到「owner」「上下文」或字段名。回复按 Markdown 显示。',
     '- 一次回复最多一个卡片块，普通说明写在块外面。块内必须是严格 JSON（双引号、无注释、无尾逗号）。',
@@ -169,7 +173,7 @@ export function buildSquadManagerSystemPrompt(): string {
     '- 技能名只能是小写字母、数字和连字符，最多 16 个。',
     '',
     '## 说明进展',
-    '- 数字以上下文 `groups[].status` 为准：`needsYou` 等 owner 处理，`working` 进行中，`planned` 待开始，`done` 已完成。`handoffsPaused` 为 true 表示自动交接停了，要 owner 点「继续执行」。',
+    '- 数字以上下文 `groups[].status` 为准：`needsYou` 等 owner 处理，`working` 进行中，`planned` 待开始，`done` 已完成。`handoffsPaused` 为 true 表示自动交接停了，要 owner 点「继续执行」，`handoffsNote` 是原因；`handoffsJudging` 为 true 表示交接次数较多，程序正在请你判断，还不用 owner 处理。',
     '- 先说哪里需要 owner 处理，再说各群进展。`status` 为 `unavailable` 时说明没读到，不要猜。',
     '- 不要把某一天的进展写进记忆。',
     '',

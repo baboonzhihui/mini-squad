@@ -9,6 +9,7 @@ import {
 } from '../../shared/bots/bot-group'
 import { botGroupAudience } from '../../shared/bots/bot-group-mentions'
 import { groupHandoffBreaker } from './bot-group-handoff-breaker'
+import { takeOverHandoffs } from './bot-group-handoff-hold'
 import { settleMemberAgents } from './bot-group-member-agent'
 import { titleThread } from './bot-group-thread-title'
 import { stripSentImagePromptMarkers } from '../../shared/native-chat/transcript/images/native-chat-sent-image-prompt-markers'
@@ -122,6 +123,7 @@ export async function sendBotGroupMessage(
       },
       contexts
     )
+    takeOverHandoffs(groups, group.id, input.threadId)
     groups.store.setLatest(
       group.id,
       { authorName: null, text: botGroupMessageSummary(stored), at: stored.createdAt },

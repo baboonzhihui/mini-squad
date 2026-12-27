@@ -17,6 +17,7 @@ import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-sc
 import { BotGroupStore } from './bot-group-store'
 import { migrateBotGroupHomes } from './bot-group-home-migration'
 import { settleStoredRoomMail } from './bot-group-remote-answers'
+import { settleInterruptedArbitrations } from './bot-group-handoff-hold'
 import {
   type CreateBotGroupInput,
   createBotGroup,
@@ -186,6 +187,7 @@ export function startBotGroupsSoon(runtime: OrcaRuntimeService, isCurrent: () =>
       if (isCurrent()) {
         const groups = runtimeBotGroups(runtime)
         settleStoredRoomMail(groups)
+        settleInterruptedArbitrations(groups)
         void import('./bot-group-latest')
           .then(({ resumeBotGroupReplies }) => resumeBotGroupReplies(groups, isCurrent))
           .catch(warn)

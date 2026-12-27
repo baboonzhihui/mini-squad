@@ -30,6 +30,10 @@ export const SquadGroupStatusSchema = lazyZodSchema(() =>
     needs: z.array(SquadGroupNeedSchema),
     /** Automatic hand-offs stopped until the owner continues them. */
     paused: z.boolean(),
+    /** Why, in this host's language: the manager's advice, or why it gave none. */
+    pausedNote: z.string().optional(),
+    /** Stopped only while the manager decides whether they go on. */
+    judging: z.literal(true).optional(),
     /** Its members' chats running a turn now. */
     workingBotIds: z.array(z.string()),
     lastActivityAt: z.number().nullable()

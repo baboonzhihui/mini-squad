@@ -65,6 +65,14 @@ export type SquadManagerHistoryMessage = {
   botActionError?: string
   /** Facts this reply put in the manager's memory, and ones it took out. */
   memory?: SquadMemoryNote
+  /** A record that it judged a group's stopped hand-offs: no part of its talk with its owner. Kept
+   *  as an assistant message so earlier releases still read the file. */
+  arbitration?: SquadManagerArbitrationRecord
+}
+
+export type SquadManagerArbitrationRecord = {
+  groupId: string
+  outcome: 'continued' | 'redirected' | 'needs-you'
 }
 
 export type SquadManagerHistory = {

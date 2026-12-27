@@ -70,4 +70,32 @@ describe('squad manager history', () => {
     ])
     expect(await squadManagerChatsSince(11, store)).toEqual([])
   })
+
+  it('keeps what it judged in groups out of the talk, and loses neither when both are saved at once', async () => {
+    const file = join(root, 'history.json')
+    const judged = (id: string) => ({
+      id,
+      role: 'assistant' as const,
+      text: `「群」${id}`,
+      createdAt: 1,
+      arbitration: { groupId: 'g1', outcome: 'needs-you' as const }
+    })
+    const [, earlier] = await Promise.all([
+      new SquadManagerHistoryStore(file).append(judged('r1')),
+      new SquadManagerHistoryStore(file).fileQuestion('进展如何？'),
+      new SquadManagerHistoryStore(file).append(judged('r2'))
+    ])
+    expect(earlier).toEqual([])
+    const store = new SquadManagerHistoryStore(file)
+    // A retry of the unanswered question still finds it behind the record saved after it.
+    expect(await store.fileQuestion('进展如何？')).toEqual([])
+    expect((await store.load()).map(({ text }) => text)).toEqual([
+      '「群」r1',
+      '进展如何？',
+      '「群」r2'
+    ])
+    expect(await squadManagerChatsSince(0, store)).toEqual([
+      { title: null, lines: [{ by: 'owner', text: '进展如何？' }] }
+    ])
+  })
 })

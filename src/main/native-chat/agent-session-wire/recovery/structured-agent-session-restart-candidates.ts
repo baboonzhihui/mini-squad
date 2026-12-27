@@ -4,6 +4,7 @@ import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecy
 import type { AgentSessionWireRefusal } from '../../../../shared/agent-session/failures/agent-session-wire-refusals'
 import type { AgentSessionResumeMarker } from '../../../../shared/agent-session/lifecycle/resume/agent-session-resume-marker'
 import type { AgentSessionJournal } from '../../agent-session-journal/journal-store'
+import type { StructuredAgentSessionHostDeps } from '../host/structured-agent-session-host-types'
 import type { StructuredAgentSessionAdapter } from '../providers/structured-agent-session-adapter'
 import { hostCanStartRecord } from '../providers/structured-agent-session-provider-support'
 import type { StructuredAgentRegistry } from '../providers/structured-agent-registry'
@@ -22,6 +23,16 @@ import { agentSessionRunPlacement } from '../../../../shared/agent-session/lifec
 import { providerRelayListedIdleStopped } from '../../../provider-relay/provider-relay-launch-inventory'
 
 export type StructuredAgentSessionRestartJournalSource = { journal: AgentSessionJournal }
+
+/** Chats never offered again: one closed by hand, and a reply-only run, whose asker stopped waiting
+ *  when the host did. */
+export function restartOfferClosed(
+  deps: Pick<StructuredAgentSessionHostDeps, 'store' | 'journalDatabase' | 'toolFreeSession'>
+): (sessionId: string) => boolean {
+  return (sessionId) =>
+    deps.toolFreeSession?.(sessionId) === true ||
+    (!deps.journalDatabase.readOnly && deps.store.isSessionExplicitlyClosed(sessionId))
+}
 
 export type StructuredAgentSessionRestartCandidateReader = (
   markers: readonly AgentSessionResumeMarker[],

@@ -23,6 +23,8 @@ export type SquadUiMessage = {
   cardError?: string
   cards?: SquadCards
   memory?: SquadMemoryNote
+  /** A record of what the manager judged in a group, not something it said here. */
+  record?: true
 }
 
 const APPLIED_KEY = 'mini-squad:squad-manager:applied-cards:v2'
@@ -100,6 +102,9 @@ export function uiMessageFromHistory(message: SquadManagerHistoryMessage): Squad
       displayText: message.text,
       ...(message.images ? { images: message.images } : {})
     }
+  }
+  if (message.arbitration) {
+    return { ...base, displayText: message.text, record: true }
   }
   // The host names each card itself; the block in the text still carries the model's own id.
   const { proposal, botAction } = message

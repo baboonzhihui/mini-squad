@@ -5,6 +5,7 @@ import { cancelBotSessionTurn } from './bot-session-cancel'
 import type { BotGroupRuntime } from './bot-group-runtime'
 import { BotFailureError } from '../../shared/bots/bot-failure-copy'
 import { recordTurnError } from './bot-group-delivery'
+import { takeOverHandoffs } from './bot-group-handoff-hold'
 import { stoppedGroupQueuedMessage } from './bot-group-stopped-turn'
 import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-host'
 
@@ -48,6 +49,7 @@ export function stopBotGroup(
           }
         : { members })
     })
+    takeOverHandoffs(groups, groupId, threadId, (held) => stopping({ botId: held }))
     groups.changed(group.id)
     const host = await requireStructuredHost(groups.runtime)
     const stopped = previous.members.filter(stopping)

@@ -1,5 +1,5 @@
-import { useMemo } from 'react'
-import { RefreshCw } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { ChevronDown, ChevronRight, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { SQUAD_MANAGER_TITLE } from '../../../../shared/bots/squad-manager'
@@ -129,6 +129,48 @@ function Message({ message }: { message: SquadUiMessage }): React.JSX.Element {
   )
 }
 
+/** What the manager judged in groups between two messages: the newest, with the rest on request. */
+function JudgedRecords({ records }: { records: readonly SquadUiMessage[] }): React.JSX.Element {
+  const [open, setOpen] = useState(false)
+  const shown = open ? records : records.slice(-1)
+  return (
+    <div className="mx-auto max-w-3xl space-y-1 text-xs break-words text-muted-foreground">
+      {records.length > 1 ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="xs"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        >
+          {open ? <ChevronDown /> : <ChevronRight />}
+          群组交接记录 {records.length} 条
+        </Button>
+      ) : null}
+      {shown.map((record) => (
+        <p key={record.id} className="px-2">
+          <span className="mr-2 tabular-nums">{timeOf(record.createdAt)}</span>
+          {record.displayText}
+        </p>
+      ))}
+    </div>
+  )
+}
+
+/** The conversation with each run of records in one place. */
+function timelineParts(messages: readonly SquadUiMessage[]): SquadUiMessage[][] {
+  const parts: SquadUiMessage[][] = []
+  for (const message of messages) {
+    const last = parts.at(-1)
+    if (message.record && last?.[0].record) {
+      last.push(message)
+    } else {
+      parts.push([message])
+    }
+  }
+  return parts
+}
+
 export function SquadManagerChatTimeline({
   timelineRef,
   chat,
@@ -169,7 +211,13 @@ export function SquadManagerChatTimeline({
         </div>
       ) : null}
       {!booting && !initError
-        ? messages.map((message) => <Message key={message.id} message={message} />)
+        ? timelineParts(messages).map((part) =>
+            part[0].record ? (
+              <JudgedRecords key={part[0].id} records={part} />
+            ) : (
+              <Message key={part[0].id} message={part[0]} />
+            )
+          )
         : null}
       {sending ? (
         <ManagerFrame note="正在回答…">

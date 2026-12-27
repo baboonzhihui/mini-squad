@@ -39,7 +39,8 @@ import {
 } from '../../../squad/squad-manager-runtime'
 import { defineMethod, defineStreamingMethod, InvalidArgumentError, type RpcContext } from '../core'
 import { groupHandoffBreaker } from '../../../bots/bot-group-handoff-breaker'
-import { resumeGroupHandoffs } from '../../../bots/bot-group-mention-handoffs'
+import { openHandoffHold } from '../../../bots/bot-group-handoff-hold'
+import { resumeGroupHandoffs } from '../../../bots/bot-group-handoff-settle'
 import { runtimeBotGroups } from '../../../bots/bot-group-runtime'
 import { sharedRepoWriteLockQueue } from '../../../squad/write-lock-queue'
 import {
@@ -154,7 +155,14 @@ export const SQUAD_METHODS = [
     permission: 'workspace',
     share: 'not-shared',
     params: SquadHandoffStatusParams,
-    handler: (params) => groupHandoffBreaker.getGroupStatus(params.groupId)
+    handler: (params, context) => {
+      const { store } = runtimeBotGroups(context.runtime)
+      const group = store.list().find((entry) => entry.id === params.groupId)
+      return {
+        ...groupHandoffBreaker.getGroupStatus(params.groupId),
+        hold: group ? (openHandoffHold({ store }, group)?.state ?? null) : null
+      }
+    }
   }),
   defineMethod({
     name: 'squad.groups.status',

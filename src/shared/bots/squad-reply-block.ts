@@ -12,7 +12,8 @@ const CLOSE_FENCE = /^\s*```\s*$/
 const BLOCK_FIELDS: readonly [RegExp, string][] = [
   [/"proposalId"\s*:/, 'squad-proposal'],
   [/"actionId"\s*:/, 'squad-bot'],
-  [/^\s*\{\s*"(remember|forget)"\s*:/, 'squad-memory']
+  [/^\s*\{\s*"(remember|forget)"\s*:/, 'squad-memory'],
+  [/^\s*\{\s*"decision"\s*:/, 'squad-arbitration']
 ]
 
 type Block = { fence: string; json: string; closed: boolean }

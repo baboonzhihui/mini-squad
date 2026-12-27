@@ -70,7 +70,8 @@ function GroupWork({ view }: { view: SquadGroupView }): React.JSX.Element {
       </span>
     )
   }
-  const { counts, paused } = status
+  const { counts, paused, judging } = status
+  const stopped = paused || judging
   return (
     <>
       {counts.total > 0 ? (
@@ -86,10 +87,11 @@ function GroupWork({ view }: { view: SquadGroupView }): React.JSX.Element {
           ? `进行中 ${counts.working} · 待开始 ${counts.planned} · 已完成 ${counts.done}`
           : '还没有待办'}
       </span>
-      {paused || working.length > 0 ? (
+      {stopped || working.length > 0 ? (
         <span className="block truncate text-xs">
           {paused ? <span className="text-status-warning-text">已暂停</span> : null}
-          {paused && working.length > 0 ? ' · ' : null}
+          {judging ? <span className="text-muted-foreground">正在判断要不要继续</span> : null}
+          {stopped && working.length > 0 ? ' · ' : null}
           {working.length > 0 ? (
             <span className="text-status-success">
               {working.map((bot) => bot.name).join('、')}正在工作

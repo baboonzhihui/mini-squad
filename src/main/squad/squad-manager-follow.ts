@@ -1,5 +1,6 @@
 import type { SquadManagerStreamFrame } from '../../shared/bots/squad-manager'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import { squadManagerTalk } from './squad-manager-history'
 import { liveSquadManagerTurn } from './squad-manager-live-turn'
 import { readSquadManagerHistory, type SquadManagerOptions } from './squad-manager-runtime'
 
@@ -16,7 +17,7 @@ export async function followSquadManagerTurn(
     return
   }
   const { sessionId, agent, messages } = await readSquadManagerHistory(runtime, options)
-  const last = messages.at(-1)
+  const last = squadManagerTalk(messages).at(-1)
   emit(
     last?.role === 'assistant' && sessionId && agent
       ? { type: 'done', sessionId, agent, message: last }

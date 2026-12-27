@@ -82,7 +82,14 @@ export function squadGroupViews(
       working: members.filter((bot) => live.working.has(liveKey(group, bot.id))),
       needs: [
         ...(known?.paused
-          ? [{ key: `${key}/paused`, group, bot: null, text: '自动交接已暂停，等你确认后继续' }]
+          ? [
+              {
+                key: `${key}/paused`,
+                group,
+                bot: null,
+                text: known.pausedNote ?? '自动交接已暂停，等你确认后继续'
+              }
+            ]
           : []),
         ...(known?.needs ?? []).map((need) => ({
           key: `${key}/${need.uid}`,

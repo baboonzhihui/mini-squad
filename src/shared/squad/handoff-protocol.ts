@@ -223,7 +223,10 @@ export type CircuitBreakerDecision =
     }
 
 type ChainState = {
+  /** 从上次放行算起的跳数，到上限就停。 */
   hops: number
+  /** 从用户发起或确认继续算起的全部跳数。 */
+  total: number
   /** 每条路径上交接过的内容；有新内容的往返不算空转。 */
   edges: Map<string, { words: ReadonlySet<string>; count: number }[]>
   tripped: boolean
@@ -252,7 +255,7 @@ function sameHandoff(a: ReadonlySet<string>, b: ReadonlySet<string>): boolean {
 
 /**
  * 群组自动交接熔断器：按 (groupId, rootRequestId) 追踪连续交接链路，
- * 防止 Bot 之间死循环互相甩锅，触发后暂停自动唤醒并交还用户决策。
+ * 防止 Bot 之间死循环互相甩锅，触发后先停住，由管家或用户决定是否继续。
  */
 export class HandoffCircuitBreaker {
   private readonly maxHops: number
@@ -289,7 +292,7 @@ export class HandoffCircuitBreaker {
         allowed: false,
         reason: 'max_hops_exceeded',
         hopCount: state.hops,
-        summary: `已达到自动交接上限（${this.maxHops} 跳），熔断器已暂停后续自动唤醒，请由用户确认后再继续。`
+        summary: `已经自动交接 ${state.total} 次，先停一下，等你确认后再继续。`
       }
     }
 
@@ -308,6 +311,7 @@ export class HandoffCircuitBreaker {
     }
 
     state.hops += 1
+    state.total += 1
     same.count += 1
     state.edges.set(edgeKey, seen.includes(same) ? seen : [...seen, same])
     return { allowed: true, hopCount: state.hops }
@@ -315,6 +319,15 @@ export class HandoffCircuitBreaker {
 
   reset(groupId: string, rootRequestId: string): void {
     this.chains.delete(this.key(groupId, rootRequestId))
+  }
+
+  /** 管家放行：重新数一轮，总数照旧；不改变哪条请求算最新。 */
+  extend(groupId: string, rootRequestId: string): void {
+    this.begin(groupId, rootRequestId)
+    const state = this.chains.get(this.key(groupId, rootRequestId))!
+    state.hops = 0
+    state.edges.clear()
+    state.tripped = false
   }
 
   getHopCount(groupId: string, rootRequestId: string): number {
@@ -325,17 +338,23 @@ export class HandoffCircuitBreaker {
   begin(groupId: string, rootRequestId: string): void {
     const chainKey = this.key(groupId, rootRequestId)
     if (!this.chains.has(chainKey)) {
-      this.chains.set(chainKey, { hops: 0, edges: new Map(), tripped: false })
+      this.chains.set(chainKey, { hops: 0, total: 0, edges: new Map(), tripped: false })
     }
   }
 
   /** 本群最新一条请求的状态；更早请求的熔断不再影响它。 */
-  getGroupStatus(groupId: string): { maxHops: number; hopCount: number; tripped: boolean } {
+  getGroupStatus(groupId: string): {
+    maxHops: number
+    hopCount: number
+    total: number
+    tripped: boolean
+  } {
     const prefix = `${groupId}::`
     const latest = [...this.chains].findLast(([chainKey]) => chainKey.startsWith(prefix))?.[1]
     return {
       maxHops: this.maxHops,
       hopCount: latest?.hops ?? 0,
+      total: latest?.total ?? 0,
       tripped: latest?.tripped ?? false
     }
   }

@@ -9,6 +9,7 @@ import type { NativeChatBlock, NativeChatMessage } from '../native-chat/native-c
 import { isBotProseBlock, isQuietBotResult, quietBotResultText } from '../bot-quiet-result'
 import { AutomationRunMessageSchema } from '../automations/automation-run-message'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
+import { BotGroupPausedHandoffSchema } from './bot-group-handoff-hold'
 import { BotGroupRemoteMemberSchema, StoredBotFailureSchema } from './bot-group-record-schema'
 
 export {
@@ -143,14 +144,12 @@ export const BotGroupMessageSchema = lazyZodSchema(() =>
     mentioned: z.literal(true).optional(),
     /** The line shown when the hand-off cap stops a chain; it starts no turn. */
     pausedAfter: z.number().int().positive().optional(),
-    /** Beside `pausedAfter`: the members the cap held back and the turn that named them, until the
-     *  person resumes. Lines saved by older builds have none. */
-    pausedHandoff: z
-      .object({
-        operationId: z.string(),
-        botIds: z.array(z.string()),
-        resumed: z.literal(true).optional()
-      })
+    /** Beside `pausedAfter`: the members the cap held back. Lines saved by older builds have none. */
+    pausedHandoff: BotGroupPausedHandoffSchema.optional().catch(undefined),
+    /** On a request's own post: how often the manager let its hand-offs go on since its owner last
+     *  did, and the hand-offs made before the latest of those. */
+    managerGrants: z
+      .object({ times: z.number().int().nonnegative(), hops: z.number().int().nonnegative() })
       .optional()
       .catch(undefined),
     /** A member's line for a change to its items made outside the room, such as the owner's answer: a

@@ -9,7 +9,8 @@ import {
 import type { AgentSessionResumeMarker } from '../../../../shared/agent-session/lifecycle/resume/agent-session-resume-marker'
 import {
   createNewerOrcaChats,
-  createStructuredAgentSessionRestartCandidateReaders
+  createStructuredAgentSessionRestartCandidateReaders,
+  restartOfferClosed
 } from './structured-agent-session-restart-candidates'
 import { createStructuredAgentSessionRestartFailureLedger } from './structured-agent-session-restart-failure-ledger'
 import { createStructuredAgentSessionRestartOperationQueue } from './structured-agent-session-restart-operation-queue'
@@ -51,10 +52,8 @@ import { createRestartOfferDismissals } from './structured-agent-session-restart
 type LiveSession = StructuredAgentSessionRestartOfferSession
 
 export function createStructuredAgentSessionRestartResume(
-  deps: Pick<
-    StructuredAgentSessionHostDeps,
-    'store' | 'adapter' | 'recoveryCapsule' | 'logger' | 'agents' | 'journalDatabase'
-  >,
+  deps: Parameters<typeof restartOfferClosed>[0] &
+    Pick<StructuredAgentSessionHostDeps, 'adapter' | 'recoveryCapsule' | 'logger' | 'agents'>,
   sessions: ReadonlyMap<string, LiveSession>,
   surfaces: StructuredAgentSessionRestartResumeSurfaces
 ): StructuredAgentSessionRestartResume {
@@ -80,8 +79,7 @@ export function createStructuredAgentSessionRestartResume(
     enqueue: enqueueRecoveryOperation
   })
   const newerOrca = createNewerOrcaChats(() => deps.journalDatabase.readOnly)
-  const isSessionClosed = (sessionId: string): boolean =>
-    !deps.journalDatabase.readOnly && deps.store.isSessionExplicitlyClosed(sessionId)
+  const isSessionClosed = restartOfferClosed(deps)
   const { derive, deriveAtSend } = createStructuredAgentSessionRestartCandidateReaders({
     sessions,
     getRecord: deps.store.getRecord,

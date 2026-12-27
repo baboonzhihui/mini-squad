@@ -144,7 +144,12 @@ describe('HandoffCircuitBreaker', () => {
     breaker.recordAndCheck('g1', 'old', 'b', 'a')
     expect(breaker.getGroupStatus('g1').tripped).toBe(true)
     breaker.begin('g1', 'new')
-    expect(breaker.getGroupStatus('g1')).toEqual({ maxHops: 1, hopCount: 0, tripped: false })
+    expect(breaker.getGroupStatus('g1')).toEqual({
+      maxHops: 1,
+      hopCount: 0,
+      total: 0,
+      tripped: false
+    })
     expect(breaker.recordAndCheck('g1', 'old', 'a', 'b').allowed).toBe(false)
   })
 })
