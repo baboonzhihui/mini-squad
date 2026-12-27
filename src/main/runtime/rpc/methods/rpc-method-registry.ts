@@ -95,10 +95,12 @@ import { CLIENT_UI_METHODS } from './client-state/client-ui'
 import { AGENT_LAUNCH_METHODS } from './agent-launch/agent-launch'
 import { NATIVE_CHAT_METHODS } from './native-chat/native-chat'
 import { SQUAD_METHODS } from './squad'
+import { AI_ACCESS_METHODS } from './ai-access/ai-access'
 
 const CORE_RPC_METHODS = [
   ...EAGER_CORE_RPC_METHODS,
   ...SQUAD_METHODS,
+  ...AI_ACCESS_METHODS,
   ...DESKTOP_WINDOW_METHODS,
   ...AGENT_HOOK_METHODS,
   ...REPO_METHODS,

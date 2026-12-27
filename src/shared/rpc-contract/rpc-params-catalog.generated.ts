@@ -151,6 +151,16 @@ import {
 import { AgentLaunch, AgentLaunchReplay } from './agent-launch/agent-launch-params'
 import { AgentLaunchSettingsMutation } from './agent-launch/agent-launch-settings-params'
 import {
+  AiAccessAct,
+  AiAccessActivity,
+  AiAccessEmpty,
+  AiAccessGroup,
+  AiAccessScreenshot,
+  AiAccessSeed,
+  AiAccessStopChat,
+  AiAccessWait
+} from './ai-access-params'
+import {
   AiVaultDeleteSessionParams,
   AiVaultListSessionsParams,
   AiVaultPrepareSessionHandoffParams,
@@ -1415,6 +1425,15 @@ export const RPC_PARAMS_BY_METHOD = {
   'agentSessionAttachment.uploadStream': AttachmentUploadIdParams,
   'agentTeams.prepareLaunch': AgentTeamsPrepareLaunch,
   'agentTeams.tmuxCompat': AgentTeamsTmuxCompat,
+  'aiAccess.act': AiAccessAct,
+  'aiAccess.activity': AiAccessActivity,
+  'aiAccess.group': AiAccessGroup,
+  'aiAccess.screenshot': AiAccessScreenshot,
+  'aiAccess.seed': AiAccessSeed,
+  'aiAccess.snapshot': AiAccessEmpty,
+  'aiAccess.status': AiAccessEmpty,
+  'aiAccess.stopChat': AiAccessStopChat,
+  'aiAccess.waitForText': AiAccessWait,
   'aiVault.deleteSession': AiVaultDeleteSessionParams,
   'aiVault.listSessions': AiVaultListSessionsParams,
   'aiVault.prepareSessionHandoff': AiVaultPrepareSessionHandoffParams,
