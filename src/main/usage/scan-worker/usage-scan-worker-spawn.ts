@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs'
 import type { Worker } from 'node:worker_threads'
 import { spawnWorkerThread } from '../../worker-threads/worker-thread-spawn'
 import {
@@ -33,14 +32,11 @@ import {
 export const USAGE_SCAN_WORKER_ENTRY_FILENAME = 'usage-scan-worker-entry.js'
 
 function defaultWorkerFactory(): Worker {
+  // A missing entry surfaces as the worker's own error, which fails the calls waiting on it.
   const workerPath = resolveWorkerThreadEntryPath(
     currentWorkerEntryLayout(__dirname),
     USAGE_SCAN_WORKER_ENTRY_FILENAME
   )
-  // Reject missing entries synchronously; never await a worker that cannot become ready.
-  if (!existsSync(workerPath)) {
-    throw new Error(`Usage scan worker entry not found: ${workerPath}`)
-  }
   return spawnWorkerThread(workerPath, { name: 'orca-usage-scan' })
 }
 
