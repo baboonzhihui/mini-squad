@@ -1,7 +1,14 @@
 // @protected-copy scope=file
 // Picks a bot's permission, including for a bot made from someone else's link.
 // The bot's agent with its model, effort and permissions: the agent picker, chat only, keeping a setup.
-import { useCallback, useEffect, useMemo, useState, type ComponentProps } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ComponentProps,
+  type ReactNode
+} from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import { Check } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -202,6 +209,8 @@ type BotAgentLaunchPickerProps = {
   choices: readonly BotAgent[]
   value: BotAgentSetup
   variant?: AgentPickerRailVariant
+  /** The closed button as bare text saying this, for a chat's input box. */
+  quiet?: { label: string; detail?: string; icon: ReactNode }
   inline?: boolean
   align?: 'start' | 'end'
   /** The bot's folder workspace, where agents such as OMP list their models; none before the bot exists. */
@@ -269,6 +278,7 @@ function BotAgentLaunchPickerInner({
   choices,
   value,
   variant,
+  quiet,
   inline,
   align,
   worktreeId,
@@ -375,7 +385,7 @@ function BotAgentLaunchPickerInner({
       <AgentLaunchPicker
         model={model}
         variant={variant}
-        inline={inline}
+        inline={quiet ? 'quiet' : inline}
         align={align}
         entries={entries}
         defaultModelLabel={hintedModel?.label}
@@ -388,7 +398,9 @@ function BotAgentLaunchPickerInner({
             }
           : chatDefaultChosen
             ? { triggerLabel: chatDefaultLabel, triggerIcon: chatDefaultFieldDot }
-            : {})}
+            : quiet
+              ? { triggerLabel: quiet.label, triggerDetail: quiet.detail, triggerIcon: quiet.icon }
+              : {})}
         draftScope={scope}
         draftForEntry={draftForEntry}
         disabled={disabled}

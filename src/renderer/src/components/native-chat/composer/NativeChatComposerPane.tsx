@@ -363,8 +363,8 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
     })
 
     const workspace = { terminalTabId, structuredTransport, isWorking }
-    const workspaceFooter =
-      editSession || launchPrompt ? undefined : <NativeChatComposerDetails {...workspace} />
+    const plain = editSession || launchPrompt || room?.model
+    const workspaceFooter = plain ? undefined : <NativeChatComposerDetails {...workspace} />
     return (
       <div ref={root} data-native-chat-composer-scope={draftScopeKey}>
         <NativeChatComposerRoomProvider mentions={mentions}>

@@ -1,12 +1,13 @@
 import type { BotAgent } from '../../../../shared/bot-types'
 import type { BotLaunch } from '../../../../shared/bots/bot-launch'
 import type { SquadManagerHistoryMessage } from '../../../../shared/bots/squad-manager'
+import type { SquadManagerPrompt } from './squad-manager-chat-session'
 import { subscribeSquadManagerTurn } from './squad-manager-contract'
 import { squadManagerErrorCode, squadManagerErrorMessage } from './squad-manager-errors'
 
-/** Subscribes to one manager turn, settling at most once; a null `text` follows the one under way. */
+/** Subscribes to one manager turn, settling at most once; a null `prompt` follows the one under way. */
 export async function streamSquadManagerTurn({
-  text,
+  prompt,
   agent,
   launch,
   isCurrent,
@@ -16,7 +17,7 @@ export async function streamSquadManagerTurn({
   onError,
   onClose
 }: {
-  text: string | null
+  prompt: SquadManagerPrompt | null
   agent: BotAgent | null
   launch?: BotLaunch | null
   isCurrent: () => boolean
@@ -36,10 +37,11 @@ export async function streamSquadManagerTurn({
   }
   try {
     return await subscribeSquadManagerTurn(
-      text === null
+      prompt === null
         ? null
         : {
-            text,
+            text: prompt.text,
+            ...(prompt.images?.length ? { images: prompt.images.map(({ path }) => path) } : {}),
             ...(agent ? { agent } : {}),
             ...(launch !== undefined ? { launch } : {})
           },
@@ -94,7 +96,7 @@ export async function streamSquadManagerTurn({
 }
 
 export async function connectSquadManagerStream({
-  text,
+  prompt,
   agent,
   launch,
   token,
@@ -109,7 +111,7 @@ export async function connectSquadManagerStream({
   onError,
   onClose
 }: {
-  text: string | null
+  prompt: SquadManagerPrompt | null
   agent: BotAgent | null
   launch?: BotLaunch | null
   token: number
@@ -134,7 +136,7 @@ export async function connectSquadManagerStream({
     }
   }
   const subscription = await streamSquadManagerTurn({
-    text,
+    prompt,
     agent,
     launch,
     isCurrent: () => mountedRef.current && token === streamTokenRef.current,

@@ -41,6 +41,9 @@ export function nativeChatMentionValue(mention: NativeChatRoomMention): string {
 
 export type NativeChatComposerRoom = {
   replies?: (draft: string) => React.ReactNode
+  /** In place of the session's own model control, where the chat picks its agent and model itself.
+   *  Such a chat takes words only: `/` lists no commands and no workspace row shows. */
+  model?: React.ReactNode
   mentions: readonly NativeChatRoomMention[]
   placeholder: string
   withFiles?: true

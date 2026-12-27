@@ -21,12 +21,14 @@ export function AgentLaunchPickerTriggerLabel({
   label,
   detail,
   muted,
+  quiet,
   surface
 }: {
   icon: ReactNode
   label: string
   detail?: string
   muted?: boolean
+  quiet?: boolean
   /** Shown right-aligned and muted: where the agent opens. */
   surface?: AgentPickerSurface
 }) {
@@ -35,7 +37,9 @@ export function AgentLaunchPickerTriggerLabel({
       {icon}
       <span className={cn('min-w-0 flex-1 truncate text-left', muted && 'text-muted-foreground')}>
         {label}
-        {detail ? <span className="text-muted-foreground"> · {detail}</span> : null}
+        {detail ? (
+          <span className="text-muted-foreground">{quiet ? ` ${detail}` : ` · ${detail}`}</span>
+        ) : null}
       </span>
       {surface ? (
         <span className="flex shrink-0 items-center text-muted-foreground" aria-hidden="true">
@@ -68,7 +72,8 @@ export function AgentLaunchPickerTrigger({
   onTypeahead
 }: {
   triggerRef: Ref<HTMLButtonElement>
-  inline?: boolean
+  /** `quiet`: bare text inside another control's bar, as a chat's own model button reads. */
+  inline?: boolean | 'quiet'
   triggerName: string
   disabled?: boolean
   open: boolean
@@ -83,6 +88,7 @@ export function AgentLaunchPickerTrigger({
   onTriggerEnter?: () => void
   onTypeahead: (key: string) => void
 }) {
+  const quiet = inline === 'quiet'
   return (
     <AgentDefaultContextMenu isDefault={isDefault} onSetDefault={onSetDefault}>
       <DropdownMenuTrigger asChild>
@@ -92,7 +98,7 @@ export function AgentLaunchPickerTrigger({
           data-agent-launch-picker-trigger="true"
           // Why: the name carries the shown choice, as screen readers and voice control read it.
           aria-label={inline ? undefined : triggerName}
-          variant="outline"
+          variant={quiet ? 'ghost' : 'outline'}
           size={inline ? 'xs' : 'default'}
           className={inline ? 'min-w-0 max-w-full' : 'w-full min-w-0'}
           disabled={disabled || !settled}
@@ -123,7 +129,8 @@ export function AgentLaunchPickerTrigger({
             icon={icon}
             label={label}
             detail={detail}
-            muted={muted}
+            muted={muted && !quiet}
+            quiet={quiet}
             surface={surface}
           />
           <ChevronDown

@@ -98,7 +98,8 @@ export const AgentLaunchPicker = memo(
     triggerIcon?: ReactNode
     /** Model already resolved by the owning settings page, for the trigger summary only. */
     defaultModelLabel?: string
-    inline?: boolean
+    /** `quiet`: bare text naming the model, for a chat's input box. */
+    inline?: boolean | 'quiet'
     align?: 'start' | 'end'
     draftScope?: object
     worktreeId?: string
@@ -164,7 +165,7 @@ export const AgentLaunchPicker = memo(
           setInitialQuery('')
         } else if (trigger.current) {
           setPlacement(
-            readAgentLaunchPickerPlacement(trigger.current, PLACEMENT_GAP, inline, leading)
+            readAgentLaunchPickerPlacement(trigger.current, PLACEMENT_GAP, Boolean(inline), leading)
           )
         }
         setOpenState(next)

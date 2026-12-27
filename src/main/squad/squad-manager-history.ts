@@ -5,7 +5,7 @@ import { dirname, join, resolve } from 'node:path'
 import * as z from 'zod'
 import { BOT_AGENTS, type BotAgent } from '../../shared/bot-types'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
-import type { SquadManagerHistoryMessage } from '../../shared/bots/squad-manager'
+import type { SquadManagerHistoryMessage, SquadManagerImage } from '../../shared/bots/squad-manager'
 import {
   parseSquadManagerReply,
   type SquadManagerReplyParsed
@@ -30,6 +30,10 @@ const HistoryMessageSchema = lazyZodSchema(() =>
     id: z.string().min(1).max(128),
     role: z.enum(['user', 'assistant']),
     text: z.string().max(100_000),
+    images: z
+      .array(z.object({ path: z.string().min(1).max(4096), name: z.string().max(512) }))
+      .optional()
+      .catch(undefined),
     createdAt: z.number(),
     agent: z.enum(BOT_AGENTS).optional().catch(undefined),
     sessionId: z.string().max(200).optional().catch(undefined),
@@ -126,13 +130,26 @@ export class SquadManagerHistoryStore {
    * Files the owner's question before it is answered, and returns what came before it. Retrying an
    * unanswered question keeps its place.
    */
-  async fileQuestion(text: string): Promise<SquadManagerHistoryMessage[]> {
+  async fileQuestion(
+    text: string,
+    images: readonly SquadManagerImage[] = []
+  ): Promise<SquadManagerHistoryMessage[]> {
     const messages = await this.load()
     const last = messages.at(-1)
-    if (last?.role === 'user' && last.text === text) {
+    if (
+      last?.role === 'user' &&
+      last.text === text &&
+      (last.images?.length ?? 0) === images.length
+    ) {
       return messages.slice(0, -1)
     }
-    await this.append({ id: randomUUID(), role: 'user', text, createdAt: Date.now() })
+    await this.append({
+      id: randomUUID(),
+      role: 'user',
+      text,
+      ...(images.length > 0 ? { images: [...images] } : {}),
+      createdAt: Date.now()
+    })
     return messages
   }
 }

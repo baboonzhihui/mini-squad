@@ -1,6 +1,9 @@
 // The manager's messages as the page shows them, and which of their cards the owner already settled.
 import type { SquadBotAction } from '../../../../shared/bots/squad-bot-action'
-import type { SquadManagerHistoryMessage } from '../../../../shared/bots/squad-manager'
+import type {
+  SquadManagerHistoryMessage,
+  SquadManagerImage
+} from '../../../../shared/bots/squad-manager'
 import type { SquadMemoryNote } from '../../../../shared/bots/squad-memory-note'
 import { parseSquadManagerReply } from '../../../../shared/bots/squad-manager-reply'
 import type { SquadProposal } from '../../../../shared/bots/squad-proposal'
@@ -13,6 +16,7 @@ export type SquadUiMessage = {
   text: string
   /** Without the card blocks a reply carries. */
   displayText: string
+  images?: readonly SquadManagerImage[]
   createdAt: number
   /** What a reply asked to change, and where that stands; only the newest waiting one shows a card. */
   card?: { kind: 'group' | 'bots'; state: 'waiting' | 'applied' | 'dismissed' }
@@ -91,7 +95,11 @@ export function uiMessageFromHistory(message: SquadManagerHistoryMessage): Squad
     createdAt: message.createdAt
   }
   if (message.role === 'user') {
-    return { ...base, displayText: message.text }
+    return {
+      ...base,
+      displayText: message.text,
+      ...(message.images ? { images: message.images } : {})
+    }
   }
   // The host names each card itself; the block in the text still carries the model's own id.
   const { proposal, botAction } = message

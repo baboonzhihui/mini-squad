@@ -259,7 +259,8 @@ export const SQUAD_METHODS = [
         context.runtime,
         params,
         (frame) => emitFrame(frame),
-        context.signal
+        context.signal,
+        { local: context.caller?.kind === 'desktop' }
       )
     }
   }),

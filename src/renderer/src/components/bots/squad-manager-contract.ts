@@ -106,7 +106,12 @@ export async function stopSquadManagerTurn(): Promise<void> {
 
 /** Sends a message and watches its answer; without one, watches the answer already under way. */
 export async function subscribeSquadManagerTurn(
-  message: { text: string; agent?: BotAgent; launch?: BotLaunch | null } | null,
+  message: {
+    text: string
+    images?: string[]
+    agent?: BotAgent
+    launch?: BotLaunch | null
+  } | null,
   handlers: {
     onFrame: (frame: SquadManagerStreamFrame) => void
     onError: (error: unknown) => void

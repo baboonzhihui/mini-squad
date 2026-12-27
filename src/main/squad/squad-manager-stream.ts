@@ -27,7 +27,7 @@ export type SquadManagerTurnChats = {
     of: 'owner',
     text: string,
     from?: undefined,
-    run?: { messageId: string }
+    run?: { messageId: string; images?: readonly { path: string }[] }
   ) => Promise<Delivered>
 }
 
@@ -37,6 +37,7 @@ export type SquadManagerTurnInput = {
   bot: Bot
   sessionId: string
   turnText: string
+  images?: readonly { path: string }[]
   emit: (frame: SquadManagerStreamFrame) => void
   signal?: AbortSignal
   timeoutMs?: number
@@ -184,7 +185,10 @@ export async function runSquadManagerTurn(
     const messageId = mintAgentSessionOperationId(Date.now())
     let delivered: Delivered
     try {
-      delivered = await chats.sendToChat(bot.id, 'owner', turnText, undefined, { messageId })
+      delivered = await chats.sendToChat(bot.id, 'owner', turnText, undefined, {
+        messageId,
+        ...(input.images?.length ? { images: input.images } : {})
+      })
     } catch (error) {
       return {
         ok: false,

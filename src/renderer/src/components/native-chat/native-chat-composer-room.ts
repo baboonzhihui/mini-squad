@@ -163,6 +163,7 @@ export function useNativeChatComposerMentions(
       room
         ? {
             replies: room.replies?.(draft) ?? null,
+            model: room.model,
             mentions: room.mentions,
             withFiles: room.withFiles === true,
             unavailable:

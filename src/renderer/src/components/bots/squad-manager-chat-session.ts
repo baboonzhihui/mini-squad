@@ -1,7 +1,11 @@
 // What the manager's chat starts from, and which engine it last ran on in this window.
 import { isBotAgent, type BotAgent } from '../../../../shared/bot-types'
 import { BotLaunchSchema, type BotLaunch } from '../../../../shared/bots/bot-launch'
-import type { SquadManagerHistory, SquadManagerStatus } from '../../../../shared/bots/squad-manager'
+import type {
+  SquadManagerHistory,
+  SquadManagerImage,
+  SquadManagerStatus
+} from '../../../../shared/bots/squad-manager'
 import { createNonSecureContextUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
 import { fetchSquadManagerHistory, fetchSquadManagerStatus } from './squad-manager-contract'
 import {
@@ -12,18 +16,22 @@ import {
   type SquadUiMessage
 } from './squad-manager-messages'
 
+/** One message to the manager: its words and the images they name. */
+export type SquadManagerPrompt = { text: string; images?: readonly SquadManagerImage[] }
+
 export type SendErrorState = {
   code?: string
   message: string
-  prompt: string
+  prompt: SquadManagerPrompt
 }
 
-export function createUserUiMessage(text: string): SquadUiMessage {
+export function createUserUiMessage({ text, images }: SquadManagerPrompt): SquadUiMessage {
   return {
     id: createNonSecureContextUuid(),
     role: 'user',
     text,
     displayText: text,
+    ...(images ? { images } : {}),
     createdAt: Date.now()
   }
 }
@@ -100,9 +108,9 @@ export type SquadManagerBootstrap = {
   messages: SquadUiMessage[]
   cards: SquadCards
   /** The question being answered right now. */
-  answering: string | null
+  answering: SquadManagerPrompt | null
   /** The last question, when it never got an answer. */
-  unanswered: string | null
+  unanswered: SquadManagerPrompt | null
 }
 
 export function interpretBootstrap(
@@ -115,10 +123,15 @@ export function interpretBootstrap(
       ? (status.launch ?? (history.agent === engine ? history.launch : undefined))
       : undefined
   const loaded = history.messages.map(uiMessageFromHistory)
-  const answering = history.answering ?? null
   const last = loaded.at(-1)
-  if (answering !== null && (last?.role !== 'user' || last.text !== answering)) {
-    loaded.push(createUserUiMessage(answering))
+  const question = last?.role === 'user' ? last : null
+  let answering: SquadManagerPrompt | null = null
+  if (history.answering !== undefined) {
+    // The saved question also names its images, which a retry sends again.
+    answering = question?.text === history.answering ? question : { text: history.answering }
+    if (answering !== question) {
+      loaded.push(createUserUiMessage(answering))
+    }
   }
   return {
     status,
@@ -127,7 +140,7 @@ export function interpretBootstrap(
     messages: loaded.length > 0 ? loaded : [createWelcomeMessage()],
     cards: lastCardsOf(loaded),
     answering,
-    unanswered: answering === null && last?.role === 'user' ? last.text : null
+    unanswered: answering === null ? question : null
   }
 }
 

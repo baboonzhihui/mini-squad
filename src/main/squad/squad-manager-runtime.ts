@@ -3,6 +3,7 @@ import type { BotAgent } from '../../shared/bot-types'
 import { sameBotAgentSetup } from '../../shared/bots/bot-agent-setup'
 import type {
   SquadManagerHistory,
+  SquadManagerImage,
   SquadManagerStatus,
   SquadManagerStreamFrame
 } from '../../shared/bots/squad-manager'
@@ -18,6 +19,8 @@ import {
   unheardIn,
   type SquadManagerHistoryStore
 } from './squad-manager-history'
+import { getAgentSessionAttachmentStore } from '../native-chat/agent-session-attachments/agent-session-attachment-store-registry'
+import { keepSquadManagerImages } from './squad-manager-attachments'
 import { buildSquadManagerSystemPrompt, formatSquadManagerUserTurn } from './squad-manager-prompt'
 import { withCardIds } from './squad-manager-card-names'
 import { keepSquadMemory } from './squad-manager-memory'
@@ -37,6 +40,8 @@ import { squadRolesToBots } from './squad-roles-to-bots'
 import type { SquadManagerSendParams } from '../../shared/rpc-contract/squad-params'
 
 export type SquadManagerOptions = {
+  /** This computer's own window sent, so attached images are files here to copy in. */
+  local?: boolean
   historyStore?: SquadManagerHistoryStore
 }
 
@@ -203,8 +208,23 @@ async function answerSquadManagerMessage(
   ) {
     await syncBotLaunchOptions(runtime, bot.id, bot.agent, priorSetup)
   }
+  let images: SquadManagerImage[] = []
+  try {
+    if (params.images?.length) {
+      // The attachment store opens with the chat host.
+      await requireStructuredHost(runtime)
+    }
+    images = await keepSquadManagerImages(
+      getAgentSessionAttachmentStore(),
+      params.images ?? [],
+      options.local === true
+    )
+  } catch (error) {
+    emit({ type: 'error', code: 'send_failed', message: publicSquadErrorText(error) })
+    return
+  }
   const history = options.historyStore ?? defaultSquadManagerHistoryStore()
-  const earlier = await history.fileQuestion(params.text)
+  const earlier = await history.fileQuestion(params.text, images)
   const talk = [...earlier.slice(-2).map((message) => message.text), params.text].join('\n')
   const context = await collectSquadManagerPromptContext(runtime, engines, talk)
   await writeSquadManagerSoul(bot, buildSquadManagerSystemPrompt())
@@ -237,8 +257,10 @@ async function answerSquadManagerMessage(
       turnText: formatSquadManagerUserTurn(
         params.text,
         context,
-        engineChanged ? earlier : unheardIn({ id: sessionId, agent }, earlier)
+        engineChanged ? earlier : unheardIn({ id: sessionId, agent }, earlier),
+        images.map((image) => image.name)
       ),
+      images,
       emit,
       signal
     })

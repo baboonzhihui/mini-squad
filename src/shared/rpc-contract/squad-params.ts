@@ -1,6 +1,7 @@
 import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { BOT_AGENTS } from '../bot-types'
+import { AGENT_SESSION_MESSAGE_IMAGE_MAX_COUNT } from '../agent-session/agent-session-attachments'
 import { BotLaunchSchema } from '../bots/bot-launch'
 import { BotNameSchema } from '../bots/bot-record-schemas'
 import { SQUAD_SOUL_MAX_LENGTH, SquadBotOperationsSchema } from '../bots/squad-bot-action'
@@ -90,11 +91,17 @@ export const SquadManagerStopParams = lazyZodSchema(emptyParams)
 export const SquadManagerSendParams = lazyZodSchema(() =>
   z
     .object({
-      text: z.string().trim().min(1).max(8000),
+      text: z.string().trim().max(8000),
+      /** Attached images' paths, in the order the text names them. */
+      images: z
+        .array(z.string().min(1).max(4096))
+        .max(AGENT_SESSION_MESSAGE_IMAGE_MAX_COUNT)
+        .optional(),
       agent: z.enum(BOT_AGENTS).optional(),
       launch: BotLaunchSchema.nullable().optional()
     })
     .strict()
+    .refine((message) => message.text !== '' || Boolean(message.images?.length), '消息不能为空')
 )
 
 export type SquadProposalApplyParams = z.infer<typeof SquadProposalApplyParams>

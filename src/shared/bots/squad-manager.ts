@@ -43,10 +43,15 @@ export type SquadTemplatesConverted = {
   kept: string[]
 }
 
+/** An image the owner attached, in this computer's attachment store. */
+export type SquadManagerImage = { path: string; name: string }
+
 export type SquadManagerHistoryMessage = {
   id: string
   role: 'user' | 'assistant'
   text: string
+  /** What the owner attached; the text names each as [Image #N]. */
+  images?: SquadManagerImage[]
   createdAt: number
   /** The engine that wrote this reply. */
   agent?: BotAgent

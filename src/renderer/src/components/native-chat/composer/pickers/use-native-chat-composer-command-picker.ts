@@ -19,6 +19,12 @@ import { isNativeChatSideChatCommand } from '../../../../../../shared/native-cha
 type PickerArgs = Parameters<typeof useNativeChatPickerState>[0]
 type ResumeArgs = Parameters<typeof useNativeChatResumeCommand>[0]
 
+const NO_ORCA_COMMANDS: NativeChatResumeCommand = {
+  matchesDraft: () => false,
+  consume: () => false,
+  interceptPick: (pick) => pick
+}
+
 export function useNativeChatComposerCommandPicker(
   args: Omit<
     PickerArgs,
@@ -27,6 +33,7 @@ export function useNativeChatComposerCommandPicker(
     | 'onPickerOpened'
     | 'onPickerDemand'
     | 'skillsChecking'
+    | 'wordsOnly'
     | 'launchWorktreeId'
     | 'mentionNameMatches'
     | keyof ResumeArgs['editor']
@@ -77,6 +84,7 @@ export function useNativeChatComposerCommandPicker(
     ...editor,
     agentCommands,
     commandAvailable,
+    wordsOnly: room?.model !== undefined,
     sessionSkills,
     mentionNameMatches: useNativeChatMentionNameMatches(room),
     onPickerDemand: structuredTransport?.setCommandsMenuOpen,
@@ -98,6 +106,7 @@ export function useNativeChatComposerCommandPicker(
     [complete, textareaRef]
   )
   const picker = { ...listed, completeItem }
+  const wordsOnly = room?.model !== undefined
   const resume = useNativeChatResumeCommand({
     structuredTransport,
     agent,
@@ -124,7 +133,7 @@ export function useNativeChatComposerCommandPicker(
   )
   return {
     picker,
-    orcaCommands,
+    orcaCommands: wordsOnly ? NO_ORCA_COMMANDS : orcaCommands,
     sideChat: mode === undefined && structuredTransport?.sideChat !== undefined,
     sideChatOpening: side.opening,
     sideChatSent: side.sent

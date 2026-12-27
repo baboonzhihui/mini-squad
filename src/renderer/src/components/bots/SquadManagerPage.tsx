@@ -7,7 +7,7 @@ import { useBots } from '@/lib/bot-catalog'
 import { useBotGroups } from '@/lib/bot-group-list'
 import type { SquadTemplatesConverted } from '../../../../shared/bots/squad-manager'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
-import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
+import { NativeChatPaneFileDropSurface } from '../native-chat/attachments/intake/NativeChatPaneFileDropSurface'
 import { useBotHostProjects } from './BotProjectPicker'
 import { SquadManagerBotCard } from './SquadManagerBotCard'
 import { SquadManagerChatTimeline } from './SquadManagerChatTimeline'
@@ -114,7 +114,8 @@ export default function SquadManagerPage(): React.JSX.Element {
 
   return (
     <div className="@container/manager flex min-h-0 flex-1 overflow-hidden">
-      <div className="flex min-w-0 flex-1 flex-col">
+      {/* Files dropped anywhere on the conversation go to its input box. */}
+      <NativeChatPaneFileDropSurface className="relative flex min-w-0 flex-1 flex-col">
         <header className="flex shrink-0 items-center gap-2.5 border-b border-border px-5 py-3">
           <SquadManagerIdentity />
           <Button
@@ -175,13 +176,11 @@ export default function SquadManagerPage(): React.JSX.Element {
           disabled={applying || !ready || chat.unavailable !== null}
           sending={chat.sending}
           empty={!chat.messages.some((message) => message.role === 'user')}
+          bots={localBots}
           engine={chat.engine}
           launch={chat.launch}
-          worktreeId={
-            chat.status?.folderWorkspaceId
-              ? folderWorkspaceKey(chat.status.folderWorkspaceId)
-              : undefined
-          }
+          sessionId={chat.status?.sessionId ?? null}
+          folderWorkspaceId={chat.status?.folderWorkspaceId ?? undefined}
           agentMenuModel={agentMenu.model}
           agentOptions={
             chat.engine && !agents.includes(chat.engine) ? [...agents, chat.engine] : agents
@@ -190,7 +189,7 @@ export default function SquadManagerPage(): React.JSX.Element {
           onCancel={chat.cancelSending}
           onChangeAgentSetup={chat.setAgentSetup}
         />
-      </div>
+      </NativeChatPaneFileDropSurface>
       <aside
         aria-label="群组状态"
         className="hidden w-80 shrink-0 flex-col border-l border-border bg-worktree-sidebar @4xl/manager:flex @6xl/manager:w-96"

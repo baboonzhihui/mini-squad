@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import type { BotAgent } from '../../../../shared/bot-types'
 import type { BotLaunch } from '../../../../shared/bots/bot-launch'
-import type { SquadManagerStatus } from '../../../../shared/bots/squad-manager'
+import type { SquadManagerImage, SquadManagerStatus } from '../../../../shared/bots/squad-manager'
 import { stopSquadManagerTurn } from './squad-manager-contract'
 import { sanitizeSquadMessage, squadManagerErrorMessage } from './squad-manager-errors'
 import { connectSquadManagerStream } from './squad-manager-send-stream'
@@ -12,6 +12,7 @@ import {
   pickInitialManagerSetup,
   resolveManagerLaunchParam,
   type SendErrorState,
+  type SquadManagerPrompt,
   writeManagerAgentSetupDraft
 } from './squad-manager-chat-session'
 import {
@@ -47,7 +48,7 @@ export function useSquadManagerChat(args: {
   const activeStreamRef = useRef<{ unsubscribe: () => void } | null>(null)
   const streamTokenRef = useRef(0)
   const loadTokenRef = useRef(0)
-  const activePromptRef = useRef('')
+  const activePromptRef = useRef<SquadManagerPrompt>({ text: '' })
   const setupRef = useRef(setup)
   const serverSetupRef = useRef<{ agent: BotAgent | null; launch?: BotLaunch }>({ agent: null })
   const depsRef = useRef(args)
@@ -89,20 +90,20 @@ export function useSquadManagerChat(args: {
       setupRef.current.launch
     )
 
-  /** Sends `text`, or picks up its answer already under way when the page comes back to it. */
-  const watchManagerTurn = async (text: string, underWay = false): Promise<void> => {
+  /** Sends `prompt`, or picks up its answer already under way when the page comes back to it. */
+  const watchManagerTurn = async (prompt: SquadManagerPrompt, underWay = false): Promise<void> => {
     if (sendingRef.current) {
       return
     }
     sendingRef.current = true
-    activePromptRef.current = text
+    activePromptRef.current = prompt
     setSending(true)
     setStreamingText('')
     setSendError(null)
     const requested = setupRef.current
     let resolvedAgent = requested.engine
     await connectSquadManagerStream({
-      text: underWay ? null : text,
+      prompt: underWay ? null : prompt,
       agent: requested.engine,
       launch: launchParam(),
       token: ++streamTokenRef.current,
@@ -139,10 +140,10 @@ export function useSquadManagerChat(args: {
         setSendError({
           ...(code ? { code } : {}),
           message: message || '发送失败，请重试',
-          prompt: text
+          prompt
         })
       },
-      onClose: () => setSendError({ prompt: text, message: 'AI 连接已断开，请重试' })
+      onClose: () => setSendError({ prompt, message: 'AI 连接已断开，请重试' })
     })
   }
 
@@ -183,9 +184,15 @@ export function useSquadManagerChat(args: {
   const loadSessionOnMount = useEffectEvent(() => void loadSession())
   useEffect(() => void loadSessionOnMount(), [])
 
-  const sendText = (rawText: string): boolean => {
+  const sendText = (rawText: string, images: readonly SquadManagerImage[] = []): boolean => {
     const text = rawText.trim()
-    if (!text || sendingRef.current || booting || initError || unavailable !== null) {
+    if (
+      (!text && images.length === 0) ||
+      sendingRef.current ||
+      booting ||
+      initError ||
+      unavailable !== null
+    ) {
       return false
     }
     if (text.length > 8000) {
@@ -193,13 +200,14 @@ export function useSquadManagerChat(args: {
       return false
     }
     setSendError(null)
-    setMessages((prev) => [...prev, createUserUiMessage(text)])
-    void watchManagerTurn(text)
+    const prompt = { text, ...(images.length > 0 ? { images } : {}) }
+    setMessages((prev) => [...prev, createUserUiMessage(prompt)])
+    void watchManagerTurn(prompt)
     return true
   }
 
   const retryLastSend = (): void => {
-    if (!sendError || sendingRef.current || !sendError.prompt) {
+    if (!sendError || sendingRef.current) {
       return
     }
     setSendError(null)

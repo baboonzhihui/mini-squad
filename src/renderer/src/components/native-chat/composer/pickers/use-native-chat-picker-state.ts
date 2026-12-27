@@ -78,6 +78,8 @@ export function useNativeChatPickerState(args: {
   onPickerOpened?: () => void
   onPickerDemand?: (open: boolean) => void
   skillsChecking?: boolean
+  /** The chat has no commands or skills, so `/` and `$` open no menu. */
+  wordsOnly?: boolean
   textareaRef: RefObject<NativeChatComposerInput | null>
   setDraft: (value: string) => void
   setCaret: Dispatch<SetStateAction<number>>
@@ -100,6 +102,7 @@ export function useNativeChatPickerState(args: {
     onPickerOpened,
     onPickerDemand,
     skillsChecking = false,
+    wordsOnly = false,
     textareaRef,
     setDraft,
     setCaret,
@@ -110,7 +113,8 @@ export function useNativeChatPickerState(args: {
   useLayoutEffect(() => {
     disabledRef.current = disabled
   }, [disabled])
-  const skillPickerTriggered = !disabled && isSkillPickerTriggered(draft.slice(0, caret), profile)
+  const skillPickerTriggered =
+    !disabled && !wordsOnly && isSkillPickerTriggered(draft.slice(0, caret), profile)
   const discovery = useNativeChatSkills(
     agent,
     terminalTabId,
@@ -165,13 +169,15 @@ export function useNativeChatPickerState(args: {
       sessionSkills
     ]
   )
-  const autocomplete = useMemo(
-    () =>
-      skillsChecking && derivedAutocomplete.mode === 'slash'
-        ? { ...derivedAutocomplete, skillsChecking }
-        : derivedAutocomplete,
-    [derivedAutocomplete, skillsChecking]
-  )
+  const autocomplete = useMemo((): ComposerAutocomplete => {
+    if (derivedAutocomplete.mode !== 'slash') {
+      return derivedAutocomplete
+    }
+    if (wordsOnly) {
+      return { mode: 'none' }
+    }
+    return skillsChecking ? { ...derivedAutocomplete, skillsChecking } : derivedAutocomplete
+  }, [derivedAutocomplete, skillsChecking, wordsOnly])
   const navigateSuggestion = useNativeChatPreferredSuggestion(
     autocomplete,
     draft,

@@ -1,21 +1,42 @@
-import { useState } from 'react'
-import { ArrowUp, Square } from 'lucide-react'
+import { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
-import type { BotAgent } from '../../../../shared/bot-types'
-import type { BotLaunch } from '../../../../shared/bots/bot-launch'
-import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
 import type { NewTabAgentMenuModel } from '@/components/agent/launch-menu/new-tab-agent-menu-model'
-import { BotAgentLaunchPicker, type BotAgentSetup } from './BotAgentLaunchPicker'
+import { botRefKey } from '@/lib/bot-hosts'
+import type { Bot, BotAgent } from '../../../../shared/bot-types'
+import type { BotLaunch } from '../../../../shared/bots/bot-launch'
+import type { SquadManagerImage } from '../../../../shared/bots/squad-manager'
+import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../shared/workspace/identity/floating-workspace-id'
+import { basename } from '@/lib/path'
+import { NativeChatComposer } from '../native-chat/composer/NativeChatComposer'
+import type { NativeChatComposerNotice } from '../native-chat/composer/controls/native-chat-composer-notice'
+import type { NativeChatComposerRoom } from '../native-chat/composer/native-chat-composer-types'
+import type { NativeChatStructuredComposerTransport } from '../native-chat/composer/submit/native-chat-structured-composer-transport'
+import { BotAvatar } from './BotAvatar'
+import type { BotAgentSetup } from './BotAgentLaunchPicker'
+import { SquadManagerEnginePicker } from './SquadManagerEnginePicker'
 
 const EXAMPLES = ['新建一个数据分析 Bot', '各群进展怎么样？', '给结账页改版建个群']
+/** Owns the unsent draft and its attachments, so leaving the page keeps them. */
+const COMPOSER_KEY = 'squad-manager'
+
+const BUSY = '正在回答，按 Esc 可以停止'
+
+const NO_OPTIONS: NativeChatStructuredComposerTransport['optionsSurface'] = {
+  getSnapshot: () => [],
+  subscribe: () => () => {},
+  setOption: async () => ({ snapshot: [] }),
+  invokeAction: async () => ({ snapshot: [] })
+}
 
 export function SquadManagerComposer({
   disabled,
   sending,
   empty,
+  bots,
   engine,
   launch,
-  worktreeId,
+  sessionId,
+  folderWorkspaceId,
   agentMenuModel,
   agentOptions,
   onSend,
@@ -26,110 +47,122 @@ export function SquadManagerComposer({
   sending: boolean
   /** Nothing was asked yet: examples show what to ask. */
   empty: boolean
+  /** The bots `@` can name. */
+  bots: readonly Bot[]
   engine: BotAgent | null
   launch?: BotLaunch
-  worktreeId?: string
+  sessionId: string | null
+  folderWorkspaceId?: string
   agentMenuModel: NewTabAgentMenuModel
   agentOptions: readonly BotAgent[]
-  onSend: (text: string) => boolean
+  onSend: (text: string, images?: readonly SquadManagerImage[]) => boolean
   onCancel: () => void
   onChangeAgentSetup: (setup: BotAgentSetup) => void
 }): React.JSX.Element {
-  const [input, setInput] = useState('')
+  const [error, setError] = useState<string | null>(null)
   const blocked = disabled || sending
-  const canSend = Boolean(input.trim()) && !blocked
-
-  const submit = (): void => {
-    const text = input.trim()
-    if (!text || blocked) {
-      return
-    }
-    if (onSend(text)) {
-      setInput('')
-    }
+  const room: NativeChatComposerRoom = useMemo(
+    () => ({
+      placeholder: '说说要改哪个 Bot、想建什么群，或问问进展',
+      mentions: bots.map((bot) => ({
+        name: bot.name,
+        recentKey: botRefKey(bot),
+        icon: <BotAvatar bot={bot} className="size-5 shrink-0" />
+      })),
+      model: engine ? (
+        <SquadManagerEnginePicker
+          engine={engine}
+          launch={launch}
+          folderWorkspaceId={folderWorkspaceId}
+          menuModel={agentMenuModel}
+          choices={agentOptions.length > 0 ? agentOptions : [engine]}
+          disabled={blocked || agentOptions.length === 0}
+          onChange={onChangeAgentSetup}
+        />
+      ) : (
+        <span />
+      )
+    }),
+    [
+      bots,
+      engine,
+      launch,
+      folderWorkspaceId,
+      agentMenuModel,
+      agentOptions,
+      blocked,
+      onChangeAgentSetup
+    ]
+  )
+  const transport: NativeChatStructuredComposerTransport = {
+    runtime: 'local',
+    runtimeEnvironmentId: null,
+    sessionId: sessionId ?? COMPOSER_KEY,
+    // Its own folder comes with its first answer; until then files still need a host to land on.
+    worktreeId: FLOATING_TERMINAL_WORKTREE_ID,
+    capturePresentation: () => () => true,
+    acceptsImages: true,
+    optionsSurface: NO_OPTIONS,
+    optionSnapshot: [],
+    sessionCommands: [],
+    sendOut: sending,
+    ...(sending ? { sendBlockedReason: BUSY } : {}),
+    send: (text, attachments) =>
+      onSend(
+        text,
+        attachments.map(({ path }) => ({ path, name: basename(path) }))
+      ),
+    // The manager takes words, not the engine's own commands.
+    dispatchCommand: async () => ({ handled: false, accepted: false, error: null }),
+    // Send says why it waits, so Enter during an answer adds no error.
+    onError: (message) => setError(message === BUSY ? null : message)
   }
 
-  return (
-    <div className="shrink-0 px-5 pt-2 pb-3.5">
-      {empty ? (
-        <div className="mx-auto flex max-w-3xl flex-wrap gap-1.5 pb-2">
-          {EXAMPLES.map((example) => (
-            <Button
-              key={example}
-              type="button"
-              variant="outline"
-              size="xs"
-              disabled={blocked}
-              onClick={() => onSend(example)}
-            >
-              {example}
-            </Button>
-          ))}
-        </div>
-      ) : null}
+  const notices: NativeChatComposerNotice[] = error
+    ? [
+        {
+          key: 'squad-manager-error',
+          kind: 'error',
+          text: error,
+          onDismiss: () => setError(null)
+        }
+      ]
+    : []
 
-      <div className="mx-auto max-w-3xl">
-        <div className="rounded-2xl border border-border bg-card px-3.5 pt-3 pb-2.5 shadow-xs transition-colors focus-within:border-primary/70">
-          <textarea
-            rows={2}
-            maxLength={8000}
-            value={input}
-            disabled={disabled}
-            onChange={(event) => setInput(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter' && !event.shiftKey && !isImeOwnedKeyboardEvent(event)) {
-                event.preventDefault()
-                submit()
-              }
-            }}
-            placeholder="说说要改哪个 Bot、想建什么群，或问问进展"
-            className="scrollbar-sleek field-sizing-content max-h-60 min-h-11 w-full resize-none bg-transparent text-sm leading-relaxed text-foreground placeholder:text-muted-foreground focus:outline-none"
-          />
-          <div className="mt-1.5 flex min-w-0 items-center justify-between gap-1.5">
-            {engine ? (
-              <div className="min-w-0 max-w-72">
-                <BotAgentLaunchPicker
-                  model={agentMenuModel}
-                  choices={agentOptions.length > 0 ? agentOptions : [engine]}
-                  value={{ agent: engine, ...(launch ? { launch } : {}) }}
-                  worktreeId={worktreeId}
-                  withPermission={false}
-                  showChatDefaultHint={false}
-                  variant="switcher"
-                  inline
-                  align="start"
-                  disabled={sending || disabled || agentOptions.length === 0}
-                  onChange={(setup) => onChangeAgentSetup(setup)}
-                />
-              </div>
-            ) : (
-              <span />
-            )}
-            {sending ? (
+  return (
+    // The page's own backdrop shows through; the box lines up with the conversation above it.
+    <div className="shrink-0 px-1 [--chat-content-max-width:48rem] [--chat-pane:transparent]">
+      {empty ? (
+        <div className="px-4">
+          <div className="mx-auto flex max-w-3xl flex-wrap gap-1.5">
+            {EXAMPLES.map((example) => (
               <Button
+                key={example}
                 type="button"
-                variant="composer-primary"
-                size="icon-sm"
-                onClick={onCancel}
-                aria-label="停止生成"
+                variant="outline"
+                size="xs"
+                disabled={blocked}
+                onClick={() => onSend(example)}
               >
-                <Square />
+                {example}
               </Button>
-            ) : (
-              <Button
-                type="button"
-                variant="composer-primary"
-                size="icon-sm"
-                disabled={!canSend}
-                onClick={submit}
-                aria-label="发送"
-              >
-                <ArrowUp />
-              </Button>
-            )}
+            ))}
           </div>
         </div>
-      </div>
+      ) : null}
+      <NativeChatComposer
+        terminalTabId={COMPOSER_KEY}
+        paneKey={COMPOSER_KEY}
+        draftScopeKey={COMPOSER_KEY}
+        targetPtyId={null}
+        agent={engine ?? 'claude'}
+        structuredTransport={transport}
+        room={room}
+        canSend={!disabled}
+        isWorking={sending}
+        onStop={onCancel}
+        notices={notices}
+      />
     </div>
   )
 }
