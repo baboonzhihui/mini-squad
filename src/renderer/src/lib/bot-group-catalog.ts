@@ -1,10 +1,8 @@
 import type { BotGroup } from '../../../shared/bots/bot-group'
 import { botGroupBoundProjectId } from '../../../shared/bots/bot-group-project'
 import { waitForPromiseWithSignal } from '../../../shared/concurrency/abort-signal-reason'
-import { botGroupRoomLabel } from './bot-group-room-label'
 import { refreshBotHostGroups } from './bot-group-list'
 import { botTarget, callBotRpc } from './bot-hosts'
-import { callBotGroupRpc } from './bot-group-rpc'
 import { runtimeTargetEnvironmentId } from '@/runtime/rpc/targets/runtime-client-target'
 import { useAppStore } from '@/store'
 import { translate } from '@/i18n/i18n'
@@ -84,21 +82,10 @@ function showRoomTab(workspace: string, tabId: string): void {
 }
 
 /** Opens the group's home and focuses its room tab there, adding the tab the first time. */
-export async function openBotGroup(group: BotGroup, threadId?: string): Promise<void> {
+export async function openBotGroup(group: BotGroup): Promise<void> {
   cancelPendingBotThreadOpen()
   cancelPendingChatOpen()
-  await openBotGroupRoom(group, threadId ?? group.id, botGroupRoomLabel(group, threadId))
-}
-
-/** A new thread in the group, opened in its own room tab beside the others. */
-export async function startBotGroupThread(group: BotGroup): Promise<void> {
-  const { group: saved, threadId } = await callBotGroupRpc<{ group: BotGroup; threadId: string }>(
-    group,
-    'bots.groups.newThread',
-    { groupId: group.id }
-  )
-  await refreshBotHostGroups(group.hostId)
-  await openBotGroupRoom(saved, threadId, botGroupRoomLabel(saved, threadId))
+  await openBotGroupRoom(group, group.id, group.name)
 }
 
 /** A room whose home can't open; a blocked path has already shown its own notice. */

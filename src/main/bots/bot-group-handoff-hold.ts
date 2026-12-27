@@ -145,32 +145,17 @@ export function settleInterruptedArbitrations(groups: BotGroupRuntime): void {
   }
 }
 
-/** Where the group's newest requests stand: stopped until their owner decides, with why and in which
- *  thread, or being judged; null when hand-offs run. Of several the newest counts, and a newer post
- *  of the owner's leaves an older stop behind. */
+/** Where the group's newest requests stand: stopped until their owner decides, with why, or being
+ *  judged; null when hand-offs run. A newer post of the owner's leaves an older stop behind. */
 export function openHandoffHold(
   groups: Pick<BotGroupRuntime, 'store'>,
-  group: Pick<BotGroup, 'id' | 'threads'>
-): { state: 'judging' | 'waiting'; text: string; threadId?: string } | null {
-  const holds = roomIds(group)
-    .flatMap((threadId) => {
-      const lines = groups.store.roomMessages(group.id, threadId, RECENT_LINES)
-      const post = lines.findLastIndex(
-        (line) => line.author.kind === 'owner' && !line.automationRun
-      )
-      const line = lines.slice(post + 1).findLast(isHold)
-      const state = line?.pausedHandoff.arbitration?.state
-      return !line || released(line) || state === 'taken-over'
-        ? []
-        : [
-            {
-              state: state === 'judging' ? ('judging' as const) : ('waiting' as const),
-              text: line.text,
-              ...(threadId ? { threadId } : {}),
-              at: line.createdAt
-            }
-          ]
-    })
-    .toSorted((a, b) => b.at - a.at)
-  return holds.find((hold) => hold.state === 'waiting') ?? holds[0] ?? null
+  group: Pick<BotGroup, 'id'>
+): { state: 'judging' | 'waiting'; text: string } | null {
+  const lines = groups.store.roomMessages(group.id, undefined, RECENT_LINES)
+  const post = lines.findLastIndex((line) => line.author.kind === 'owner' && !line.automationRun)
+  const line = lines.slice(post + 1).findLast(isHold)
+  const state = line?.pausedHandoff.arbitration?.state
+  return !line || released(line) || state === 'taken-over'
+    ? null
+    : { state: state === 'judging' ? 'judging' : 'waiting', text: line.text }
 }

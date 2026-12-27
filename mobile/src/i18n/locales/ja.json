@@ -4251,7 +4251,6 @@
       "oneTab": "1 個のタブ",
       "tabCount": "{{count}} 個のタブ",
       "actionsHint": "このタブの操作を表示します",
-      "hint": "すべてのタブを表示",
       "needYou_other": "{{count}} 件が対応待ち"
     },
     "terminalChatContinuation": {
@@ -6526,11 +6525,6 @@
         "needsYouCount": "{{count}} 件が対応待ち",
         "workingCount": "実行中 {{count}} 件"
       },
-      "closeThread": "スレッドを閉じる",
-      "closedThreads": "閉じたスレッド",
-      "newThreadTab": "新規スレッド",
-      "newThreadHint": "新しく始まります",
-      "newThread": "{{name}} の新規スレッド",
       "peerReadItems": "{{bot}} が項目の更新を読みました",
       "remoteReplied": "{{computer}} 上で返信済み",
       "remoteNotice": "{{computer}} 上で回答なし",
@@ -8004,7 +7998,7 @@
       "groupLocalOnly": "グループは現在、このローカルホスト上のボットにのみ対応しています。",
       "groupChanged": "グループが変更されました。このダイアログを開き直してもう一度お試しください。",
       "groupReplierGone": "ルームの返信で現在のメンバーを選択してください。",
-      "groupEmptyBeforeThread": "すべてのボットがこのグループを退出しました。スレッドを開始する前にボットを追加してください。",
+      "groupThreadsEnded": "グループのチャットは 1 つになりました。グループチャットで続けてください。",
       "groupNeedsLocalBot": "このグループには、このコンピューター上のボットが少なくとも 1 つ必要です。",
       "groupNameTaken": "{{name}} はすでにこのグループにいます。メンションを区別できるよう、メンバーには別々の名前が必要です。",
       "groupPostFromHost": "他のコンピューター上のボットがいるグループに投稿するには、{{host}} を使用してください。",

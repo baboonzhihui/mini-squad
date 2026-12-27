@@ -1785,7 +1785,7 @@
       "groupChanged": "The group changed. Reopen this dialog and try again.",
       "groupChangedBeforeSend": "The group changed. Review the current members before sending.",
       "groupEmptyBeforeSend": "Every bot has left this group. Add a bot before sending.",
-      "groupEmptyBeforeThread": "Every bot has left this group. Add a bot before starting a thread.",
+      "groupThreadsEnded": "Groups have one chat now. Continue in the group chat.",
       "groupImageNotStored": "Only pasted or attached images can go in a group message.",
       "groupImagesTooLarge": "These images add up to {{totalMb}} MB. A group message takes up to {{maxMb}} MB.",
       "groupImagesTooMany": "Group messages take up to {{max}} images.",

@@ -103,10 +103,7 @@ export function MobileBotGroupTranscript({
       <MobileNativeChatEmptyStateView
         picture={<MobileBotFaceStack faces={members} slot={EMPTY_FACES} />}
         copy={{
-          title:
-            roomId === data.group.id
-              ? data.group.name
-              : t('bots.groups.newThread', 'New thread in {{name}}', { name: data.group.name }),
+          title: data.group.name,
           // The bots list may not have loaded yet; no names is better than " are here."
           subtitle:
             members.length > 0

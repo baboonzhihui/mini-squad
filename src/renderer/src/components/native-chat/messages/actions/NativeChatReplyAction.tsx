@@ -25,8 +25,8 @@ export function NativeChatReplyAction({
       title={label}
       className={cn(
         'flex size-6 shrink-0 items-center justify-center rounded-md text-chat-foreground-faint transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-        // A subagent's transcript has no composer of its own to reply from.
-        '[[data-native-chat-subagent-view]_&]:hidden',
+        // Neither a subagent's transcript nor one that is only read has a composer to reply from.
+        '[[data-native-chat-subagent-view]_&]:hidden [[data-native-chat-read-only]_&]:hidden',
         className
       )}
     >

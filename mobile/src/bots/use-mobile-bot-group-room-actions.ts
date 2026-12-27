@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo } from 'react'
 import type { BotGroup, BotGroupMessage, BotGroupTurn } from '../../../src/shared/bots/bot-group'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../src/shared/execution-host/execution-host'
 import { chatPaneKey } from '../../../src/shared/agent-session/view/structured-agent-session-projection'
@@ -9,7 +9,7 @@ import { botCardChatOpener } from '../session/native-chat/transcript/bot-cards/m
 import { useOpenMobileSession } from '../session/use-open-mobile-session'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import { botFailureMessage } from './bot-failure-message'
-import { groupNewThread, groupResumeCircuitBreaker, groupStop } from './bot-group-operations'
+import { groupResumeCircuitBreaker, groupStop } from './bot-group-operations'
 import type { BotGroupRoomPlace } from './bot-group-room-host'
 import type { PhoneBot } from './host-bots-operations'
 import { botHomeWorktreeId } from './host-bots-read'
@@ -23,25 +23,20 @@ export type BotGroupMemberChatAction = {
 export function useMobileBotGroupRoomActions({
   client,
   place,
-  threadId,
   group,
   bots,
-  openRoom,
   refreshTranscript,
   setError
 }: {
   client: RpcClient
   place: BotGroupRoomPlace
-  threadId: string | undefined
   group: BotGroup | undefined
   bots: readonly PhoneBot[]
-  openRoom: (nextThreadId: string) => void
   refreshTranscript: () => void
   setError: (message: string | null) => void
 }) {
   const { groupId, pairedHostId: hostId, executionHost } = place
   const t = useMobileTranslation()
-  const [startingThread, setStartingThread] = useState(false)
   const { message: toastMessage, action: toastAction, showToast } = useTransientToast()
   const openMobileSession = useOpenMobileSession()
   const openBotHome = useOpenBotHome()
@@ -78,9 +73,7 @@ export function useMobileBotGroupRoomActions({
 
   const stop = async (botId?: string) => {
     try {
-      const result = groupStop.interpret(
-        await groupStop.request(client, { groupId, botId, threadId })
-      )
+      const result = groupStop.interpret(await groupStop.request(client, { groupId, botId }))
       const refused = result.results.find((entry) => !entry.ok)
       if (refused) {
         setError(
@@ -90,21 +83,6 @@ export function useMobileBotGroupRoomActions({
       }
     } catch (err) {
       setError(botFailureMessage(err) ?? String(err))
-    }
-  }
-
-  const startThread = async () => {
-    if (startingThread) {
-      return
-    }
-    setStartingThread(true)
-    try {
-      const result = groupNewThread.interpret(await groupNewThread.request(client, { groupId }))
-      openRoom(result.threadId)
-    } catch (err) {
-      setError(botFailureMessage(err) ?? String(err))
-    } finally {
-      setStartingThread(false)
     }
   }
 
@@ -158,11 +136,9 @@ export function useMobileBotGroupRoomActions({
   }
 
   return {
-    startingThread,
     toastMessage,
     toastAction,
     stop,
-    startThread,
     resumeCircuitBreaker,
     memberChatForTurn
   }

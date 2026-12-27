@@ -4213,7 +4213,6 @@
       "oneTab": "1 sekme",
       "tabCount": "{{count}} sekme",
       "actionsHint": "Bu sekmenin işlemlerini gösterir",
-      "hint": "Tüm sekmeleri gösterir",
       "needYou_one": "{{count}} sizi bekliyor",
       "needYou_other": "{{count}} sizi bekliyor"
     },
@@ -7029,11 +7028,6 @@
         "needsYouCount": "{{count}} sizi bekliyor",
         "workingCount": "{{count}} çalışıyor"
       },
-      "closeThread": "İleti dizisini kapat",
-      "closedThreads": "Kapatılan ileti dizileri",
-      "newThreadTab": "Yeni ileti dizisi",
-      "newThreadHint": "sıfırdan başlar",
-      "newThread": "{{name}} içinde yeni ileti dizisi",
       "handoffsPaused": "{{count}} devirden sonra duraklatıldı. Devam etmek için yanıtlayın.",
       "holdJudging": "{{name}} karar veriyor",
       "holdManyDetail": "Şu ana kadar {{count}} otomatik devir yapıldı. Devam edilip edilmeyeceğine bakılıyor.",
@@ -8415,7 +8409,7 @@
       "groupLocalOnly": "Gruplar şu an yalnızca bu yerel ana bilgisayardaki botları destekliyor.",
       "groupChanged": "Grup değişti. Bu iletişim kutusunu yeniden açıp tekrar deneyin.",
       "groupReplierGone": "Oda yanıtları bölümünde mevcut bir üye seçin.",
-      "groupEmptyBeforeThread": "Tüm botlar bu gruptan ayrıldı. Bir iş parçacığı başlatmadan önce bir bot ekleyin.",
+      "groupThreadsEnded": "Grupların artık tek bir sohbeti var. Grup sohbetinden devam edin.",
       "groupNeedsLocalBot": "Bu grubun bu bilgisayarda en az bir bota ihtiyacı var.",
       "groupNameTaken": "{{name}} zaten bu grupta. Bahsetmelerin karışmaması için üyelerin farklı adları olmalı.",
       "groupPostFromHost": "Başka bilgisayarlarda botları olan bir gruba göndermek için {{host}} kullanın.",

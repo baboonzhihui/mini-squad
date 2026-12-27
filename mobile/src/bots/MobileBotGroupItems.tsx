@@ -58,8 +58,7 @@ export function MobileBotGroupItems({
   reads,
   memberIds,
   online,
-  hostName,
-  onOpenRoom
+  hostName
 }: {
   visible: boolean
   onClose: () => void
@@ -73,8 +72,6 @@ export function MobileBotGroupItems({
   memberIds: RefObject<readonly string[]>
   online: boolean
   hostName: string
-  /** Opens one of the group's rooms: the original's (undefined) or a thread's. */
-  onOpenRoom: (threadId: string | undefined) => void
 }) {
   const styles = useThemedStyles(stylesSheet)
   const colors = useMobileColors()
@@ -156,7 +153,6 @@ export function MobileBotGroupItems({
     executionHost,
     group,
     onClose,
-    onOpenRoom,
     showToast
   })
   const openChat = (item: BotItem, chatId?: string) => {

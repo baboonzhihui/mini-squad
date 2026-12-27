@@ -46,12 +46,9 @@ export function botGroupRoomKey(place: BotGroupRoomPlace): string {
 export function botGroupRouteHref(
   pairedHostId: string,
   groupId: string,
-  executionHost?: ExecutionHostId,
-  threadId?: string
+  executionHost?: ExecutionHostId
 ): string {
-  const base = `/h/${encodeURIComponent(pairedHostId)}/group/${encodeURIComponent(groupId)}${
-    threadId ? `?threadId=${encodeURIComponent(threadId)}` : ''
-  }`
+  const base = `/h/${encodeURIComponent(pairedHostId)}/group/${encodeURIComponent(groupId)}`
   return executionHost && executionHost !== LOCAL_EXECUTION_HOST_ID
     ? workspaceRouteHref(base, executionHost)
     : base

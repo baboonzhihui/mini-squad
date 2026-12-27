@@ -75,8 +75,11 @@ export const AiAccessGroup = lazyZodSchema(() =>
         bots: z.array(Named).min(1).max(32),
         project: Named.optional()
       }),
-      z.object({ kind: z.literal('thread'), group: Named }),
-      Room.extend({ kind: z.literal('send'), text: z.string().trim().min(1).max(100_000) }),
+      z.object({
+        kind: z.literal('send'),
+        group: Named,
+        text: z.string().trim().min(1).max(100_000)
+      }),
       Room.extend({
         kind: z.literal('read'),
         limit: z.number().int().min(1).max(100).optional()

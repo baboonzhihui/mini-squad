@@ -31592,8 +31592,7 @@
       "save": "保存",
       "tabKey": "Tab",
       "pickOne": "请选择一个 bot",
-      "newThread": "在 {{name}} 中新建话题",
-      "newThreadHint": "全新开始",
+      "oldThreadNote": "这是以前的话题，只能查看。请到群聊里继续",
       "newThreadTab": "新话题",
       "items": {
         "orNames": "{{names}} 或 {{last}}",
@@ -32740,7 +32739,7 @@
       "groupLocalOnly": "群组目前只支持这台本地主机上的机器人",
       "groupChanged": "群组已更改。请重新打开此对话框后重试",
       "groupReplierGone": "请在“房间回复”中选择一位当前成员",
-      "groupEmptyBeforeThread": "所有机器人都已离开这个群组。开始话题前请添加一个机器人",
+      "groupThreadsEnded": "群组现在只有一个聊天，请到群聊里继续",
       "groupNeedsLocalBot": "这个群组至少需要一个在这台电脑上的机器人",
       "groupNameTaken": "{{name}} 已在这个群组中。成员需要不同的名称，提及才不会混淆",
       "groupPostFromHost": "要在包含其他电脑上机器人的群组中发帖，请使用 {{host}}",

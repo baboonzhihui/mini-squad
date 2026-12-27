@@ -11,7 +11,10 @@ const READ = { readOnlyHint: true, openWorldHint: false }
 
 const group = lazyZodSchema(() => z.string().describe('A group, by name or id.'))
 const thread = lazyZodSchema(() =>
-  z.string().optional().describe('One of its threads. Without it, the group’s first conversation.')
+  z
+    .string()
+    .optional()
+    .describe('One of its older threads, kept to read. Without it, the group’s chat.')
 )
 const chat = lazyZodSchema(() =>
   z.string().optional().describe('A chat id from squad_team, squad_new_chat or squad_read.')
@@ -79,7 +82,7 @@ export function registerSquadControlTools(server: McpServer, windows: SquadWindo
     'squad_team',
     {
       description:
-        'List the bots with their main chats, the groups with their threads, and projects.',
+        'List the bots with their main chats, the groups with any older threads, and projects.',
       annotations: READ
     },
     () => answer(async () => json(describeTeam(await readTeam(await getCall()))))
@@ -88,21 +91,12 @@ export function registerSquadControlTools(server: McpServer, windows: SquadWindo
     'squad_new_chat',
     {
       description:
-        'Start a new chat with a bot, or a new thread in a group. Answers with its id. Nothing runs until squad_send.',
-      inputSchema: {
-        bot: z.string().optional().describe('A bot, by name or id.'),
-        group: group.optional()
-      },
+        'Start a new chat with a bot. Answers with its id. Nothing runs until squad_send. A group has one chat: squad_send to the group.',
+      inputSchema: { bot: z.string().describe('A bot, by name or id.') },
       annotations: REAL
     },
     (input) =>
       answer(async () => {
-        if (input.group !== undefined && input.bot === undefined) {
-          return json(await onGroup({ kind: 'thread', group: input.group }))
-        }
-        if (input.bot === undefined || input.group !== undefined) {
-          throw new Error('Give either a bot or a group.')
-        }
         const call = await getCall()
         const { bots } = await call<Pick<Team, 'bots'>>('bots.list')
         const wanted = input.bot.toLowerCase()
@@ -138,7 +132,7 @@ export function registerSquadControlTools(server: McpServer, windows: SquadWindo
     {
       description:
         'Send a message as the owner, to a chat or a group. The bots really run it: it uses quota and can change files. Answers once it is taken; follow it with squad_read.',
-      inputSchema: { chat, group: group.optional(), thread, text: z.string().min(1) },
+      inputSchema: { chat, group: group.optional(), text: z.string().min(1) },
       annotations: REAL
     },
     ({ text, ...input }) =>

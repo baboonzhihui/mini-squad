@@ -146,39 +146,6 @@ export async function removeBotFromGroups(groups: BotGroupRuntime, botId: string
   }
 }
 
-/** Another room in the group: every current member on a fresh session, as a new chat starts. */
-export function createBotGroupThread(
-  groups: BotGroupRuntime,
-  groupId: string
-): Promise<{ group: BotGroup; threadId: string }> {
-  return runKeyedSerializedOperation(groups.queues, groupId, async () => {
-    const previous = groups.store.get(groupId)
-    if (previous.members.length === 0) {
-      throw new BotFailureError('groupEmptyBeforeThread')
-    }
-    const members = await startMembers(
-      groups,
-      requireGroupBots(
-        groups,
-        previous.members.map((member) => member.botId)
-      )
-    )
-    const threadId = `bot-group-thread-${randomUUID()}`
-    const group: BotGroup = {
-      ...previous,
-      threads: [...(previous.threads ?? []), { id: threadId, createdAt: Date.now(), members }]
-    }
-    try {
-      groups.store.put(group)
-    } catch (error) {
-      await closeSessions(groups, members)
-      throw error
-    }
-    groups.changed()
-    return { group, threadId }
-  })
-}
-
 /** Saves `next` as the following revision; members it dropped keep their turns frozen as
  *  they stood, and their sessions close. A default that left falls back to mentions only. */
 export async function retireMembers(groups: BotGroupRuntime, next: BotGroup): Promise<BotGroup> {

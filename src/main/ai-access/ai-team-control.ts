@@ -72,23 +72,18 @@ export async function runAiGroupAction(runtime: OrcaRuntimeService, action: AiGr
     return { group: { id: group.id, name: group.name } }
   }
   const group = findNamed('group', groups.store.list(), action.group)
-  if (action.kind === 'thread') {
-    const { threadId } = await groups.newThread(group.id)
-    return { group: { id: group.id, name: group.name }, thread: threadId }
-  }
-  const threadId = threadOf(group, action.thread)
   switch (action.kind) {
     case 'send': {
       const message = await groups.send({
         groupId: group.id,
         revision: group.revision,
-        ...(threadId ? { threadId } : {}),
         messageId: randomUUID(),
         text: action.text
       })
       return { sent: describeMessage(message) }
     }
     case 'read': {
+      const threadId = threadOf(group, action.thread)
       const { messages } = groups.read({ groupId: group.id, ...(threadId ? { threadId } : {}) })
       return {
         messages: messages.slice(-(action.limit ?? DEFAULT_READ_MESSAGES)).map(describeMessage)
@@ -96,7 +91,7 @@ export async function runAiGroupAction(runtime: OrcaRuntimeService, action: AiGr
     }
     case 'stop': {
       const botId = action.bot && findNamed('bot', runtime.bots.list(), action.bot).id
-      return { results: await groups.stop(group.id, botId, threadId) }
+      return { results: await groups.stop(group.id, botId, threadOf(group, action.thread)) }
     }
   }
 }

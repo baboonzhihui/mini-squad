@@ -24,7 +24,6 @@ export function useMobileBotGroupItemOpeners({
   executionHost,
   group,
   onClose,
-  onOpenRoom,
   showToast
 }: {
   client: RpcClient | null
@@ -32,7 +31,6 @@ export function useMobileBotGroupItemOpeners({
   executionHost?: ExecutionHostId
   group: BotGroup | null
   onClose: () => void
-  onOpenRoom: (threadId: string | undefined) => void
   showToast: (message: string) => void
 }) {
   const openMobileSession = useOpenMobileSession()
@@ -77,9 +75,11 @@ export function useMobileBotGroupItemOpeners({
       chatOpener.cancel()
       onClose()
       const room = group && chatId ? findBotGroupRoomOfSession([group], chatId) : null
-      if (room) {
-        onOpenRoom(room.threadId)
-      } else if (bot && home) {
+      // The group's own chat is under this drawer; an older thread's opens as the member's chat.
+      if (room && !room.threadId) {
+        return
+      }
+      if (bot && home) {
         chatOpener.home(bot)
       } else if (bot && chatId) {
         chatOpener.open(bot, chatId)

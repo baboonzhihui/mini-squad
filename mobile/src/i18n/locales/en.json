@@ -3642,7 +3642,6 @@
       "oneTab": "1 tab",
       "tabCount": "{{count}} tabs",
       "actionsHint": "Shows actions for this tab",
-      "hint": "Shows all tabs",
       "needYou_one": "{{count}} needs you",
       "needYou_other": "{{count}} need you"
     },
@@ -6332,11 +6331,6 @@
         "needsYouCount": "{{count}} needs you",
         "workingCount": "{{count}} working"
       },
-      "closeThread": "Close thread",
-      "closedThreads": "Closed threads",
-      "newThreadTab": "New thread",
-      "newThreadHint": "starts fresh",
-      "newThread": "New thread in {{name}}",
       "peerReadItems": "{{bot}} read an update to its items",
       "remoteReplied": "Replied on {{computer}}",
       "remoteNotice": "Didn't answer on {{computer}}",
@@ -8609,7 +8603,7 @@
       "groupLocalOnly": "Groups currently support bots on this local execution host only.",
       "groupChanged": "The group changed. Reopen this dialog and try again.",
       "groupReplierGone": "Choose a current member in Room replies.",
-      "groupEmptyBeforeThread": "Every bot has left this group. Add a bot before starting a thread.",
+      "groupThreadsEnded": "Groups have one chat now. Continue in the group chat.",
       "groupNeedsLocalBot": "This group needs at least one bot on this computer.",
       "groupNameTaken": "{{name}} is already in this group. Members need different names so mentions stay unambiguous.",
       "groupPostFromHost": "To post in a group with bots on other computers, use {{host}}.",

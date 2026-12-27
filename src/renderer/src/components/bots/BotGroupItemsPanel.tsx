@@ -296,7 +296,7 @@ export function BotGroupItemsPanel({ group }: { group: BotGroup }): React.JSX.El
                 type="button"
                 className="flex w-full items-center gap-2 rounded-lg border border-status-warning-border bg-status-warning-background px-3 py-2 text-left text-xs outline-none focus-visible:ring-1 focus-visible:ring-ring"
                 onClick={() =>
-                  void openBotGroup(group, live.pausedThreadId).catch((error: unknown) =>
+                  void openBotGroup(group).catch((error: unknown) =>
                     toast.error(botErrorMessage(error))
                   )
                 }

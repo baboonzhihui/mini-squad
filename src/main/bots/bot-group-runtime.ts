@@ -21,7 +21,6 @@ import { settleInterruptedArbitrations } from './bot-group-handoff-hold'
 import {
   type CreateBotGroupInput,
   createBotGroup,
-  createBotGroupThread,
   deleteBotGroup,
   removeBotFromGroups,
   updateBotGroup
@@ -260,8 +259,6 @@ export class BotGroupRuntime {
   removeBot = (botId: string) => removeBotFromGroups(this, botId)
   send = (input: z.infer<typeof BotGroupSend>, options?: SendBotGroupMessageOptions) =>
     sendBotGroupMessage(this, input, options)
-  newThread = (groupId: string) =>
-    createBotGroupThread(this, groupId).then((made) => ({ ...made, group: this.named(made.group) }))
   renameThread = (input: z.infer<typeof BotGroupRenameThread>) =>
     renameBotGroupThread(this, input).then(this.named)
   read = (params: z.infer<typeof BotGroupRead>): BotGroupTranscript => {

@@ -168,8 +168,7 @@ const props = () => ({
   reads: reads(),
   memberIds: { current: [] },
   online: true,
-  hostName: 'Example host',
-  onOpenRoom() {}
+  hostName: 'Example host'
 })
 const response = (result: unknown) => ({ id: '1', ok: true as const, result })
 const flush = async () => {

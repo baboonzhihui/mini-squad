@@ -4386,7 +4386,6 @@
       "oneTab": "1 aba",
       "tabCount": "Abas: {{count}}",
       "actionsHint": "Mostra ações para esta aba",
-      "hint": "Mostra todas as abas",
       "needYou_many": "{{count}} precisam de você",
       "needYou_one": "{{count}} precisa de você",
       "needYou_other": "{{count}} precisam de você"
@@ -6705,11 +6704,6 @@
         "needsYouCount_many": "{{count}} precisam de você",
         "workingCount_many": "{{count}} trabalhando"
       },
-      "closeThread": "Fechar thread",
-      "closedThreads": "Threads fechadas",
-      "newThreadTab": "Nova thread",
-      "newThreadHint": "recomeça do zero",
-      "newThread": "Nova thread em {{name}}",
       "peerReadItems": "{{bot}} leu uma atualização dos itens dele",
       "remoteReplied": "Respondeu em {{computer}}",
       "remoteNotice": "Não respondeu em {{computer}}",
@@ -8220,7 +8214,7 @@
       "groupLocalOnly": "Por enquanto, os grupos só aceitam bots neste host local.",
       "groupChanged": "O grupo mudou. Abra esta caixa de diálogo de novo e tente novamente.",
       "groupReplierGone": "Escolha um membro atual em Respostas da sala.",
-      "groupEmptyBeforeThread": "Todos os bots saíram deste grupo. Adicione um bot antes de iniciar uma thread.",
+      "groupThreadsEnded": "Os grupos agora têm um único chat. Continue no chat do grupo.",
       "groupNeedsLocalBot": "Este grupo precisa de pelo menos um bot neste computador.",
       "groupNameTaken": "{{name}} já está neste grupo. Os membros precisam de nomes diferentes para que as menções não fiquem ambíguas.",
       "groupPostFromHost": "Para publicar em um grupo com bots em outros computadores, use {{host}}.",

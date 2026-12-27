@@ -34,6 +34,7 @@ import { BotGroupTranscriptRows, useBotGroupTranscriptRows } from './bot-group-t
 import type { NativeChatMessage } from '../../../../shared/native-chat/native-chat-types'
 import { BotGroupApprovalDock } from './BotGroupApprovalDock'
 import { BotGroupHeaderBar, useBotGroupBoundBranch } from './BotGroupHeaderBar'
+import { BotGroupOldThreadNote } from './BotGroupOldThreadNote'
 import { BotGroupTranscriptContent } from './BotGroupTranscriptContent'
 import {
   readNativeChatDraftCache,
@@ -199,7 +200,7 @@ export function BotGroupChat({
     composerRef,
     transcriptRef: follow.transcriptRef,
     fileLinkContext: roomLinkContext,
-    composerReady: Boolean(group),
+    composerReady: Boolean(group) && !threadId,
     conversationShown: messages.length > 0,
     menu: {
       showTerminalPaneActions: false,
@@ -297,7 +298,12 @@ export function BotGroupChat({
   })
   return (
     <NativeChatPaneFileDropSurface className="relative flex h-full min-h-0 min-w-0 w-full">
-      <NativeChatSurface surface={surface} working={working} data-bot-group={group?.id}>
+      <NativeChatSurface
+        surface={surface}
+        working={working}
+        data-bot-group={group?.id}
+        data-native-chat-read-only={threadId ? '' : undefined}
+      >
         {group
           ? readers.map((turn) => (
               <BotGroupSessionReader
@@ -342,29 +348,33 @@ export function BotGroupChat({
                 roomRows={rows}
                 sessions={sessions}
                 onScrollMessageToTop={follow.scrollMessageToTop}
-                onResumeCircuitBreaker={resumeCircuitBreaker}
+                onResumeCircuitBreaker={threadId ? undefined : resumeCircuitBreaker}
                 onStop={stop}
-                onReply={reply}
+                onReply={threadId ? undefined : reply}
               />
             </NativeChatTranscriptViewport>
           </NativeChatMentionNamesContext.Provider>
         </NativeChatDockTranscript>
         <NativeChatDock active={isVisible}>
           {group ? <BotGroupApprovalDock group={group} sessions={sessions} /> : null}
-          <NativeChatComposer
-            ref={composerRef}
-            terminalTabId={tabId}
-            paneKey={`bot-group:${roomId}`}
-            draftScopeKey={`bot-group:${roomId}`}
-            targetPtyId={null}
-            agent={readers.find((reader) => reader.sessionId === chosenId)?.agent ?? 'claude'}
-            structuredTransport={transport}
-            room={room}
-            isWorking={working}
-            canSend={Boolean(group)}
-            onStop={() => stop()}
-            notices={error ? [{ key: 'bot-group-error', kind: 'error', text: error }] : []}
-          />
+          {placeGroup && threadId ? (
+            <BotGroupOldThreadNote group={placeGroup} />
+          ) : (
+            <NativeChatComposer
+              ref={composerRef}
+              terminalTabId={tabId}
+              paneKey={`bot-group:${roomId}`}
+              draftScopeKey={`bot-group:${roomId}`}
+              targetPtyId={null}
+              agent={readers.find((reader) => reader.sessionId === chosenId)?.agent ?? 'claude'}
+              structuredTransport={transport}
+              room={room}
+              isWorking={working}
+              canSend={Boolean(group)}
+              onStop={() => stop()}
+              notices={error ? [{ key: 'bot-group-error', kind: 'error', text: error }] : []}
+            />
+          )}
         </NativeChatDock>
       </NativeChatSurface>
     </NativeChatPaneFileDropSurface>

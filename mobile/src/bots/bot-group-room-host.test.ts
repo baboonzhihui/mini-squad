@@ -76,9 +76,6 @@ describe('botGroupRoomKey and botGroupRouteHref', () => {
     expect(botGroupRouteHref('phone', 'g1', SERVER)).toBe(
       '/h/phone/group/g1?executionHost=runtime%3Astudio-mac'
     )
-    expect(botGroupRouteHref('phone', 'g1', SERVER, 't1')).toBe(
-      '/h/phone/group/g1?threadId=t1&executionHost=runtime%3Astudio-mac'
-    )
   })
 
   it('rejects explicit invalid executionHost values instead of falling back to the desktop', () => {

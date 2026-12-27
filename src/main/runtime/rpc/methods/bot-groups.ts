@@ -10,6 +10,7 @@ import {
   BotGroupRenameThread,
   BotGroupReorder
 } from '../../../../shared/bots/bot-group'
+import { BotFailureError } from '../../../../shared/bots/bot-failure-copy'
 import { BotGroupUsageQuerySchema } from '../../../../shared/bots/bot-group-usage'
 import { runtimeBotGroups } from '../../../bots/bot-group-runtime'
 import { readBotGroupUsage } from '../../../bots/bot-group-usage'
@@ -126,6 +127,9 @@ export const BOT_GROUP_METHODS = [
     params: BotGroupSend,
     handler: async (params, context) => {
       assertBotGroupOwner(context)
+      if (params.threadId) {
+        throw new BotFailureError('groupThreadsEnded')
+      }
       return {
         message: await runtimeBotGroups(context.runtime).send(params, {
           local: context.caller?.kind === 'desktop'
@@ -154,10 +158,9 @@ export const BOT_GROUP_METHODS = [
     permission: 'workspace',
     share: 'not-shared',
     params: BotGroupNewThread,
-    handler: async (params, context) => {
-      assertBotGroupOwner(context)
-      context.runtime.bots.assertEnabled()
-      return runtimeBotGroups(context.runtime).newThread(params.groupId)
+    // Why: older desktops and phones still offer it; they get a clear answer instead of an unknown method.
+    handler: async () => {
+      throw new BotFailureError('groupThreadsEnded')
     }
   }),
   defineMethod({

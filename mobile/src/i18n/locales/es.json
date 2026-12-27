@@ -4328,7 +4328,6 @@
       "oneTab": "1 pestaña",
       "tabCount": "Pestañas: {{count}}",
       "actionsHint": "Muestra las acciones de esta pestaña",
-      "hint": "Muestra todas las pestañas",
       "needYou_many": "{{count}} te necesitan",
       "needYou_one": "{{count}} te necesita",
       "needYou_other": "{{count}} te necesitan"
@@ -6705,11 +6704,6 @@
         "needsYouCount_many": "{{count}} te necesitan",
         "workingCount_many": "{{count}} trabajando"
       },
-      "closeThread": "Cerrar hilo",
-      "closedThreads": "Hilos cerrados",
-      "newThreadTab": "Nuevo hilo",
-      "newThreadHint": "empieza de cero",
-      "newThread": "Nuevo hilo en {{name}}",
       "peerReadItems": "{{bot}} leyó una actualización de sus elementos",
       "remoteReplied": "Respondió en {{computer}}",
       "remoteNotice": "No respondió en {{computer}}",
@@ -8220,7 +8214,7 @@
       "groupLocalOnly": "Por ahora los grupos solo admiten bots en este host local.",
       "groupChanged": "El grupo cambió. Vuelve a abrir este cuadro de diálogo e inténtalo de nuevo.",
       "groupReplierGone": "Elige un miembro actual en Respuestas de la sala.",
-      "groupEmptyBeforeThread": "Todos los bots han salido de este grupo. Añade un bot antes de iniciar un hilo.",
+      "groupThreadsEnded": "Los grupos ahora tienen un solo chat. Continúa en el chat del grupo.",
       "groupNeedsLocalBot": "Este grupo necesita al menos un bot en este equipo.",
       "groupNameTaken": "{{name}} ya está en este grupo. Los miembros necesitan nombres distintos para que las menciones no sean ambiguas.",
       "groupPostFromHost": "Para publicar en un grupo con bots en otros equipos, usa {{host}}.",

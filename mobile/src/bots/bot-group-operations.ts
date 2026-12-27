@@ -96,18 +96,6 @@ export const groupStop = bindDeferredRpcOperation(
     )
   })
 )
-export const groupNewThread = bindDeferredRpcOperation(
-  defineRpcOperation({
-    name: 'bot-groups.new-thread',
-    method: 'bots.groups.newThread',
-    acceptance: 'require-result-or-throw-message',
-    barrier: 'after-caller-barrier',
-    read: rpcResultVariant(
-      'group-thread',
-      z.object({ group: BotGroupSchema, threadId: z.string().min(1) })
-    )
-  })
-)
 /** A group's place among the Bots section's rows, as a drag on the desktop saves it. */
 export const groupReorder = bindDeferredRpcOperation(
   defineRpcOperation({

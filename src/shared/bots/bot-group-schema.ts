@@ -13,8 +13,6 @@ import { BotGroupPausedHandoffSchema } from './bot-group-handoff-hold'
 import { BotGroupRemoteMemberSchema, StoredBotFailureSchema } from './bot-group-record-schema'
 
 export {
-  botGroupThreadTitleOf,
-  cutBotGroupThreadTitle,
   BotGroupLatestSchema,
   BotGroupPeerScopeSchema,
   BotGroupRemoteBotsSchema,

@@ -24,7 +24,6 @@ export function useMobileBotGroupDictation({
   hostId,
   executionHost,
   groupId,
-  threadId,
   title,
   draft
 }: {
@@ -33,7 +32,6 @@ export function useMobileBotGroupDictation({
   hostId: string
   executionHost?: ExecutionHostId
   groupId: string
-  threadId: string | undefined
   title: string
   draft: { key: string; edit: Dispatch<SetStateAction<string>> }
 }) {
@@ -73,12 +71,11 @@ export function useMobileBotGroupDictation({
     },
     noTerminal,
     {
-      key: JSON.stringify(['group', hostId, groupId, executionHost, threadId]),
+      key: JSON.stringify(['group', hostId, groupId, executionHost]),
       name: HOST_GROUP_ROUTE,
       title,
       paneKey: undefined,
-      // The room it started in, so the pill reopens the thread whose draft gets the words.
-      href: botGroupRouteHref(hostId, groupId, executionHost, threadId)
+      href: botGroupRouteHref(hostId, groupId, executionHost)
     }
   )
   const { dictation, dictationLeaveHold: leaveHold } = screen

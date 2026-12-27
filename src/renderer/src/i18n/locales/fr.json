@@ -31093,8 +31093,7 @@
       "save": "Enregistrer",
       "tabKey": "Tab",
       "pickOne": "Sélectionnez un bot",
-      "newThread": "Nouveau fil dans {{name}}",
-      "newThreadHint": "repart de zéro",
+      "oldThreadNote": "Ceci est un ancien fil, en lecture seule. Continuez dans le chat du groupe.",
       "newThreadTab": "Nouveau fil",
       "items": {
         "orNames": "{{names}} ou {{last}}",
@@ -31499,7 +31498,7 @@
       "groupLocalOnly": "Les groupes ne prennent en charge pour l’instant que les bots de cet hôte local.",
       "groupChanged": "Le groupe a changé. Rouvrez cette boîte de dialogue et réessayez.",
       "groupReplierGone": "Choisissez un membre actuel dans Réponses du salon.",
-      "groupEmptyBeforeThread": "Tous les bots ont quitté ce groupe. Ajoutez un bot avant de démarrer un fil.",
+      "groupThreadsEnded": "Les groupes ont désormais un seul chat. Continuez dans le chat du groupe.",
       "groupNeedsLocalBot": "Ce groupe a besoin d’au moins un bot sur cet ordinateur.",
       "groupNameTaken": "{{name}} est déjà dans ce groupe. Les membres doivent avoir des noms différents pour que les mentions restent sans ambiguïté.",
       "groupPostFromHost": "Pour publier dans un groupe avec des bots sur d’autres ordinateurs, utilisez {{host}}.",

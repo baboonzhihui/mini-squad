@@ -61,12 +61,7 @@ export function squadGroupStatus(
       .slice(0, SQUAD_GROUP_NEEDS_MAX)
       .map(({ at: _at, ...need }) => need),
     paused: live.hold?.state === 'waiting',
-    ...(live.hold?.state === 'waiting'
-      ? {
-          pausedNote: live.hold.text,
-          ...(live.hold.threadId ? { pausedThreadId: live.hold.threadId } : {})
-        }
-      : {}),
+    ...(live.hold?.state === 'waiting' ? { pausedNote: live.hold.text } : {}),
     ...(live.hold?.state === 'judging' ? { judging: true as const } : {}),
     workingBotIds: live.workingBotIds,
     lastActivityAt: activity.length > 0 ? Math.max(...activity) : null

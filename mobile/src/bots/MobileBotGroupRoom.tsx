@@ -1,4 +1,3 @@
-import { botGroupRoom } from '../../../src/shared/bots/bot-group'
 import { createBotGroupTurnSidesHook } from '../../../src/shared/bots/use-bot-group-turn-sides'
 import type { BotGroupRoomPlace } from './bot-group-room-host'
 import { hostBotsKey } from './host-bots-read'
@@ -16,7 +15,6 @@ import { useMobileSessionKeyboardLift } from '../terminal/session/input-controls
 import { useRouteHandoff } from '../navigation/route-handoff'
 import { useHostProtocolGates } from '../components/host-connection/host-protocol-gates-context'
 import { useRouteCapability } from '../worktree/execution-hosts/use-route-capability'
-import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import { NavBar } from '../components/nav-bar/NavBar'
 import { NavBarButton } from '../components/nav-bar/NavBarButton'
 import {
@@ -31,8 +29,6 @@ import { useMobileBotGroupComposer } from './use-mobile-bot-group-composer'
 import { MobileBotGroupDeleteConfirm } from './MobileBotGroupDeleteConfirm'
 import { botGroupMenuActions } from './bot-group-menu-actions'
 import { groupSend } from './bot-group-operations'
-import { MobileBotGroupRoomBar } from './MobileBotGroupRoomBar'
-import { useMobileBotGroupThreads } from './use-closed-bot-group-threads'
 import { MobileBotFaceStack } from './MobileBotFaceStack'
 import { useMobileBotGroupTranscript } from './use-mobile-bot-group-transcript'
 import { randomV4Uuid } from '../platform/random-v4-uuid'
@@ -63,7 +59,6 @@ export function MobileBotGroupRoom({
   client,
   pairedHostClient = client,
   place,
-  initialThreadId,
   visible = true,
   connected = true,
   outage = null,
@@ -72,8 +67,6 @@ export function MobileBotGroupRoom({
   client: RpcClient
   pairedHostClient?: RpcClient
   place: BotGroupRoomPlace
-  /** The thread a dictation's pill reopens. */
-  initialThreadId?: string
   visible?: boolean
   connected?: boolean
   outage?: MobileNativeChatHostOutage | null
@@ -82,7 +75,6 @@ export function MobileBotGroupRoom({
 }) {
   const { groupId, pairedHostId: hostId, executionHost } = place
   const styles = useThemedStyles(groupStylesSheet)
-  const colors = useMobileColors()
   const t = useMobileTranslation()
   const router = useRouteHandoff()
   const insets = useSafeAreaInsets()
@@ -93,10 +85,7 @@ export function MobileBotGroupRoom({
     () => structuredAgentSessionHostSupport(hostCapabilities ?? []),
     [hostCapabilities]
   )
-  // The original room, or one of the group's threads.
-  const threads = useMobileBotGroupThreads(hostId, groupId, executionHost, initialThreadId)
-  const roomId = threads.threadId ?? groupId
-  const composerDraft = useMobileBotGroupDraft(hostId, groupId, roomId, executionHost)
+  const composerDraft = useMobileBotGroupDraft(hostId, groupId, groupId, executionHost)
   const { text: draft, edit: setDraft } = composerDraft
   const [error, setError] = useState<string | null>(null)
   const [menu, setMenu] = useState<'actions' | 'members' | 'replies' | 'delete' | null>(null)
@@ -107,7 +96,7 @@ export function MobileBotGroupRoom({
   const transcript = useMobileBotGroupTranscript(
     client,
     place,
-    threads.threadId,
+    undefined,
     visible && connected,
     setError
   )
@@ -126,30 +115,20 @@ export function MobileBotGroupRoom({
     hostId,
     executionHost,
     groupId,
-    threadId: threads.threadId,
     title: anyRoomGroup?.name ?? '',
     draft: composerDraft
   })
   const dockComposer = { draftKey: composerDraft.key, photos, mic: dictation.mic }
   const selectedMember = group?.members.find((member) => member.botId === recipientId)
-  const {
-    startingThread,
-    toastMessage,
-    toastAction,
-    stop,
-    startThread,
-    resumeCircuitBreaker,
-    memberChatForTurn
-  } = useMobileBotGroupRoomActions({
-    client,
-    place,
-    threadId: threads.threadId,
-    group,
-    bots,
-    openRoom: threads.openRoom,
-    refreshTranscript: transcript.refresh,
-    setError
-  })
+  const { toastMessage, toastAction, stop, resumeCircuitBreaker, memberChatForTurn } =
+    useMobileBotGroupRoomActions({
+      client,
+      place,
+      group,
+      bots,
+      refreshTranscript: transcript.refresh,
+      setError
+    })
   const workingCount =
     group?.members.filter((member) => sessions.get(member.sessionId)?.isWorking).length ?? 0
   return (
@@ -210,19 +189,11 @@ export function MobileBotGroupRoom({
           </>
         }
       />
-      {anyRoomGroup?.threads?.length || threads.threadId ? (
-        <MobileBotGroupRoomBar
-          group={anyRoomGroup ?? { name: '', threads: [] }}
-          threads={threads}
-          createDisabled={!connected || startingThread}
-          onNewThread={() => void startThread()}
-        />
-      ) : null}
       <MobileNativeChatComposerMenuHost style={styles.grow}>
         <MobileBotGroupTranscript
           client={client}
           paired={{ hostId, client: pairedHostClient }}
-          roomId={roomId}
+          roomId={groupId}
           data={data}
           members={faces}
           onLoadEarlier={() => void transcript.loadEarlier()}
@@ -262,7 +233,7 @@ export function MobileBotGroupRoom({
             value={draft}
             onChangeText={setDraft}
             draftScopeKey={composerDraft.key}
-            sendSurfaceId={`group:${roomId}`}
+            sendSurfaceId={`group:${groupId}`}
             getSendCompletionGeneration={() => 0}
             getComposerEditGeneration={composerDraft.getEditGeneration}
             agent={readers.find((turn) => turn.sessionId === selectedMember?.sessionId)?.agent}
@@ -309,7 +280,6 @@ export function MobileBotGroupRoom({
                   await groupSend.request(client, {
                     groupId,
                     revision: group.revision,
-                    threadId: threads.threadId,
                     messageId: randomV4Uuid(),
                     text,
                     ...(sent.length > 0 ? { images: sent.map((image) => image.path) } : {})
@@ -333,14 +303,6 @@ export function MobileBotGroupRoom({
         title={group?.name}
         actions={botGroupMenuActions({
           t,
-          newThread: {
-            renderIcon: () => (
-              <MobileBotFaceStack faces={faces} slot={20} ringColor={colors.sheetSurface} />
-            ),
-            disabled: !connected || startingThread,
-            onPress: () => void startThread()
-          },
-          closeThread: threads.threadId ? () => threads.closeThread(threads.threadId!) : undefined,
           onManageMembers: () => setMenu('members'),
           onDelete: group && connected ? () => setMenu('delete') : null
         })}
@@ -350,7 +312,6 @@ export function MobileBotGroupRoom({
         <MobileBotGroupRepliesSheet
           visible={menu === 'replies'}
           group={group}
-          threadId={threads.threadId}
           bots={bots}
           client={client}
           apply={apply}
@@ -380,7 +341,6 @@ export function MobileBotGroupRoom({
           memberIds={transcript.itemMemberIds}
           online={connected}
           hostName={hostName}
-          onOpenRoom={threads.openRoom}
         />
       ) : null}
       {menu === 'members' && group ? (
@@ -392,7 +352,7 @@ export function MobileBotGroupRoom({
           hostName={hostName}
           onClose={() => setMenu(null)}
           onSaved={(saved) => {
-            apply({ kind: 'group', group: botGroupRoom(saved, threads.threadId) })
+            apply({ kind: 'group', group: saved })
             setMenu(null)
             transcript.refresh()
           }}

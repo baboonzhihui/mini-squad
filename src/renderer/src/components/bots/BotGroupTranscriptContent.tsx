@@ -40,9 +40,10 @@ type BotGroupTranscriptContentProps = {
   roomRows: BotGroupTranscriptRows
   sessions: ReadonlyMap<string, BotGroupSession>
   onScrollMessageToTop: ReturnType<typeof useBotTranscriptFollow>['scrollMessageToTop']
-  onResumeCircuitBreaker: (message: BotGroupMessage) => Promise<void>
+  /** Absent in an old thread, which is only read. */
+  onResumeCircuitBreaker?: (message: BotGroupMessage) => Promise<void>
   onStop: (botId?: string) => void
-  onReply: (botId: string) => void
+  onReply?: (botId: string) => void
 }
 
 export function BotGroupTranscriptContent({

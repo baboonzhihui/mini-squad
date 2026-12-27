@@ -4386,7 +4386,6 @@
       "oneTab": "1 onglet",
       "tabCount": "Onglets : {{count}}",
       "actionsHint": "Affiche les actions de cet onglet",
-      "hint": "Affiche tous les onglets",
       "needYou_many": "{{count}} ont besoin de vous",
       "needYou_one": "{{count}} a besoin de vous",
       "needYou_other": "{{count}} ont besoin de vous"
@@ -6705,11 +6704,6 @@
         "needsYouCount_many": "{{count}} ont besoin de vous",
         "workingCount_many": "{{count}} en cours"
       },
-      "closeThread": "Fermer le fil",
-      "closedThreads": "Fils fermés",
-      "newThreadTab": "Nouveau fil",
-      "newThreadHint": "repart de zéro",
-      "newThread": "Nouveau fil dans {{name}}",
       "peerReadItems": "{{bot}} a lu une mise à jour de ses éléments",
       "remoteReplied": "A répondu sur {{computer}}",
       "remoteNotice": "N’a pas répondu sur {{computer}}",
@@ -8220,7 +8214,7 @@
       "groupLocalOnly": "Les groupes ne prennent en charge pour l’instant que les bots de cet hôte local.",
       "groupChanged": "Le groupe a changé. Rouvrez cette boîte de dialogue et réessayez.",
       "groupReplierGone": "Choisissez un membre actuel dans Réponses du salon.",
-      "groupEmptyBeforeThread": "Tous les bots ont quitté ce groupe. Ajoutez un bot avant de démarrer un fil.",
+      "groupThreadsEnded": "Les groupes ont désormais un seul chat. Continuez dans le chat du groupe.",
       "groupNeedsLocalBot": "Ce groupe a besoin d’au moins un bot sur cet ordinateur.",
       "groupNameTaken": "{{name}} est déjà dans ce groupe. Les membres doivent avoir des noms différents pour que les mentions restent sans ambiguïté.",
       "groupPostFromHost": "Pour publier dans un groupe avec des bots sur d’autres ordinateurs, utilisez {{host}}.",

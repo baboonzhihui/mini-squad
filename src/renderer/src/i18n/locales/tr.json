@@ -29953,8 +29953,7 @@
       "save": "Kaydet",
       "tabKey": "Sekme",
       "pickOne": "Bir bot seçin",
-      "newThread": "{{name}} içinde yeni ileti dizisi",
-      "newThreadHint": "sıfırdan başlar",
+      "oldThreadNote": "Bu eski bir iş parçacığı, yalnızca okunabilir. Grup sohbetinden devam edin.",
       "newThreadTab": "Yeni ileti dizisi",
       "items": {
         "orNames": "{{names}} veya {{last}}",
@@ -30538,7 +30537,7 @@
       "groupLocalOnly": "Gruplar şu an yalnızca bu yerel ana bilgisayardaki botları destekliyor.",
       "groupChanged": "Grup değişti. Bu iletişim kutusunu yeniden açıp tekrar deneyin.",
       "groupReplierGone": "Oda yanıtları bölümünde mevcut bir üye seçin.",
-      "groupEmptyBeforeThread": "Tüm botlar bu gruptan ayrıldı. Bir iş parçacığı başlatmadan önce bir bot ekleyin.",
+      "groupThreadsEnded": "Grupların artık tek bir sohbeti var. Grup sohbetinden devam edin.",
       "groupNeedsLocalBot": "Bu grubun bu bilgisayarda en az bir bota ihtiyacı var.",
       "groupNameTaken": "{{name}} zaten bu grupta. Bahsetmelerin karışmaması için üyelerin farklı adları olmalı.",
       "groupPostFromHost": "Başka bilgisayarlarda botları olan bir gruba göndermek için {{host}} kullanın.",

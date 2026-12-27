@@ -11,7 +11,6 @@ import { botGroupAudience } from '../../shared/bots/bot-group-mentions'
 import { groupHandoffBreaker } from './bot-group-handoff-breaker'
 import { takeOverHandoffs } from './bot-group-handoff-hold'
 import { settleMemberAgents } from './bot-group-member-agent'
-import { titleThread } from './bot-group-thread-title'
 import { stripSentImagePromptMarkers } from '../../shared/native-chat/transcript/images/native-chat-sent-image-prompt-markers'
 import { runKeyedSerializedOperation } from '../../shared/concurrency/keyed-serialized-operations'
 import { sendAgentTurn } from '../runtime/orchestration/turn-delivery/send-agent-turn'
@@ -129,9 +128,6 @@ export async function sendBotGroupMessage(
       { authorName: null, text: botGroupMessageSummary(stored), at: stored.createdAt },
       { post: stored.sequence }
     )
-    if (input.threadId) {
-      titleThread(groups, input.threadId, stored)
-    }
     remoteBodies = remote?.bodies ?? null
     return stored
   })

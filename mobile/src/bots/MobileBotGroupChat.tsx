@@ -47,7 +47,6 @@ export function MobileBotGroupChat() {
   const params = useLocalSearchParams<{
     hostId: string
     groupId: string
-    threadId?: string
     executionHost?: string | string[]
   }>()
   const routeExecutionHost = useWorkspaceExecutionHost()
@@ -143,7 +142,6 @@ export function MobileBotGroupChat() {
         connected={connected}
         outage={outage}
         place={place}
-        initialThreadId={params.threadId}
         hostName={hostName}
         visible={focused}
       />

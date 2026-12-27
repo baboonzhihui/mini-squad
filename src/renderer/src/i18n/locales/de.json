@@ -30785,8 +30785,7 @@
       "save": "Speichern",
       "tabKey": "Tab",
       "pickOne": "Wähle einen Bot aus",
-      "newThread": "Neuer Thread in {{name}}",
-      "newThreadHint": "beginnt neu",
+      "oldThreadNote": "Dies ist ein alter Thread, nur zum Lesen. Mach im Gruppenchat weiter.",
       "newThreadTab": "Neuer Thread",
       "items": {
         "orNames": "{{names}} oder {{last}}",
@@ -31427,7 +31426,7 @@
       "groupLocalOnly": "Gruppen unterstützen derzeit nur Bots auf diesem lokalen Host.",
       "groupChanged": "Die Gruppe hat sich geändert. Öffne diesen Dialog erneut und versuche es noch einmal.",
       "groupReplierGone": "Wähle unter Antworten im Raum ein aktuelles Mitglied.",
-      "groupEmptyBeforeThread": "Alle Bots haben diese Gruppe verlassen. Füge einen Bot hinzu, bevor du einen Thread startest.",
+      "groupThreadsEnded": "Gruppen haben jetzt einen einzigen Chat. Mach im Gruppenchat weiter.",
       "groupNeedsLocalBot": "Diese Gruppe braucht mindestens einen Bot auf diesem Computer.",
       "groupNameTaken": "{{name}} ist bereits in dieser Gruppe. Mitglieder brauchen unterschiedliche Namen, damit Erwähnungen eindeutig bleiben.",
       "groupPostFromHost": "Um in einer Gruppe mit Bots auf anderen Computern zu posten, verwende {{host}}.",

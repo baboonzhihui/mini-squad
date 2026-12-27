@@ -30419,8 +30419,7 @@
       "save": "儲存",
       "tabKey": "Tab 鍵",
       "pickOne": "選擇機器人",
-      "newThread": "在 {{name}} 中建立討論串",
-      "newThreadHint": "重新開始",
+      "oldThreadNote": "這是以前的討論串，只能檢視。請到群組聊天中繼續",
       "newThreadTab": "建立討論串",
       "items": {
         "orNames": "{{names}} 或 {{last}}",
@@ -31056,7 +31055,7 @@
       "groupLocalOnly": "群組目前只支援這台本機主機上的機器人。",
       "groupChanged": "群組已變更。請重新開啟此對話框後重試。",
       "groupReplierGone": "請在「聊天室回覆」中選擇一位目前成員。",
-      "groupEmptyBeforeThread": "所有機器人都已離開這個群組。開始討論串前請新增一個機器人。",
+      "groupThreadsEnded": "群組現在只有一個聊天，請到群組聊天中繼續",
       "groupNeedsLocalBot": "這個群組至少需要一個在這台電腦上的機器人。",
       "groupNameTaken": "{{name}} 已在這個群組中。成員需要不同的名稱，提及才不會混淆。",
       "groupPostFromHost": "要在包含其他電腦上機器人的群組中發文，請使用 {{host}}。",
