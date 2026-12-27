@@ -16,6 +16,7 @@ import {
 } from '../../code-presentation/MobileSourceCopyButton'
 import { scaledMarkdownText, stylesSheet } from '../mobile-markdown-styles'
 import { MarkdownText } from '../mobile-markdown-text'
+import { MobileMarkdownCodeWrapContext } from './mobile-markdown-code-wrap'
 import { useThemedStyles } from '../../../theme/themed-styles'
 
 function countCodeLines(code: string): number {
@@ -49,9 +50,10 @@ export const MobileMarkdownCodeBlock = memo(function MobileMarkdownCodeBlock({
   const t = useMobileTranslation()
   // In chat the transcript keeps the wrap choice, never persisted; elsewhere it is local.
   const rowKey = useContext(MobileNativeChatMarkdownRowKeyContext)
+  const startsWrapped = useContext(MobileMarkdownCodeWrapContext)
   const [wrapped, setWrapped] = useMobileNativeChatDisclosure(
     rowKey && sourceLine !== undefined ? `code-wrap:${rowKey}:${sourceLine}` : undefined,
-    false
+    startsWrapped
   )
   const segments = useMemo(
     () =>

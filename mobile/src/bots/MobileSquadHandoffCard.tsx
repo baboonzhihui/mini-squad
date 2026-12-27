@@ -1,13 +1,15 @@
-import { useState } from 'react'
+import { useContext, useState, type ReactNode } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import {
+  ArrowRight,
   ArrowRightLeft,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
   FileCode2,
   ShieldAlert,
-  Target
+  Target,
+  type LucideIcon
 } from 'lucide-react-native'
 import {
   isSquadHandoffPath,
@@ -15,7 +17,9 @@ import {
 } from '../../../src/shared/squad/handoff-protocol'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { useNativeChatProseText } from '../session/native-chat/preferences/native-chat-text-settings'
+import { MobileMarkdownCodeWrapContext } from '../components/markdown/blocks/mobile-markdown-code-wrap'
 import { MobileNativeChatMarkdown } from '../session/native-chat/transcript/message-content/MobileNativeChatMarkdown'
+import { MobileNativeChatTailReleaseContext } from '../session/native-chat/transcript/viewport/mobile-native-chat-tail-release'
 import { feedback, layout, radii, spacing, type } from '../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import { useMobileColors } from '../theme/use-mobile-color-scheme'
@@ -25,128 +29,147 @@ function HandoffMarkdown({ text, fontScale }: { text: string; fontScale: number 
   return <MobileNativeChatMarkdown content={text} tone="reply" rangeSelectable {...prose} />
 }
 
-/** Collapsible 6-field Squad handoff summary card matching desktop SquadHandoffCard. */
+function HandoffField({
+  icon: Icon,
+  color,
+  label,
+  children
+}: {
+  icon: LucideIcon
+  color: string
+  label: string
+  children: ReactNode
+}) {
+  const styles = useThemedStyles(stylesSheet)
+  return (
+    <View style={styles.section}>
+      <View style={styles.labelRow}>
+        <Icon size={13} color={color} strokeWidth={2} />
+        <Text style={styles.label}>{label}</Text>
+      </View>
+      <View style={styles.valueIndent}>{children}</View>
+    </View>
+  )
+}
+
+/** The 6-field hand-off, as desktop's SquadHandoffCard: closed it says who takes over and the goal. */
 export function MobileSquadHandoffCard({
   payload,
+  recipients,
   fontScale = 1
 }: {
   payload: SquadHandoffPayload
+  /** Names of the members the hand-off reached. */
+  recipients: readonly string[]
   fontScale?: number
 }) {
   const styles = useThemedStyles(stylesSheet)
   const colors = useMobileColors()
   const t = useMobileTranslation()
-  const [expanded, setExpanded] = useState(true)
-  const summaryTitle = payload.goal.replace(/[`*]/g, '')
+  const [expanded, setExpanded] = useState(false)
+  const releaseTail = useContext(MobileNativeChatTailReleaseContext)
+  const Chevron = expanded ? ChevronDown : ChevronRight
 
   return (
     <View style={styles.card}>
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded }}
-        onPress={() => setExpanded((current) => !current)}
+        onPress={() => {
+          if (!expanded) {
+            releaseTail?.()
+          }
+          setExpanded(!expanded)
+        }}
         style={({ pressed }) => [styles.header, pressed && styles.pressed]}
       >
-        <View style={styles.badge}>
-          <ArrowRightLeft size={12} color={colors.accentBlue} strokeWidth={2} />
-          <Text style={styles.badgeText}>
-            {t('bots.groups.handoffCard.badge', 'Handoff summary')}
-          </Text>
+        <View style={styles.headerText}>
+          <View style={styles.headline}>
+            <View style={styles.badge}>
+              <ArrowRightLeft size={12} color={colors.accentBlue} strokeWidth={2} />
+              <Text style={styles.badgeText}>
+                {t('bots.groups.handoffCard.badge', 'Handoff summary')}
+              </Text>
+            </View>
+            {recipients.length > 0 ? (
+              <View style={styles.recipients}>
+                <ArrowRight size={12} color={colors.textMuted} strokeWidth={2} />
+                <Text style={styles.recipientNames}>
+                  {recipients.map((name) => `@${name}`).join(' ')}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+          {expanded ? null : (
+            <Text style={styles.summaryGoal} numberOfLines={3}>
+              {payload.goal.replace(/[`*]/g, '')}
+            </Text>
+          )}
         </View>
-        <Text style={styles.summaryTitle} numberOfLines={1}>
-          {summaryTitle}
-        </Text>
-        {expanded ? (
-          <ChevronDown size={16} color={colors.textMuted} strokeWidth={2} />
-        ) : (
-          <ChevronRight size={16} color={colors.textMuted} strokeWidth={2} />
-        )}
+        <Chevron size={16} color={colors.textMuted} strokeWidth={2} />
       </Pressable>
 
       {expanded ? (
-        <View style={styles.body}>
-          <View style={styles.section}>
-            <View style={styles.labelRow}>
-              <Target size={13} color={colors.accentBlue} strokeWidth={2} />
-              <Text style={styles.label}>{t('bots.groups.handoffCard.goal', 'Goal')}</Text>
-            </View>
-            <View style={styles.valueIndent}>
+        <MobileMarkdownCodeWrapContext.Provider value>
+          <View style={styles.body}>
+            <HandoffField
+              icon={Target}
+              color={colors.accentBlue}
+              label={t('bots.groups.handoffCard.goal', 'Goal')}
+            >
               <HandoffMarkdown text={payload.goal} fontScale={fontScale} />
-            </View>
-          </View>
-
-          <View style={styles.section}>
-            <View style={styles.labelRow}>
-              <CheckCircle2 size={13} color={colors.agentDone} strokeWidth={2} />
-              <Text style={styles.label}>
-                {t('bots.groups.handoffCard.completed', 'Completed')}
-              </Text>
-            </View>
-            <View style={styles.valueIndent}>
+            </HandoffField>
+            <HandoffField
+              icon={CheckCircle2}
+              color={colors.agentDone}
+              label={t('bots.groups.handoffCard.completed', 'Completed')}
+            >
               <HandoffMarkdown text={payload.completed} fontScale={fontScale} />
-            </View>
-          </View>
-
-          <View style={styles.section}>
-            <View style={styles.labelRow}>
-              <FileCode2 size={13} color={colors.skillToken} strokeWidth={2} />
-              <Text style={styles.label}>
-                {t('bots.groups.handoffCard.changedFiles', 'Changed files')}
-              </Text>
-            </View>
-            <View style={[styles.valueIndent, styles.filesWrap]}>
-              {payload.changedFiles.map((file) =>
-                isSquadHandoffPath(file) ? (
-                  <View key={file} style={styles.fileChip}>
-                    <Text style={styles.fileChipText} selectable>
-                      {file}
-                    </Text>
-                  </View>
-                ) : (
-                  <View key={file} style={styles.fullWidth}>
-                    <HandoffMarkdown text={file} fontScale={fontScale} />
-                  </View>
-                )
-              )}
-            </View>
-          </View>
-
-          <View style={styles.section}>
-            <View style={styles.labelRow}>
-              <ArrowRightLeft size={13} color={colors.statusAmberText} strokeWidth={2} />
-              <Text style={styles.label}>
-                {t('bots.groups.handoffCard.nextAction', 'Next action')}
-              </Text>
-            </View>
-            <View style={styles.valueIndent}>
+            </HandoffField>
+            <HandoffField
+              icon={FileCode2}
+              color={colors.skillToken}
+              label={t('bots.groups.handoffCard.changedFiles', 'Changed files')}
+            >
+              <View style={styles.filesWrap}>
+                {payload.changedFiles.map((file) =>
+                  isSquadHandoffPath(file) ? (
+                    <View key={file} style={styles.fileChip}>
+                      <Text style={styles.fileChipText} selectable>
+                        {file}
+                      </Text>
+                    </View>
+                  ) : (
+                    <View key={file} style={styles.fullWidth}>
+                      <HandoffMarkdown text={file} fontScale={fontScale} />
+                    </View>
+                  )
+                )}
+              </View>
+            </HandoffField>
+            <HandoffField
+              icon={ArrowRightLeft}
+              color={colors.statusAmberText}
+              label={t('bots.groups.handoffCard.nextAction', 'Next action')}
+            >
               <HandoffMarkdown text={payload.nextAction} fontScale={fontScale} />
-            </View>
-          </View>
-
-          <View style={styles.section}>
-            <View style={styles.labelRow}>
-              <ShieldAlert size={13} color={colors.statusRed} strokeWidth={2} />
-              <Text style={styles.label}>
-                {t('bots.groups.handoffCard.constraints', 'Constraints')}
-              </Text>
-            </View>
-            <View style={styles.valueIndent}>
+            </HandoffField>
+            <HandoffField
+              icon={ShieldAlert}
+              color={colors.statusRed}
+              label={t('bots.groups.handoffCard.constraints', 'Constraints')}
+            >
               <HandoffMarkdown text={payload.constraints} fontScale={fontScale} />
-            </View>
-          </View>
-
-          <View style={styles.section}>
-            <View style={styles.labelRow}>
-              <CheckCircle2 size={13} color={colors.accentBlue} strokeWidth={2} />
-              <Text style={styles.label}>
-                {t('bots.groups.handoffCard.acceptanceCriteria', 'Acceptance criteria')}
-              </Text>
-            </View>
-            <View style={styles.valueIndent}>
+            </HandoffField>
+            <HandoffField
+              icon={CheckCircle2}
+              color={colors.accentBlue}
+              label={t('bots.groups.handoffCard.acceptanceCriteria', 'Acceptance criteria')}
+            >
               <HandoffMarkdown text={payload.acceptanceCriteria} fontScale={fontScale} />
-            </View>
+            </HandoffField>
           </View>
-        </View>
+        </MobileMarkdownCodeWrapContext.Provider>
       ) : null}
     </View>
   )
@@ -164,10 +187,35 @@ const stylesSheet = themedStyleSheet((colors) => ({
   },
   header: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     gap: spacing.sm,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm
+  },
+  headerText: {
+    flex: 1,
+    minWidth: 0,
+    gap: spacing.xs
+  },
+  headline: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    columnGap: spacing.sm,
+    rowGap: spacing.xs
+  },
+  recipients: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    minWidth: 0,
+    flexShrink: 1
+  },
+  recipientNames: {
+    ...type.chatMeta,
+    fontWeight: '600',
+    flexShrink: 1,
+    color: colors.textPrimary
   },
   pressed: {
     opacity: feedback.pressedOpacity
@@ -186,11 +234,8 @@ const stylesSheet = themedStyleSheet((colors) => ({
     ...type.badge,
     color: colors.accentBlue
   },
-  summaryTitle: {
-    flex: 1,
-    minWidth: 0,
+  summaryGoal: {
     ...type.rowSubtitle,
-    fontWeight: '600',
     color: colors.textPrimary
   },
   body: {

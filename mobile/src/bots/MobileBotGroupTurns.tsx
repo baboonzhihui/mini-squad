@@ -17,6 +17,7 @@ import {
 } from '../../../src/shared/bots/bot-group'
 import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import { groupStylesSheet } from './mobile-bot-group-styles'
+import { useHostBotsListing } from './host-bot-store'
 import { mobileBotAvatarSource } from './host-bot-row-facts'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import {
@@ -33,10 +34,8 @@ import {
   stylesSheet
 } from '../session/native-chat/transcript/messages/mobile-native-chat-message-styles'
 import { typography } from '../theme/mobile-theme'
-import {
-  nativeChatTurnFold,
-  nativeChatTurnFoldRow
-} from '../../../src/shared/native-chat/transcript/folding/native-chat-turn-fold'
+import { botGroupHandoffRecipients } from '../../../src/shared/bots/bot-group-handoff-recipients'
+import { botGroupTurnConclusion } from '../../../src/shared/bots/bot-group-turn-conclusion'
 import { isAgentSessionReplyBoundary } from '../../../src/shared/agent-session/journal/agent-session-reply-boundary'
 import { isTaskListControlFrameMessage } from '../../../src/shared/native-chat/input/task-lists/native-chat-task-list-frames'
 import { createStructuredQuestionProjection } from '../../../src/shared/native-chat/transcript/messages/structured-agent-question-projection'
@@ -130,9 +129,10 @@ export function MobileBotGroupTurn({
   const header = deriveMobileBotGroupTurnHeader({ turn, clock, queued, t })
   const { working, settled } = header
   const source = useMemo(() => ({ client, sessionId: turn.sessionId }), [client, turn.sessionId])
+  const { messages: projected, receipts } = transcript.transcript(items)
   const rawMessages = useMemo(
-    () => transcript.messages(items).filter((message) => message.role !== 'user'),
-    [items]
+    () => projected.filter((message) => message.role !== 'user'),
+    [projected]
   )
   const fullContent = useMobileNativeChatMessageDetail(rawMessages, source)
   const messages = useMemo(
@@ -189,42 +189,37 @@ export function MobileBotGroupTurn({
   )
   const undrawn = useMemo(() => {
     const turnKeys = messages.map(() => turn.operationId)
-    return nativeChatUndrawnQuietAnswers(messages, turnKeys, {
+    const rows = nativeChatUndrawnQuietAnswers(messages, turnKeys, {
       automationTurns: nativeChatAutomationTurnKeys(messages, turnKeys),
       actingTurns: nativeChatActingTurnKeys(messages, turnKeys),
       working: () => working
     })
+    return new Set([...rows].map((index) => messages[index]!.id))
   }, [messages, turn.operationId, working])
-  const fold = useMemo(
-    () =>
-      nativeChatTurnFold({
-        rows: messages.map((message) =>
-          nativeChatTurnFoldRow(message, turn.operationId, undefined, true)
-        ),
-        settledTurnKeys: new Set(settled ? [turn.operationId] : []),
-        expandedTurnKeys: new Set(expanded ? [turn.operationId] : [])
-      }),
-    [messages, turn.operationId, settled, expanded]
+  const conclusion = useMemo(
+    () => botGroupTurnConclusion(messages, turn.operationId, receipts),
+    [messages, turn.operationId, receipts]
   )
   // The saved reply and the answer a member asked for close what shows; the unfolded messages are the
   // journal, so prose that folding hid is not drawn again.
   const rawShown = useMemo(
     () =>
       withBotGroupTurnAnswer(
-        messages.filter(
-          (message, index) =>
-            !fold.foldedRows.has(index) &&
-            !undrawn.has(index) &&
+        (expanded ? messages : conclusion.shown).filter(
+          (message) =>
+            !undrawn.has(message.id) &&
             !isAgentSessionReplyBoundary(message) &&
             !isTaskListControlFrameMessage(message)
         ),
         { operationId: turn.operationId, answer: turn.answer, reply: turn.reply },
         messages
       ),
-    [messages, fold, undrawn, turn.operationId, turn.answer, turn.reply]
+    [messages, conclusion, expanded, undrawn, turn.operationId, turn.answer, turn.reply]
   )
   const { shown, handoffPayload } = useMemo(() => withoutHandoffBlock(rawShown), [rawShown])
   const hasShownBody = shown.length > 0 || handoffPayload !== null
+  const hostBots = useHostBotsListing(turn.botId)
+  const steps = working ? items.filter((item) => item.body.kind === 'tool-call').length : 0
   const noReplyLabel = deriveMobileBotGroupTurnNoReply({
     turn,
     clock,
@@ -232,7 +227,7 @@ export function MobileBotGroupTurn({
     t
   })
   const canExpand =
-    fold.foldableTurnKeys.has(turn.operationId) ||
+    conclusion.hides ||
     (header.hasSavedStatus && Boolean(groupId) && turn.frozenItems === undefined)
   if (quiet) {
     return null
@@ -258,6 +253,14 @@ export function MobileBotGroupTurn({
             <View style={styles.turn}>
               <MobileNativeChatTurnStatus
                 pendingLabel={header.pendingLabel}
+                progress={
+                  steps > 0
+                    ? t('bots.groups.turnSteps', '{{count}} steps', {
+                        count: steps,
+                        defaultValue_one: '{{count}} step'
+                      })
+                    : undefined
+                }
                 startedAt={clock?.startedAt ?? null}
                 workedSeconds={header.workedSeconds}
                 verdict={header.verdict}
@@ -312,6 +315,8 @@ export function MobileBotGroupTurn({
                 <MobileNativeChatMessage
                   key={message.id}
                   message={message}
+                  receipt={receipts.get(message.id)}
+                  awaiting={working}
                   fontScale={fontScale}
                   activeTurnIsWorking={working}
                   mayStillGrow={working}
@@ -319,7 +324,11 @@ export function MobileBotGroupTurn({
                 />
               ))}
               {handoffPayload ? (
-                <MobileSquadHandoffCard payload={handoffPayload} fontScale={fontScale} />
+                <MobileSquadHandoffCard
+                  payload={handoffPayload}
+                  recipients={botGroupHandoffRecipients(turn, hostBots)}
+                  fontScale={fontScale}
+                />
               ) : null}
               {!working && (settled || turn.error || hasShownBody) ? (
                 <View

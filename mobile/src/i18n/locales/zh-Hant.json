@@ -6562,6 +6562,8 @@
       "notStarted": "尚未啟動",
       "workingCount_other": "{{count}} 個執行中",
       "workingCount": "{{count}} 個執行中",
+      "turnSteps": "{{count}} 步",
+      "turnSteps_other": "{{count}} 步",
       "memberCount_other": "{{count}} 個機器人",
       "memberCount": "{{count}} 個機器人",
       "memberAgents_other": "{{count}} 個代理程式",

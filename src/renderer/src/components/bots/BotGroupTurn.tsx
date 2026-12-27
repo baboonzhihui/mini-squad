@@ -41,6 +41,8 @@ import { type BotGroupTranscriptRows, useBotGroupTranscriptRows } from './bot-gr
 import { botCodedText } from '../../../../shared/bots/bot-failure-copy'
 import { isQuietBotGroupWake } from '../../../../shared/bots/bot-group-quiet-wake'
 import { BotGroupPeerRequestLine } from './BotGroupPeerRequestLine'
+import { botGroupHandoffRecipients } from '../../../../shared/bots/bot-group-handoff-recipients'
+import { useHostBots } from '@/lib/bot-catalog'
 import { SquadHandoffCard } from './SquadHandoffCard'
 const noItems: never[] = []
 export const BotGroupTurn = memo(function BotGroupTurn({
@@ -165,6 +167,7 @@ export const BotGroupTurn = memo(function BotGroupTurn({
     working,
     status
   })
+  const hostBots = useHostBots(hostId, handoffPayload !== null)
   useBotGroupTranscriptRows(roomRows, turn.operationId, quiet ? noItems : messages)
   useRecheckNativeChatFileLinksWhenSettled(files?.existence ?? null, working)
   const openFileLink = useNativeChatFileLinkClick(
@@ -342,7 +345,12 @@ export const BotGroupTurn = memo(function BotGroupTurn({
                   <NativeChatTranscriptRowStack slots={rows} context={context} />
                 </NativeChatBotAnswerContext>
               ) : null}
-              {handoffPayload ? <SquadHandoffCard payload={handoffPayload} /> : null}
+              {handoffPayload ? (
+                <SquadHandoffCard
+                  payload={handoffPayload}
+                  recipients={botGroupHandoffRecipients(turn, hostBots)}
+                />
+              ) : null}
               {endLabel ? <p className="text-sm text-chat-foreground-faint">{endLabel}</p> : null}
             </div>
           ) : null}

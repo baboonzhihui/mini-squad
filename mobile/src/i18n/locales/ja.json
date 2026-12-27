@@ -6562,6 +6562,8 @@
       "notStarted": "未開始",
       "workingCount_other": "{{count}} 個が作業中",
       "workingCount": "{{count}} 個が作業中",
+      "turnSteps": "{{count}} ステップ",
+      "turnSteps_other": "{{count}} ステップ",
       "memberCount_other": "{{count}} 個のボット",
       "memberCount": "{{count}} 個のボット",
       "memberAgents_other": "{{count}} 個の Agent",

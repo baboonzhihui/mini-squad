@@ -4,12 +4,10 @@ import {
   withBotGroupTurnAnswer,
   type BotGroupTurn as Turn
 } from '../../../../shared/bots/bot-group'
+import { botGroupTurnConclusion } from '../../../../shared/bots/bot-group-turn-conclusion'
 import type { BotGroupSession } from './BotGroupSessionReader'
 import type { NativeChatTurnStatus } from '../../../../shared/native-chat/transcript/turns/native-chat-turn-status'
-import type {
-  NativeChatBlock,
-  NativeChatMessage
-} from '../../../../shared/native-chat/native-chat-types'
+import type { NativeChatMessage } from '../../../../shared/native-chat/native-chat-types'
 import { createNativeChatMessageListProjection } from '../native-chat/conversation/projection/native-chat-message-list-projection'
 import { desktopStructuredTranscript } from '../native-chat/conversation/projection/structured-agent-session-message-projection'
 import { buildNativeChatTranscriptSlots } from '../native-chat/conversation/slots/native-chat-transcript-slots'
@@ -26,34 +24,6 @@ import {
 } from '../../../../shared/squad/handoff-protocol'
 
 export const EMPTY_EXPANDED_KEYS = new Set<string>()
-
-function isVisibleGroupBlock(block: NativeChatBlock): boolean {
-  return block.type === 'text' || block.type === 'image-ref'
-}
-
-/** Hide internal thinking/tool execution traces in group chat, keeping dialogue and actionable notices. */
-function filterGroupDialogueMessages(messages: readonly NativeChatMessage[]): NativeChatMessage[] {
-  const visible: NativeChatMessage[] = []
-  for (const message of messages) {
-    // A background command's result is a trace too: without its block only raw output would be left.
-    if (
-      message.role === 'reasoning' ||
-      message.role === 'tool' ||
-      message.blocks.some((block) => block.type === 'background-task')
-    ) {
-      continue
-    }
-    if (message.botItemNote) {
-      visible.push(message)
-      continue
-    }
-    const blocks = message.blocks.filter(isVisibleGroupBlock)
-    if (blocks.length > 0) {
-      visible.push(blocks.length === message.blocks.length ? message : { ...message, blocks })
-    }
-  }
-  return visible
-}
 
 /** The dialogue with its hand-off block taken out for the card, so its fields show once. */
 function withoutHandoffBlock(messages: NativeChatMessage[]): {
@@ -99,16 +69,14 @@ export function useBotGroupTurnTranscript({
     () => project(projection.messages, { items, submissions }),
     [project, projection.messages, items, submissions]
   )
-  const messages = useMemo(
-    () =>
-      filterGroupDialogueMessages(
-        withBotGroupTurnAnswer(
-          projected.conversation.filter((message) => message.role !== 'user'),
-          { operationId: turn.operationId, answer: turn.answer, reply: turn.reply }
-        )
-      ),
-    [projected.conversation, turn.operationId, turn.answer, turn.reply]
-  )
+  const messages = useMemo(() => {
+    const conversation = projected.conversation.filter((message) => message.role !== 'user')
+    return withBotGroupTurnAnswer(
+      botGroupTurnConclusion(conversation, turn.operationId, projection.receipts).shown,
+      { operationId: turn.operationId, answer: turn.answer, reply: turn.reply },
+      conversation
+    )
+  }, [projected.conversation, projection.receipts, turn.operationId, turn.answer, turn.reply])
   const { shown, handoffPayload } = useMemo(() => withoutHandoffBlock(messages), [messages])
   // Each room turn opens its subagents in place, as a chat pane does, keyed to this turn.
   const subagentKey = `bot-group-turn:${turn.operationId}`
@@ -147,7 +115,8 @@ export function useBotGroupTurnTranscript({
           active: working && !subagentOpen ? status : null,
           completedByTurn: working || subagentOpen ? {} : { [turn.operationId]: status }
         },
-        expandedTurnKeys: EMPTY_EXPANDED_KEYS,
+        // The conclusion is already folded, on the tool calls these rows no longer carry.
+        expandedTurnKeys: new Set([turn.operationId]),
         turnDiffs: new Map(),
         isWorking: scope.working,
         lifecycleWorking: scope.working,

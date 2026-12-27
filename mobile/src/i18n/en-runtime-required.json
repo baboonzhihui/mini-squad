@@ -434,6 +434,9 @@
       "membersHere_other": "{{names}} are here.",
       "moreCount_one": "{{count}} more",
       "moreCount_other": "{{count}} more",
+      "turnSteps": "{{count}} steps",
+      "turnSteps_one": "{{count}} step",
+      "turnSteps_other": "{{count}} steps",
       "workingCount_one": "{{count}} working",
       "workingCount_other": "{{count}} working"
     },
