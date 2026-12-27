@@ -225,7 +225,7 @@ export const BotGroupTurn = memo(function BotGroupTurn({
       ? messages.length > 0
         ? t('bots.groups.turnStopped', 'Stopped')
         : t('components.native-chat.subagents.stoppedBeforeReply', 'Stopped before replying')
-      : endKind === 'no-reply' && !settledLifecycle && messages.length === 0
+      : endKind === 'no-reply' && rows.length === 0 && !handoffPayload
         ? t('components.native-chat.subagents.noReply', 'Ended without a reply')
         : null
   if (quiet) {
