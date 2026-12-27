@@ -98,16 +98,16 @@ function makeRuntime() {
     filesystem: localBotHomeFilesystem
   })
   Object.assign(runtime, { bots })
-  vi.spyOn(runtime, 'listProjects').mockReturnValue([
-    {
-      id: 'project-checkout',
-      displayName: 'Checkout',
+  vi.spyOn(runtime, 'listProjects').mockReturnValue(
+    ['project-checkout', 'project-other'].map((id) => ({
+      id,
+      displayName: id,
       badgeColor: '#000000',
       sourceRepoIds: [],
       createdAt: 1,
       updatedAt: 1
-    }
-  ])
+    }))
+  )
   vi.spyOn(runtime, 'notifyMcpServersChanged').mockImplementation(() => {})
   const options = { proposalStore: new SquadProposalStore(join(root, 'proposals')) }
   return { bots, apply: (proposal: unknown) => applySquadProposal(runtime, proposal, options) }
@@ -142,6 +142,17 @@ describe('applySquadProposal', () => {
     await expect(apply(edited)).resolves.toMatchObject({ created: 0 })
     expect(bots.list().map((bot) => bot.name)).toEqual(['前端', '数据分析'])
     expect(groupMock.groups).toHaveLength(1)
+  })
+
+  it('takes a bot whose own project is gone, such as one added again under another id', async () => {
+    const { bots, apply } = makeRuntime()
+    const kept = await bots.create({
+      name: '前端',
+      agent: 'claude',
+      projectId: 'repo:gone',
+      skipKickoff: true
+    })
+    await expect(apply(proposalFor(kept.id))).resolves.toMatchObject({ created: 1, reused: 1 })
   })
 
   it("refuses a bot that is paused, gone, the manager itself, or carries another project's secrets", async () => {

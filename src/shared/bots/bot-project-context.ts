@@ -84,6 +84,15 @@ export function resolveBotProjectContext(args: {
   }
 }
 
+/** A bot bound to another project carries that project's secrets; a project that is gone binds nothing. */
+export function isBotBoundElsewhere(
+  bot: Pick<Bot, 'projectId'>,
+  projectId: string,
+  projectIds: ReadonlySet<string>
+): boolean {
+  return Boolean(bot.projectId && bot.projectId !== projectId && projectIds.has(bot.projectId))
+}
+
 export function normalizeBotProjectUpdate<
   T extends { projectId?: string | null; projectSecretGrants?: string[] }
 >(existingProjectId: string | null | undefined, updates: T): T {

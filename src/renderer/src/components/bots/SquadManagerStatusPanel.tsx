@@ -28,7 +28,7 @@ const ROW_CLASS =
 const CARD_CLASS = 'divide-y divide-border overflow-hidden rounded-xl border border-border bg-card'
 
 function openNeed(need: SquadNeed): void {
-  void openBotGroup(need.group).then(
+  void openBotGroup(need.group, need.threadId).then(
     () => {
       if (need.itemUid) {
         openBotItem(need.group, need.itemUid, need.bot?.id)

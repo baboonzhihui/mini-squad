@@ -23,7 +23,7 @@ import { botAgentLabel } from './bot-presentation'
 import { SquadBotDefinitionFields } from './SquadBotDefinitionFields'
 import { SquadManagerCardShell } from './SquadManagerCardShell'
 import { SquadManagerProjectSelect } from './SquadManagerProjectSelect'
-import { addExistingMember, joinableBots } from './squad-manager-cards'
+import { addExistingMember } from './squad-manager-cards'
 import { useClaudeThirdPartyService } from './use-claude-third-party-service'
 import type { useSquadManagerProposal } from './use-squad-manager-proposal'
 
@@ -196,11 +196,11 @@ export function SquadManagerProposalCard({
   /** An answer is on its way, which may replace this card. */
   sending: boolean
 }): React.JSX.Element {
-  const { errors, applying, change } = card
+  const { errors, joinable, applying, change } = card
   const used = new Set(
     proposal.members.flatMap((member) => (member.kind === 'existing' ? [member.botId] : []))
   )
-  const addable = joinableBots(bots, proposal.projectId).filter((bot) => !used.has(bot.id))
+  const addable = joinable.filter((bot) => !used.has(bot.id))
   return (
     <SquadManagerCardShell
       header={

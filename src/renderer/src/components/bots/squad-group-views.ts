@@ -19,6 +19,8 @@ export type SquadNeed = {
   text: string
   /** The item to open; absent opens the group's room. */
   itemUid?: string
+  /** The thread it is in; absent is the group's first room. */
+  threadId?: string
 }
 
 export type SquadGroupView = {
@@ -87,7 +89,8 @@ export function squadGroupViews(
                 key: `${key}/paused`,
                 group,
                 bot: null,
-                text: known.pausedNote ?? '自动交接已暂停，等你确认后继续'
+                text: known.pausedNote ?? '自动交接已暂停，等你确认后继续',
+                threadId: known.pausedThreadId
               }
             ]
           : []),

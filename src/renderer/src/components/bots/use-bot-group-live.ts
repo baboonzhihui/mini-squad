@@ -18,9 +18,11 @@ export function useBotGroupLive(group: BotGroup): {
   working: number
   /** Automatic hand-offs wait for the owner's Continue. */
   paused: boolean
+  /** The thread they wait in; absent is the group's first room. */
+  pausedThreadId?: string
 } {
   const [selectWorking] = useState(createWorkingSelector)
   const working = useAppStore((state) => selectWorking(state, group))
-  const paused = useSquadHostStatuses(true).get(group.hostId)?.get(group.id)?.paused === true
-  return { working, paused }
+  const status = useSquadHostStatuses(true).get(group.hostId)?.get(group.id)
+  return { working, paused: status?.paused === true, pausedThreadId: status?.pausedThreadId }
 }

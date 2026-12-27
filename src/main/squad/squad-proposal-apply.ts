@@ -3,6 +3,7 @@
 import type { Bot } from '../../shared/bot-types'
 import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host/execution-host'
 import type { BotGroup } from '../../shared/bots/bot-group-schema'
+import { isBotBoundElsewhere } from '../../shared/bots/bot-project-context'
 import type { SquadProposal, SquadProposalMember } from '../../shared/bots/squad-proposal'
 import { SquadProposalSchema } from '../../shared/bots/squad-proposal'
 import { formatZodError } from '../../shared/bots/squad-reply-block'
@@ -38,20 +39,24 @@ function sameBotIds(left: readonly string[], right: readonly string[]): boolean 
 }
 
 /** Why a bot can't join a group on this project; null when it can. */
-function joinRefusal(bot: Bot | undefined, projectId: string): string | null {
+function joinRefusal(
+  bot: Bot | undefined,
+  projectId: string,
+  projectIds: ReadonlySet<string>
+): string | null {
   if (!bot || bot.hostId !== LOCAL_EXECUTION_HOST_ID || bot.systemRole) {
     return '已经不存在，请重新选择'
   }
   if (bot.paused) {
     return '已暂停，请先恢复它或换一个'
   }
-  // A bot bound to another project carries that project's secrets.
-  return bot.projectId && bot.projectId !== projectId ? '绑定在别的项目上，不能加入这个群' : null
+  return isBotBoundElsewhere(bot, projectId, projectIds) ? '绑定在别的项目上，不能加入这个群' : null
 }
 
 function validateMembers(
   members: readonly SquadProposalMember[],
   projectId: string,
+  projectIds: ReadonlySet<string>,
   botById: ReadonlyMap<string, Bot>
 ): void {
   for (const member of members) {
@@ -59,7 +64,7 @@ function validateMembers(
       continue
     }
     const bot = botById.get(member.botId)
-    const refusal = joinRefusal(bot, projectId)
+    const refusal = joinRefusal(bot, projectId, projectIds)
     if (refusal) {
       throw new Error(`“${bot?.name ?? member.botId}”${refusal}`)
     }
@@ -119,7 +124,8 @@ async function applyInner(
 ): Promise<SquadProposalApplyResult> {
   runtime.bots.assertEnabled()
   const store = options.proposalStore ?? defaultSquadProposalStore()
-  if (!runtime.listProjects().some((entry) => entry.id === proposal.projectId)) {
+  const projectIds = new Set(runtime.listProjects().map((entry) => entry.id))
+  if (!projectIds.has(proposal.projectId)) {
     throw new Error('方案绑定的项目不存在，请重新选择')
   }
   const fingerprint = squadProposalFingerprint(proposal)
@@ -155,7 +161,7 @@ async function applyInner(
     ),
     updatedAt: Date.now()
   }
-  validateMembers(members, proposal.projectId, botById)
+  validateMembers(members, proposal.projectId, projectIds, botById)
 
   const botIdByKey = new Map<string, string>()
   let created = 0

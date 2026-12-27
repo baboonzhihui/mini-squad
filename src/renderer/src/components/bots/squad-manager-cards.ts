@@ -3,6 +3,7 @@ import type { Bot } from '../../../../shared/bot-types'
 import type { SquadBotAction, SquadBotOperation } from '../../../../shared/bots/squad-bot-action'
 import { SquadBotOperationsSchema } from '../../../../shared/bots/squad-bot-action'
 import { SquadBotDefinitionSchema } from '../../../../shared/bots/squad-bot-definition'
+import { isBotBoundElsewhere } from '../../../../shared/bots/bot-project-context'
 import type { BotGroup } from '../../../../shared/bots/bot-group'
 import {
   SQUAD_PROPOSAL_MAX_MEMBERS,
@@ -47,16 +48,21 @@ function nameTaken(name: string, bots: readonly Bot[], exceptId?: string): boole
 }
 
 /** Bots that can join a group on this project: a bot bound to another one carries its secrets. */
-export function joinableBots(bots: readonly Bot[], projectId: string): Bot[] {
+export function joinableBots(
+  bots: readonly Bot[],
+  projectId: string,
+  projectIds: ReadonlySet<string>
+): Bot[] {
   return localBots(bots).filter(
-    (bot) => !bot.paused && (!bot.projectId || bot.projectId === projectId)
+    (bot) => !bot.paused && !isBotBoundElsewhere(bot, projectId, projectIds)
   )
 }
 
 function memberError(
   member: SquadProposalMember,
   bots: readonly Bot[],
-  projectId: string
+  projectId: string,
+  projectIds: ReadonlySet<string>
 ): string | null {
   if (member.kind === 'new') {
     const parsed = SquadBotDefinitionSchema.safeParse(member.bot)
@@ -71,7 +77,7 @@ function memberError(
     ? `没有找到这个 Bot（${member.botId}）`
     : bot.paused
       ? '这个 Bot 已暂停'
-      : joinableBots([bot], projectId).length === 0
+      : joinableBots([bot], projectId, projectIds).length === 0
         ? '它绑定在别的项目上，不能加入'
         : null
 }
@@ -86,7 +92,7 @@ export function proposalErrors(
   for (const member of proposal.members) {
     const name = member.kind === 'new' ? member.bot.name.trim().toLowerCase() : null
     const error =
-      memberError(member, bots, proposal.projectId) ??
+      memberError(member, bots, proposal.projectId, projectIds) ??
       (name && names.has(name) ? '这份方案里有两个同名的 Bot' : null)
     if (name) {
       names.add(name)

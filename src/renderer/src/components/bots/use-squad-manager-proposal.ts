@@ -5,7 +5,12 @@ import type { SquadProposal } from '../../../../shared/bots/squad-proposal'
 import { openBotGroup } from '@/lib/bot-group-catalog'
 import { refreshBotGroups } from '@/lib/bot-group-list'
 import { useTranslate } from '@/i18n/use-translate'
-import { proposalErrors, withDistinctFaces, withKnownProject } from './squad-manager-cards'
+import {
+  joinableBots,
+  proposalErrors,
+  withDistinctFaces,
+  withKnownProject
+} from './squad-manager-cards'
 import { applySquadProposal } from './squad-manager-contract'
 import { squadManagerErrorMessage } from './squad-manager-errors'
 import type { SettleSquadCard } from './squad-manager-messages'
@@ -22,6 +27,11 @@ export function useSquadManagerProposal(
   const [applyError, setApplyError] = useState<string | null>(null)
   const errors = useMemo(
     () => (proposal ? proposalErrors(proposal, bots, projectIds) : new Map<string, string>()),
+    [bots, projectIds, proposal]
+  )
+
+  const joinable = useMemo(
+    () => (proposal ? joinableBots(bots, proposal.projectId, projectIds) : []),
     [bots, projectIds, proposal]
   )
 
@@ -63,6 +73,7 @@ export function useSquadManagerProposal(
   return {
     proposal,
     errors,
+    joinable,
     applying,
     applyError,
     show,

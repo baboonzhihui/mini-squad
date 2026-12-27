@@ -1,14 +1,17 @@
 import React, { useEffect, useEffectEvent, useMemo, useState } from 'react'
-import { ListChecks } from 'lucide-react'
+import { ChevronRight, ListChecks } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { botRefKey, callBotRpc } from '@/lib/bot-hosts'
+import { openBotGroup } from '@/lib/bot-group-catalog'
 import { useNow } from '@/lib/window-activity/use-now'
 import type { Bot } from '../../../../shared/bot-types'
 import { botGroupSessionIds, type BotGroup } from '../../../../shared/bots/bot-group'
 import { BOT_ITEM_GROUP_IDS, type BotItemFilter } from '../../../../shared/bots/bot-item-groups'
 import type { BotItem } from '../../../../shared/bots/bot-items'
 import { BotGroupPanelHeader } from './BotGroupPanelHeader'
+import { botErrorMessage } from './bot-presentation'
 import { BotGroupBreakerFooter } from './BotGroupBreakerFooter'
 import { useBotGroupMembers } from './use-bot-group-members'
 import { BotItemsFilterButton, botItemChatName } from './items/BotItemsFilter'
@@ -289,12 +292,18 @@ export function BotGroupItemsPanel({ group }: { group: BotGroup }): React.JSX.El
               }
             />
             {live.paused ? (
-              <p
-                role="status"
-                className="rounded-lg border border-status-warning-border bg-status-warning-background px-3 py-2 text-xs"
+              <button
+                type="button"
+                className="flex w-full items-center gap-2 rounded-lg border border-status-warning-border bg-status-warning-background px-3 py-2 text-left text-xs outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                onClick={() =>
+                  void openBotGroup(group, live.pausedThreadId).catch((error: unknown) =>
+                    toast.error(botErrorMessage(error))
+                  )
+                }
               >
-                自动交接已暂停，等你在群聊里点“继续执行”。
-              </p>
+                <span className="min-w-0 flex-1">自动交接已暂停，等你在对话里点“继续执行”。</span>
+                <ChevronRight className="size-3.5 shrink-0" />
+              </button>
             ) : null}
             <fieldset disabled={merged.offline} className="contents">
               {/* A member's kept rows show while its refresh failed: say so above them, with Retry. */}
