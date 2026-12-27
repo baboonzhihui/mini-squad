@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChevronDown, Plus, X } from 'lucide-react'
+import { ArrowLeftRight, ChevronDown, Plus, Undo2, X } from 'lucide-react'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -7,6 +7,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
@@ -26,9 +27,27 @@ import { addExistingMember, joinableBots } from './squad-manager-cards'
 import { useClaudeThirdPartyService } from './use-claude-third-party-service'
 import type { useSquadManagerProposal } from './use-squad-manager-proposal'
 
+type NewMember = Extract<SquadProposalMember, { kind: 'new' }>
+
+function BotMenuItems({
+  bots,
+  onPick
+}: {
+  bots: readonly Bot[]
+  onPick: (botId: string) => void
+}): React.JSX.Element[] {
+  return bots.map((bot) => (
+    <DropdownMenuItem key={bot.id} onSelect={() => onPick(bot.id)}>
+      <BotAvatar bot={bot} className="size-5 rounded text-2xs" />
+      {bot.name}
+    </DropdownMenuItem>
+  ))
+}
+
 function MemberRow({
   member,
   bots,
+  addable,
   error,
   disabled,
   onChange,
@@ -36,12 +55,16 @@ function MemberRow({
 }: {
   member: SquadProposalMember
   bots: readonly Bot[]
+  /** Bots that can take a new one's place. */
+  addable: readonly Bot[]
   error: string | undefined
   disabled: boolean
   onChange: (member: SquadProposalMember) => void
   onRemove: () => void
 }): React.JSX.Element {
   const [open, setOpen] = useState(false)
+  /** The new bot this row was before the owner picked one they have, with their edits. */
+  const [replaced, setReplaced] = useState<NewMember | null>(null)
   const existing =
     member.kind === 'existing' ? bots.find((bot) => bot.id === member.botId) : undefined
   const shown =
@@ -84,6 +107,43 @@ function MemberRow({
           ) : null}
           {member.reason ? <p className="text-xs text-muted-foreground">{member.reason}</p> : null}
         </div>
+        {(member.kind === 'new' ? addable.length > 0 : replaced) ? (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="xs"
+                disabled={disabled}
+                aria-label={`${member.kind === 'new' ? '改用已有的 Bot，不新建' : '重新选择'} ${shown?.name ?? ''}`}
+              >
+                <ArrowLeftRight />
+                {member.kind === 'new' ? '改用已有' : '重选'}
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {member.kind === 'existing' && replaced ? (
+                <>
+                  <DropdownMenuItem onSelect={() => onChange(replaced)}>
+                    <Undo2 />
+                    换回新建“{replaced.bot.name}”
+                  </DropdownMenuItem>
+                  {addable.length > 0 ? <DropdownMenuSeparator /> : null}
+                </>
+              ) : null}
+              <BotMenuItems
+                bots={addable}
+                onPick={(botId) => {
+                  if (member.kind === 'new') {
+                    setReplaced(member)
+                  }
+                  // Its reason said why to make a new one.
+                  onChange({ kind: 'existing', key: member.key, botId })
+                }}
+              />
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ) : null}
         <Badge variant={member.kind === 'new' ? 'warning' : 'success'}>
           {member.kind === 'new' ? '新建' : '已有'}
         </Badge>
@@ -178,6 +238,7 @@ export function SquadManagerProposalCard({
           key={member.key}
           member={member}
           bots={bots}
+          addable={addable}
           error={errors.get(member.key)}
           disabled={applying}
           onChange={(next) =>
@@ -208,15 +269,10 @@ export function SquadManagerProposalCard({
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start">
-            {addable.map((bot) => (
-              <DropdownMenuItem
-                key={bot.id}
-                onSelect={() => change((current) => addExistingMember(current, bot.id))}
-              >
-                <BotAvatar bot={bot} className="size-5 rounded text-2xs" />
-                {bot.name}
-              </DropdownMenuItem>
-            ))}
+            <BotMenuItems
+              bots={addable}
+              onPick={(botId) => change((current) => addExistingMember(current, botId))}
+            />
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

@@ -63,7 +63,7 @@ function memberError(
     return !parsed.success
       ? firstIssue(parsed.error)
       : nameTaken(member.bot.name, bots)
-        ? '已有同名的 Bot，请换个名称，或改为添加已有的'
+        ? '已有同名的 Bot，请换个名称，或改用已有的'
         : null
   }
   const bot = localBots(bots).find((entry) => entry.id === member.botId)

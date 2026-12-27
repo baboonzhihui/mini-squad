@@ -48,23 +48,19 @@ export const PROPOSAL_BLOCK_GUIDE = `\`\`\`${SQUAD_PROPOSAL_FENCE}
       "kind": "existing",
       "key": "fe",
       "botId": "前端",
-      "reason": "负责界面和交互，正好对应结账页改版"
+      "reason": "负责界面和交互，手机端的结账页也由它改"
     },
     {
-      "kind": "new",
-      "key": "data",
-      "reason": "现有 Bot 都不做数据分析",
-      "bot": {
-        "name": "数据分析",
-        "purpose": "核对结账转化指标，找出流失原因",
-        "does": "写查询、核对数据、整理分析结论",
-        "skills": ["status-brief"],
-        "agent": "claude"
-      }
+      "kind": "existing",
+      "key": "qa",
+      "botId": "测试",
+      "reason": "回归支付流程，并在各端验收"
     }
   ]
 }
-\`\`\``
+\`\`\`
+上面是通常的写法：成员全是已有 Bot。只有符合新建条件时，才在 \`members\` 里加这样一项，新 Bot 会随群一起建好，不用另出卡片：
+\`{ "kind": "new", "key": "data", "reason": "最相近的后端只做接口，不会分析转化数据", "bot": { "name": "数据分析", "purpose": "核对结账转化指标，找出流失原因", "does": "写查询、核对数据、整理分析结论", "skills": ["status-brief"], "agent": "claude" } }\``
 
 export const MEMORY_BLOCK_GUIDE = `\`\`\`${SQUAD_MEMORY_FENCE}
 { "remember": ["新建 Bot 默认用 Codex"], "forget": [] }

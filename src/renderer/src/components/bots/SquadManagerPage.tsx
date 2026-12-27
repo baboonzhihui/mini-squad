@@ -165,6 +165,7 @@ export default function SquadManagerPage(): React.JSX.Element {
           ) : null}
           {ready && proposal.proposal ? (
             <SquadManagerProposalCard
+              key={proposal.proposal.proposalId}
               proposal={proposal.proposal}
               bots={localBots}
               card={proposal}
