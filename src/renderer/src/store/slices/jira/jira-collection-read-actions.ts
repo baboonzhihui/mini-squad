@@ -54,6 +54,13 @@ function handleJiraCollectionReadError(
     }
   } else if (looksLikeJiraAuthError(error) && canWrite) {
     markJiraConnectionLost(set, scope)
+    if (scope.explicitSource) {
+      void get().checkJiraConnection()
+    }
+  }
+  // An empty list would read as "no issues"; the Tasks page asks to connect again instead.
+  if (looksLikeJiraAuthError(error) && scope.explicitSource) {
+    throw error
   }
   if (isIntegrationCredentialDecryptionError(error) || looksLikeJiraAuthError(error)) {
     return []

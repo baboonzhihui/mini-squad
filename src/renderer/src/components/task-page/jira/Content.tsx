@@ -94,10 +94,12 @@ export function TaskPageJiraContent({
           {t('auto.components.TaskPage.a150c59da7', 'Connect your Jira site')}
         </p>
         <p className="mt-2 max-w-sm text-sm text-muted-foreground">
-          {t(
-            'auto.components.TaskPage.b518ae6307',
-            'Browse, edit, create, and start work from Jira issues directly from here.'
-          )}
+          {jiraError?.authFailed
+            ? jiraError.title
+            : t(
+                'auto.components.TaskPage.b518ae6307',
+                'Browse, edit, create, and start work from Jira issues directly from here.'
+              )}
         </p>
         <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
           <Button onClick={() => setJiraConnectOpen(true)}>
