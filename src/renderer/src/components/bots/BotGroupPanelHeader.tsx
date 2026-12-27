@@ -47,7 +47,9 @@ function MemberRow({ bot }: { bot: Bot }): React.JSX.Element {
         {bot.agent ? (
           <span className="flex items-center gap-1 truncate text-xs leading-4 text-muted-foreground">
             <AgentIcon agent={bot.agent} size={11} className="shrink-0" />
-            <span className="min-w-0 truncate">{model.fullLabel}</span>
+            <span className="min-w-0 truncate" title={model.fullLabel}>
+              {model.compactLabel}
+            </span>
           </span>
         ) : null}
       </span>

@@ -28,6 +28,7 @@ import { useNativeChatPickerFocusReturn } from '../../../composer/focus/native-c
 import { NativeChatSessionOptionRows } from './NativeChatSessionOptionRows'
 import { NativeChatSessionOptionWriteGroup } from './NativeChatSessionOptionWriteGroup'
 import { NativeChatSessionOptionPickerTrigger } from './NativeChatSessionOptionPickerTrigger'
+import { isTuiAgent } from '../../../../../../../shared/agent-launch/catalog/tui-agent-config'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
 import { NativeChatHarnessSwitcherPopover } from './NativeChatHarnessSwitcherPopover'
 import {
@@ -35,6 +36,7 @@ import {
   sessionOptionTriggerCopy
 } from './native-chat-harness-switcher-options'
 import type { NativeChatHarnessSwitchControl } from '../structured/use-native-chat-harness-switch'
+import { modelNameBesideIcon } from '../../../../../../../shared/agent-session/options/model-name-beside-icon'
 import { isAgentSessionProviderSwitchReleased } from '../../../../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch-release'
 import { useNativeChatViewGuard } from '../../../pane/ownership/native-chat-view-memory'
 
@@ -47,6 +49,8 @@ export type NativeChatSessionOptionPickersProps = {
   focusComposer?: () => void
   /** Present on structured chats that can switch harnesses in place. */
   harnessSwitch?: NativeChatHarnessSwitchControl | null
+  /** The chat's agent, whose icon stands beside its model. */
+  agent?: string
   /** Fixtures only: open the popover on initial mount. */
   defaultOpen?: boolean
 }
@@ -94,11 +98,12 @@ function SessionOptionPopover(props: {
   onAction: (descriptor: SessionOptionDescriptor) => void
   focusComposer?: () => void
   harnessSwitch?: NativeChatHarnessSwitchControl | null
+  agent?: string
   defaultOpen?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
   const { model, options, pendingIds, demandModelCatalog } = props
-  // Until released, the pill and picker stay as they were before switching: no agent icon or tabs.
+  // Until released, the picker stays as it was before switching: no agent tabs.
   const harnessSwitch = isAgentSessionProviderSwitchReleased() ? props.harnessSwitch : null
   const canOpen =
     Boolean(harnessSwitch) ||
@@ -139,6 +144,8 @@ function SessionOptionPopover(props: {
   const targetSelection = harnessSwitch?.pickedTargetSelection
   const shownAgent = harnessSwitch ? harnessSwitch.selectedAgent : null
   const shownAgentLabel = shownAgent ? structuredAgentLabel(shownAgent) : null
+  // A chat that can't switch agents still shows whose model this is.
+  const iconAgent = shownAgent ?? (props.agent && isTuiAgent(props.agent) ? props.agent : null)
   const modelLabel =
     harnessSwitch?.targetModelLabel ??
     targetSelection?.options?.model ??
@@ -214,8 +221,10 @@ function SessionOptionPopover(props: {
   return (
     <Popover open={open} onOpenChange={(next) => setOpen(next && canOpen)}>
       <NativeChatSessionOptionPickerTrigger
-        agentIcon={shownAgent}
-        modelLabel={modelLabel}
+        agentIcon={iconAgent}
+        modelLabel={
+          iconAgent ? modelNameBesideIcon(modelLabel, structuredAgentLabel(iconAgent)) : modelLabel
+        }
         optionsLabel={optionsLabel}
         tooltipLabel={baseTooltipLabel}
         pendingSwitchHint={pendingSwitchHint}
@@ -355,6 +364,7 @@ function NativeChatSessionOptionPickersInner({
   pickerRequest,
   focusComposer,
   harnessSwitch,
+  agent,
   defaultOpen
 }: NativeChatSessionOptionPickersProps): React.JSX.Element | null {
   useUiLanguageRevision()
@@ -393,6 +403,7 @@ function NativeChatSessionOptionPickersInner({
         pendingIds={new Set(pending.keys())}
         request={pickerRequest ?? null}
         harnessSwitch={harnessSwitch}
+        agent={agent}
         defaultOpen={defaultOpen}
         onSet={(descriptor, value) =>
           runSessionOptionSurfaceCall(

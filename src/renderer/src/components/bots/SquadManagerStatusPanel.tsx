@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { toast } from 'sonner'
+import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { Badge } from '@/components/ui/badge'
 import { useBots } from '@/lib/bot-catalog'
 import { openBotGroup } from '@/lib/bot-group-catalog'
@@ -195,10 +196,15 @@ export function SquadManagerStatusPanel({
               >
                 <BotAvatar bot={bot} className="size-6 shrink-0 rounded-md text-xs" />
                 <span className="min-w-0 flex-1 truncate text-xs font-medium">{bot.name}</span>
-                <span className="shrink-0 text-xs text-muted-foreground">
-                  {bot.paused ? '已暂停 · ' : ''}
-                  {botAgentLabel(bot.agent)}
-                </span>
+                {bot.paused ? (
+                  <span className="shrink-0 text-xs text-muted-foreground">已暂停</span>
+                ) : null}
+                {bot.agent ? (
+                  <span className="shrink-0" title={botAgentLabel(bot.agent)}>
+                    <AgentIcon agent={bot.agent} size={14} />
+                    <span className="sr-only">{botAgentLabel(bot.agent)}</span>
+                  </span>
+                ) : null}
                 <span className="w-12 shrink-0 text-right text-xs text-muted-foreground tabular-nums">
                   {groupsOfBot(bot, groups).length} 个群
                 </span>

@@ -98,6 +98,7 @@ export function AgentLaunchPickerTrigger({
           data-agent-launch-picker-trigger="true"
           // Why: the name carries the shown choice, as screen readers and voice control read it.
           aria-label={inline ? undefined : triggerName}
+          title={inline ? undefined : triggerName}
           variant={quiet ? 'ghost' : 'outline'}
           size={inline ? 'xs' : 'default'}
           className={inline ? 'min-w-0 max-w-full' : 'w-full min-w-0'}

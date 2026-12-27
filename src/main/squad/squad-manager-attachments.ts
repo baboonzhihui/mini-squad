@@ -19,20 +19,14 @@ const LABELS = {
 /** Said on the manager's page, which speaks for itself rather than for a group. */
 function refused({ code, params }: BotFailure): Error {
   const name = params?.name ?? params?.names ?? '图片'
-  switch (code) {
-    case 'groupImagesTooMany':
-      return new Error(`一条消息最多附 ${AGENT_SESSION_MESSAGE_IMAGE_MAX_COUNT} 张图片`)
-    case 'groupImagesTooLarge':
-      return new Error(`这些图片一共 ${params?.totalMb} MB，一条消息最多 ${params?.maxMb} MB`)
-    case 'attachmentTooLarge':
-      return new Error(`${name} 超过 ${params?.maxMb} MB`)
-    case 'attachmentUploading':
-      return new Error(`${name} 还在上传，请稍等`)
-    case 'attachmentExpired':
-      return new Error(`${name} 已失效，请重新附加`)
-    default:
-      return new Error(`读不到 ${name}，请重新附加`)
+  const said: Partial<Record<BotFailure['code'], string>> = {
+    groupImagesTooMany: `一条消息最多附 ${AGENT_SESSION_MESSAGE_IMAGE_MAX_COUNT} 张图片`,
+    groupImagesTooLarge: `这些图片一共 ${params?.totalMb} MB，一条消息最多 ${params?.maxMb} MB`,
+    attachmentTooLarge: `${name} 超过 ${params?.maxMb} MB`,
+    attachmentUploading: `${name} 还在上传，请稍等`,
+    attachmentExpired: `${name} 已失效，请重新附加`
   }
+  return new Error(said[code] ?? `读不到 ${name}，请重新附加`)
 }
 
 /** `local`: this computer's own window sent, so its files are copied in; others name stored ones. */

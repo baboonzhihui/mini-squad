@@ -41,7 +41,7 @@ function BotGroupMemberCardRow({ bot }: { bot: Bot }): React.JSX.Element {
         {bot.agent ? (
           <span className="mt-0.5 flex items-center gap-1 text-xs leading-4 text-muted-foreground">
             <AgentIcon agent={bot.agent} size={12} className="shrink-0" />
-            <span className="min-w-0 truncate">{model.fullLabel}</span>
+            <span className="min-w-0 truncate">{model.compactLabel}</span>
           </span>
         ) : null}
       </span>

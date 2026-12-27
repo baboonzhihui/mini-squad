@@ -236,10 +236,10 @@ export const AgentLaunchPicker = memo(
     )
     const summary = useMemo(() => {
       if (!entry || !summaryKey) {
-        return ''
+        return null
       }
       const [, parsed]: [unknown, AgentPickerDraft] = JSON.parse(summaryKey)
-      return agentLaunchSetupSummary(entry, parsed, pickedModel, defaultModelLabel).join(' · ')
+      return agentLaunchSetupSummary(entry, parsed, pickedModel, defaultModelLabel)
     }, [entry, summaryKey, pickedModel, defaultModelLabel])
     const surface = cli
       ? 'terminal'
@@ -258,11 +258,12 @@ export const AgentLaunchPicker = memo(
             ? `${entry?.label ?? getAgentLabel(agent)} ${t('agentPicker.chatTag', '(Chat)')}`
             : (entry?.label ?? getAgentLabel(agent))
       : (emptyLabel ?? selectLabel)
-    const shownLabel = triggerLabel ?? agentLabel
+    // The icon names the agent, which leaves the field to its model.
+    const shownLabel = triggerLabel ?? summary?.model ?? agentLabel
     const triggerName =
       shownLabel === selectLabel
         ? selectLabel
-        : `${selectLabel}, ${shownLabel}${surfaceAside ? `, ${agentSurfaceName(surfaceAside, t)}` : ''}`
+        : `${selectLabel}, ${summary?.model ? `${agentLabel} ` : ''}${shownLabel}${surfaceAside ? `, ${agentSurfaceName(surfaceAside, t)}` : ''}`
     const close = useCallback(() => setOpen(false), [setOpen])
     const zeroReady = isAgentMenuZeroReady(model) && !initialQuery.trim()
     const tabbed = model.state === 'settled' && !setupDisabled && !zeroReady
@@ -299,7 +300,7 @@ export const AgentLaunchPicker = memo(
             settled={model.state === 'settled'}
             icon={triggerIcon ?? (agent ? <AgentVariantIcon agent={agent} size={14} /> : null)}
             label={shownLabel}
-            detail={triggerLabel ? triggerDetail : agent ? summary : undefined}
+            detail={triggerLabel ? triggerDetail : summary?.options.join(' · ')}
             muted={Boolean(triggerIcon)}
             surface={surfaceAside}
             isDefault={

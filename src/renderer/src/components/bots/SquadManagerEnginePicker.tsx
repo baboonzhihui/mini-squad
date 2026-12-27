@@ -1,6 +1,7 @@
 import { Zap } from 'lucide-react'
 import { AgentVariantIcon } from '@/components/agent/icons/AgentVariantIcon'
 import type { NewTabAgentMenuModel } from '@/components/agent/launch-menu/new-tab-agent-menu-model'
+import { modelNameBesideIcon } from '../../../../shared/agent-session/options/model-name-beside-icon'
 import type { BotAgent } from '../../../../shared/bot-types'
 import type { BotLaunch } from '../../../../shared/bots/bot-launch'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
@@ -58,8 +59,8 @@ export function SquadManagerEnginePicker({
         showChatDefaultHint={false}
         variant="switcher"
         quiet={{
-          label: launch?.model ? display.modelLabel : display.engineLabel,
-          detail: launch?.model ? effortLabel : display.modelLabel,
+          label: modelNameBesideIcon(display.modelLabel, display.engineLabel),
+          detail: effortLabel,
           icon: (
             <>
               {fast ? <Zap aria-hidden className="size-3.5 fill-current" /> : null}

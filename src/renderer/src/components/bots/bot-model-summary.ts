@@ -14,6 +14,7 @@ import {
   getAgentSessionOptionLaunchCatalog
 } from '../../../../shared/agent-session/options/agent-session-option-catalog'
 import { parseAntigravityLevelModelId } from '../../../../shared/agent-session/options/catalog-providers/agent-session-option-catalog-antigravity'
+import { modelNameBesideIcon } from '../../../../shared/agent-session/options/model-name-beside-icon'
 import type { Bot } from '../../../../shared/bot-types'
 import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import { useBotSettingsModel } from '../settings/bots/use-bot-settings-model'
@@ -26,6 +27,7 @@ export type BotModelDisplay = {
   modelLabel: string
   effortLabel: string | null
   fullLabel: string
+  /** Beside the engine's icon, which stands for its name. */
   compactLabel: string
 }
 
@@ -149,11 +151,12 @@ export function formatBotModelDisplay(args: {
   ]
     .filter(Boolean)
     .join(' · ')
-  const compactLabel = (
-    modelLabel === defaultModelCopy
-      ? [engineLabel, defaultModelCopy, effortLabel, fastLabel]
-      : [modelLabel, effortLabel, fastLabel]
-  )
+  const compactLabel = [
+    modelNameBesideIcon(modelLabel, engineLabel),
+    effortLabel,
+    fastLabel,
+    thirdParty?.label
+  ]
     .filter(Boolean)
     .join(' · ')
 

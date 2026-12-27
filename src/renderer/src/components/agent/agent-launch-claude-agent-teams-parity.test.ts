@@ -109,6 +109,6 @@ it('shows Claude Agent Teams exactly the picker rows and options Claude shows', 
     'opus',
     'sonnet'
   ])
-  expect(claude.unlistedSummary[0]).toBe('Haiku 4.5')
+  expect(claude.unlistedSummary.model).toBe('Haiku 4.5')
   expect(pickerFor('claude-agent-teams')).toEqual(claude)
 })

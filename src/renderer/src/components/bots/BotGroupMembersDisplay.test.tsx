@@ -135,6 +135,7 @@ describe('formatBotModelDisplay', () => {
       defaultModelCopy: 'Default model'
     })
     expect(opencode.fullLabel).toBe('OpenCode Go / DeepSeek V4.1 Flash · High')
+    expect(opencode.compactLabel).toBe('DeepSeek V4.1 Flash · High')
     expect(opencode.fullLabel.toLowerCase().indexOf('opencode')).toBe(
       opencode.fullLabel.toLowerCase().lastIndexOf('opencode')
     )
@@ -164,7 +165,7 @@ describe('formatBotModelDisplay', () => {
       defaultModelCopy: 'Default model'
     })
     expect(defaultCopy.fullLabel).toBe('Claude Code · Default model')
-    expect(defaultCopy.compactLabel).toBe('Claude Code · Default model')
+    expect(defaultCopy.compactLabel).toBe('Default model')
   })
 })
 

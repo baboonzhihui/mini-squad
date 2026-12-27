@@ -6,6 +6,7 @@ import {
   findCatalogModel,
   getAgentSessionOptionLaunchCatalog
 } from '../../../../shared/agent-session/options/agent-session-option-catalog'
+import { modelNameBesideIcon } from '../../../../shared/agent-session/options/model-name-beside-icon'
 import { optionCatalogAgent } from '../../../../shared/agent-session/options/option-catalog-agent'
 import { claudeListedModelLabel } from '../../../../shared/agent-session/options/model-catalog/claude-model-list-probe'
 import { readHostModelCatalogSnapshot } from '@/runtime/native-chat/model-catalogs/host-model-catalog-snapshots'
@@ -192,14 +193,15 @@ export function usePickedAgentModel(
   )
 }
 
-/** "Opus 5.5 · Med · Fast": the model, level and speed a launch with this draft uses. */
+/** The model, named beside the agent's icon, and the level and speed ("Med", "Fast") a launch with
+ *  this draft uses. */
 export function agentLaunchSetupSummary(
   entry: AgentPickerEntry,
   draft: AgentPickerDraft,
   /** The row the user picked this model from, for an entry whose own listing lacks it. */
   picked?: AgentPickerModel,
   defaultModelLabel?: string
-): string[] {
+): { model?: string; options: string[] } {
   const modelId = draft.choices.model
   const listed =
     entry.catalog.origin !== 'unknown' && entry.catalog.models.some((model) => model.id === modelId)
@@ -239,8 +241,7 @@ export function agentLaunchSetupSummary(
         speed.choices.some(
           (choice) => choice.value === speed.currentValue && isFastServiceTier(choice)
         )
-  return [
-    model,
+  const options = [
     levelChoice &&
     level &&
     levelChoice.value !== 'arguments' &&
@@ -249,6 +250,7 @@ export function agentLaunchSetupSummary(
       : undefined,
     fast ? say('fast') : undefined
   ].filter((part): part is string => Boolean(part))
+  return { ...(model ? { model: modelNameBesideIcon(model, entry.label) } : {}), options }
 }
 
 /** A model's name without its host's listing loaded: the cached listing, the release's catalog, then the id. */

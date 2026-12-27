@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ChevronDown, Plus, X } from 'lucide-react'
+import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -10,6 +11,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/class-names'
+import { modelNameBesideIcon } from '../../../../shared/agent-session/options/model-name-beside-icon'
 import { mascotAvatar } from '../../../../shared/bot-avatar'
 import type { Bot } from '../../../../shared/bot-types'
 import { BOT_GROUP_NAME_MAX_LENGTH } from '../../../../shared/bots/bot-group-pick'
@@ -62,9 +64,18 @@ function MemberRow({
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 items-center gap-2">
             <span className="truncate text-sm font-medium">{shown?.name ?? '未知 Bot'}</span>
-            <span className="min-w-0 truncate text-xs text-muted-foreground">
-              {agent ? [botAgentLabel(agent), shownModel].filter(Boolean).join(' · ') : null}
-            </span>
+            {agent ? (
+              <span
+                className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground"
+                title={[botAgentLabel(agent), shownModel].filter(Boolean).join(' · ')}
+              >
+                <AgentIcon agent={agent} size={12} className="shrink-0" />
+                <span className="sr-only">{botAgentLabel(agent)}</span>
+                <span className="truncate">
+                  {shownModel ? modelNameBesideIcon(shownModel, botAgentLabel(agent)) : '默认模型'}
+                </span>
+              </span>
+            ) : null}
           </div>
           {service ? (
             <p className="text-xs text-status-warning-text">

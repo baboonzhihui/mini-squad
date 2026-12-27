@@ -5,15 +5,17 @@ import { useBotAgentMenu } from '@/components/bots/use-bot-agent-choices'
 import { launchModelLabel } from '@/components/agent/agent-launch-model-label'
 import { useTranslate } from '@/i18n/use-translate'
 import type { AutomationBotTarget } from '../../../../../shared/automations/automation-definition'
+import { modelNameBesideIcon } from '../../../../../shared/agent-session/options/model-name-beside-icon'
 import type { Bot } from '../../../../../shared/bot-types'
 import { botAutomationSetup } from '../../../../../shared/bots/bot-agent-setup'
 import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 import { AUTOMATION_EDITOR_SECTION_LABEL_CLASS, Field } from '../automation-page-parts'
 
-/** "Claude Code · Opus 5.5": what the bot's own setup runs. */
+/** "Opus 5.5": the model the bot's own setup runs, beside its agent's icon. */
 function botSetupDetail(bot: Pick<Bot, 'agent' | 'launch'>): string {
+  const agent = botAgentLabel(bot.agent)
   const model = launchModelLabel(bot.agent, bot.launch?.model)
-  return [botAgentLabel(bot.agent), model].filter(Boolean).join(' · ')
+  return model ? modelNameBesideIcon(model, agent) : agent
 }
 
 export function AutomationBotAgentField({
