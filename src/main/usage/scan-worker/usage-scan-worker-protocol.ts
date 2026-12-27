@@ -2,6 +2,11 @@ import type { ClaudeUsageDailyAggregate, ClaudeUsageSession } from '../../claude
 import type { CodexUsageDailyAggregate, CodexUsageSession } from '../../codex-usage/types'
 import type { OpenCodeUsageDailyAggregate, OpenCodeUsageSession } from '../../opencode-usage/types'
 import type { MuseUsageDailyAggregate, MuseUsageSession } from '../../muse-usage/types'
+import type {
+  SessionUsageRequest,
+  SessionUsageResponse
+} from '../../../shared/agent-usage/session-usage'
+import type { SessionUsageRoots } from '../session-usage/read-session-usage'
 import type { UsageScanWorktreeRef } from '../provider-lifecycle/usage-provider-contract'
 import type {
   UsageCacheSplitRequest,
@@ -43,8 +48,15 @@ export type UsageScanWorkerScanBody =
       sourceCache: UsageSourceCacheRef
     }
 
+/** Named conversations' tokens, read as they are now and cached nowhere. */
+export type UsageScanWorkerSessionsBody = SessionUsageRequest & {
+  operation: 'readSessions'
+  roots: SessionUsageRoots
+}
+
 export type UsageScanWorkerRequestBody =
   | UsageScanWorkerScanBody
+  | UsageScanWorkerSessionsBody
   | ({ operation: 'splitCacheFile' } & UsageCacheSplitRequest)
 
 export type UsageScanWorkerRequest = UsageScanWorkerRequestBody & { id: number }
@@ -78,6 +90,7 @@ export type UsageScanWorkerScanValue =
 
 export type UsageScanWorkerValue =
   | UsageScanWorkerScanValue
+  | { operation: 'readSessions'; results: SessionUsageResponse }
   | ({ operation: 'splitCacheFile' } & UsageCacheSplitResult)
 
 export type UsageScanWorkerResponse =

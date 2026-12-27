@@ -160,6 +160,9 @@ export const BOTS_ITEM_CLEAR_CURSOR_RUNTIME_CAPABILITY = 'bots.item-clear-cursor
 // Host accepts `projectId` on `bots.create` and remote offer creation (`bots.offer.reserve`/`bots.offer.create`).
 export const BOTS_PROJECT_BINDING_RUNTIME_CAPABILITY = 'bots.project-binding.v1' as const
 
+// Host serves bots.groups.usage: the tokens its groups and their bots used.
+export const BOTS_GROUP_USAGE_RUNTIME_CAPABILITY = 'bots.group-usage.v1' as const
+
 export const BOT_RUNTIME_CAPABILITIES = [
   BOTS_GROUPS_RUNTIME_CAPABILITY,
   BOTS_GROUP_ATTACHMENTS_RUNTIME_CAPABILITY,
@@ -202,5 +205,6 @@ export const BOT_RUNTIME_CAPABILITIES = [
   BOTS_REMOTE_OFFER_ACCEPT_RUNTIME_CAPABILITY,
   BOTS_ITEM_MARK_PRUNE_RUNTIME_CAPABILITY,
   BOTS_ITEM_CLEAR_CURSOR_RUNTIME_CAPABILITY,
-  BOTS_PROJECT_BINDING_RUNTIME_CAPABILITY
+  BOTS_PROJECT_BINDING_RUNTIME_CAPABILITY,
+  BOTS_GROUP_USAGE_RUNTIME_CAPABILITY
 ] as const

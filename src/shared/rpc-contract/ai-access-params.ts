@@ -87,6 +87,18 @@ export const AiAccessGroup = lazyZodSchema(() =>
 )
 export type AiGroupAction = z.infer<typeof AiAccessGroup>['action']
 
+/** Tokens of groups by name or id; `main` is a group's first conversation. */
+export const AiAccessUsage = lazyZodSchema(() =>
+  z.object({
+    group: Named.optional(),
+    thread: Named.optional(),
+    bot: Named.optional(),
+    since: z.number().nonnegative(),
+    until: z.number().nonnegative().optional()
+  })
+)
+export type AiUsageQuery = z.infer<typeof AiAccessUsage>
+
 export const AiAccessStopChat = lazyZodSchema(() => z.object({ id: Named }))
 
 export const AiAccessSeed = lazyZodSchema(() =>

@@ -21,6 +21,8 @@ export const getStatsPaneSearchEntries = createLocalizedCatalog(() => [
       translate('auto.components.stats.stats.search.6953af58e6', 'opencode'),
       translate('auto.components.stats.stats.search.museKeyword', 'muse'),
       translate('auto.components.stats.stats.search.eaf251e183', 'tokens'),
+      translate('stats.groupUsage.group', 'Group'),
+      translate('stats.groupUsage.member', 'Bot'),
       translate('auto.components.stats.stats.search.cb6a9f0334', 'cache'),
       translate('auto.components.stats.stats.search.f8a1b2c3d4', 'grok'),
       translate('auto.components.stats.stats.search.e7f0a1b2c3', 'subscription'),

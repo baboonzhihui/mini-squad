@@ -27,6 +27,7 @@ import {
   writeUsageSourceCache,
   type UsageSourceCacheRef
 } from '../cache/usage-source-cache-file'
+import { readSessionUsage } from '../session-usage/read-session-usage'
 import { installWorkerSendLedger } from '../../worker-threads/worker-send-ledger'
 
 installWorkerSendLedger('orca-usage-scan')
@@ -68,6 +69,9 @@ async function runRequest(
         ? splitClaudeUsageCacheFile(request)
         : splitUsageCacheFile(request)))
     }
+  }
+  if (request.operation === 'readSessions') {
+    return { operation: 'readSessions', results: await readSessionUsage(request, request.roots) }
   }
   return runScan(request, onFilesScanned)
 }

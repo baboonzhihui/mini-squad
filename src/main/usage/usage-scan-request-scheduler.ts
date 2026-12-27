@@ -16,6 +16,11 @@ type ScanCall = {
   reject: (error: Error) => void
 }
 
+/** Reads of named conversations touch no provider's cache, so they wait only for each other. */
+function laneOf(request: UsageScanWorkerRequest): string {
+  return request.operation === 'scan' ? request.providerId : request.operation
+}
+
 /** Independent providers share a worker; each provider and cache split retain exclusive ownership. */
 export class UsageScanRequestScheduler {
   private readonly active = new Map<number, ScanCall>()
@@ -129,7 +134,7 @@ export class UsageScanRequestScheduler {
       if (request.operation === 'splitCacheFile') {
         return index === 0 && requests.length === 0 ? index : -1
       }
-      if (!requests.some((active) => active.providerId === request.providerId)) {
+      if (!requests.some((active) => laneOf(active) === laneOf(request))) {
         return index
       }
     }

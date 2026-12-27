@@ -6,9 +6,14 @@ import {
   AiAccessScreenshot,
   AiAccessSeed,
   AiAccessStopChat,
+  AiAccessUsage,
   AiAccessWait
 } from '../../../../../shared/rpc-contract/ai-access-params'
-import { runAiGroupAction, stopAiChat } from '../../../../ai-access/ai-team-control'
+import {
+  readAiGroupUsage,
+  runAiGroupAction,
+  stopAiChat
+} from '../../../../ai-access/ai-team-control'
 import {
   requireAppWindowView,
   requireControlledAppWindowView,
@@ -47,6 +52,17 @@ export const AI_ACCESS_METHODS = [
     share: 'not-shared',
     params: AiAccessActivity,
     handler: ({ since }) => requireAppWindowView().activity(since)
+  }),
+  defineMethod({
+    // Numbers its owner can see in Settings: looking is enough, operating isn't needed.
+    name: 'aiAccess.usage',
+    permission: 'desktop-control',
+    share: 'not-shared',
+    params: AiAccessUsage,
+    handler: (query, { runtime }) => {
+      requireAppWindowView()
+      return readAiGroupUsage(runtime, query)
+    }
   }),
   defineMethod({
     name: 'aiAccess.act',

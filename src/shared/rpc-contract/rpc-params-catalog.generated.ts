@@ -9,6 +9,7 @@ import {
   AiVaultSetSearchEnabledParamsSchema
 } from '../ai-vault/search/ai-vault-search-contract'
 import { UsageCallParams } from '../backend/backend-service-contract'
+import { BotGroupUsageQuerySchema } from '../bots/bot-group-usage'
 import {
   BotGroupCreate,
   BotGroupDelete,
@@ -158,6 +159,7 @@ import {
   AiAccessScreenshot,
   AiAccessSeed,
   AiAccessStopChat,
+  AiAccessUsage,
   AiAccessWait
 } from './ai-access-params'
 import {
@@ -1433,6 +1435,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'aiAccess.snapshot': AiAccessEmpty,
   'aiAccess.status': AiAccessEmpty,
   'aiAccess.stopChat': AiAccessStopChat,
+  'aiAccess.usage': AiAccessUsage,
   'aiAccess.waitForText': AiAccessWait,
   'aiVault.deleteSession': AiVaultDeleteSessionParams,
   'aiVault.listSessions': AiVaultListSessionsParams,
@@ -1540,6 +1543,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.groups.stop': BotGroupStop,
   'bots.groups.turnRows': BotGroupTurnRows,
   'bots.groups.update': BotGroupUpdate,
+  'bots.groups.usage': BotGroupUsageQuerySchema,
   'bots.import.done': BotImportDoneCard,
   'bots.import.plan': BotImportPlanCard,
   'bots.import.sources': BotImportSources,

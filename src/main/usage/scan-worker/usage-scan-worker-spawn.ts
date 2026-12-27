@@ -9,6 +9,11 @@ import type { ClaudeUsageDailyAggregate, ClaudeUsageSession } from '../../claude
 import type { CodexUsageDailyAggregate, CodexUsageSession } from '../../codex-usage/types'
 import type { OpenCodeUsageDailyAggregate, OpenCodeUsageSession } from '../../opencode-usage/types'
 import type { MuseUsageDailyAggregate, MuseUsageSession } from '../../muse-usage/types'
+import type {
+  SessionUsageRequest,
+  SessionUsageResponse
+} from '../../../shared/agent-usage/session-usage'
+import type { SessionUsageRoots } from '../session-usage/read-session-usage'
 import type { UsageScanWorktreeRef } from '../provider-lifecycle/usage-provider-contract'
 import type {
   UsageCacheSplitRequest,
@@ -96,6 +101,13 @@ export function scanMuseUsageFilesViaWorker(
   dailyAggregates: MuseUsageDailyAggregate[]
 }> {
   return scanMuseUsageOnWorker((body) => getSharedClient().scan(body), worktrees, sourceCache)
+}
+
+export function readSessionUsageViaWorker(
+  request: SessionUsageRequest,
+  roots: SessionUsageRoots
+): Promise<SessionUsageResponse> {
+  return getSharedClient().readSessions({ ...request, roots })
 }
 
 /** Split source records on the worker; return only report JSON and whether migration occurred. */

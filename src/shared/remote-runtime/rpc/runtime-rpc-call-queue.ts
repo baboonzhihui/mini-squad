@@ -73,6 +73,7 @@ function isLongWaitRuntimeMethod(method: string): boolean {
     method === 'worktree.rm' ||
     method === 'agentSession.modelCatalog' ||
     method === 'usage.call' ||
+    method === 'bots.groups.usage' ||
     method === 'aiVault.listSessions' ||
     GIT_NETWORK_RPC_METHODS.has(method)
   )

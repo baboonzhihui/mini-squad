@@ -3,6 +3,7 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
 import { z } from 'zod'
 import { registerSquadControlTools } from './squad-control-tools'
+import { registerSquadUsageTool } from './squad-usage-tool'
 import {
   actOn,
   answer,
@@ -132,6 +133,7 @@ export function registerSquadWindowTools(server: McpServer, windows: SquadWindow
         answer(async () => json(await (await windows.live())<AppWindowStatus>('aiAccess.status')))
     )
     registerLookTools(server, 'squad', 'the Squad its owner is using', () => windows.live())
+    registerSquadUsageTool(server, () => windows.live())
     registerSquadControlTools(server, windows)
   }
   registerLookTools(server, 'test', 'the test window', () => windows.test())

@@ -4,11 +4,13 @@ import type { ClaudeUsageDailyAggregate, ClaudeUsageSession } from '../../claude
 import type { CodexUsageDailyAggregate, CodexUsageSession } from '../../codex-usage/types'
 import type { OpenCodeUsageDailyAggregate, OpenCodeUsageSession } from '../../opencode-usage/types'
 import type { MuseUsageDailyAggregate, MuseUsageSession } from '../../muse-usage/types'
+import type { SessionUsageResponse } from '../../../shared/agent-usage/session-usage'
 import type { UsageScanWorktreeRef } from '../provider-lifecycle/usage-provider-contract'
 import type {
   UsageScanWorkerProviderId,
   UsageScanWorkerRequestBody,
   UsageScanWorkerScanBody,
+  UsageScanWorkerSessionsBody,
   UsageScanWorkerValue
 } from './usage-scan-worker-protocol'
 import type {
@@ -59,6 +61,17 @@ export class UsageScanWorkerClient {
   /** sourceCache identifies provider records that stay on the worker. */
   scan(body: UsageScanWorkerScanBody): Promise<UsageScanWorkerValue> {
     return this.dispatch(body)
+  }
+
+  /** Named conversations' tokens; nothing of theirs is kept. */
+  async readSessions(
+    body: Omit<UsageScanWorkerSessionsBody, 'operation'>
+  ): Promise<SessionUsageResponse> {
+    const value = await this.dispatch({ operation: 'readSessions', ...body })
+    if (value.operation !== 'readSessions') {
+      throw new Error(`Usage scan worker answered ${value.operation}, expected readSessions`)
+    }
+    return value.results
   }
 
   /** Split a cache that still carries its per-source records, so main parses only the report. */

@@ -5,7 +5,15 @@ import { CodexUsageStore } from '../codex-usage/store'
 import { OpenCodeUsageStore } from '../opencode-usage/store'
 import { MuseUsageStore } from '../muse-usage/store'
 import type { UsageStoreHost } from '../usage/usage-store-host'
-import { stopUsageScanWorker } from '../usage/scan-worker/usage-scan-worker-spawn'
+import {
+  readSessionUsageViaWorker,
+  stopUsageScanWorker
+} from '../usage/scan-worker/usage-scan-worker-spawn'
+import { antigravityBrainDirs } from '../usage/session-usage/antigravity-session-usage'
+import {
+  SESSION_USAGE_CALL,
+  SessionUsageRequestSchema
+} from '../../shared/agent-usage/session-usage'
 import type { UsageProviderKey } from '../../shared/backend/backend-service-contract'
 import type { ProviderApiSpend } from '../../shared/agent-usage/rate-limits/rate-limit-types'
 
@@ -138,6 +146,13 @@ export function createUsageService(host: UsageStoreHost) {
     )
   })
   registerUsageQueries(handlers, 'museUsage', stores.museUsage)
+  handlers.set(SESSION_USAGE_CALL, async (raw) =>
+    readSessionUsageViaWorker(SessionUsageRequestSchema.parse(raw), {
+      claudeProfileDirs: await host.claudeProfileDirs(),
+      openCodeAccountDataDirs: await host.openCodeAccountDataDirs(),
+      antigravityBrainDirs: antigravityBrainDirs(host.userDataPath)
+    })
+  )
   let accepting = true
   const active = new Set<Promise<unknown>>()
   const stop = async (): Promise<void> => {

@@ -10,7 +10,9 @@ import {
   BotGroupRenameThread,
   BotGroupReorder
 } from '../../../../shared/bots/bot-group'
+import { BotGroupUsageQuerySchema } from '../../../../shared/bots/bot-group-usage'
 import { runtimeBotGroups } from '../../../bots/bot-group-runtime'
+import { readBotGroupUsage } from '../../../bots/bot-group-usage'
 import { defineMethod, type RpcContext } from '../core'
 
 /** Rooms are run by their human owner, on the desktop or a paired device. */
@@ -44,6 +46,17 @@ export const BOT_GROUP_METHODS = [
     handler: (_params, { runtime }) => ({
       groups: runtime.bots.enabled() ? runtimeBotGroups(runtime).store.listing() : []
     })
+  }),
+  defineMethod({
+    name: 'bots.groups.usage',
+    permission: 'workspace',
+    share: 'not-shared',
+    params: BotGroupUsageQuerySchema,
+    handler: async (query, context) => {
+      assertBotGroupOwner(context)
+      context.runtime.bots.assertEnabled()
+      return readBotGroupUsage(context.runtime, query)
+    }
   }),
   defineMethod({
     name: 'bots.groups.create',

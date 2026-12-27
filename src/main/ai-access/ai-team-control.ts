@@ -1,7 +1,8 @@
 // Groups and chats as their owner runs them, for an AI the owner lets operate this Squad.
 import { randomUUID } from 'node:crypto'
 import type { BotGroup, BotGroupMessage } from '../../shared/bots/bot-group'
-import type { AiGroupAction } from '../../shared/rpc-contract/ai-access-params'
+import type { AiGroupAction, AiUsageQuery } from '../../shared/rpc-contract/ai-access-params'
+import { readBotGroupUsage } from '../bots/bot-group-usage'
 import { runtimeBotGroups } from '../bots/bot-group-runtime'
 import { cancelBotSessionTurn } from '../bots/bot-session-cancel'
 import { requireStructuredHost } from '../bots/bot-structured-host'
@@ -98,6 +99,28 @@ export async function runAiGroupAction(runtime: OrcaRuntimeService, action: AiGr
       return { results: await groups.stop(group.id, botId, threadId) }
     }
   }
+}
+
+/** What groups' bots used, by the names an AI knows them by. */
+export async function readAiGroupUsage(
+  runtime: OrcaRuntimeService,
+  { group: wanted, thread, bot, since, until }: AiUsageQuery
+) {
+  runtime.bots.assertEnabled()
+  const groups = runtimeBotGroups(runtime).store.list()
+  const group = wanted === undefined ? undefined : findNamed('group', groups, wanted)
+  if (thread !== undefined && !group) {
+    throw new Error('Name the group the thread is in.')
+  }
+  const threadId =
+    group && thread?.toLowerCase() === 'main' ? null : group && threadOf(group, thread)
+  return readBotGroupUsage(runtime, {
+    ...(group ? { groupId: group.id } : {}),
+    ...(threadId === undefined ? {} : { threadId }),
+    ...(bot ? { botId: findNamed('bot', runtime.bots.list(), bot).id } : {}),
+    since,
+    ...(until === undefined ? {} : { until })
+  })
 }
 
 /** Stops the turn a chat is on. */
