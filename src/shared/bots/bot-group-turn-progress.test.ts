@@ -96,6 +96,18 @@ describe('botGroupTurnProgress', () => {
     expect(progress.stages).toEqual([{ phase: 'editing', ms: 2 * MIN }])
   })
 
+  it('names the check in a batch of commands', () => {
+    const progress = botGroupTurnProgress([
+      turn,
+      call(1, 'fastsh/run_batch', { cmds: ['git status', 'A=1 pnpm check:changed'] }, 'running')
+    ])!
+    expect(progress.current).toMatchObject({
+      phase: 'checking',
+      detail: 'pnpm check:changed',
+      commandRunning: true
+    })
+  })
+
   it('tells reading, checking and other commands apart', () => {
     const phase = (command: string) => botToolStep('execute', command)?.phase
     expect(phase('git diff --stat -- tests/check.ts')).toBe('looking')

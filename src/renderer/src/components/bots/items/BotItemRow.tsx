@@ -237,7 +237,8 @@ function BotItemRowView({
           onClick={() => onAction(item, { kind: 'open' })}
         >
           <span className="flex min-w-0 items-start">
-            <BotItemNumberColumn number={item.number} />
+            {/* One count runs through every group, so a room's own list would start anywhere. */}
+            {cardLayout ? null : <BotItemNumberColumn number={item.number} />}
             <span className="min-w-0 flex-1">
               <span className="flex min-w-0 items-start gap-2">
                 <span

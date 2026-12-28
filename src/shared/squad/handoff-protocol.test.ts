@@ -84,6 +84,24 @@ describe('squad 6-field handoff protocol', () => {
     expect(split?.rest).toBe('@验收 首轮问题已修完，请复测。\n\n@验收 辛苦了')
   })
 
+  it.each([
+    ['目标', '已完成', '修改文件', '下一步', '约束', '验收标准'],
+    ['goal', 'completed', 'changed files', 'next action', 'constraints', 'acceptance criteria']
+  ])('reads the labels real agents wrote: %s, %s, %s…', (...labels) => {
+    const block = labels.map((label, index) => `- ${label}：内容 ${index}`).join('\n')
+    expect(splitSquadHandoff(`@测试 请验收。\n\n${block}`)).toEqual({
+      payload: {
+        goal: '内容 0',
+        completed: '内容 1',
+        changedFiles: ['内容 2'],
+        nextAction: '内容 3',
+        constraints: '内容 4',
+        acceptanceCriteria: '内容 5'
+      },
+      rest: '@测试 请验收。'
+    })
+  })
+
   it('reports missing fields when a handoff block is incomplete', () => {
     const parsed = parseSquadHandoffFromText('- 目标：修 bug\n- 已完成：看完了')
     expect(parsed.ok).toBe(false)

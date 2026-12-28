@@ -89,7 +89,8 @@ export function MobileBotItemRow({
     <View ref={anchor} collapsable={false}>
       <ListRow
         title={item.title}
-        titlePrefix={formatBotItemNumber(item.number)}
+        // One count runs through every group, so a room's own list would start anywhere.
+        titlePrefix={owner ? undefined : formatBotItemNumber(item.number)}
         emphasis="content"
         strong={unseen}
         subtitle={owner ? undefined : question}
@@ -145,7 +146,7 @@ export function MobileBotItemRow({
         accessibilityRole={checked === null ? 'button' : 'checkbox'}
         accessibilityLabel={
           checked === null
-            ? `${formatBotItemNumber(item.number)} ${item.title}, ${botItemStatusName(item.status, t)}`
+            ? `${owner ? '' : `${formatBotItemNumber(item.number)} `}${item.title}, ${botItemStatusName(item.status, t)}`
             : t('bots.items.row.select', 'Select {{title}}', { title: item.title })
         }
         onPress={onPress}

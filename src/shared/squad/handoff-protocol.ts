@@ -1,20 +1,15 @@
 import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
+import {
+  FIELD_LABEL_MAP,
+  SQUAD_HANDOFF_FIELDS,
+  type SquadHandoffField
+} from './handoff-field-labels'
 
 /**
  * 迷你特战队（Squad）6 字段结构化定向交接协议 + 防死循环熔断器。
  * 强制要求点对点交接携带完整压缩上下文，避免全群广播与无限互踢。
  */
-export const SQUAD_HANDOFF_FIELDS = [
-  'goal',
-  'completed',
-  'changedFiles',
-  'nextAction',
-  'constraints',
-  'acceptanceCriteria'
-] as const
-
-export type SquadHandoffField = (typeof SQUAD_HANDOFF_FIELDS)[number]
 
 export const SquadHandoffPayloadSchema = lazyZodSchema(() =>
   z.object({
@@ -38,15 +33,6 @@ export type SquadHandoffPayload = z.infer<typeof SquadHandoffPayloadSchema>
 export type SquadHandoffValidationResult =
   | { ok: true; payload: SquadHandoffPayload }
   | { ok: false; missingFields: SquadHandoffField[] }
-
-const FIELD_LABEL_MAP: readonly { field: SquadHandoffField; labels: readonly string[] }[] = [
-  { field: 'goal', labels: ['目标', 'goal'] },
-  { field: 'completed', labels: ['已完成', 'completed'] },
-  { field: 'changedFiles', labels: ['变更文件', 'changedFiles', 'changed_files', '涉及文件'] },
-  { field: 'nextAction', labels: ['待接力事项', '下一步', 'nextAction', 'next_action'] },
-  { field: 'constraints', labels: ['约束与边界', '约束', 'constraints'] },
-  { field: 'acceptanceCriteria', labels: ['验收标准', 'acceptanceCriteria', 'acceptance_criteria'] }
-]
 
 const LIST_MARK = /^\s*(?:[-*+]|\d+[.、)])\s+/u
 const FILE_PATH =

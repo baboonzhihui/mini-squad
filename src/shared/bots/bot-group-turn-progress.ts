@@ -69,6 +69,20 @@ function commandStep(text: string): Pick<Step, 'phase' | 'detail' | 'command'> {
   }
 }
 
+/** A shell tool of the owner's own that takes several commands at once: a check among them names it. */
+function batchStep(input: unknown): Pick<Step, 'phase' | 'detail' | 'command'> | null {
+  const batch = input !== null && typeof input === 'object' && 'cmds' in input ? input.cmds : null
+  const steps = Array.isArray(batch)
+    ? batch.flatMap((command) => (typeof command === 'string' ? [commandStep(command)] : []))
+    : []
+  return (
+    steps.find(({ phase }) => phase === 'checking') ??
+    steps.find(({ phase }) => phase === 'running') ??
+    steps[0] ??
+    null
+  )
+}
+
 const fileName = (path: string): string => path.split(/[\\/]/).findLast(Boolean) ?? path
 const fileKey = (path: string): string =>
   path
@@ -92,11 +106,12 @@ function toolStep(
       return commandStep(nativeChatFullCommand(call.input) ?? '')
     case 'todoList':
       return null
-    case 'browser':
     case 'mcpToolCall':
-    case 'subAgentActivity':
     case 'other':
     case null:
+      return batchStep(call.input) ?? { phase: 'running', detail: null, command: false }
+    case 'browser':
+    case 'subAgentActivity':
       return { phase: 'running', detail: null, command: false }
   }
 }
