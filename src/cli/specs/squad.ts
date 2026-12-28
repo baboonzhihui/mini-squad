@@ -31,13 +31,16 @@ export const SQUAD_COMMAND_SPECS: CommandSpec[] = [
     allowedFlags: [...GLOBAL_FLAGS, 'path'],
     notes: [
       'Serializes the git merge with the repo write-lock queue so concurrent merges never collide.',
+      'Commit everything in the worktree first: uncommitted changes, no new commits, or a conflict refuse the merge, change nothing, and exit 1.',
+      'On a conflict, merge the target branch inside the worktree, resolve, commit, and run this again.',
       'Automatically removes the temporary worktree and deletes the temporary branch on success.'
     ],
     examples: ['orca squad worktree merge --path /tmp/squad-wt-... --json']
   },
   {
     path: ['squad', 'worktree', 'cleanup'],
-    summary: 'Remove a temporary squad worktree and its temporary branch without merging',
+    summary:
+      'Remove a temporary squad worktree and its temporary branch without merging; its commits are lost',
     usage: 'orca squad worktree cleanup --path <worktreePath> [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'path'],
     examples: ['orca squad worktree cleanup --path /tmp/squad-wt-... --json']

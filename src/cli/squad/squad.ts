@@ -14,8 +14,15 @@ type TempWorktreeHandle = {
 }
 
 type MergeAndCleanupResult =
-  | { merged: true; targetBranch: string; cleaned: true }
-  | { merged: false; conflict: true; message: string; worktreePath: string; tempBranch: string }
+  | { merged: true; targetBranch: string; cleaned: boolean; message?: string }
+  | {
+      merged: false
+      reason: string
+      conflict: boolean
+      message: string
+      worktreePath: string
+      tempBranch: string
+    }
 
 export const SQUAD_HANDLERS: Record<string, CommandHandler> = {
   'squad worktree create': async ({ flags, client, cwd, json }) => {
@@ -23,12 +30,15 @@ export const SQUAD_HANDLERS: Record<string, CommandHandler> = {
     const botId = getRequiredStringFlag(flags, 'bot')
     const taskId = getRequiredStringFlag(flags, 'task')
     const baseBranch = getOptionalStringFlag(flags, 'base-branch')
-    const response = await client.call<{ handle: TempWorktreeHandle }>('squad.tempWorktree.create', {
-      repoPath,
-      botId,
-      taskId,
-      ...(baseBranch ? { baseBranch } : {})
-    })
+    const response = await client.call<{ handle: TempWorktreeHandle }>(
+      'squad.tempWorktree.create',
+      {
+        repoPath,
+        botId,
+        taskId,
+        ...(baseBranch ? { baseBranch } : {})
+      }
+    )
     printResult(
       response,
       json,
@@ -59,11 +69,18 @@ export const SQUAD_HANDLERS: Record<string, CommandHandler> = {
       'squad.tempWorktree.mergeAndCleanup',
       { worktreePath }
     )
-    printResult(response, json, ({ result }) =>
-      result.merged
+    printResult(response, json, ({ result }) => {
+      if (!result.merged) {
+        return `Not merged (${result.reason}), nothing was changed: ${result.worktreePath} (${result.tempBranch})\n${result.message}\n`
+      }
+      return result.cleaned
         ? `Merged into ${result.targetBranch} and cleaned up ${worktreePath}.\n`
-        : `Merge conflict for ${result.worktreePath} (${result.tempBranch}): ${result.message}\n`
-    )
+        : `Merged into ${result.targetBranch}. ${result.message ?? ''}\n`
+    })
+    // Why: a bot that reads only the exit code must not take a refusal for a merge.
+    if (!response.result.result.merged) {
+      process.exitCode = 1
+    }
   },
   'squad worktree cleanup': async ({ flags, client, json }) => {
     const worktreePath = resolve(getRequiredStringFlag(flags, 'path'))

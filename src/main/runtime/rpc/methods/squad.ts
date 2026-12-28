@@ -1,4 +1,8 @@
-import { resolve } from 'node:path'
+import {
+  getRepoExecutionHostId,
+  getRepoRoutingConnectionId,
+  LOCAL_EXECUTION_HOST_ID
+} from '../../../../shared/execution-host/execution-host'
 import { parseSquadHandoffFromText } from '../../../../shared/squad/handoff-protocol'
 import {
   SquadBotsAddCommonParams,
@@ -43,11 +47,7 @@ import { openHandoffHold } from '../../../bots/bot-group-handoff-hold'
 import { resumeGroupHandoffs } from '../../../bots/bot-group-handoff-settle'
 import { runtimeBotGroups } from '../../../bots/bot-group-runtime'
 import { sharedRepoWriteLockQueue } from '../../../squad/write-lock-queue'
-import {
-  sharedTempWorktreeManager,
-  type TempWorktreeHandle
-} from '../../../squad/temp-worktree-manager'
-const activeTempWorktrees = new Map<string, TempWorktreeHandle>()
+import { sharedTempWorktreeManager } from '../../../squad/temp-worktree-manager'
 
 /** Only the owner's desktop or a human paired device; agents, CLI and mobile/teammate views are refused. */
 function assertSquadOwner(context: Pick<RpcContext, 'caller' | 'callerScope'>): void {
@@ -75,23 +75,30 @@ export const SQUAD_METHODS = [
     permission: 'workspace',
     share: 'not-shared',
     params: SquadTempWorktreeCreateParams,
-    handler: async (params) => {
-      const handle = await sharedTempWorktreeManager.create(params)
-      activeTempWorktrees.set(handle.worktreePath, handle)
-      return { handle }
-    }
+    handler: async (params) => ({ handle: await sharedTempWorktreeManager.create(params) })
   }),
   defineMethod({
     name: 'squad.tempWorktree.list',
     permission: 'workspace',
     share: 'not-shared',
     params: SquadTempWorktreeListParams,
-    handler: (params) => {
-      const filterRepo = params?.repoPath ? resolve(params.repoPath) : null
-      const handles = [...activeTempWorktrees.values()].filter(
-        (entry) => filterRepo === null || entry.repoPath === filterRepo
+    handler: async (params, context) => {
+      if (params?.repoPath) {
+        return { handles: await sharedTempWorktreeManager.list(params.repoPath) }
+      }
+      const local = context.runtime
+        .listRepos()
+        .filter(
+          (repo) =>
+            getRepoExecutionHostId(repo) === LOCAL_EXECUTION_HOST_ID &&
+            !getRepoRoutingConnectionId(repo)
+        )
+      const found = await Promise.all(
+        // A project whose folder is gone, or that is no Git repository, has none.
+        local.map((repo) => sharedTempWorktreeManager.list(repo.path).catch(() => []))
       )
-      return { handles }
+      const handles = new Map(found.flat().map((handle) => [handle.worktreePath, handle]))
+      return { handles: [...handles.values()] }
     }
   }),
   defineMethod({
@@ -100,16 +107,8 @@ export const SQUAD_METHODS = [
     share: 'not-shared',
     params: SquadTempWorktreeHandleParams,
     handler: async (params) => {
-      const key = resolve(params.worktreePath)
-      const handle = activeTempWorktrees.get(key)
-      if (!handle) {
-        throw new Error(`未找到活动临时 worktree：${key}`)
-      }
-      const result = await sharedTempWorktreeManager.mergeBackAndCleanup(handle)
-      if (result.merged) {
-        activeTempWorktrees.delete(key)
-      }
-      return { result }
+      const handle = await sharedTempWorktreeManager.find(params.worktreePath)
+      return { result: await sharedTempWorktreeManager.mergeBackAndCleanup(handle) }
     }
   }),
   defineMethod({
@@ -118,13 +117,9 @@ export const SQUAD_METHODS = [
     share: 'not-shared',
     params: SquadTempWorktreeHandleParams,
     handler: async (params) => {
-      const key = resolve(params.worktreePath)
-      const handle = activeTempWorktrees.get(key)
-      if (!handle) {
-        throw new Error(`未找到活动临时 worktree：${key}`)
-      }
-      await sharedTempWorktreeManager.cleanup(handle)
-      activeTempWorktrees.delete(key)
+      await sharedTempWorktreeManager.cleanup(
+        await sharedTempWorktreeManager.find(params.worktreePath)
+      )
       return { cleaned: true }
     }
   }),
