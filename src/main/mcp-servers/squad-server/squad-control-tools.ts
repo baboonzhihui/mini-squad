@@ -119,7 +119,11 @@ export function registerSquadControlTools(server: McpServer, windows: SquadWindo
     {
       description: 'Make a group of bots, for a project if one is given.',
       inputSchema: {
-        name: z.string(),
+        name: z
+          .string()
+          .describe(
+            'What the group will deliver, in a few words of its owner’s language, like “Order export” or “订单导出”. Not “test”, “dev group”, the project or the bots.'
+          ),
         bots: z.array(z.string()).min(1).max(32).describe('Bots, by name or id.'),
         project: z.string().optional().describe('A project, by name or id.')
       },

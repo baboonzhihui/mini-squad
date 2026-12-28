@@ -6577,6 +6577,7 @@
       "nameIt": "Gruppe benennen",
       "save": "Speichern",
       "namePlaceholder": "Gib deiner Gruppe einen Namen",
+      "autoNameHint": "Leer lassen: Die KI benennt sie nach deiner ersten Nachricht",
       "useSuggestion": "„{{name}}“ verwenden",
       "suggestTwo": "{{a}} & {{b}}",
       "suggestThree": "{{a}}, {{b}} & {{c}}",

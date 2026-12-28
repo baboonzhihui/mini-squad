@@ -7099,6 +7099,7 @@
       "nameIt": "Gruba ad verin",
       "save": "Kaydet",
       "namePlaceholder": "Grubunuza ad verin",
+      "autoNameHint": "Boş bırakırsanız yapay zeka ilk mesajınıza göre ad verir",
       "useSuggestion": "“{{name}}” adını kullan",
       "suggestTwo": "{{a}} ve {{b}}",
       "suggestThree": "{{a}}, {{b}} ve {{c}}",

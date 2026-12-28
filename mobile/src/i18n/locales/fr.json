@@ -6743,6 +6743,7 @@
       "nameIt": "Nommez le groupe",
       "save": "Enregistrer",
       "namePlaceholder": "Nommez votre groupe",
+      "autoNameHint": "Laissez vide : l’IA le nommera d’après votre premier message",
       "useSuggestion": "Utiliser « {{name}} »",
       "suggestTwo": "{{a}} et {{b}}",
       "suggestThree": "{{a}}, {{b}} et {{c}}",

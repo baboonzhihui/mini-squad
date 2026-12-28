@@ -6316,6 +6316,7 @@
       "nameIt": "Name the group",
       "save": "Save",
       "namePlaceholder": "Name your group",
+      "autoNameHint": "Leave it empty and AI names it from your first message",
       "useSuggestion": "Use “{{name}}”",
       "suggestTwo": "{{a}} & {{b}}",
       "suggestThree": "{{a}}, {{b}} & {{c}}",

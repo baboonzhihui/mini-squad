@@ -11,6 +11,7 @@ import { botErrorText } from './bot-presentation'
 export async function saveBotGroupMembers({
   group,
   name,
+  autoName,
   projectId,
   picked,
   order,
@@ -19,6 +20,8 @@ export async function saveBotGroupMembers({
 }: {
   group?: BotGroup
   name: string
+  /** The name only stands in until the group's first work names it. */
+  autoName: boolean
   projectId: string
   picked: Bot[]
   order: string[]
@@ -51,7 +54,11 @@ export async function saveBotGroupMembers({
           ...roster,
           ...(showProjectField ? { projectId: projectId || null } : {})
         }
-      : { ...roster, ...(showProjectField && projectId ? { projectId } : {}) }
+      : {
+          ...roster,
+          ...(autoName ? { autoName } : {}),
+          ...(showProjectField && projectId ? { projectId } : {})
+        }
   )
   return saved
 }

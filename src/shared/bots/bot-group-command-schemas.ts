@@ -16,6 +16,8 @@ const Revision = lazyZodSchema(() => GroupId.extend({ revision: z.number().int()
 export const BotGroupCreate = lazyZodSchema(() =>
   z.object({
     name: BotNameSchema,
+    /** `name` only stands in until the first work asked of the group names it. */
+    autoName: z.literal(true).optional(),
     botIds: z.array(z.string().min(1)).min(1).max(32),
     remoteBots: RemoteBots.optional(),
     /** The Project this room works in (`Project.id`); absent keeps an unbound folder room. */

@@ -35,11 +35,20 @@ export const BOT_ACTION_BLOCK_GUIDE = `\`\`\`${SQUAD_BOT_ACTION_FENCE}
 }
 \`\`\``
 
+/** How any group is named, by the manager's card or for one its owner left unnamed. */
+export const GROUP_NAMING_RULES = [
+  '- 群名要让人一眼看出这个群交付什么：写具体的对象和要做的事，如「订单导出」「结账页改版」「登录超时修复」。',
+  '- 4-12 个汉字，或 2-5 个英文词；用 owner 说话的语言。',
+  '- 不用放到哪个群都成立的词，如「开发群」「新需求」「测试」「功能开发」；也不要拿项目名、Bot 的名称或职能、日期、编号来凑。',
+  '- 末尾不加「群」「小组」「任务」，不带引号、表情和标点。',
+  '- 不能和已有的群重名；同一块内容再建群时，写出这次不同在哪，如「订单导出支持筛选」。'
+]
+
 export const PROPOSAL_BLOCK_GUIDE = `\`\`\`${SQUAD_PROPOSAL_FENCE}
 {
   "version": 2,
   "proposalId": "team-1",
-  "groupName": "结账页",
+  "groupName": "结账页改版",
   "projectId": "项目名称",
   "summary": "一句话说明为什么这样组队",
   "leadKey": "fe",

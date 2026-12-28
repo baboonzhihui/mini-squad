@@ -106,12 +106,11 @@ export function MobileBotGroupMembers({
   // Bots on paired computers: the phone keeps them as they are, since a save without them keeps them.
   // They carry no `id`, so an uploaded picture, which is on that computer, shows as letters.
   const remote = group?.remoteMembers ?? []
-  const suggestion = name
-    ? null
-    : suggestName(
-        [...picked, ...remote].map((bot) => bot.name),
-        t
-      )
+  const fromMembers = suggestName(
+    [...picked, ...remote].map((bot) => bot.name),
+    t
+  )
+  const suggestion = name || !group ? null : fromMembers
   const missingKey = botGroupMissing(picked.length + remote.length, name, group !== undefined)
   const missing =
     remote.length > 0 && picked.length === 0
@@ -163,7 +162,9 @@ export function MobileBotGroupMembers({
           )
         : groupCreate.interpret(
             await groupCreate.request(client, {
-              name: name.trim(),
+              ...(name.trim()
+                ? { name: name.trim() }
+                : { name: fromMembers ?? '', autoName: true }),
               botIds,
               ...(projectId ? { projectId } : {})
             })
@@ -238,7 +239,14 @@ export function MobileBotGroupMembers({
                 {t('bots.groups.useSuggestion', 'Use “{{name}}”', { name: suggestion })}
               </Text>
             </Pressable>
-          ) : null}
+          ) : group || name ? null : (
+            <Text style={[styles.label, styles.centered, styles.suggestion]}>
+              {t(
+                'bots.groups.autoNameHint',
+                'Leave it empty and AI names it from your first message'
+              )}
+            </Text>
+          )}
         </View>
         <SectionHeader title={t('bots.groups.projectLabel', 'Project')} first />
         <ListGroup>

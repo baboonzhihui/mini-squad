@@ -31503,6 +31503,7 @@
       "members": "Miembros",
       "you": "Tú",
       "namePlaceholder": "Ponle nombre a tu grupo",
+      "autoNameHint": "Déjalo vacío y la IA le pondrá nombre según tu primer mensaje",
       "useSuggestion": "Usar «{{name}}»",
       "picked": "Selección: {{count}}",
       "filter": "Filtrar bots",

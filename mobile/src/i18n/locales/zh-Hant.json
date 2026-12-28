@@ -6564,6 +6564,7 @@
       "nameIt": "為群組命名",
       "save": "儲存",
       "namePlaceholder": "為群組命名",
+      "autoNameHint": "不填的話，AI 會依你的第一則訊息命名",
       "useSuggestion": "使用「{{name}}」",
       "suggestTwo": "{{a}} 和 {{b}}",
       "suggestThree": "{{a}}、{{b}} 和 {{c}}",

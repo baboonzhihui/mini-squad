@@ -6508,6 +6508,7 @@
       "nameIt": "请为群组命名",
       "save": "保存",
       "namePlaceholder": "为你的群组命名",
+      "autoNameHint": "不填的话，AI 会按你发的第一条需求起名",
       "useSuggestion": "使用“{{name}}”",
       "suggestTwo": "{{a}} 和 {{b}}",
       "suggestThree": "{{a}}、{{b}} 和 {{c}}",

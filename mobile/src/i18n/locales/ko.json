@@ -7052,6 +7052,7 @@
       "nameIt": "그룹 이름을 지정하세요",
       "save": "저장",
       "namePlaceholder": "그룹 이름 입력",
+      "autoNameHint": "비워 두면 첫 메시지를 보고 AI가 이름을 지어 줍니다",
       "useSuggestion": "“{{name}}” 사용",
       "suggestTwo": "{{a}}·{{b}}",
       "suggestThree": "{{a}}·{{b}}·{{c}}",

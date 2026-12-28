@@ -31564,6 +31564,7 @@
       "members": "成员",
       "you": "你",
       "namePlaceholder": "为你的群组命名",
+      "autoNameHint": "不填的话，AI 会按你发的第一条需求起名",
       "useSuggestion": "使用“{{name}}”",
       "picked": "已选择 {{count}} 个",
       "filter": "筛选 bots",

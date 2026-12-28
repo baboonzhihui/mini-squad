@@ -8,7 +8,8 @@ export function botGroupPickOrder(saved: readonly string[], picked: readonly str
   ]
 }
 
-/** A new group needs two bots to talk; an existing room keeps working with one. */
+/** A new group needs two bots to talk, and its first work names it when its owner does not; an
+ *  existing room keeps working with one. */
 export function botGroupMissing(
   count: number,
   name: string,
@@ -17,7 +18,7 @@ export function botGroupMissing(
   if (count < (editing ? 1 : 2)) {
     return editing ? 'pickOne' : 'pickTwo'
   }
-  return name.trim() ? null : 'nameIt'
+  return name.trim() || !editing ? null : 'nameIt'
 }
 
 /** Whether an edit changes nothing: the same name and the same members in the same order. */

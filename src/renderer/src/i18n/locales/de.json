@@ -30756,6 +30756,7 @@
       "members": "Mitglieder",
       "you": "Du",
       "namePlaceholder": "Gib deiner Gruppe einen Namen",
+      "autoNameHint": "Leer lassen: Die KI benennt sie nach deiner ersten Nachricht",
       "useSuggestion": "„{{name}}“ verwenden",
       "picked": "{{count}} ausgewählt",
       "filter": "Bots filtern",

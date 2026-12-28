@@ -30629,6 +30629,7 @@
       "members": "メンバー",
       "you": "あなた",
       "namePlaceholder": "グループに名前を付ける",
+      "autoNameHint": "空欄なら、最初のメッセージから AI が名前を付けます",
       "useSuggestion": "「{{name}}」を使用",
       "picked": "{{count}} 件選択",
       "filter": "ボットを絞り込む",

@@ -31065,6 +31065,7 @@
       "members": "Membres",
       "you": "Vous",
       "namePlaceholder": "Nommez votre groupe",
+      "autoNameHint": "Laissez vide : l’IA le nommera d’après votre premier message",
       "useSuggestion": "Utiliser « {{name}} »",
       "picked": "Sélection : {{count}}",
       "filter": "Filtrer les bots",

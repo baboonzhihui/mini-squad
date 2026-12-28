@@ -89,7 +89,8 @@ export function BotGroupMembersDialog({
   const hostedHere = group ? group.hostId === LOCAL_EXECUTION_HOST_ID : pickHosts.size > 1
   const needsLocal =
     canMix && hostedHere && order.length > 0 && !pickHosts.has(LOCAL_EXECUTION_HOST_ID)
-  const suggestion = name ? null : suggestGroupName(picked.map((bot) => bot.name))
+  const fromMembers = suggestGroupName(picked.map((bot) => bot.name))
+  const suggestion = name || !group ? null : fromMembers
   const missing = needsLocal
     ? group
       ? t('bots.groups.needsLocalBot', 'This group needs at least one bot on this computer.')
@@ -157,7 +158,8 @@ export function BotGroupMembersDialog({
     try {
       const saved = await saveBotGroupMembers({
         group,
-        name,
+        name: name.trim() || (fromMembers ?? ''),
+        autoName: !group && !name.trim(),
         projectId,
         picked,
         order,
@@ -256,7 +258,16 @@ export function BotGroupMembersDialog({
               }}
             />
           </div>
-          <BotNameSuggestion suggestion={suggestion} onTake={setName} compact={!group} />
+          <BotNameSuggestion suggestion={suggestion} onTake={setName} compact={!group}>
+            {group || name ? null : (
+              <p className="truncate text-xs leading-4 text-muted-foreground">
+                {t(
+                  'bots.groups.autoNameHint',
+                  'Leave it empty and AI names it from your first message'
+                )}
+              </p>
+            )}
+          </BotNameSuggestion>
         </div>
         {!group || group.hostId === LOCAL_EXECUTION_HOST_ID ? (
           <BotGroupProjectField value={projectId} onChange={setProjectId} disabled={saving} />

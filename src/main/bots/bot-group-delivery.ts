@@ -135,6 +135,11 @@ export async function sendBotGroupMessage(
   // Marks its asks in flight before any reader can see the post.
   void deliverRemoteAsks(groups, message, remoteBodies)
   groups.changed(message.groupId)
+  if (groups.store.get(message.groupId).autoName) {
+    void import('../squad/squad-group-naming').then((naming) =>
+      naming.nameGroupFromPost(groups, message)
+    )
+  }
   for (const turn of message.turns) {
     void deliverTurn(groups, message, turn)
   }

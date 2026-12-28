@@ -29938,6 +29938,7 @@
       "members": "Üyeler",
       "you": "Siz",
       "namePlaceholder": "Grubunuza ad verin",
+      "autoNameHint": "Boş bırakırsanız yapay zeka ilk mesajınıza göre ad verir",
       "useSuggestion": "“{{name}}” adını kullan",
       "picked": "{{count}} seçildi",
       "filter": "Botları filtrele",

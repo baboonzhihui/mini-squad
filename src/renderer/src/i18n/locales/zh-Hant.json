@@ -30390,6 +30390,7 @@
       "members": "成員",
       "you": "你",
       "namePlaceholder": "為群組命名",
+      "autoNameHint": "不填的話，AI 會依你的第一則訊息命名",
       "useSuggestion": "使用「{{name}}」",
       "picked": "已選 {{count}} 個",
       "filter": "篩選機器人",

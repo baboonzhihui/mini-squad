@@ -40,6 +40,7 @@ export async function createBotGroup(
     const group: BotGroup = {
       id,
       name: input.name,
+      ...(input.autoName ? { autoName: true as const } : {}),
       hostId: 'local',
       revision: 1,
       ...home,
@@ -105,6 +106,8 @@ export async function updateBotGroup(
       const next: BotGroup = {
         ...previous,
         name: input.name ?? previous.name,
+        autoName:
+          input.name === undefined || input.name === previous.name ? previous.autoName : undefined,
         members: roster(previous.members, joining[0] ?? []),
         remoteMembers: remoteMembers.length > 0 ? remoteMembers : undefined,
         ...(previous.threads && {

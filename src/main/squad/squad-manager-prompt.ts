@@ -5,6 +5,7 @@ import type { SquadManagerHistoryMessage } from '../../shared/bots/squad-manager
 import { SQUAD_BOT_ACTION_MAX_OPS } from '../../shared/bots/squad-bot-action'
 import {
   BOT_ACTION_BLOCK_GUIDE,
+  GROUP_NAMING_RULES,
   MEMORY_BLOCK_GUIDE,
   PROPOSAL_BLOCK_GUIDE
 } from './squad-manager-prompt-guides'
@@ -164,6 +165,8 @@ export function buildSquadManagerSystemPrompt(): string {
     '- 人数够用就好，2-12 人。不要为了凑齐角色加人。',
     '- 成员的 `key` 是你给这份方案现起的短代号（如 `fe`），互不重复就行，不用去查。`leadKey` 填没有点名时由谁先回应的那个成员的 `key`。',
     '- owner 改要求时，重新输出完整的一份。',
+    '- `groupName` 按下面的规则认真起；owner 指定了名字就用他的。',
+    ...GROUP_NAMING_RULES,
     PROPOSAL_BLOCK_GUIDE,
     '',
     '## 字段约束',

@@ -31000,6 +31000,7 @@
       "members": "멤버",
       "you": "나",
       "namePlaceholder": "그룹 이름 입력",
+      "autoNameHint": "비워 두면 첫 메시지를 보고 AI가 이름을 지어 줍니다",
       "useSuggestion": "“{{name}}” 사용",
       "picked": "{{count}}개 선택됨",
       "filter": "봇 필터",

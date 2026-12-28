@@ -30903,6 +30903,7 @@
       "members": "Membros",
       "you": "Você",
       "namePlaceholder": "Dê um nome ao grupo",
+      "autoNameHint": "Deixe em branco e a IA dá o nome com base na sua primeira mensagem",
       "useSuggestion": "Usar “{{name}}”",
       "picked": "{{count}} escolhidos",
       "filter": "Filtrar bots",

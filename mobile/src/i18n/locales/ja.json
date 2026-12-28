@@ -6564,6 +6564,7 @@
       "nameIt": "グループに名前を付けてください",
       "save": "保存",
       "namePlaceholder": "グループに名前を付ける",
+      "autoNameHint": "空欄なら、最初のメッセージから AI が名前を付けます",
       "useSuggestion": "「{{name}}」を使用",
       "suggestTwo": "{{a}}、{{b}}",
       "suggestThree": "{{a}}、{{b}}、{{c}}",
