@@ -31479,8 +31479,22 @@
       "starting": "Запуск…",
       "notStarted": "Не запущен",
       "renameThreadNeedsHostUpdate": "Чтобы переименовывать обсуждения, обновите Orca на {{host}}.",
-      "turnSteps_one": "{{count}} шаг",
-      "turnSteps_other": "{{count}} шаг."
+      "progress": {
+        "received": "Принято, читает задачу…",
+        "looking": "Изучает",
+        "editing": "Вносит изменения",
+        "checking": "Запускает проверки",
+        "running": "Выполняет команду",
+        "asking": "Ждёт вас",
+        "looked": "Изучил материалы",
+        "checked": "Запустил проверки",
+        "changed_one": "Изменён {{count}} файл",
+        "changed_other": "Изменено файлов: {{count}}",
+        "longCommand": "Команда выполняется уже {{minutes}} мин",
+        "quiet": "Ничего нового уже {{minutes}} мин",
+        "openChat": "Посмотреть шаги",
+        "stop": "Остановить"
+      }
     },
     "host": {
       "errors": {

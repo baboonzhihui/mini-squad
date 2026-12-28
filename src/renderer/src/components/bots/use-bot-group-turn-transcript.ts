@@ -72,11 +72,18 @@ export function useBotGroupTurnTranscript({
   const messages = useMemo(() => {
     const conversation = projected.conversation.filter((message) => message.role !== 'user')
     return withBotGroupTurnAnswer(
-      botGroupTurnConclusion(conversation, turn.operationId, projection.receipts).shown,
+      botGroupTurnConclusion(conversation, turn.operationId, projection.receipts, working).shown,
       { operationId: turn.operationId, answer: turn.answer, reply: turn.reply },
       conversation
     )
-  }, [projected.conversation, projection.receipts, turn.operationId, turn.answer, turn.reply])
+  }, [
+    projected.conversation,
+    projection.receipts,
+    turn.operationId,
+    turn.answer,
+    turn.reply,
+    working
+  ])
   const { shown, handoffPayload } = useMemo(() => withoutHandoffBlock(messages), [messages])
   // Each room turn opens its subagents in place, as a chat pane does, keyed to this turn.
   const subagentKey = `bot-group-turn:${turn.operationId}`

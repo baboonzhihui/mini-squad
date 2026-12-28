@@ -6519,9 +6519,6 @@
       "workingCount_one": "{{count}} 个工作中",
       "workingCount_other": "{{count}} 个工作中",
       "workingCount": "{{count}} 个工作中",
-      "turnSteps": "{{count}} 步",
-      "turnSteps_one": "{{count}} 步",
-      "turnSteps_other": "{{count}} 步",
       "memberCount_one": "{{count}} 个 bot",
       "memberCount_other": "{{count}} 个 bot",
       "memberCount": "{{count}} 个 bot",
@@ -6559,7 +6556,22 @@
       "projectNone": "不绑定项目（独立文件夹）",
       "members": "成员",
       "pickAllRoles": "全选",
-      "clearRoles": "取消全选"
+      "clearRoles": "取消全选",
+      "progress": {
+        "received": "已接到，正在看任务…",
+        "looking": "正在查看",
+        "editing": "正在修改",
+        "checking": "正在跑检查",
+        "running": "正在运行命令",
+        "asking": "在等你处理",
+        "looked": "看完了相关内容",
+        "checked": "跑过检查",
+        "changed": "改了 {{count}} 个文件",
+        "changed_one": "改了 {{count}} 个文件",
+        "changed_other": "改了 {{count}} 个文件",
+        "longCommand": "这条命令已经跑了 {{minutes}} 分钟",
+        "quiet": "已经 {{minutes}} 分钟没有新动作"
+      }
     },
     "templates": {
       "title": "Bot 模板",

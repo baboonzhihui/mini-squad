@@ -6827,11 +6827,6 @@
       "remoteShortened": "Сокращено. Полный ответ — на {{computer}}.",
       "needsLocalBot": "В этой группе должен быть хотя бы один бот на этом компьютере.",
       "workingCount": "Работает: {{count}}",
-      "turnSteps": "{{count}} шагов",
-      "turnSteps_few": "{{count}} шага",
-      "turnSteps_many": "{{count}} шагов",
-      "turnSteps_one": "{{count}} шаг",
-      "turnSteps_other": "{{count}} шага",
       "moreCount": "Ещё {{count}}",
       "starting": "Запуск…",
       "peerReadItems": "{{bot}} прочитал обновление своих элементов",
@@ -6884,7 +6879,24 @@
       "projectNone": "Без проекта (отдельная папка)",
       "members": "Участники",
       "pickAllRoles": "Выбрать всех",
-      "clearRoles": "Снять выбор"
+      "clearRoles": "Снять выбор",
+      "progress": {
+        "received": "Принято, читает задачу…",
+        "looking": "Изучает",
+        "editing": "Вносит изменения",
+        "checking": "Запускает проверки",
+        "running": "Выполняет команду",
+        "asking": "Ждёт вас",
+        "looked": "Изучил материалы",
+        "checked": "Запустил проверки",
+        "changed": "Изменено файлов: {{count}}",
+        "changed_one": "Изменён {{count}} файл",
+        "changed_few": "Изменено файлов: {{count}}",
+        "changed_many": "Изменено файлов: {{count}}",
+        "changed_other": "Изменено файлов: {{count}}",
+        "longCommand": "Команда выполняется уже {{minutes}} мин",
+        "quiet": "Ничего нового уже {{minutes}} мин"
+      }
     },
     "templates": {
       "title": "Шаблоны ботов",

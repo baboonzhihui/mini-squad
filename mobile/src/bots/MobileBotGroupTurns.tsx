@@ -35,6 +35,8 @@ import {
 } from '../session/native-chat/transcript/messages/mobile-native-chat-message-styles'
 import { typography } from '../theme/mobile-theme'
 import { botGroupHandoffRecipients } from '../../../src/shared/bots/bot-group-handoff-recipients'
+import { MobileBotGroupTurnProgress } from './MobileBotGroupTurnProgress'
+import { botGroupTurnProgress } from '../../../src/shared/bots/bot-group-turn-progress'
 import { botGroupTurnConclusion } from '../../../src/shared/bots/bot-group-turn-conclusion'
 import { isAgentSessionReplyBoundary } from '../../../src/shared/agent-session/journal/agent-session-reply-boundary'
 import { isTaskListControlFrameMessage } from '../../../src/shared/native-chat/input/task-lists/native-chat-task-list-frames'
@@ -197,8 +199,8 @@ export function MobileBotGroupTurn({
     return new Set([...rows].map((index) => messages[index]!.id))
   }, [messages, turn.operationId, working])
   const conclusion = useMemo(
-    () => botGroupTurnConclusion(messages, turn.operationId, receipts),
-    [messages, turn.operationId, receipts]
+    () => botGroupTurnConclusion(messages, turn.operationId, receipts, working),
+    [messages, turn.operationId, receipts, working]
   )
   // The saved reply and the answer a member asked for close what shows; the unfolded messages are the
   // journal, so prose that folding hid is not drawn again.
@@ -219,7 +221,7 @@ export function MobileBotGroupTurn({
   const { shown, handoffPayload } = useMemo(() => withoutHandoffBlock(rawShown), [rawShown])
   const hasShownBody = shown.length > 0 || handoffPayload !== null
   const hostBots = useHostBotsListing(turn.botId)
-  const steps = working ? items.filter((item) => item.body.kind === 'tool-call').length : 0
+  const progress = working ? botGroupTurnProgress(items) : null
   const noReplyLabel = deriveMobileBotGroupTurnNoReply({
     turn,
     clock,
@@ -253,14 +255,6 @@ export function MobileBotGroupTurn({
             <View style={styles.turn}>
               <MobileNativeChatTurnStatus
                 pendingLabel={header.pendingLabel}
-                progress={
-                  steps > 0
-                    ? t('bots.groups.turnSteps', '{{count}} steps', {
-                        count: steps,
-                        defaultValue_one: '{{count}} step'
-                      })
-                    : undefined
-                }
                 startedAt={clock?.startedAt ?? null}
                 workedSeconds={header.workedSeconds}
                 verdict={header.verdict}
@@ -323,6 +317,9 @@ export function MobileBotGroupTurn({
                   withoutMeta
                 />
               ))}
+              {progress ? (
+                <MobileBotGroupTurnProgress progress={progress} fontScale={fontScale} />
+              ) : null}
               {handoffPayload ? (
                 <MobileSquadHandoffCard
                   payload={handoffPayload}

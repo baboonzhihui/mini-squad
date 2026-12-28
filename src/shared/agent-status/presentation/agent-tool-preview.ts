@@ -3,7 +3,7 @@ import { orcaCliDisplayToolInput } from '../../cli/orca-cli-display-command'
 
 // Share the `tool: input` line across agent rows, child rows and activity threads.
 
-type AgentToolPreviewFields = { toolName?: string | null; toolInput?: string | null }
+export type AgentToolPreviewFields = { toolName?: string | null; toolInput?: string | null }
 
 function trimmedString(value: unknown): string {
   return typeof value === 'string' ? value.trim() : ''

@@ -6755,10 +6755,6 @@
       "workingCount_one": "{{count}} en cours",
       "workingCount_other": "{{count}} en cours",
       "workingCount": "{{count}} en cours",
-      "turnSteps": "{{count}} étapes",
-      "turnSteps_many": "{{count}} étapes",
-      "turnSteps_one": "{{count}} étape",
-      "turnSteps_other": "{{count}} étapes",
       "memberCount_many": "{{count}} bots",
       "memberCount_one": "{{count}} bot",
       "memberCount_other": "{{count}} bots",
@@ -6802,7 +6798,23 @@
       "projectNone": "Aucun projet (dossier autonome)",
       "members": "Membres",
       "pickAllRoles": "Tout sélectionner",
-      "clearRoles": "Tout désélectionner"
+      "clearRoles": "Tout désélectionner",
+      "progress": {
+        "received": "Reçu, lecture de la tâche…",
+        "looking": "Examine le sujet",
+        "editing": "Fait des modifications",
+        "checking": "Lance les vérifications",
+        "running": "Exécute une commande",
+        "asking": "Vous attend",
+        "looked": "A examiné le sujet",
+        "checked": "A lancé les vérifications",
+        "changed": "{{count}} fichiers modifiés",
+        "changed_one": "{{count}} fichier modifié",
+        "changed_many": "{{count}} fichiers modifiés",
+        "changed_other": "{{count}} fichiers modifiés",
+        "longCommand": "Cette commande tourne depuis {{minutes}} minutes",
+        "quiet": "Rien de nouveau depuis {{minutes}} minutes"
+      }
     },
     "templates": {
       "title": "Modèles de bots",

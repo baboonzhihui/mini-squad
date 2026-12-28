@@ -31101,8 +31101,22 @@
       "notStarted": "Not started",
       "renameThreadNeedsHostUpdate": "Update Squad on {{host}} to rename threads.",
       "turnStopped": "Stopped",
-      "turnSteps": "{{count}} steps",
-      "turnSteps_one": "{{count}} step"
+      "progress": {
+        "received": "Got it, reading the task…",
+        "looking": "Looking into it",
+        "editing": "Making changes",
+        "checking": "Running checks",
+        "running": "Running a command",
+        "asking": "Waiting for you",
+        "looked": "Looked into it",
+        "checked": "Ran checks",
+        "changed": "Changed {{count}} files",
+        "changed_one": "Changed {{count}} file",
+        "longCommand": "This command has run for {{minutes}} minutes",
+        "quiet": "Nothing new for {{minutes}} minutes",
+        "openChat": "See its steps",
+        "stop": "Stop"
+      }
     },
     "google": {
       "turnOn": {

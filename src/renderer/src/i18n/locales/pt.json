@@ -30937,8 +30937,22 @@
         "membersCount": "Membros {{count}}",
         "noMembers": "Nenhum bot neste grupo"
       },
-      "turnSteps_one": "{{count}} etapa",
-      "turnSteps_other": "{{count}} etapas"
+      "progress": {
+        "received": "Recebido, lendo a tarefa…",
+        "looking": "Analisando",
+        "editing": "Fazendo alterações",
+        "checking": "Executando verificações",
+        "running": "Executando um comando",
+        "asking": "Esperando você",
+        "looked": "Analisou o assunto",
+        "checked": "Executou verificações",
+        "changed_one": "Alterou {{count}} arquivo",
+        "changed_other": "Alterou {{count}} arquivos",
+        "longCommand": "Este comando está em execução há {{minutes}} minutos",
+        "quiet": "Nada de novo há {{minutes}} minutos",
+        "openChat": "Ver as etapas",
+        "stop": "Parar"
+      }
     },
     "host": {
       "botWorkspaceUnavailable": "O espaço de trabalho deste agente não está disponível aqui agora, então a página não pode ser aberta nele.",

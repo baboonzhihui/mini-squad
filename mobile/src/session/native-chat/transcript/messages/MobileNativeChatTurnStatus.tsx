@@ -34,7 +34,6 @@ function useElapsedSeconds(startedAt: number | null, counting: boolean): number 
 
 export function MobileNativeChatTurnStatus({
   pendingLabel,
-  progress,
   startedAt,
   workedSeconds,
   verdict,
@@ -45,8 +44,6 @@ export function MobileNativeChatTurnStatus({
   live = false
 }: {
   pendingLabel?: string
-  /** What a running turn has done so far, beside its clock: a group's step count. */
-  progress?: string
   startedAt: number | null
   workedSeconds?: number | null
   verdict?: AgentTurnOutcome
@@ -64,10 +61,9 @@ export function MobileNativeChatTurnStatus({
   const bot = useContext(MobileNativeChatBotIdentityContext)
   const settled = workedSeconds != null || Boolean(pendingLabel)
   const elapsedSeconds = useElapsedSeconds(startedAt, !settled)
-  const clock =
+  const label =
     pendingLabel ??
     formatMobileNativeChatTurnStatusLabel({ workedSeconds, elapsedSeconds, verdict }, t)
-  const label = progress && !settled ? `${clock} · ${progress}` : clock
   const nameScale =
     fontScale !== 1
       ? scaledType(

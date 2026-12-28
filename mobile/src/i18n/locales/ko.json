@@ -7063,9 +7063,6 @@
       "workingCount_one": "{{count}}개 작업 중",
       "workingCount_other": "{{count}}개 작업 중",
       "workingCount": "{{count}}개 작업 중",
-      "turnSteps": "{{count}}단계",
-      "turnSteps_one": "{{count}}단계",
-      "turnSteps_other": "{{count}}단계",
       "memberCount_one": "봇 {{count}}개",
       "memberCount_other": "봇 {{count}}개",
       "memberCount": "봇 {{count}}개",
@@ -7104,7 +7101,21 @@
       "projectNone": "프로젝트 없음(독립 폴더)",
       "members": "멤버",
       "pickAllRoles": "모두 선택",
-      "clearRoles": "선택 해제"
+      "clearRoles": "선택 해제",
+      "progress": {
+        "received": "받았습니다. 작업을 읽는 중…",
+        "looking": "살펴보는 중",
+        "editing": "수정하는 중",
+        "checking": "검사 실행 중",
+        "running": "명령 실행 중",
+        "asking": "회원님을 기다리는 중",
+        "looked": "관련 내용을 살펴봄",
+        "checked": "검사 실행함",
+        "changed": "파일 {{count}}개 변경",
+        "changed_other": "파일 {{count}}개 변경",
+        "longCommand": "이 명령이 {{minutes}}분째 실행 중입니다",
+        "quiet": "{{minutes}}분 동안 새 동작이 없습니다"
+      }
     },
     "templates": {
       "title": "봇 템플릿",

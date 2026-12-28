@@ -31555,8 +31555,22 @@
       "starting": "Iniciando…",
       "notStarted": "Sin iniciar",
       "renameThreadNeedsHostUpdate": "Actualiza Orca en {{host}} para renombrar hilos.",
-      "turnSteps_one": "{{count}} paso",
-      "turnSteps_other": "{{count}} pasos"
+      "progress": {
+        "received": "Recibido, leyendo la tarea…",
+        "looking": "Revisando",
+        "editing": "Haciendo cambios",
+        "checking": "Ejecutando comprobaciones",
+        "running": "Ejecutando un comando",
+        "asking": "Te está esperando",
+        "looked": "Revisó lo relacionado",
+        "checked": "Ejecutó comprobaciones",
+        "changed_one": "Cambió {{count}} archivo",
+        "changed_other": "Cambió {{count}} archivos",
+        "longCommand": "Este comando lleva {{minutes}} minutos",
+        "quiet": "Sin novedades desde hace {{minutes}} minutos",
+        "openChat": "Ver sus pasos",
+        "stop": "Detener"
+      }
     },
     "import": {
       "nudgeOne": "Hemos encontrado un bot en {{app}}.",

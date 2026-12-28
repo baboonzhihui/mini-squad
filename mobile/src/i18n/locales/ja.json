@@ -6574,8 +6574,6 @@
       "notStarted": "未開始",
       "workingCount_other": "{{count}} 個が作業中",
       "workingCount": "{{count}} 個が作業中",
-      "turnSteps": "{{count}} ステップ",
-      "turnSteps_other": "{{count}} ステップ",
       "memberCount_other": "{{count}} 個のボット",
       "memberCount": "{{count}} 個のボット",
       "memberAgents_other": "{{count}} 個の Agent",
@@ -6611,7 +6609,21 @@
       "projectNone": "プロジェクトなし（単独フォルダ）",
       "members": "メンバー",
       "pickAllRoles": "すべて選択",
-      "clearRoles": "選択を解除"
+      "clearRoles": "選択を解除",
+      "progress": {
+        "received": "受け取りました。内容を確認中…",
+        "looking": "調べています",
+        "editing": "変更しています",
+        "checking": "チェックを実行中",
+        "running": "コマンドを実行中",
+        "asking": "あなたの対応待ち",
+        "looked": "関連する内容を確認しました",
+        "checked": "チェックを実行しました",
+        "changed": "{{count}} 個のファイルを変更",
+        "changed_other": "{{count}} 個のファイルを変更",
+        "longCommand": "このコマンドは {{minutes}} 分間実行中です",
+        "quiet": "{{minutes}} 分間、新しい動きがありません"
+      }
     },
     "templates": {
       "title": "ボットテンプレート",

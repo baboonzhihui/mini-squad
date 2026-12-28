@@ -6,6 +6,7 @@ import {
   getCompactAgentStatus,
   getCompactAgentTimestamp
 } from '@/components/sidebar/workspace-card/activity/worktree-card-compact-agent-row'
+import { botRowStatusText } from '../../../../shared/bots/bot-group-turn-progress-copy'
 import {
   selectBotRowLine as selectSharedBotRowLine,
   type BotRowLine,
@@ -27,7 +28,8 @@ function desktopRows(t: Translate): BotRowLineReader<DashboardAgentRow> {
     live: (row) => row.state === 'working' || row.state === 'blocked' || row.state === 'waiting',
     needsYou: (row) => row.state === 'blocked' || row.state === 'waiting',
     updatedAt: (row) => row.entry.updatedAt,
-    status: (row, now) => getCompactAgentStatus(row, now, undefined, undefined, t),
+    status: (row, now) =>
+      botRowStatusText(getCompactAgentStatus(row, now, undefined, undefined, t), row.entry, t),
     at: (row) => getCompactAgentTimestamp(row)
   }
 }

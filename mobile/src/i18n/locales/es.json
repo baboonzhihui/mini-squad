@@ -6755,10 +6755,6 @@
       "workingCount_one": "{{count}} trabajando",
       "workingCount_other": "{{count}} trabajando",
       "workingCount": "{{count}} trabajando",
-      "turnSteps": "{{count}} pasos",
-      "turnSteps_many": "{{count}} pasos",
-      "turnSteps_one": "{{count}} paso",
-      "turnSteps_other": "{{count}} pasos",
       "memberCount_many": "{{count}} bots",
       "memberCount_one": "{{count}} bot",
       "memberCount_other": "{{count}} bots",
@@ -6802,7 +6798,23 @@
       "projectNone": "Sin proyecto (carpeta independiente)",
       "members": "Miembros",
       "pickAllRoles": "Seleccionar todo",
-      "clearRoles": "Deseleccionar todo"
+      "clearRoles": "Deseleccionar todo",
+      "progress": {
+        "received": "Recibido, leyendo la tarea…",
+        "looking": "Revisando",
+        "editing": "Haciendo cambios",
+        "checking": "Ejecutando comprobaciones",
+        "running": "Ejecutando un comando",
+        "asking": "Te está esperando",
+        "looked": "Revisó lo relacionado",
+        "checked": "Ejecutó comprobaciones",
+        "changed": "Cambió {{count}} archivos",
+        "changed_one": "Cambió {{count}} archivo",
+        "changed_many": "Cambió {{count}} archivos",
+        "changed_other": "Cambió {{count}} archivos",
+        "longCommand": "Este comando lleva {{minutes}} minutos",
+        "quiet": "Sin novedades desde hace {{minutes}} minutos"
+      }
     },
     "templates": {
       "title": "Plantillas de bots",

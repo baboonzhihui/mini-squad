@@ -8,6 +8,7 @@ import {
   type BotRowLine,
   type BotRowLineReader
 } from '../../../src/shared/bots/bot-row-line'
+import { botRowStatusText } from '../../../src/shared/bots/bot-group-turn-progress-copy'
 import { compactAgentStatusLine } from '../../../src/shared/agent-status/presentation/agent-compact-status'
 import { resolveProgramStatusPresentation } from '../../../src/shared/program-status/presentation'
 import { botNeedsYouCount } from '../../../src/shared/bots/bot-now'
@@ -41,7 +42,7 @@ const phoneRows = (t: Translate): BotRowLineReader<RuntimeWorktreeAgentRow> => (
       toolInput: row.toolInput ?? undefined,
       lastAssistantMessage: row.lastAssistantMessage ?? undefined
     }
-    return compactAgentStatusLine({
+    const status = compactAgentStatusLine({
       entry,
       state: row.state,
       presentation: resolveProgramStatusPresentation(entry),
@@ -57,6 +58,7 @@ const phoneRows = (t: Translate): BotRowLineReader<RuntimeWorktreeAgentRow> => (
         }
       }
     })
+    return botRowStatusText(status, entry, t)
   },
   at: (row) => agentRowTimeAt(row)
 })

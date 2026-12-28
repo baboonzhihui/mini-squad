@@ -7051,9 +7051,6 @@
       "workingCount_one": "{{count}} çalışıyor",
       "workingCount_other": "{{count}} çalışıyor",
       "workingCount": "{{count}} çalışıyor",
-      "turnSteps": "{{count}} adım",
-      "turnSteps_one": "{{count}} adım",
-      "turnSteps_other": "{{count}} adım",
       "memberCount_one": "{{count}} bot",
       "memberCount_other": "{{count}} bot",
       "memberCount": "{{count}} bot",
@@ -7141,7 +7138,22 @@
       "projectNone": "Proje yok (bağımsız klasör)",
       "members": "Üyeler",
       "pickAllRoles": "Tümünü seç",
-      "clearRoles": "Seçimi kaldır"
+      "clearRoles": "Seçimi kaldır",
+      "progress": {
+        "received": "Alındı, görev okunuyor…",
+        "looking": "İnceliyor",
+        "editing": "Değişiklik yapıyor",
+        "checking": "Denetimleri çalıştırıyor",
+        "running": "Bir komut çalıştırıyor",
+        "asking": "Seni bekliyor",
+        "looked": "İnceledi",
+        "checked": "Denetimleri çalıştırdı",
+        "changed": "{{count}} dosya değiştirdi",
+        "changed_one": "{{count}} dosya değiştirdi",
+        "changed_other": "{{count}} dosya değiştirdi",
+        "longCommand": "Bu komut {{minutes}} dakikadır çalışıyor",
+        "quiet": "{{minutes}} dakikadır yeni bir şey yok"
+      }
     },
     "templates": {
       "title": "Bot şablonları",

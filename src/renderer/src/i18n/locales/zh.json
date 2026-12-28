@@ -31620,7 +31620,22 @@
       "renameThreadNeedsHostUpdate": "需要先更新 {{host}} 上的 Squad，才能重命名话题",
       "pickLocalBot": "请选择此电脑上的 bot",
       "turnStopped": "已停止",
-      "turnSteps_other": "已执行 {{count}} 步"
+      "progress": {
+        "received": "已接到，正在看任务…",
+        "looking": "正在查看",
+        "editing": "正在修改",
+        "checking": "正在跑检查",
+        "running": "正在运行命令",
+        "asking": "在等你处理",
+        "looked": "看完了相关内容",
+        "checked": "跑过检查",
+        "changed_one": "改了 {{count}} 个文件",
+        "changed_other": "改了 {{count}} 个文件",
+        "longCommand": "这条命令已经跑了 {{minutes}} 分钟",
+        "quiet": "已经 {{minutes}} 分钟没有新动作",
+        "openChat": "看过程",
+        "stop": "停止"
+      }
     },
     "settingsView": {
       "project": "项目",

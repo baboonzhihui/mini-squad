@@ -30808,8 +30808,22 @@
       "starting": "Wird gestartet…",
       "notStarted": "Nicht gestartet",
       "renameThreadNeedsHostUpdate": "Aktualisiere Orca auf {{host}}, um Threads umzubenennen.",
-      "turnSteps_one": "{{count}} Schritt",
-      "turnSteps_other": "{{count}} Schritte"
+      "progress": {
+        "received": "Angekommen, liest die Aufgabe…",
+        "looking": "Sieht sich um",
+        "editing": "Nimmt Änderungen vor",
+        "checking": "Führt Prüfungen aus",
+        "running": "Führt einen Befehl aus",
+        "asking": "Wartet auf dich",
+        "looked": "Hat sich umgesehen",
+        "checked": "Prüfungen ausgeführt",
+        "changed_one": "{{count}} Datei geändert",
+        "changed_other": "{{count}} Dateien geändert",
+        "longCommand": "Dieser Befehl läuft seit {{minutes}} Minuten",
+        "quiet": "Seit {{minutes}} Minuten nichts Neues",
+        "openChat": "Schritte ansehen",
+        "stop": "Stoppen"
+      }
     },
     "googleSetup": {
       "receipt": {

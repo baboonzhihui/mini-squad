@@ -31118,8 +31118,22 @@
       "renameThreadNeedsHostUpdate": "Mettez à jour Orca sur {{host}} pour renommer les fils.",
       "peerReadItems": "{{bot}} a lu une mise à jour de ses éléments",
       "pickLocalBot": "Choisissez un bot sur cet ordinateur",
-      "turnSteps_one": "{{count}} étape",
-      "turnSteps_other": "{{count}} étapes"
+      "progress": {
+        "received": "Reçu, lecture de la tâche…",
+        "looking": "Examine le sujet",
+        "editing": "Fait des modifications",
+        "checking": "Lance les vérifications",
+        "running": "Exécute une commande",
+        "asking": "Vous attend",
+        "looked": "A examiné le sujet",
+        "checked": "A lancé les vérifications",
+        "changed_one": "{{count}} fichier modifié",
+        "changed_other": "{{count}} fichiers modifiés",
+        "longCommand": "Cette commande tourne depuis {{minutes}} minutes",
+        "quiet": "Rien de nouveau depuis {{minutes}} minutes",
+        "openChat": "Voir ses étapes",
+        "stop": "Arrêter"
+      }
     },
     "import": {
       "nudgeOne": "Nous avons trouvé un bot dans {{app}}.",

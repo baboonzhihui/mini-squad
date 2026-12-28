@@ -6574,8 +6574,6 @@
       "notStarted": "尚未啟動",
       "workingCount_other": "{{count}} 個執行中",
       "workingCount": "{{count}} 個執行中",
-      "turnSteps": "{{count}} 步",
-      "turnSteps_other": "{{count}} 步",
       "memberCount_other": "{{count}} 個機器人",
       "memberCount": "{{count}} 個機器人",
       "memberAgents_other": "{{count}} 個代理程式",
@@ -6611,7 +6609,21 @@
       "projectNone": "不綁定專案（獨立資料夾）",
       "members": "成員",
       "pickAllRoles": "全選",
-      "clearRoles": "取消全選"
+      "clearRoles": "取消全選",
+      "progress": {
+        "received": "已收到，正在看任務…",
+        "looking": "正在查看",
+        "editing": "正在修改",
+        "checking": "正在執行檢查",
+        "running": "正在執行命令",
+        "asking": "等你處理",
+        "looked": "看完了相關內容",
+        "checked": "執行過檢查",
+        "changed": "改了 {{count}} 個檔案",
+        "changed_other": "改了 {{count}} 個檔案",
+        "longCommand": "這個命令已經執行了 {{minutes}} 分鐘",
+        "quiet": "已經 {{minutes}} 分鐘沒有新動作"
+      }
     },
     "templates": {
       "title": "機器人範本",

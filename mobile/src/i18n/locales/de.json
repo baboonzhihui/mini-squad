@@ -6588,9 +6588,6 @@
       "workingCount_one": "{{count}} arbeitet",
       "workingCount_other": "{{count}} arbeiten",
       "workingCount": "{{count}} arbeiten",
-      "turnSteps": "{{count}} Schritte",
-      "turnSteps_one": "{{count}} Schritt",
-      "turnSteps_other": "{{count}} Schritte",
       "memberCount_one": "{{count}} Bot",
       "memberCount_other": "{{count}} Bots",
       "memberCount": "{{count}} Bots",
@@ -6630,7 +6627,22 @@
       "projectNone": "Kein Projekt (eigenständiger Ordner)",
       "members": "Mitglieder",
       "pickAllRoles": "Alle auswählen",
-      "clearRoles": "Auswahl aufheben"
+      "clearRoles": "Auswahl aufheben",
+      "progress": {
+        "received": "Angekommen, liest die Aufgabe…",
+        "looking": "Sieht sich um",
+        "editing": "Nimmt Änderungen vor",
+        "checking": "Führt Prüfungen aus",
+        "running": "Führt einen Befehl aus",
+        "asking": "Wartet auf dich",
+        "looked": "Hat sich umgesehen",
+        "checked": "Prüfungen ausgeführt",
+        "changed": "{{count}} Dateien geändert",
+        "changed_one": "{{count}} Datei geändert",
+        "changed_other": "{{count}} Dateien geändert",
+        "longCommand": "Dieser Befehl läuft seit {{minutes}} Minuten",
+        "quiet": "Seit {{minutes}} Minuten nichts Neues"
+      }
     },
     "templates": {
       "title": "Bot-Vorlagen",

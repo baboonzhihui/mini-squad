@@ -6,6 +6,8 @@ import { useBotGroupTurnRows } from './use-bot-group-turn-rows'
 import { EMPTY_EXPANDED_KEYS, useBotGroupTurnTranscript } from './use-bot-group-turn-transcript'
 import { Reply, Square } from 'lucide-react'
 import { BotGroupDetailsButton } from './BotGroupDetailsButton'
+import { BotGroupTurnProgress } from './BotGroupTurnProgress'
+import { botGroupTurnProgress } from '../../../../shared/bots/bot-group-turn-progress'
 import { openGroupTurnMemberChat } from './bot-group-member-chat'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/class-names'
@@ -236,21 +238,10 @@ export const BotGroupTurn = memo(function BotGroupTurn({
     name: turn.botName
   })
   const openMemberChat = (): void => openGroupTurnMemberChat(hostId, turn, { groupId, threadId })
-  const hasVisibleBody = Boolean(rejection || endLabel || rows.length > 0 || handoffPayload)
-  const steps = working ? items.filter((item) => item.body.kind === 'tool-call').length : 0
-  const liveStatusText = working
-    ? [
-        t('components.native-chat.status.responding', 'Responding…'),
-        steps > 0
-          ? t('bots.groups.turnSteps', '{{count}} steps', {
-              count: steps,
-              defaultValue_one: '{{count}} step'
-            })
-          : null
-      ]
-        .filter(Boolean)
-        .join(' · ')
-    : pendingLabel
+  const progress = working ? botGroupTurnProgress(items) : null
+  const hasVisibleBody = Boolean(
+    rejection || endLabel || rows.length > 0 || handoffPayload || progress
+  )
   const showPausedLine = line && botGroupPeerLine(line).kind === 'paused'
   return (
     <BotGroupTranscriptOwner
@@ -292,13 +283,8 @@ export const BotGroupTurn = memo(function BotGroupTurn({
                 {turn.botName}
               </span>
             </button>
-            {liveStatusText ? (
-              <span className="inline-flex items-center gap-1.5 text-xs text-chat-foreground-faint">
-                {working ? (
-                  <span className="size-1.5 animate-pulse rounded-full bg-primary" />
-                ) : null}
-                {liveStatusText}
-              </span>
+            {pendingLabel ? (
+              <span className="text-xs text-chat-foreground-faint">{pendingLabel}</span>
             ) : null}
             <div className="flex items-center gap-0.5 opacity-0 transition-opacity group-hover/turn:opacity-100 group-focus-within/turn:opacity-100">
               {!turn.revoked && !rejection && (working || waiting) ? (
@@ -351,6 +337,13 @@ export const BotGroupTurn = memo(function BotGroupTurn({
                 <SquadHandoffCard
                   payload={handoffPayload}
                   recipients={botGroupHandoffRecipients(turn, hostBots)}
+                />
+              ) : null}
+              {progress ? (
+                <BotGroupTurnProgress
+                  progress={progress}
+                  onOpenChat={openMemberChat}
+                  onStop={() => onStop(turn.botId)}
                 />
               ) : null}
               {endLabel ? <p className="text-sm text-chat-foreground-faint">{endLabel}</p> : null}
