@@ -29,6 +29,18 @@ const SETTLED = `new Promise((resolve) => {
   observer.observe(document, { subtree: true, childList: true, attributes: true, characterData: true })
 })`
 
+/** Whether what has the focus takes typing, waiting up to a second for it to. */
+const TAKES_TEXT = `new Promise((resolve) => {
+  const until = Date.now() + 1000
+  const look = () => {
+    const at = document.activeElement
+    const takes = at && (at.isContentEditable || at.matches('iframe,webview') ||
+      (at.matches('input,textarea') && !at.disabled && !at.readOnly))
+    return takes ? resolve(true) : Date.now() > until ? resolve(false) : setTimeout(look, 50)
+  }
+  look()
+})`
+
 function withTimeout<T>(work: Promise<T>, method: string): Promise<T> {
   let timer: NodeJS.Timeout
   return Promise.race([
@@ -255,6 +267,12 @@ export class AppWindowPage {
   ): Promise<void> {
     if (action.ref) {
       await this.click(send, action.ref, 'left', 1)
+    }
+    // A box still loading, or drawn again since, takes no focus: the text would go nowhere.
+    if ((await evaluate(send, TAKES_TEXT)) !== true) {
+      throw new Error(
+        `${action.ref ?? 'What has the focus'} takes no text now. Take a new snapshot and try again.`
+      )
     }
     if (action.replace) {
       await evaluate(send, `document.execCommand('selectAll')`)

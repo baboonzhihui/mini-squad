@@ -3,6 +3,7 @@ import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { BOT_GROUP_NAME_MAX_LENGTH } from './bot-group-pick'
 import { singleLine, SquadBotDefinitionSchema } from './squad-bot-definition'
+import { SquadModelIssueSchema } from './squad-model-names'
 
 export const SQUAD_PROPOSAL_FENCE = 'squad-proposal'
 export const SQUAD_PROPOSAL_VERSION = 2
@@ -30,7 +31,12 @@ export const SquadProposalMemberSchema = lazyZodSchema(() =>
       ...memberFields(),
       botId: z.string().trim().min(1).max(128)
     }),
-    z.object({ kind: z.literal('new'), ...memberFields(), bot: SquadBotDefinitionSchema })
+    z.object({
+      kind: z.literal('new'),
+      ...memberFields(),
+      bot: SquadBotDefinitionSchema,
+      modelIssue: SquadModelIssueSchema.optional()
+    })
   ])
 )
 

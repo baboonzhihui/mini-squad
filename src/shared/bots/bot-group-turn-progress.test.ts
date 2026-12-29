@@ -141,6 +141,13 @@ describe('botGroupTurnProgress', () => {
       phase: 'checking',
       detail: 'dotnet test'
     })
+    const joined = "[Console]::OutputEncoding=[Text.Encoding]::UTF8 $root = 'C:\\a' "
+    expect(botToolStep('execute', `${joined}Set-Location $root pnpm test`)?.detail).toBe(
+      'pnpm test'
+    )
+    expect(
+      botToolStep('execute', "[Console]::OutputEncoding=[Text.Encoding]::UTF8 $root = 'C:…")
+    ).toEqual({ phase: 'running', detail: null })
     expect(botToolStep('execute', '{"Arguments":{},"ServerName":"squad"}')?.detail).toBeNull()
     expect(botToolStep('write', '{}')).toEqual({ phase: 'editing', detail: null })
     expect(phase('git commit -m "fix the test"')).toBe('running')

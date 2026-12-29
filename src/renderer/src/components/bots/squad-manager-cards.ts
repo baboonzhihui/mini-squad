@@ -1,5 +1,9 @@
 // Checks and edits on the manager's cards before the owner confirms them.
 import type { Bot } from '../../../../shared/bot-types'
+import {
+  squadModelIssueText,
+  type SquadModelIssue
+} from '../../../../shared/bots/squad-model-names'
 import type { SquadBotAction, SquadBotOperation } from '../../../../shared/bots/squad-bot-action'
 import { SquadBotOperationsSchema } from '../../../../shared/bots/squad-bot-action'
 import { SquadBotDefinitionSchema } from '../../../../shared/bots/squad-bot-definition'
@@ -70,7 +74,7 @@ function memberError(
       ? firstIssue(parsed.error)
       : nameTaken(member.bot.name, bots)
         ? '已有同名的 Bot，请换个名称，或改用已有的'
-        : null
+        : modelError(member.modelIssue, member.bot.model)
   }
   const bot = localBots(bots).find((entry) => entry.id === member.botId)
   return !bot
@@ -188,7 +192,9 @@ function operationError(operation: SquadBotOperation, bots: readonly Bot[]): str
     return firstIssue(parsed.error)
   }
   if (operation.action === 'create') {
-    return nameTaken(operation.bot.name, bots) ? '已有同名的 Bot，请换个名称' : null
+    return nameTaken(operation.bot.name, bots)
+      ? '已有同名的 Bot，请换个名称'
+      : modelError(operation.modelIssue, operation.bot.model)
   }
   if (!localBots(bots).some((bot) => bot.id === operation.botId)) {
     return `没有找到这个 Bot（${operation.botId}）`
@@ -197,7 +203,17 @@ function operationError(operation: SquadBotOperation, bots: readonly Bot[]): str
     operation.name !== undefined &&
     nameTaken(operation.name, bots, operation.botId)
     ? '已有同名的 Bot，请换个名称'
-    : null
+    : operation.action === 'update'
+      ? modelError(operation.modelIssue, operation.model)
+      : null
+}
+
+/** Until the owner writes another model over the one that names none. */
+function modelError(
+  issue: SquadModelIssue | undefined,
+  model: string | null | undefined
+): string | null {
+  return issue && issue.model === model ? squadModelIssueText(issue) : null
 }
 
 export function groupsOfBot(bot: Pick<Bot, 'id' | 'hostId'>, groups: readonly BotGroup[]) {

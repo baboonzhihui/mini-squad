@@ -3,6 +3,7 @@ import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { BOT_AGENTS } from '../bot-types'
 import { BotNameSchema } from './bot-record-schemas'
+import { SquadModelIssueSchema } from './squad-model-names'
 import {
   singleLine,
   SQUAD_BOT_LIMITS,
@@ -17,7 +18,11 @@ export const SQUAD_SOUL_MAX_LENGTH = 20_000
 const BotIdSchema = lazyZodSchema(() => z.string().trim().min(1).max(128))
 
 export const SquadBotCreateSchema = lazyZodSchema(() =>
-  z.object({ action: z.literal('create'), bot: SquadBotDefinitionSchema })
+  z.object({
+    action: z.literal('create'),
+    bot: SquadBotDefinitionSchema,
+    modelIssue: SquadModelIssueSchema.optional()
+  })
 )
 
 export const SquadBotUpdateSchema = lazyZodSchema(() =>
@@ -28,6 +33,8 @@ export const SquadBotUpdateSchema = lazyZodSchema(() =>
     agent: z.enum(BOT_AGENTS).optional(),
     /** null: back to the engine's own default. */
     model: singleLine(SQUAD_BOT_LIMITS.model).nullable().optional(),
+    /** Set by the host, for a model name it could not turn into an id. */
+    modelIssue: SquadModelIssueSchema.optional(),
     /** The whole new SOUL.md. */
     soul: z
       .string()

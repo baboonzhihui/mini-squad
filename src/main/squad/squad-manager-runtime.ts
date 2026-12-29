@@ -22,6 +22,7 @@ import {
 import { getAgentSessionAttachmentStore } from '../native-chat/agent-session-attachments/agent-session-attachment-store-registry'
 import { keepSquadManagerImages } from './squad-manager-attachments'
 import { buildSquadManagerSystemPrompt, formatSquadManagerUserTurn } from './squad-manager-prompt'
+import { engineModelsReader, withCardModels } from './squad-manager-card-models'
 import { withCardIds } from './squad-manager-card-names'
 import { keepSquadMemory } from './squad-manager-memory'
 import { collectSquadManagerPromptContext } from './squad-manager-context'
@@ -286,10 +287,11 @@ async function answerSquadManagerMessage(
   if (!answer?.ok) {
     return
   }
-  const reply = withCardIds(
-    parseSquadManagerReply(answer.text),
-    runtime.bots.list(),
-    runtime.listProjects()
+  const bots = runtime.bots.list()
+  const reply = await withCardModels(
+    withCardIds(parseSquadManagerReply(answer.text), bots, runtime.listProjects()),
+    bots,
+    engineModelsReader(runtime)
   )
   const memory = reply.memory && (await keepSquadMemory(runtime, bot, reply.memory))
   const assistantMessage = squadManagerReplyMessage(
