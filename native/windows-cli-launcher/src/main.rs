@@ -23,7 +23,7 @@ use std::process::{exit, Command};
 
 const SERVER_CONFIG_FILENAME: &str = "orca-launcher.cfg";
 /// electron-builder's `executableName`.
-const APP_FILENAME: &str = "squad.exe";
+const APP_FILENAME: &str = "mini-squad.exe";
 
 #[cfg(windows)]
 mod administrator_status;

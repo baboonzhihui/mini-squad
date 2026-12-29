@@ -860,7 +860,8 @@ module.exports = {
     })
   },
   win: {
-    executableName: 'squad',
+    // Hunter Camp identifies Squad.exe as the Steam game.
+    executableName: 'mini-squad',
     // Squad ships unsigned Windows builds; skip publisher-name Authenticode checks in electron-updater.
     // Sign hook signs nothing: it relays transient NSIS uninstaller files to CI SignPath; unset relay env leaves builds inert.
     signtoolOptions: {

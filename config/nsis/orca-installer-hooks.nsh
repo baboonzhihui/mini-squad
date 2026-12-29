@@ -79,7 +79,14 @@
     StrLen $R2 $R1
     IntOp $R2 0 - $R2
     StrCpy $R0 $R4 "" $R2
+    ; Updates can keep links to the previous binary, including Explorer's relocated target.
+    StrCpy $R3 "\old-install\squad.exe"
+    StrLen $R2 $R3
+    IntOp $R2 0 - $R2
+    StrCpy $R2 $R4 "" $R2
     ${if} $R0 == $R1
+    ${orIf} $R4 == "$INSTDIR\squad.exe"
+    ${orIf} $R2 == $R3
       !insertmacro ORCA_REWRITE_SHORTCUT $R5
     ${endIf}
   ${endIf}

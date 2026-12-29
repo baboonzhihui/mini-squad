@@ -66,7 +66,7 @@ function runCli(args, env = {}) {
   return JSON.parse(result.stdout)
 }
 
-const app = spawn(join(appDir, 'squad.exe'), [], { env: appEnv, stdio: 'inherit' })
+const app = spawn(join(appDir, 'mini-squad.exe'), [], { env: appEnv, stdio: 'inherit' })
 try {
   await waitFor('the app to serve its runtime', START_TIMEOUT_MS, () => {
     assert.equal(app.exitCode, null, `Squad exited with ${app.exitCode}`)

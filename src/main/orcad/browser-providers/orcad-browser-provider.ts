@@ -88,14 +88,13 @@ export function installedElectronCandidates(
     ]
   }
   if (platform === 'win32') {
-    return [
-      ...(environment.LOCALAPPDATA
-        ? [joinPath(environment.LOCALAPPDATA, 'Programs', 'mini-squad', 'squad.exe')]
-        : []),
-      ...(environment.ProgramFiles
-        ? [joinPath(environment.ProgramFiles, 'mini-squad', 'squad.exe')]
-        : [])
+    const directories = [
+      ...(environment.LOCALAPPDATA ? [joinPath(environment.LOCALAPPDATA, 'Programs')] : []),
+      ...(environment.ProgramFiles ? [environment.ProgramFiles] : [])
     ]
+    return ['mini-squad.exe', 'squad.exe'].flatMap((filename) =>
+      directories.map((directory) => joinPath(directory, 'mini-squad', filename))
+    )
   }
   const servedAppImage = environment[ORCA_SERVE_APPIMAGE_ENV]
   return [
