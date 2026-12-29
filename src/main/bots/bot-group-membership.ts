@@ -15,6 +15,7 @@ import { requireStructuredHost, startBotSession } from './bot-chat-session'
 import type { BotGroupRuntime } from './bot-group-runtime'
 import * as remote from './bot-group-remote'
 import { closeMemberChat } from './bot-mail-chat'
+import { squadGroupReplier } from '../../shared/bots/squad-group-roles'
 import { publishMembershipRevocation } from './bot-group-membership-revocation'
 import { removeBotGroupHome } from './bot-home-workspace'
 import { patchBotGroupProjectId } from './bot-group-project-patch'
@@ -30,7 +31,8 @@ export async function createBotGroup(
   input: CreateBotGroupInput
 ): Promise<BotGroup> {
   const bots = requireGroupBots(groups, input.botIds)
-  const replier = bots.find((bot) => bot.id === input.initialReplyBotId) ?? bots[0]
+  const replier =
+    bots.find((bot) => bot.id === input.initialReplyBotId) ?? squadGroupReplier(bots) ?? bots[0]
   const remoteMembers = await remote.resolveNewGroupRemoteMembers(groups, bots, input)
   const id = randomUUID()
   const members = await startMembers(groups, bots)
@@ -150,16 +152,22 @@ export async function removeBotFromGroups(groups: BotGroupRuntime, botId: string
 }
 
 /** Saves `next` as the following revision; members it dropped keep their turns frozen as
- *  they stood, and their sessions close. A default that left falls back to mentions only. */
+ *  they stood, and their sessions close. A default that left hands over, so posts keep an answer. */
 export async function retireMembers(groups: BotGroupRuntime, next: BotGroup): Promise<BotGroup> {
   const previous = groups.store.get(next.id)
   const { replyMode } = next
+  const memberIds = new Set(next.members.map((member) => member.botId))
+  const replier = squadGroupReplier(
+    groups.runtime.bots.list().filter((bot) => memberIds.has(bot.id))
+  )
   const group: BotGroup = {
     ...withFormerSessions(previous, next),
     revision: previous.revision + 1,
     replyMode:
-      replyMode.kind === 'bot' && !next.members.some((member) => member.botId === replyMode.botId)
-        ? { kind: 'mentions' }
+      replyMode.kind === 'bot' && !memberIds.has(replyMode.botId)
+        ? replier
+          ? { kind: 'bot', botId: replier.id }
+          : { kind: 'mentions' }
         : replyMode
   }
   const kept = new Set(

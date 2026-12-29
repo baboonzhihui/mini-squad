@@ -6994,7 +6994,14 @@
       "onlyWhenMentioned": "멘션될 때만",
       "replyToValue": "{{value0}}에 답장",
       "create": "생성",
-      "removingDefault": "{{name}}을(를) 제거하면 답장 설정이 “멘션될 때만”으로 바뀝니다.",
+      "replierMoves": "{{name}} 대신 {{next}}이(가) 답장합니다.",
+      "missingRoles": "아직 없는 역할: {{roles}}",
+      "roleSeparator": ", ",
+      "roles": {
+        "lead": "테크 리드",
+        "developer": "개발",
+        "tester": "테스트"
+      },
       "loadEarlierMessages": "이전 메시지 로드",
       "memberRemoved": "멤버 제거됨",
       "composerPlaceholder": "그룹에 메시지 보내기, @로 봇 멘션",

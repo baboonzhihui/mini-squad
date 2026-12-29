@@ -30952,7 +30952,14 @@
       "stopValue": "{{value0}} 중지",
       "replyToValue": "{{value0}}에 답장",
       "manageMembersMenu": "멤버 관리…",
-      "removingDefault": "{{name}}을(를) 제거하면 답장 설정이 “멘션될 때만”으로 바뀝니다.",
+      "replierMoves": "{{name}} 대신 {{next}}이(가) 답장합니다.",
+      "missingRoles": "아직 없는 역할: {{roles}}",
+      "roleSeparator": ", ",
+      "roles": {
+        "lead": "테크 리드",
+        "developer": "개발",
+        "tester": "테스트"
+      },
       "unavailableBot": "사용할 수 없는 봇",
       "allBotsCount": "모든 봇 · {{count}}",
       "mentionedCount": "멘션된 봇 {{count}}개",

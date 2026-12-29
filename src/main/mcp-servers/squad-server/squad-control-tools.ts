@@ -117,7 +117,8 @@ export function registerSquadControlTools(server: McpServer, windows: SquadWindo
   server.registerTool(
     'squad_new_group',
     {
-      description: 'Make a group of bots, for a project if one is given.',
+      description:
+        'Make a group from bots that already exist, for a project if one is given. Work groups need at least one that plans (技术经理, tech lead), one that builds and one that tests; pick them by what each is for in squad_team, even when an engine is not the one you want.',
       inputSchema: {
         name: z
           .string()

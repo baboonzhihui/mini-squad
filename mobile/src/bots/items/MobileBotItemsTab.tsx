@@ -316,7 +316,8 @@ export function ItemGroup({
   onMoreClosed,
   isUnseen,
   renderItem,
-  onCancelAll
+  onCancelAll,
+  startsFolded = BOT_ITEM_GROUPS_FOLDED_BY_DEFAULT.has(id)
 }: {
   id: BotItemGroupId
   items: BotItem[]
@@ -326,10 +327,11 @@ export function ItemGroup({
   isUnseen: (item: BotItem) => boolean
   renderItem: (item: BotItem) => ReactNode
   onCancelAll: (() => void) | null
+  startsFolded?: boolean
 }) {
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
-  const [folded, setFolded] = useState(BOT_ITEM_GROUPS_FOLDED_BY_DEFAULT.has(id))
+  const [folded, setFolded] = useState(startsFolded)
   const [shown, setShown] = useState(BOT_ITEM_GROUP_ROWS)
   const [reading, setReading] = useState(false)
   if (total === 0) {

@@ -30878,7 +30878,14 @@
       "stopValue": "Parar {{value0}}",
       "replyToValue": "Responder a {{value0}}",
       "manageMembersMenu": "Gerenciar membros…",
-      "removingDefault": "Remover {{name}} muda Respostas para Somente quando mencionado.",
+      "replierMoves": "{{next}} responderá no lugar de {{name}}.",
+      "missingRoles": "Ainda falta: {{roles}}",
+      "roleSeparator": ", ",
+      "roles": {
+        "lead": "Líder técnico",
+        "developer": "Desenvolvimento",
+        "tester": "Testes"
+      },
       "unavailableBot": "Bot indisponível",
       "allBotsCount": "Todos os bots · {{count}}",
       "mentionedCount": "{{count}} mencionados",

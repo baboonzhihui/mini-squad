@@ -54,6 +54,12 @@ const TodoChange = lazyZodSchema(() =>
       description: z.string().optional(),
       done_means: z.string().optional().describe('What must be true for it to be done.'),
       for: z.string().optional().describe('The bot it belongs to. Yours when absent.'),
+      wake: z
+        .boolean()
+        .optional()
+        .describe(
+          'With `for` a member of your group: false only lists it, for laying out a plan, and the member starts when you @ it.'
+        ),
       status,
       links: z.array(z.string()).optional()
     }),
@@ -84,14 +90,18 @@ const bot = (name: string): string => (name.startsWith('bot:') ? name : `bot:${n
 function todoCommand(change: z.infer<typeof TodoChange>): string[] {
   switch (change.action) {
     case 'add':
-      return command(['bot', 'item', 'add'], {
-        title: change.title,
-        description: change.description,
-        'done-means': change.done_means,
-        for: change.for && bot(change.for),
-        status: change.status,
-        link: change.links
-      })
+      return command(
+        ['bot', 'item', 'add'],
+        {
+          title: change.title,
+          description: change.description,
+          'done-means': change.done_means,
+          for: change.for && bot(change.for),
+          status: change.status,
+          link: change.links
+        },
+        change.for && change.wake === false ? ['no-wake'] : []
+      )
     case 'edit':
       return command(['bot', 'item', 'set'], {
         id: change.id,
@@ -208,7 +218,7 @@ export function registerSquadTeamTools(server: McpServer, team: SquadTeam): void
     'update_todos',
     {
       description:
-        'Add, edit, comment on, finish, cancel or reassign to-dos, several in one call. Adding one for another bot, or reassigning it, wakes that bot.',
+        'Add, edit, comment on, finish, cancel or reassign to-dos, several in one call. Adding one for another bot, or reassigning it, wakes that bot; an add with `wake` false does not.',
       inputSchema: { changes: z.array(TodoChange).min(1).max(MAX_BATCH) }
     },
     ({ changes }) => runAll(team, changes.map(todoCommand))

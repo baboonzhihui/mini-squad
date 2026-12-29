@@ -140,6 +140,7 @@ export const BOT_ITEM_HANDLERS: Record<string, CommandHandler> = {
       ...(status ? { status: statusFlag(status) } : {}),
       ...(links.length > 0 ? { links } : {}),
       ...optional('forBot', getPresentStringFlag(flags, 'for')),
+      ...(flags.has('no-wake') ? { noWake: true } : {}),
       ...optional('chat', getPresentStringFlag(flags, 'chat'))
     })
   },

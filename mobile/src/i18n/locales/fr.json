@@ -6683,7 +6683,14 @@
       "onlyWhenMentioned": "Sur mention uniquement",
       "replyToValue": "Répondre à {{value0}}",
       "create": "Créer",
-      "removingDefault": "Si vous retirez {{name}}, le réglage « Réponses » passera à « Sur mention uniquement ».",
+      "replierMoves": "{{next}} répondra à la place de {{name}}.",
+      "missingRoles": "Il manque encore : {{roles}}",
+      "roleSeparator": ", ",
+      "roles": {
+        "lead": "Responsable technique",
+        "developer": "Développement",
+        "tester": "Tests"
+      },
       "loadEarlierMessages": "Charger les messages précédents",
       "memberRemoved": "Membre retiré",
       "composerPlaceholder": "Écrivez au groupe, @ pour mentionner un bot",

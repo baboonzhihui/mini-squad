@@ -29912,7 +29912,14 @@
       "stopValue": "{{value0}} öğesini durdur",
       "replyToValue": "{{value0}} kullanıcısına yanıtla",
       "manageMembersMenu": "Üyeleri yönet…",
-      "removingDefault": "{{name}} kaldırılırsa “Yanıtlar” ayarı “Yalnızca bottan bahsedildiğinde” olarak değişir.",
+      "replierMoves": "{{name}} yerine {{next}} yanıt verecek.",
+      "missingRoles": "Hâlâ eksik: {{roles}}",
+      "roleSeparator": ", ",
+      "roles": {
+        "lead": "Teknik lider",
+        "developer": "Geliştirici",
+        "tester": "Test"
+      },
       "unavailableBot": "Bot kullanılamıyor",
       "allBotsCount": "Tüm botlar · {{count}}",
       "mentionedCount": "{{count}} bottan bahsedildi",

@@ -30581,7 +30581,14 @@
       "stopValue": "{{value0}} を停止",
       "replyToValue": "{{value0}} に返信",
       "manageMembersMenu": "メンバーを管理…",
-      "removingDefault": "{{name}} を削除すると、返信は「メンションされたときのみ」に変わります。",
+      "replierMoves": "{{name}} の代わりに {{next}} が返信します。",
+      "missingRoles": "不足している役割: {{roles}}",
+      "roleSeparator": "、",
+      "roles": {
+        "lead": "テックリード",
+        "developer": "開発",
+        "tester": "テスト"
+      },
       "unavailableBot": "利用できないボット",
       "allBotsCount": "すべてのボット · {{count}}",
       "mentionedCount": "メンション先 {{count}} 体",

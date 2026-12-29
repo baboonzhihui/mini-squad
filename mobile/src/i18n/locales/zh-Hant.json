@@ -6503,7 +6503,14 @@
       "onlyWhenMentioned": "僅在被提及時",
       "replyToValue": "回覆 {{value0}}",
       "create": "建立",
-      "removingDefault": "移除 {{name}} 會將「回覆」改為「僅在被提及時」。",
+      "replierMoves": "移除 {{name}} 後，由 {{next}} 接著回覆。",
+      "missingRoles": "還缺：{{roles}}",
+      "roleSeparator": "、",
+      "roles": {
+        "lead": "技術經理",
+        "developer": "開發",
+        "tester": "測試"
+      },
       "loadEarlierMessages": "載入更早的訊息",
       "memberRemoved": "已移除成員",
       "composerPlaceholder": "傳訊息給群組，輸入 @ 可提及機器人",

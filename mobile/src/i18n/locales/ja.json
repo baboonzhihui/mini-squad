@@ -6506,7 +6506,14 @@
       "onlyWhenMentioned": "メンションされたときのみ",
       "replyToValue": "{{value0}} に返信",
       "create": "作成",
-      "removingDefault": "{{name}} をグループから外すと、返信は「メンションされたときのみ」に変わります。",
+      "replierMoves": "{{name}} の代わりに {{next}} が返信します。",
+      "missingRoles": "不足している役割: {{roles}}",
+      "roleSeparator": "、",
+      "roles": {
+        "lead": "テックリード",
+        "developer": "開発",
+        "tester": "テスト"
+      },
       "loadEarlierMessages": "以前のメッセージを読み込む",
       "memberRemoved": "メンバーを削除しました",
       "composerPlaceholder": "グループにメッセージを送信、@ でボットをメンション",

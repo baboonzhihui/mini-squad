@@ -6,6 +6,7 @@ import type { BotGroup } from '../../shared/bots/bot-group-schema'
 import { isBotBoundElsewhere } from '../../shared/bots/bot-project-context'
 import type { SquadProposal, SquadProposalMember } from '../../shared/bots/squad-proposal'
 import { SquadProposalSchema } from '../../shared/bots/squad-proposal'
+import { squadGroupRoleOf } from '../../shared/bots/squad-group-roles'
 import { formatZodError } from '../../shared/bots/squad-reply-block'
 import type { SquadProposalApplyResult } from '../../shared/bots/squad-manager'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
@@ -194,7 +195,7 @@ async function applyInner(
   }
   const lead =
     botIdByKey.get(proposal.leadKey ?? '') ??
-    bots.find((bot) => bot.templateId === 'squad-project-manager')?.id
+    bots.find((bot) => squadGroupRoleOf(bot) === 'lead')?.id
   const group = await findOrCreateGroup(runtime, proposal, botIds, lead)
   await store.save({ ...record, groupId: group.id, updatedAt: Date.now() })
   return { group, created, reused: botIds.length - created }

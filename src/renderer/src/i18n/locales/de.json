@@ -30708,7 +30708,14 @@
       "stopValue": "{{value0}} stoppen",
       "replyToValue": "{{value0}} antworten",
       "manageMembersMenu": "Mitglieder verwalten…",
-      "removingDefault": "Wenn du {{name}} entfernst, wechselt die Einstellung „Antworten“ zu „Nur bei Erwähnung“.",
+      "replierMoves": "{{next}} antwortet künftig anstelle von {{name}}.",
+      "missingRoles": "Es fehlt noch: {{roles}}",
+      "roleSeparator": ", ",
+      "roles": {
+        "lead": "Technische Leitung",
+        "developer": "Entwicklung",
+        "tester": "Test"
+      },
       "unavailableBot": "Nicht verfügbarer Bot",
       "allBotsCount": "Alle Bots · {{count}}",
       "mentionedCount": "{{count}} erwähnt",

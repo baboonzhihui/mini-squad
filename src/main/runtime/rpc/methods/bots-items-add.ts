@@ -4,12 +4,16 @@
 // between the two leaves mail naming an item never made.
 import { randomUUID } from 'node:crypto'
 import type { BotItemsAddParams } from '../../../../shared/rpc-contract/bots-items-params'
+import type { Bot } from '../../../../shared/bot-types'
+import { requireBotGroupMember } from '../../../bots/bot-group-roster'
+import { runtimeBotGroups } from '../../../bots/bot-group-runtime'
 import { BotItemError } from '../../../bots/bot-item-error'
 import { BOT_ITEM_LIMITS } from '../../../../shared/bots/bot-items'
 import { botItemRequestMail } from '../../../bots/bot-items-mail-text'
 import {
   assertBotItemAddable,
   uniqueBotItemLinks,
+  type BotItemAddInput,
   type BotItemLinkInput
 } from '../../../bots/bot-items-input'
 import { sessionCallerOf } from '../../orchestration/addressing/orchestration-caller-identity'
@@ -51,6 +55,9 @@ export async function addItem(
     links,
     ...(startedIn ? { startedIn } : {}),
     ...(actsFor ? { actsFor } : {})
+  }
+  if (params.noWake && target.id !== writer.bot.id) {
+    return addPlannedItem(context, writer, target, fields)
   }
   if (target.id === writer.bot.id && params.chat === undefined) {
     const outcome = await store.add(
@@ -101,6 +108,44 @@ export async function addItem(
   } finally {
     sent.nudge()
   }
+}
+
+/** An item of a group's plan, in its owner's chat in the room. It sends nothing, so a plan of many
+ *  items neither starts a member before its turn comes nor spends the room's hand-offs. */
+async function addPlannedItem(
+  context: RpcContext,
+  writer: BotItemWriter,
+  target: Bot,
+  fields: Omit<BotItemAddInput, 'ownerBotId' | 'chatId' | 'source' | 'actsForAccounts'>
+): Promise<BotItemWriteResult> {
+  const { runtime } = context
+  const groups = runtimeBotGroups(runtime)
+  const found = groups.store.memberOf(writer.sessionId)
+  if (!found) {
+    throw new BotItemError(
+      'invalid_argument',
+      '--no-wake works only from a group, for its members.'
+    )
+  }
+  const { sessionId } = requireBotGroupMember(groups, found.group, target.id)
+  const chatId = runtime.botItems.chatRootOf(sessionId)
+  const outcome = await runtime.botItems.store().add(
+    {
+      ...fields,
+      ownerBotId: target.id,
+      chatId,
+      source: runtime.botItems.chatSource(
+        target,
+        chatId,
+        (id) => runtime.botItems.chatRootOf(id),
+        runtime.botItems.chatTitleOf(chatId)
+      ),
+      madeBy: { botId: writer.bot.id, chatId: writer.actor.chatId },
+      actsForAccounts: botItemPeopleOfChat(runtime, chatId)
+    },
+    writer.actor
+  )
+  return writeResult(context, outcome, writer)
 }
 
 /** The thread, issue or pull request the calling turn's work started in, so its result goes back

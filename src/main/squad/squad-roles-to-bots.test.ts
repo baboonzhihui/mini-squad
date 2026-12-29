@@ -80,19 +80,19 @@ describe('turning role templates into bots', () => {
   it('never brings back a bot deleted after the conversion', async () => {
     const { bots, made, run } = host([{ name: '安全审计' }])
     await run()
-    expect(made).toHaveLength(6)
+    expect(made).toHaveLength(5)
     bots.splice(1)
     await run()
-    expect(made).toHaveLength(6)
+    expect(made).toHaveLength(5)
   })
 
   it('picks up where a failed run stopped', async () => {
     const { made, run, recover } = host([{ name: '安全审计' }], '技术经理')
     await expect(run()).rejects.toThrow('disk full')
-    expect(made.map(({ bot }) => bot.name)).toEqual(['产品经理', '项目经理'])
+    expect(made.map(({ bot }) => bot.name)).toEqual(['产品经理'])
     recover()
-    expect((await run())?.created).toHaveLength(6)
-    expect(made).toHaveLength(6)
+    expect((await run())?.created).toHaveLength(5)
+    expect(made).toHaveLength(5)
   })
 
   it('leaves a new install empty', async () => {

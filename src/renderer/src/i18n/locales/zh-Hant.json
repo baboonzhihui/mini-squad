@@ -30342,7 +30342,14 @@
       "stopValue": "停止 {{value0}}",
       "replyToValue": "回覆 {{value0}}",
       "manageMembersMenu": "管理成員…",
-      "removingDefault": "移除 {{name}} 會將「回覆」改為「僅在被提及時」。",
+      "replierMoves": "移除 {{name}} 後，由 {{next}} 接著回覆。",
+      "missingRoles": "還缺：{{roles}}",
+      "roleSeparator": "、",
+      "roles": {
+        "lead": "技術經理",
+        "developer": "開發",
+        "tester": "測試"
+      },
       "unavailableBot": "無法使用的機器人",
       "allBotsCount": "所有機器人 · {{count}}",
       "mentionedCount": "已提及 {{count}} 個",

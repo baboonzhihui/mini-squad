@@ -1,4 +1,6 @@
 import type { Nodes } from 'mdast'
+import { botGroupReplyMentions } from '../../shared/bots/bot-group-mentions'
+import { splitSquadHandoff } from '../../shared/squad/handoff-protocol'
 
 type MarkdownParser = { parse(value: string): Nodes }
 let markdownLoader: Promise<MarkdownParser> | null = null
@@ -52,3 +54,22 @@ export async function blankMarkdownCode(reply: string): Promise<string> {
   parts.push(reply.slice(cursor))
   return parts.join('')
 }
+
+/** Who a reply wakes. Beside a hand-off block, only who its own words address: the block says what
+ *  comes later too, such as "then give it to @Tester". */
+export async function botGroupHandoffTargets(
+  reply: string,
+  ...[room, bots, speakerId]: DropFirst<Parameters<typeof botGroupReplyMentions>>
+): Promise<ReturnType<typeof botGroupReplyMentions>> {
+  const named = botGroupReplyMentions(await blankMarkdownCode(reply), room, bots, speakerId)
+  const words = named.length > 1 ? splitSquadHandoff(reply)?.rest : undefined
+  if (!words) {
+    return named
+  }
+  const addressed = new Set(
+    botGroupReplyMentions(await blankMarkdownCode(words), room, bots, speakerId).map(({ id }) => id)
+  )
+  return addressed.size > 0 ? named.filter(({ id }) => addressed.has(id)) : named
+}
+
+type DropFirst<T extends readonly unknown[]> = T extends [unknown, ...infer Rest] ? Rest : never

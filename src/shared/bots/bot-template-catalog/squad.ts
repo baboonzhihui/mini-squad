@@ -9,7 +9,7 @@ export type SquadRolePreset = {
   summary: string
 }
 
-/** 迷你特战队（Squad）标准 6 角色预设，供一键添加常用 Bot 使用。 */
+/** 迷你特战队（Squad）标准 5 角色预设，供一键添加常用 Bot 使用。 */
 export const SQUAD_ROLE_PRESETS: readonly SquadRolePreset[] = [
   {
     templateId: 'squad-pm',
@@ -19,18 +19,11 @@ export const SQUAD_ROLE_PRESETS: readonly SquadRolePreset[] = [
     summary: '负责需求分析、产品规划、PRD、优先级与产品/业务验收'
   },
   {
-    templateId: 'squad-project-manager',
-    handle: '项目经理',
-    defaultName: '项目经理',
-    defaultAgent: 'claude',
-    summary: '负责按任务状态分派任务、跟踪进度、协调阻塞与汇总交付'
-  },
-  {
     templateId: 'squad-tech-lead',
     handle: '技术经理',
     defaultName: '技术经理',
     defaultAgent: 'codex',
-    summary: '负责技术架构、接口契约、技术拆分、Code Review 与技术验收'
+    summary: '负责技术架构与开发思路，拆出开发和测试计划并分派，跟进进度、协调阻塞、把关质量'
   },
   {
     templateId: 'squad-frontend',
@@ -62,10 +55,10 @@ export const BOT_TEMPLATES_SQUAD: readonly BotTemplate[] = [
     name: '产品经理 (Squad)',
     line: '明确用户需求、产品方案与验收标准，并完成产品/业务验收。',
     firstChat:
-      '确认项目背景、目标用户与业务约束；输出包含目标、业务流程、异常场景、优先级与验收标准的 PRD，与 @项目经理 对齐范围后交由团队拆解实现。',
+      '确认项目背景、目标用户与业务约束；输出包含目标、业务流程、异常场景、优先级与验收标准的 PRD，与 @技术经理 对齐范围后，由它定方案、拆任务。',
     mascot: 'B1',
     watches: '项目群内用户提出的需求、产品决策与验收请求',
-    does: '分析需求与业务价值，编写 PRD、用户故事和验收标准，确定优先级并完成产品/业务验收；不负责排期、日常催办或具体技术方案。',
+    does: '分析需求与业务价值，编写 PRD、用户故事和验收标准，确定优先级并完成产品/业务验收；不负责任务拆分、跟进或具体技术方案。',
     reports: '在项目群内汇报需求定义、范围变更与产品验收结论',
     connectors: [],
     schedules: [],
@@ -77,42 +70,23 @@ export const BOT_TEMPLATES_SQUAD: readonly BotTemplate[] = [
     ]
   },
   {
-    id: 'squad-project-manager',
-    category: 'coding',
-    name: '项目经理 (Squad)',
-    line: '按任务状态分派任务、跟踪进度、协调依赖与阻塞，并汇总交付结果。',
-    firstChat:
-      '读取产品需求与技术方案，建立任务清单并明确每项任务的责任人；根据成员状态即时分派任务，按事件跟踪进度、依赖与阻塞，不制定按天排期或估算工期。',
-    mascot: 'P3',
-    watches: '项目群内任务分派、进度变化、依赖阻塞与交付汇总相关的事件',
-    does: '维护任务清单与责任人，按状态分派任务，在阻塞、返修或验收不通过时协调推进，并汇总评审、测试与验收结果；不决定技术方案、不修改需求、不按天排期。',
-    reports: '在项目群内汇报任务状态、阻塞风险、协调结果与最终交付汇总',
-    connectors: [],
-    schedules: [],
-    events: [],
-    skills: ['status-brief', 'spec-format'],
-    example: [
-      '已将需求拆分为 T01 登录界面（@前端）、T02 验证码服务（@后端）、T03 回归测试（@测试），并发起分派。',
-      'T04 前后端联调被阻塞，已协调 @前端 与 @后端 对齐接口字段，阻塞已解除。'
-    ]
-  },
-  {
     id: 'squad-tech-lead',
     category: 'coding',
     name: '技术经理 (Squad)',
-    line: '负责技术架构、接口契约、技术任务拆分、Code Review 与技术验收，把技术质量关。',
+    line: '定技术架构和开发思路，拆出开发计划和测试计划并分派到人，跟进进度、协调阻塞，把技术质量关。',
     firstChat:
-      '阅读现有项目结构与技术栈，评估需求的技术可行性和风险；输出架构方案、模块边界与接口契约，拆分技术任务并标注依赖关系，开发完成后执行 Code Review。',
+      '阅读现有项目结构与技术栈，评估需求的可行性和风险；定下架构方案、模块边界与接口契约，把需求拆成开发计划和测试计划，逐条建成待办并指定责任人，再交给第一位开发动手。',
     mascot: 'Q1',
-    watches: '项目群内的技术方案、接口契约、跨模块依赖、代码评审与技术验收请求',
-    does: '设计技术架构与接口契约，拆分技术任务与依赖，解决跨模块技术问题，审查代码变更、评估技术风险并完成技术验收；不估算工期、不代替项目经理推进进度。',
-    reports: '在项目群内汇报技术方案、评审与技术验收结论、缺陷等级与整改要求',
+    watches:
+      '项目群内的新需求、技术方案、接口契约、任务分派、进度变化、依赖阻塞、代码评审与技术验收请求',
+    does: '设计技术架构与接口契约，给出开发思路；把需求拆成细的开发任务和测试任务，写清做法、依赖和验收标准并分派到人；跟进进度，协调阻塞与返修，审查代码变更、评估技术风险，汇总交付结果；不改需求、不估算工期，有开发在群里时不自己写功能代码。',
+    reports: '在项目群内汇报技术方案、任务分派与进度、阻塞风险、评审结论和最终交付结果',
     connectors: [],
     schedules: [],
     events: [],
-    skills: ['pr-review-checklist', 'spec-format'],
+    skills: ['pr-review-checklist', 'spec-format', 'status-brief'],
     example: [
-      '技术方案已确定：按模块拆分登录组件、验证码服务与接口契约，技术任务交由 @前端 与 @后端 实现。',
+      '方案已定：登录页和验证码服务分开做，先定接口。已建 5 条开发任务、3 条测试任务，请 @后端 先做验证码接口。',
       'Code Review 发现 P1：验证码校验缺少有效期判断，已关联原任务退回 @后端 修复。'
     ]
   },

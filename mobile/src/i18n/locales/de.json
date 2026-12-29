@@ -6519,7 +6519,14 @@
       "onlyWhenMentioned": "Nur bei Erwähnung",
       "replyToValue": "{{value0}} antworten",
       "create": "Erstellen",
-      "removingDefault": "Wenn du {{name}} entfernst, wechselt die Einstellung „Antworten“ zu „Nur bei Erwähnung“.",
+      "replierMoves": "{{next}} antwortet künftig anstelle von {{name}}.",
+      "missingRoles": "Es fehlt noch: {{roles}}",
+      "roleSeparator": ", ",
+      "roles": {
+        "lead": "Technische Leitung",
+        "developer": "Entwicklung",
+        "tester": "Test"
+      },
       "loadEarlierMessages": "Frühere Nachrichten laden",
       "memberRemoved": "Mitglied entfernt",
       "composerPlaceholder": "Nachricht an die Gruppe, mit @ einen Bot erwähnen",

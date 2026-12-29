@@ -51,8 +51,14 @@ export const PROPOSAL_BLOCK_GUIDE = `\`\`\`${SQUAD_PROPOSAL_FENCE}
   "groupName": "结账页改版",
   "projectId": "项目名称",
   "summary": "一句话说明为什么这样组队",
-  "leadKey": "fe",
+  "leadKey": "tl",
   "members": [
+    {
+      "kind": "existing",
+      "key": "tl",
+      "botId": "技术经理",
+      "reason": "定改版方案，拆出开发和测试任务并分派"
+    },
     {
       "kind": "existing",
       "key": "fe",

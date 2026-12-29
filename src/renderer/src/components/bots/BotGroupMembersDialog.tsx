@@ -26,7 +26,13 @@ import { useBotPurposes } from './use-bot-purposes'
 import { BotNameSuggestion, takeSuggestionOnTab } from './BotNameSuggestion'
 import { BotPickFilter, BotPickRows, FILTER_FROM, filterByName } from './BotPickList'
 import { BotGroupFaceCluster } from './BotGroupFaceCluster'
-import { groupMemberKeys, mixable, withUnlistedMembers } from './bot-group-members-dialog-roster'
+import { BotGroupRoleNotes } from './BotGroupRoleNotes'
+import {
+  groupMemberKeys,
+  mixable,
+  projectGroupStart,
+  withUnlistedMembers
+} from './bot-group-members-dialog-roster'
 import {
   BOT_GROUP_NAME_MAX_LENGTH,
   botGroupMissing,
@@ -68,7 +74,9 @@ export function BotGroupMembersDialog({
   )
   const [name, setName] = useState(group?.name ?? '')
   // In pick order, by host-qualified key: the picture and the suggested name follow it.
-  const [selected, setSelected] = useState<string[]>(savedKeys)
+  const [selected, setSelected] = useState<string[]>(() =>
+    group || !initialProjectId ? savedKeys : projectGroupStart(listedBots)
+  )
   const [query, setQuery] = useState('')
   const [filterUsed, setFilterUsed] = useState(false)
   const [popped, setPopped] = useState<string | null>(null)
@@ -337,15 +345,11 @@ export function BotGroupMembersDialog({
             </p>
           ) : null}
         </div>
-        {removedDefault ? (
-          <p className="text-xs text-muted-foreground">
-            {t(
-              'bots.groups.removingDefault',
-              'Removing {{name}} changes Replies to Only when mentioned.',
-              { name: defaultName }
-            )}
-          </p>
-        ) : null}
+        <BotGroupRoleNotes
+          picked={picked}
+          leaving={removedDefault ? defaultName : undefined}
+          forProject={projectId !== ''}
+        />
         {error ? (
           <p role="alert" className="text-sm text-destructive">
             {error}

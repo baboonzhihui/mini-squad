@@ -177,7 +177,6 @@ it("keeps an open paired member's item up while its computer is offline", () => 
   render(<BotGroupItemsPanel group={{ ...group, remoteMembers: [remote] }} />, {
     wrapper: TooltipProvider
   })
-  fireEvent.click(screen.getByRole('button', { name: /Planned/ }))
   fireEvent.click(screen.getByText(planned.title))
   expect(paneBot?.id).toBe('p')
   paneBot = null

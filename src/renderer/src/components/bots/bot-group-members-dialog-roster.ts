@@ -3,6 +3,7 @@ import { stampBotHost } from '@/lib/bot-catalog-snapshot'
 import { botRefKey } from '@/lib/bot-hosts'
 import type { Bot } from '../../../../shared/bot-types'
 import type { BotGroup } from '../../../../shared/bots/bot-group'
+import { squadGroupRoleOf } from '../../../../shared/bots/squad-group-roles'
 import {
   LOCAL_EXECUTION_HOST_ID,
   parseRoutableExecutionHostId,
@@ -105,5 +106,14 @@ export function remoteRoster(
     return kept
       ? [(({ computer: _computer, joinedAfter: _joinedAfter, ...rest }) => rest)(kept)]
       : []
+  })
+}
+
+/** A project's new group starts with who plans and who checks; its owner adds who builds. */
+export function projectGroupStart(bots: readonly Bot[]): string[] {
+  const here = bots.filter((bot) => bot.hostId === LOCAL_EXECUTION_HOST_ID && !bot.paused)
+  return (['lead', 'tester'] as const).flatMap((role) => {
+    const bot = here.find((entry) => squadGroupRoleOf(entry) === role)
+    return bot ? [botRefKey(bot)] : []
   })
 }

@@ -46,7 +46,9 @@ export const BotItemsAdd = lazyZodSchema(() =>
     /** `--for bot:<name>`: the item is made for that bot, through its request mail. */
     forBot: OptionalString,
     /** With `--for`, that bot's chat; alone, another chat of the caller's bot. */
-    chat: OptionalString
+    chat: OptionalString,
+    /** `--no-wake`, between members of one group room: a plan's item, listed without starting its bot. */
+    noWake: OptionalBoolean
   })
 )
 

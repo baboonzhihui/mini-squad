@@ -31402,7 +31402,14 @@
       "stopValue": "Остановить {{value0}}",
       "replyToValue": "Ответить {{value0}}",
       "manageMembersMenu": "Управление участниками…",
-      "removingDefault": "Удаление {{name}} меняет «Ответы» на «Только при упоминании».",
+      "replierMoves": "Вместо {{name}} будет отвечать {{next}}.",
+      "missingRoles": "Пока не хватает: {{roles}}",
+      "roleSeparator": ", ",
+      "roles": {
+        "lead": "Техлид",
+        "developer": "Разработчик",
+        "tester": "Тестировщик"
+      },
       "unavailableBot": "Недоступный бот",
       "allBotsCount": "Все боты · {{count}}",
       "mentionedCount": "Упомянуто: {{count}}",

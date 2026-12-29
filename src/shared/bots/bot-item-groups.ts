@@ -131,14 +131,16 @@ export function groupBotItems(
   now: number,
   seenEventId: string
 ): BotItemGroups {
-  return groupBotsItems([{ items, staleDays, seenEventId }], now)
+  return groupBotsItems([{ items, staleDays, seenEventId }], now, false)
 }
 
 /** Several bots' items in one set of groups, a group's members' merged: each item grouped by its own
- *  bot's stale setting and marked changed by its own bot's seen mark, then ordered as one bot's are. */
+ *  bot's stale setting and marked changed by its own bot's seen mark, then ordered as one bot's are,
+ *  but for what is planned: a room's plan reads in the order it was laid out. */
 export function groupBotsItems(
   bots: readonly { items: readonly BotItem[]; staleDays: number | null; seenEventId: string }[],
-  now: number
+  now: number,
+  planInOrder = true
 ): BotItemGroups {
   const groups: BotItemGroups = {
     needs_you: [],
@@ -164,7 +166,9 @@ export function groupBotsItems(
     rows.sort(
       id === 'snoozed'
         ? (a, b) => (a.snoozedUntil ?? 0) - (b.snoozedUntil ?? 0) || b.number - a.number
-        : (a, b) => unseen(b) - unseen(a) || activity(b) - activity(a) || b.number - a.number
+        : id === 'planned' && planInOrder
+          ? (a, b) => a.number - b.number
+          : (a, b) => unseen(b) - unseen(a) || activity(b) - activity(a) || b.number - a.number
     )
   }
   return groups

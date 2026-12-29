@@ -19,6 +19,7 @@ import { SettingsNote } from '../settings/settings-screen-frame'
 import { TextField } from '../components/composer-input/TextField'
 import { MobileBotAvatar } from './MobileBotAvatar'
 import { MobileBotFaceStack } from './MobileBotFaceStack'
+import { MobileBotGroupRoleNotes } from './MobileBotGroupRoleNotes'
 import { mobileBotAvatarSource } from './host-bot-row-facts'
 import type { PhoneBot } from './host-bots-operations'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
@@ -338,15 +339,15 @@ export function MobileBotGroupMembers({
           </View>
         ) : null}
         {missing ? <SettingsNote>{missing}</SettingsNote> : null}
-        {defaultId && !selected.includes(defaultId) ? (
-          <SettingsNote>
-            {t(
-              'bots.groups.removingDefault',
-              'Removing {{name}} changes Replies to Only when mentioned.',
-              { name: bots.find((bot) => bot.id === defaultId)?.name }
-            )}
-          </SettingsNote>
-        ) : null}
+        <MobileBotGroupRoleNotes
+          picked={picked}
+          leaving={
+            defaultId && !selected.includes(defaultId)
+              ? bots.find((bot) => bot.id === defaultId)?.name
+              : undefined
+          }
+          forProject={projectId !== ''}
+        />
         {outdatedPeer ? (
           <ListGroup>
             <HostUpdateNotice

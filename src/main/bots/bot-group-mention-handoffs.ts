@@ -1,12 +1,11 @@
 // A member's reply that names other members as @Name wakes them under the same person's post.
 import type { BotGroupMessage, BotGroupTurn } from '../../shared/bots/bot-group'
-import { botGroupReplyMentions } from '../../shared/bots/bot-group-mentions'
 import { startsBotGroupRequest } from '../../shared/bots/bot-group-schema'
 import { runKeyedSerializedOperation } from '../../shared/concurrency/keyed-serialized-operations'
 import { groupHandoffBreaker } from './bot-group-handoff-breaker'
 import { holdHandoffs } from './bot-group-handoff-hold'
 import { deliverWoken, reserveHandoff, type GroupMemberReply } from './bot-group-handoff-wake'
-import { blankMarkdownCode } from './bot-group-reply-prose'
+import { botGroupHandoffTargets } from './bot-group-reply-prose'
 import type { BotGroupRuntime } from './bot-group-runtime'
 
 /** Wakes each member `reply` names, on a line of its own under the post `message` serves; mail
@@ -47,7 +46,7 @@ export async function handOffGroupMentions(
     }
     const bots = groups.runtime.bots.list()
     const named = active(turn.botId, turn.sessionId)
-      ? botGroupReplyMentions(await blankMarkdownCode(reply.full), room, bots, turn.botId).filter(
+      ? (await botGroupHandoffTargets(reply.full, room, bots, turn.botId)).filter(
           ({ id }) =>
             active(id) && !mailed.has(id) && bots.some((bot) => bot.id === id && !bot.paused)
         )

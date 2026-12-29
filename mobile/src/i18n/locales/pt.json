@@ -6683,7 +6683,14 @@
       "onlyWhenMentioned": "Somente quando mencionado",
       "replyToValue": "Responder a {{value0}}",
       "create": "Criar",
-      "removingDefault": "Remover {{name}} muda Respostas para Somente quando mencionado.",
+      "replierMoves": "{{next}} responderá no lugar de {{name}}.",
+      "missingRoles": "Ainda falta: {{roles}}",
+      "roleSeparator": ", ",
+      "roles": {
+        "lead": "Líder técnico",
+        "developer": "Desenvolvimento",
+        "tester": "Testes"
+      },
       "loadEarlierMessages": "Carregar mensagens anteriores",
       "memberRemoved": "Membro removido",
       "composerPlaceholder": "Envie mensagem ao grupo; use @ para mencionar um bot",
