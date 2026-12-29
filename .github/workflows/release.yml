@@ -321,6 +321,15 @@ jobs:
           node config/scripts/desktop-distribution/runtime-verification/smoke-installed-windows-cli.mjs "--app-dir=$env:LOCALAPPDATA/Programs/mini-squad"
           exit $LASTEXITCODE
 
+      - name: Update the latest release to it and run its CLI
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          config/scripts/desktop-distribution/runtime-verification/check-windows-update.ps1 -Installer dist/squad-windows-x64-setup.exe -Repository $env:GITHUB_REPOSITORY
+          node config/scripts/desktop-distribution/runtime-verification/smoke-installed-windows-cli.mjs "--app-dir=$env:LOCALAPPDATA/Programs/mini-squad"
+          exit $LASTEXITCODE
+
       - name: Collect Windows release assets
         shell: bash
         run: |
