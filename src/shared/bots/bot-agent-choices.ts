@@ -6,6 +6,10 @@ import {
   type ChatUnavailableReason,
   type NewTabAgentMenuRow
 } from '../agent-launch/picker/agent-launch-picker-rows'
+import {
+  currentAgentVersion,
+  withoutSupersededAgents
+} from '../agent-launch/catalog/superseded-agents'
 import { BOT_AGENTS, BOT_NEW_AGENT_PRIORITY, type Bot, type BotAgent } from '../bot-types'
 
 /** What these choices read of a host's agent menu; `detectedIds` is null when the check failed. */
@@ -52,9 +56,13 @@ function botAgentEnabledOnHost(agent: BotAgent, rows: readonly NewTabAgentMenuRo
 export function hostNewChatAgents(
   model: Extract<BotAgentMenuModel, { state: 'settled' }>
 ): BotNewChatAgent[] {
-  return BOT_AGENTS.filter((agent) => botAgentEnabledOnHost(agent, model.rows))
-    .map((agent) => botAgentOnHost(agent, model))
-    .filter((entry) => entry.unavailable !== 'not-installed')
+  return withoutSupersededAgents(
+    BOT_AGENTS.filter((agent) => botAgentEnabledOnHost(agent, model.rows))
+      .map((agent) => botAgentOnHost(agent, model))
+      .filter((entry) => entry.unavailable !== 'not-installed'),
+    (entry) => entry.agent,
+    (entry) => entry.unavailable === undefined
+  )
 }
 
 function ownAgentFirst<Reason, Agent extends string>(
@@ -152,8 +160,9 @@ export function newBotAgent(
   choices: readonly BotAgent[],
   defaultAgent: string | null | undefined
 ): BotAgent | undefined {
+  const preferred = currentAgentVersion(defaultAgent, choices)
   return (
-    choices.find((agent) => agent === defaultAgent) ??
+    choices.find((agent) => agent === preferred) ??
     BOT_NEW_AGENT_PRIORITY.find((agent) => choices.includes(agent))
   )
 }

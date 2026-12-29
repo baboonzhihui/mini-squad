@@ -1,5 +1,6 @@
 // What the manager is told of this computer each turn: projects, bots and what each can do, groups and
 // how their work stands.
+import { withoutSupersededAgents } from '../../shared/agent-launch/catalog/superseded-agents'
 import { join } from 'node:path'
 import type { Bot, BotAgent } from '../../shared/bot-types'
 import type { BotGroup } from '../../shared/bots/bot-group-schema'
@@ -125,7 +126,12 @@ export async function collectSquadManagerPromptContext(
       botIds: group.members.map((member) => member.botId),
       status: statuses?.find((status) => status.groupId === group.id) ?? null
     })),
-    engines: engines.agents,
+    engines: withoutSupersededAgents(
+      engines.agents,
+      (agent) => agent,
+      () => true,
+      engines.defaultAgent
+    ),
     defaultEngine: engines.defaultAgent
   }
 }

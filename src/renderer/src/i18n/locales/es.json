@@ -31556,7 +31556,8 @@
         "settings": "Ajustes del grupo…",
         "members": "Miembros",
         "membersCount": "Miembros {{count}}",
-        "noMembers": "No hay bots en este grupo"
+        "noMembers": "No hay bots en este grupo",
+        "quotaLeft": "Queda {{percent}} % de cuota"
       },
       "deliveryUnconfirmed": "Entrega sin confirmar",
       "starting": "Iniciando…",

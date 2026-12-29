@@ -15,7 +15,7 @@ export function AiViewingIndicator(): React.JSX.Element | null {
   const updateSettings = useAppStore((s) => s.updateSettings)
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined
-    const unsubscribe = window.api.app.onAiViewed?.((next) => {
+    const unsubscribe = window.api?.app?.onAiViewed?.((next) => {
       // An AI looks after each input, which must not hide that it is operating.
       setUse((current) => (current === 'acted' ? current : next))
       clearTimeout(timer)
@@ -29,15 +29,19 @@ export function AiViewingIndicator(): React.JSX.Element | null {
   return use ? (
     <span
       role="status"
-      className="mr-1.5 inline-flex h-6 shrink-0 items-center gap-1.5 rounded-md border border-border/70 bg-secondary/70 px-2 text-[11px] font-medium text-foreground"
+      data-ai-viewing=""
+      className="mr-1.5 inline-flex h-6 min-w-0 items-center gap-1.5 rounded-md border border-border/70 bg-secondary/70 px-2 text-[11px] font-medium text-foreground"
     >
       {use === 'acted' ? (
         <>
-          <MousePointerClick className="size-3.5" />
-          {t('aiAccess.operating', 'AI is operating Squad')}
+          <MousePointerClick className="size-3.5 shrink-0" />
+          <span className="truncate" title={t('aiAccess.operating', 'AI is operating Squad')}>
+            {t('aiAccess.operating', 'AI is operating Squad')}
+          </span>
           <Button
             variant="ghost"
             size="xs"
+            className="shrink-0"
             onClick={() => {
               void updateSettings({ aiAccessControl: false })
               setUse(null)
@@ -48,8 +52,8 @@ export function AiViewingIndicator(): React.JSX.Element | null {
         </>
       ) : (
         <>
-          <Eye className="size-3.5" />
-          {t('aiAccess.viewing', 'AI is viewing this window')}
+          <Eye className="size-3.5 shrink-0" />
+          <span className="truncate">{t('aiAccess.viewing', 'AI is viewing this window')}</span>
         </>
       )}
     </span>

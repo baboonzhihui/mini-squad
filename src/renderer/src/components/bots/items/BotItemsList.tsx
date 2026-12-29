@@ -14,10 +14,9 @@ import {
 } from '../../../../../shared/bots/bot-items'
 import {
   BOT_ITEM_GROUP_IDS,
-  BOT_ITEM_GROUP_ROWS,
   botItemGroupNextStep,
   botItemGroupPageStep,
-  BOT_ITEM_GROUPS_FOLDED_BY_DEFAULT,
+  botItemGroupStart,
   isBotItemUnseen,
   type BotItemGroupId,
   type BotItemGroups
@@ -242,16 +241,15 @@ function BotItemGroup({
   const t = useTranslate()
   const items = groups[id]
   const fold = useBotPanelFold(owner.foldKey, foldId(id))
-  // In a room, what is planned is the work plan its owner came to read.
-  const foldedByDefault =
-    BOT_ITEM_GROUPS_FOLDED_BY_DEFAULT.has(id) && !(cardLayout && id === 'planned')
+  const start = botItemGroupStart(id, cardLayout)
+  const foldedByDefault = start.folded
   const open = foldedByDefault ? !fold.open : fold.open
   const setOpen = (next: boolean): void => fold.onOpenChange(foldedByDefault ? !next : next)
   // Back's row, taken as the list mounts: past the five shown rows, the group shows down to it.
   const [focusIndex] = useState(() =>
     focusUid ? items.findIndex((item) => item.uid === focusUid) : -1
   )
-  const [shown, setShown] = useState(Math.max(BOT_ITEM_GROUP_ROWS, focusIndex + 1))
+  const [shown, setShown] = useState(Math.max(start.rows, focusIndex + 1))
   // A group whose row count changes (folding, Show more, rows coming or going while open, appearing or
   // emptying) moves the groups below, even with the list's height unchanged (rows aging from one group
   // into another): they measure again before it's painted. A folded group's count changes nothing;

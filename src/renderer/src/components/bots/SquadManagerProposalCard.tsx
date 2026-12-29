@@ -25,6 +25,7 @@ import { SquadManagerCardShell } from './SquadManagerCardShell'
 import { SquadManagerProjectSelect } from './SquadManagerProjectSelect'
 import { addExistingMember } from './squad-manager-cards'
 import { useClaudeThirdPartyService } from './use-claude-third-party-service'
+import { useLowEngineQuota } from './use-low-engine-quota'
 import type { useSquadManagerProposal } from './use-squad-manager-proposal'
 
 type NewMember = Extract<SquadProposalMember, { kind: 'new' }>
@@ -80,6 +81,7 @@ function MemberRow({
   const model = member.kind === 'new' ? member.bot.model : existing?.launch?.model
   const service = useClaudeThirdPartyService(LOCAL_EXECUTION_HOST_ID, agent === 'claude')
   const shownModel = model ?? service?.model
+  const quota = useLowEngineQuota(agent, model)
   return (
     <div className="px-4 py-2.5">
       <div className="flex items-center gap-2.5">
@@ -103,6 +105,11 @@ function MemberRow({
           {service ? (
             <p className="text-xs text-status-warning-text">
               Claude Code 现在走第三方服务（{service.host}），不用 Claude 订阅
+            </p>
+          ) : null}
+          {agent && quota !== null && !service ? (
+            <p className="text-xs text-status-warning-text">
+              {botAgentLabel(agent)} 额度只剩 {quota}%，可能不够做完，可以先给它换个引擎
             </p>
           ) : null}
           {member.reason ? <p className="text-xs text-muted-foreground">{member.reason}</p> : null}

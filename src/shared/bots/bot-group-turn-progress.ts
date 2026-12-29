@@ -42,9 +42,11 @@ const CHECK_COMMAND =
   /^(?:(?:pnpm|npm|yarn|npx|bunx?|node|deno|python3?|uv|poetry|cargo|go|make|just|mvn|\S*gradlew?|dotnet|bundle|rake|composer|php|swift|xcodebuild)\b.*\b(?:tests?|check\S*|lint\S*|typecheck|tsc|vitest|jest|pytest|playwright|mypy|ruff|clippy|vet|verify\S*|build|compile)\b|(?:vitest|jest|pytest|playwright|tsc|eslint|oxlint|mypy|ruff|xcodebuild)\b)/i
 const LOOK_COMMAND =
   /^(?:ls|dir|cat|head|tail|find|rg|grep|wc|pwd|tree|stat|type|sed -n|select-string|get-\w+|git (?:status|diff|log|show|branch|grep|blame|ls-files))\b/i
-/** `cd x && y`, `$env:A='1'; y`, `A=1 y`: what runs is `y`. */
+/** `cd x && y`, `$env:A='1'; y`, `A=1 y`, a script's encoding and literals set first: what runs is `y`. */
 const COMMAND_LEAD =
-  /^(?:(?:cd|set-location|pushd)\s+(?:'[^']*'|"[^"]*"|[^;&\s]+)|\$env:\w+\s*=\s*(?:'[^']*'|"[^"]*"|[^;&]+)|export\s+\w+=[^;&\s]*)\s*(?:;|&&)\s*|^\w+=(?:'[^']*'|"[^"]*"|\S*)\s+/i
+  /^(?:(?:(?:cd|set-location|pushd)\s+(?:'[^']*'|"[^"]*"|[^;&\s]+)|(?:(?:\$env:\w+|\$\w+|\[console\]::\w+)\s*=\s*)+(?:'[^']*'|"[^"]*"|\[[^;&\r\n]*|[\d.]+|\$(?:true|false|null)\b)|\$env:\w+\s*=\s*[^;&\r\n]+|export\s+\w+=[^;&\s]*)\s*(?:;|&&|\r?\n)\s*|\w+=(?:'[^']*'|"[^"]*"|\S*)\s+)/i
+/** A tool's raw input, which names nothing a person knows. */
+const RAW_INPUT = /^[{[]\s*(?:["}\]]|$)/
 
 function bareCommand(text: string): string {
   let command = text.trim()
@@ -57,7 +59,8 @@ function bareCommand(text: string): string {
 
 function commandStep(text: string): Pick<Step, 'phase' | 'detail' | 'command'> {
   const command = bareCommand(text)
-  const line = command.split(/\r?\n/, 1)[0].trim()
+  const first = command.split(/\r?\n/, 1)[0].trim()
+  const line = RAW_INPUT.test(first) ? '' : first
   return {
     phase: LOOK_COMMAND.test(command)
       ? 'looking'
@@ -121,7 +124,8 @@ export function botToolStep(
   toolName: string,
   toolInput: string | null | undefined
 ): { phase: BotGroupTurnPhase; detail: string | null } | null {
-  const text = toolInput?.trim() ?? ''
+  const input = toolInput?.trim() ?? ''
+  const text = RAW_INPUT.test(input) ? '' : input
   const step = toolStep({
     kind: 'tool-call',
     name: toolName,

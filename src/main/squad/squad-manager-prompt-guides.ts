@@ -51,6 +51,7 @@ export const PROPOSAL_BLOCK_GUIDE = `\`\`\`${SQUAD_PROPOSAL_FENCE}
   "groupName": "结账页改版",
   "projectId": "项目名称",
   "summary": "一句话说明为什么这样组队",
+  "request": "把结账页改成一页完成：地址、支付方式和确认放在一起，手机上也要好用。",
   "leadKey": "tl",
   "members": [
     {

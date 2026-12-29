@@ -31480,7 +31480,8 @@
         "settings": "Настройки группы…",
         "members": "Участники",
         "membersCount": "Участники: {{count}}",
-        "noMembers": "В этой группе нет ботов"
+        "noMembers": "В этой группе нет ботов",
+        "quotaLeft": "Осталось {{percent}}% лимита"
       },
       "deliveryUnconfirmed": "Доставка не подтверждена",
       "starting": "Запуск…",

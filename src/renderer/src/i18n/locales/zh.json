@@ -21324,7 +21324,7 @@
           "high": "High",
           "xhigh": "Extra high",
           "max": "Max",
-          "ultra": "极致",
+          "ultra": "Ultra",
           "standard": "标准",
           "ultracode": "Ultracode"
         },
@@ -31609,7 +31609,8 @@
         "noMembers": "此群组中没有 bots",
         "defaultModel": "默认模型",
         "openBotToChangeModel": "点击前往 {{name}} 页面修改模型",
-        "paused": "已暂停"
+        "paused": "已暂停",
+        "quotaLeft": "额度剩 {{percent}}%"
       },
       "deliveryUnconfirmed": "投递未确认",
       "starting": "正在启动…",

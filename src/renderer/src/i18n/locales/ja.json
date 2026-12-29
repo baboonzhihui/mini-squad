@@ -30682,7 +30682,8 @@
         "settings": "グループ設定…",
         "members": "メンバー",
         "membersCount": "メンバー {{count}}",
-        "noMembers": "このグループにボットはありません"
+        "noMembers": "このグループにボットはありません",
+        "quotaLeft": "残り {{percent}}%"
       },
       "deliveryUnconfirmed": "配信未確認",
       "starting": "開始中…",

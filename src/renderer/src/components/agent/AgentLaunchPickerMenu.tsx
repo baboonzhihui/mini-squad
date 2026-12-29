@@ -13,6 +13,7 @@ import { AgentPickerResultsScroller } from './AgentPickerResultsScroller'
 import { AgentPickerMenuRow, type AgentPickerMenuLaunch } from './AgentLaunchPickerMenuRow'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { choiceMatches, type AgentPickerChoice } from './agent-picker-search-rows'
+import { useOfferedAgentPickerEntries } from './use-offered-agent-picker-entries'
 import { useTranslate } from '@/i18n/use-translate'
 import { retireAgentPickerDrafts, type AgentPickerSetupIdentity } from './AgentLaunchSetupButton'
 import type { NewTabAgentMenuModel } from './launch-menu/new-tab-agent-menu-model'
@@ -92,7 +93,7 @@ export function AgentLaunchPickerMenu({
   value,
   draftForEntry,
   runLaunch,
-  entries,
+  entries: allEntries,
   hideSearch,
   initialQuery = '',
   searchInputRef,
@@ -125,7 +126,8 @@ export function AgentLaunchPickerMenu({
   choices?: readonly AgentPickerChoice[]
 }) {
   const t = useTranslate()
-  useRetiredAgentPickerDrafts(entries, draftScope, mode, setupDisabled)
+  useRetiredAgentPickerDrafts(allEntries, draftScope, mode, setupDisabled)
+  const entries = useOfferedAgentPickerEntries(allEntries, value?.agent)
   const terminalBlocked = mode !== 'select' && model?.state === 'settled' && model.terminalPending
   const [query, setQuery] = useState(initialQuery)
   const [searchFocused, setSearchFocused] = useState(false)

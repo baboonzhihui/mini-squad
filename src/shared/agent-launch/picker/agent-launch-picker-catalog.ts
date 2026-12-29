@@ -173,7 +173,18 @@ export function agentPickerModels(
       )
     )
   }
-  return withLegacyModels(entry.agent, agentPickerModelMenu(entry, surface).rows)
+  return withLegacyModels(
+    entry.agent,
+    withPlanModelsFirst(agentPickerModelMenu(entry, surface).rows)
+  )
+}
+
+/** OpenCode lists every provider it knows; the plan its owner pays for would come near the end. */
+function withPlanModelsFirst(models: AgentPickerModel[]): AgentPickerModel[] {
+  const inPlan = (model: AgentPickerModel) => model.id.startsWith('opencode-go/')
+  return models.some(inPlan)
+    ? [...models.filter(inPlan), ...models.filter((model) => !inPlan(model))]
+    : models
 }
 
 /** Terminal discovery is a separate change; these menus keep their existing catalog policy. */

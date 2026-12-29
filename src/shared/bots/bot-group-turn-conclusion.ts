@@ -11,18 +11,29 @@ import {
   nativeChatTurnFoldRow
 } from '../native-chat/transcript/folding/native-chat-turn-fold'
 import { withoutSubagentGroupTwins } from '../native-chat/transcript/subagents/native-chat-subagent-summary'
+import {
+  isGeneratedImageOperation,
+  isImageOperation
+} from '../native-chat/transcript/images/native-chat-generated-image'
 import { splitSquadHandoff } from '../squad/handoff-protocol'
 
 function isGroupBlock(block: NativeChatBlock): boolean {
   return block.type === 'text' || block.type === 'image-ref'
 }
 
+/** A picture the member looked at, not one it made or shows. */
+const isImageLook = (message: NativeChatMessage): boolean =>
+  message.blocks.some((block) => isImageOperation(block) && !isGeneratedImageOperation(block))
+
 /** A reply that shows an image or hands work off is a result even when more words follow it. */
 function carriesResult(message: NativeChatMessage): boolean {
-  return message.blocks.some(
-    (block) =>
-      block.type === 'image-ref' ||
-      (block.type === 'text' && splitSquadHandoff(block.text) !== null)
+  return (
+    !isImageLook(message) &&
+    message.blocks.some(
+      (block) =>
+        block.type === 'image-ref' ||
+        (block.type === 'text' && splitSquadHandoff(block.text) !== null)
+    )
   )
 }
 
@@ -35,6 +46,7 @@ function withoutTraces(message: NativeChatMessage): NativeChatMessage | null {
   if (
     message.role === 'reasoning' ||
     message.role === 'tool' ||
+    isImageLook(message) ||
     message.blocks.some(isBackgroundTaskBlock)
   ) {
     return null

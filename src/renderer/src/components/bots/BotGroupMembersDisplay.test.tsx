@@ -32,7 +32,8 @@ vi.mock('@/store', () => ({
     (selector: (state: Record<string, unknown>) => unknown) =>
       selector({
         repos: [],
-        worktreesByRepo: {}
+        worktreesByRepo: {},
+        rateLimits: {}
       }),
     {
       getState: () => ({

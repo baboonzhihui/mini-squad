@@ -135,6 +135,14 @@ describe('botGroupTurnProgress', () => {
     expect(phase('cd /repo && pnpm test src/a.test.ts')).toBe('checking')
     expect(phase("$env:CI='1'; cargo clippy")).toBe('checking')
     expect(phase('pnpm install')).toBe('running')
+    const lead =
+      "$OutputEncoding=[Console]::OutputEncoding=[Text.Encoding]::UTF8; $dir = 'C:\\a b'\n"
+    expect(botToolStep('execute', `${lead}Set-Location $dir\ndotnet test`)).toEqual({
+      phase: 'checking',
+      detail: 'dotnet test'
+    })
+    expect(botToolStep('execute', '{"Arguments":{},"ServerName":"squad"}')?.detail).toBeNull()
+    expect(botToolStep('write', '{}')).toEqual({ phase: 'editing', detail: null })
     expect(phase('git commit -m "fix the test"')).toBe('running')
   })
 })

@@ -31117,7 +31117,8 @@
         "settings": "Paramètres du groupe…",
         "members": "Membres",
         "membersCount": "Membres {{count}}",
-        "noMembers": "Aucun bot dans ce groupe"
+        "noMembers": "Aucun bot dans ce groupe",
+        "quotaLeft": "{{percent}} % de quota restant"
       },
       "deliveryUnconfirmed": "Livraison non confirmée",
       "starting": "Démarrage…",

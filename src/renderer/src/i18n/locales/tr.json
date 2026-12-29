@@ -29977,7 +29977,8 @@
         "settings": "Grup ayarları…",
         "members": "Üyeler",
         "membersCount": "Üye sayısı: {{count}}",
-        "noMembers": "Bu grupta bot yok"
+        "noMembers": "Bu grupta bot yok",
+        "quotaLeft": "Kotanın %{{percent}} kadarı kaldı"
       },
       "renameThreadNeedsHostUpdate": "İleti dizilerini yeniden adlandırmak için {{host}} üzerindeki Orca'yı güncelleyin.",
       "progress": {

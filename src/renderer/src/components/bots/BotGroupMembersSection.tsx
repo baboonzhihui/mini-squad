@@ -4,10 +4,15 @@ import { useTranslate } from '@/i18n/use-translate'
 import type { Bot } from '../../../../shared/bot-types'
 import { BotAvatar } from './BotAvatar'
 import { openBotModelSettings, useBotModelDisplay } from './bot-model-summary'
+import { useLowEngineQuota } from './use-low-engine-quota'
+import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 
 function BotGroupMemberCardRow({ bot }: { bot: Bot }): React.JSX.Element {
   const t = useTranslate()
   const model = useBotModelDisplay(bot)
+  const quota = useLowEngineQuota(bot.agent, bot.launch?.model)
+  // The usage read here is this computer's.
+  const quotaLeft = bot.hostId === LOCAL_EXECUTION_HOST_ID ? quota : null
   const hint = t(
     'bots.groups.panel.openBotToChangeModel',
     'Click to open {{name}} and change model',
@@ -42,6 +47,13 @@ function BotGroupMemberCardRow({ bot }: { bot: Bot }): React.JSX.Element {
           <span className="mt-0.5 flex items-center gap-1 text-xs leading-4 text-muted-foreground">
             <AgentIcon agent={bot.agent} size={12} className="shrink-0" />
             <span className="min-w-0 truncate">{model.compactLabel}</span>
+            {quotaLeft !== null ? (
+              <span className="shrink-0 text-status-warning-text">
+                {t('bots.groups.panel.quotaLeft', '{{percent}}% quota left', {
+                  percent: quotaLeft
+                })}
+              </span>
+            ) : null}
           </span>
         ) : null}
       </span>

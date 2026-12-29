@@ -44,7 +44,8 @@ function ThemeSwitch(): React.JSX.Element {
           aria-label={isDarkTheme ? '切换至晨雾瓷白主题' : '切换至深空曜石主题'}
         >
           {isDarkTheme ? <Sun className="size-3.5" /> : <Moon className="size-3.5" />}
-          <span className="hidden md:inline">{themeLabel}</span>
+          {/* The notice beside it needs the room: together they would push onto the window buttons. */}
+          <span className="hidden md:inline [[data-ai-viewing]+button>&]:hidden">{themeLabel}</span>
         </button>
       </TooltipTrigger>
       <TooltipContent side="bottom" sideOffset={6}>

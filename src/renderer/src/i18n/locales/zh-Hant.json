@@ -21555,7 +21555,7 @@
           "high": "高",
           "xhigh": "極高",
           "max": "最大",
-          "ultra": "極致",
+          "ultra": "Ultra",
           "standard": "標準"
         },
         "pendingAttachmentLimit": "等待附加的檔案過多。請先完成訊息，再附加更多檔案。",
@@ -30443,7 +30443,8 @@
         "settings": "群組設定…",
         "members": "成員",
         "membersCount": "成員 {{count}}",
-        "noMembers": "此群組中沒有機器人"
+        "noMembers": "此群組中沒有機器人",
+        "quotaLeft": "額度剩 {{percent}}%"
       },
       "deliveryUnconfirmed": "傳送未確認",
       "starting": "正在啟動…",

@@ -96,7 +96,7 @@ export function RightSidebarTopActivityBar({
         <TooltipProvider>
           <div
             className={cn(
-              'ml-auto flex shrink-0 items-center pr-1',
+              'ml-auto flex min-w-0 items-center pr-1',
               RIGHT_SIDEBAR_HEADER_NO_DRAG_CLASS_NAME
             )}
           >

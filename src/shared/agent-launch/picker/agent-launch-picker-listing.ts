@@ -1,6 +1,7 @@
 import type { TuiAgent } from '../catalog/tui-agent'
 import { isTuiAgent } from '../catalog/tui-agent-config'
 import { filterEnabledTuiAgents, TUI_AGENT_AUTO_PICK_ORDER } from '../catalog/tui-agent-selection'
+import { withoutSupersededAgents } from '../catalog/superseded-agents'
 import type { AgentPickerEntry } from './agent-launch-picker'
 import { agentMenuRowReady, type NewTabAgentMenuRow } from './agent-launch-picker-rows'
 import { filterAgentPickerEntries } from './agent-launch-picker-search'
@@ -75,6 +76,19 @@ export function listedAgentIds(args: {
   return order.filter((agent) => enabledDetected.has(agent) || keptSet.has(agent))
 }
 
+/** What a picker offers and searches: an agent its newer version replaces here is left out. */
+export function offeredAgentPickerEntries(
+  entries: readonly AgentPickerEntry[],
+  kept?: string | null
+): AgentPickerEntry[] {
+  return withoutSupersededAgents(
+    entries,
+    (entry) => entry.agent,
+    (entry) => entry.rows.some(agentMenuRowReady),
+    kept
+  )
+}
+
 function agentListed(
   rows: readonly NewTabAgentMenuRow[],
   agent: TuiAgent,
@@ -108,7 +122,9 @@ export function listAgentMenuRows(
   if (query.trim() || !rows.some(agentMenuRowReady)) {
     return [...rows]
   }
-  return rows.filter((row) => agentListed(rows, row.agent, kept))
+  return withoutSupersededAgents(rows, (row) => row.agent, agentMenuRowReady, kept).filter((row) =>
+    agentListed(rows, row.agent, kept)
+  )
 }
 
 /**

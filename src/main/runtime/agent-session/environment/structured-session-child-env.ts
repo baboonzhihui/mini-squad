@@ -110,7 +110,8 @@ function childIdentity(
     [ORCA_AGENT_SESSION_ID_ENV]: sessionId,
     [ORCA_STRUCTURED_SESSION_ENV]: '1'
   }
-  const env = { ...childEnv, ...named }
+  // The first `dotnet` command would add a certificate to the owner's store unasked.
+  const env = { DOTNET_GENERATE_ASPNET_CERTIFICATE: 'false', ...childEnv, ...named }
   return { env, commandEnv: { ...named, ...applyThisAppCli(env) } }
 }
 

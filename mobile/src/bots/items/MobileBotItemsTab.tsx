@@ -1,7 +1,6 @@
 // The bot panel's Items tab: Orca's asks leading Needs you whatever the item read says, then the bot's
-// items grouped as the desktop groups them (Needs you, In progress and
-// Closed open; Planned, Snoozed and Stale folded; a group with no rows not shown), five rows then Show N more. Long-press opens a row's actions;
-// Select there starts multi-select, where taps check rows and a floating bar moves them all at once.
+// items grouped as the desktop groups them (which open folded; a group with no rows not shown), five
+// rows then Show N more. Long-press opens a row's actions; Select there starts multi-select, where taps check rows and a floating bar moves them all at once.
 import { useMemo, useState, type ReactNode } from 'react'
 import { Text, View } from 'react-native'
 import { Inbox } from 'lucide-react-native'
@@ -9,7 +8,7 @@ import {
   BOT_ITEM_GROUP_IDS,
   BOT_ITEM_GROUP_ROWS,
   botItemGroupNextStep,
-  BOT_ITEM_GROUPS_FOLDED_BY_DEFAULT,
+  botItemGroupStart,
   filterBotItems,
   groupBotItems,
   isBotItemUnseen,
@@ -317,7 +316,7 @@ export function ItemGroup({
   isUnseen,
   renderItem,
   onCancelAll,
-  startsFolded = BOT_ITEM_GROUPS_FOLDED_BY_DEFAULT.has(id)
+  inRoom = false
 }: {
   id: BotItemGroupId
   items: BotItem[]
@@ -327,12 +326,13 @@ export function ItemGroup({
   isUnseen: (item: BotItem) => boolean
   renderItem: (item: BotItem) => ReactNode
   onCancelAll: (() => void) | null
-  startsFolded?: boolean
+  inRoom?: boolean
 }) {
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
-  const [folded, setFolded] = useState(startsFolded)
-  const [shown, setShown] = useState(BOT_ITEM_GROUP_ROWS)
+  const start = botItemGroupStart(id, inRoom)
+  const [folded, setFolded] = useState(start.folded)
+  const [shown, setShown] = useState(start.rows)
   const [reading, setReading] = useState(false)
   if (total === 0) {
     return null

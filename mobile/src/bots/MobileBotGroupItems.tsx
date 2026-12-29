@@ -265,7 +265,7 @@ export function MobileBotGroupItems({
             <ItemGroup
               key={id}
               id={id}
-              {...(id === 'planned' && { startsFolded: false })}
+              inRoom
               items={groups[id]}
               total={
                 id === 'closed' ? Math.max(closedTotal, groups.closed.length) : groups[id].length

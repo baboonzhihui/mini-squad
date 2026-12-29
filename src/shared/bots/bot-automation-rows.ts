@@ -127,6 +127,8 @@ export type BotAutomationRow<A extends BotAutomationRowFacts = BotAutomationFact
   latestRunId?: string
   /** When the automation was made, for lists in a fixed order; absent from hosts before this field. */
   createdAt?: number
+  /** The chat it always runs in, for one that has it; absent from hosts before this field. */
+  chatId?: string
   /** Its newest run, paused or not; absent with no runs and from hosts before this field. */
   lastRun?: BotAutomationLastRun
 }
@@ -184,9 +186,10 @@ export function botAutomationRows(
   automations: readonly Automation[],
   runs: readonly BotAutomationRunFacts[]
 ): BotAutomationRow[] {
-  const createdAt = new Map(automations.map((automation) => [automation.id, automation.createdAt]))
-  return buildBotAutomationRows(automations.map(botAutomationFacts), runs).map((row) => ({
-    ...row,
-    createdAt: createdAt.get(row.automation.id)
-  }))
+  const byId = new Map(automations.map((automation) => [automation.id, automation]))
+  return buildBotAutomationRows(automations.map(botAutomationFacts), runs).map((row) => {
+    const automation = byId.get(row.automation.id)
+    const chatId = automation?.bot?.chat?.sessionId
+    return { ...row, createdAt: automation?.createdAt, ...(chatId ? { chatId } : {}) }
+  })
 }

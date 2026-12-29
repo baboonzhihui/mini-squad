@@ -17,6 +17,9 @@ const MAX_IMAGE_WIDTH = 1568
 const COMMAND_TIMEOUT_MS = 10_000
 /** Long enough for an AI to look between two inputs with a menu still open. */
 const FOCUS_HELD_MS = 60_000
+/** Hover styles are a transition away at most. */
+const HOVER_SETTLE_MS = 200
+const delay = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
 /** A spinner or a running reply never stops changing, so this gives up after 1.5 s. */
 const SETTLED = `new Promise((resolve) => {
   const done = () => { observer.disconnect(); clearTimeout(quiet); clearTimeout(limit); resolve() }
@@ -178,8 +181,26 @@ export class AppWindowPage {
     return entry.backendDOMNodeId
   }
 
-  /** The middle of the element, refused when something else would take the click. */
+  /** The middle of the element, refused when something else would take the click. A row's buttons
+   *  can take one only while the pointer is over the row, so it goes there first. */
   private async pointOf(send: CdpCommandSender, ref: string): Promise<{ x: number; y: number }> {
+    const point = await this.placeOf(send, ref)
+    if (point.own) {
+      return { x: point.x, y: point.y }
+    }
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: point.x, y: point.y })
+    await delay(HOVER_SETTLE_MS)
+    const hovered = await this.placeOf(send, ref)
+    if (!hovered.own) {
+      throw new Error(`${ref} is covered by "${hovered.cover}".`)
+    }
+    return { x: hovered.x, y: hovered.y }
+  }
+
+  private async placeOf(
+    send: CdpCommandSender,
+    ref: string
+  ): Promise<{ x: number; y: number; own: boolean; cover: string }> {
     const backendNodeId = this.nodeOf(ref)
     const resolved = await send('DOM.resolveNode', { backendNodeId }).catch(() => null)
     const object = isRecord(resolved) && isRecord(resolved.object) ? resolved.object : null
@@ -210,10 +231,7 @@ export class AppWindowPage {
     if (!point.width || !point.height) {
       throw new Error(`${ref} is not shown.`)
     }
-    if (!point.own) {
-      throw new Error(`${ref} is covered by "${String(point.cover)}".`)
-    }
-    return { x: point.x, y: point.y }
+    return { x: point.x, y: point.y, own: point.own === true, cover: String(point.cover) }
   }
 
   private async click(

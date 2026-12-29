@@ -1,4 +1,5 @@
 // What New bot asks the chosen computer: its agent choices, and its Orca account.
+import { withoutSupersededAgents } from '../../../src/shared/agent-launch/catalog/superseded-agents'
 import * as z from 'zod'
 import {
   forgetSettledBotOfferRead,
@@ -48,7 +49,12 @@ const botAgentChoicesRead = bindDeferredRpcOperation(
             return { agents: [...BOT_AGENTS], failed: true, ...newChat }
           }
           // A newer host's agent this build can't name or draw is left out.
-          const known = BOT_AGENTS.filter((agent) => agents.includes(agent))
+          const known = withoutSupersededAgents(
+            BOT_AGENTS.filter((agent) => agents.includes(agent)),
+            (agent) => agent,
+            (agent) => unavailable?.[agent] === undefined,
+            typeof defaultAgent === 'string' ? defaultAgent : undefined
+          )
           // An older host sends no default: pick as the host's New bot does, not by display order.
           const picked =
             known.find((agent) => agent === defaultAgent) ??

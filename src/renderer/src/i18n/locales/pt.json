@@ -30942,7 +30942,8 @@
         "settings": "Configurações do grupo…",
         "members": "Membros",
         "membersCount": "Membros {{count}}",
-        "noMembers": "Nenhum bot neste grupo"
+        "noMembers": "Nenhum bot neste grupo",
+        "quotaLeft": "{{percent}}% da cota restante"
       },
       "progress": {
         "received": "Recebido, lendo a tarefa…",

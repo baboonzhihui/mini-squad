@@ -69,7 +69,14 @@ export async function readSquadManagerStatus(
     defaultAgent: null,
     unavailable: {}
   }))
-  const templatesConverted = await squadRolesToBots(runtime).catch(() => null)
+  const converted = await squadRolesToBots(runtime).catch(() => null)
+  // Bots deleted since are not news any more.
+  const names = new Set(runtime.bots.list().map((bot) => bot.name))
+  const created = converted?.created.filter((name) => names.has(name)) ?? []
+  const templatesConverted =
+    converted && (created.length > 0 || converted.kept.length > 0)
+      ? { ...converted, created }
+      : null
   const existing = runtime.bots.systemBot(SQUAD_MANAGER_SYSTEM_ROLE)
   const available = botsEnabled && engines.agents.length > 0
   const reason: SquadManagerStatus['reason'] = !botsEnabled

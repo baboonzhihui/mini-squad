@@ -30809,7 +30809,8 @@
         "settings": "Gruppeneinstellungen…",
         "members": "Mitglieder",
         "membersCount": "Mitglieder {{count}}",
-        "noMembers": "Keine Bots in dieser Gruppe"
+        "noMembers": "Keine Bots in dieser Gruppe",
+        "quotaLeft": "{{percent}} % Kontingent übrig"
       },
       "deliveryUnconfirmed": "Zustellung unbestätigt",
       "starting": "Wird gestartet…",

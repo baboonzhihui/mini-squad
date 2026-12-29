@@ -1,3 +1,9 @@
+const OWN_SPELLING: ReadonlyMap<string, string> = new Map([
+  ['gpt', 'GPT'],
+  ['deepseek', 'DeepSeek'],
+  ['opencode', 'OpenCode']
+])
+
 // Keep renderer session-option labels independent of the commit-message agent registry.
 export function labelFromModelId(id: string): string {
   return (
@@ -14,8 +20,9 @@ export function labelFromModelId(id: string): string {
       .split(/[/-]/)
       .filter(Boolean)
       .map((part) => {
-        if (/^gpt$/i.test(part)) {
-          return 'GPT'
+        const own = OWN_SPELLING.get(part.toLowerCase())
+        if (own) {
+          return own
         }
         return part.length <= 3 && /^\d/.test(part)
           ? part.toUpperCase()

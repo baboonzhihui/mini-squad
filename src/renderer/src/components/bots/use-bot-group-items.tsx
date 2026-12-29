@@ -70,10 +70,15 @@ const MemberReader = memo(function MemberReader({
   const wholeNeedsYou = useBotNeedsYouCount(bot, botNow)
   const activity = useBotActivity(bot)
   const offline = useBotHostOffline(bot.hostId)
-  const nextAt = useMemo(
-    () => botNextRun(botAutomationCardRows(bot, activity, now))?.nextAt ?? null,
-    [bot, activity, now]
-  )
+  const { chatIds } = filter
+  const nextAt = useMemo(() => {
+    // Only what runs in this room: a member's own look-around or other schedule is not the group's.
+    const inRoom = botAutomationCardRows(bot, activity, now).filter((row) => {
+      const chat = 'row' in row ? row.row.chatId : undefined
+      return chat !== undefined && (chatIds === null || chatIds.includes(chat))
+    })
+    return botNextRun(inRoom)?.nextAt ?? null
+  }, [bot, activity, now, chatIds])
   const chatIdSet = useMemo(
     () => (filter.chatIds === null ? null : new Set(filter.chatIds)),
     [filter.chatIds]

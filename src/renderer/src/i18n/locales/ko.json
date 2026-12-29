@@ -31053,7 +31053,8 @@
         "settings": "그룹 설정…",
         "members": "멤버",
         "membersCount": "멤버 {{count}}개",
-        "noMembers": "이 그룹에 봇 없음"
+        "noMembers": "이 그룹에 봇 없음",
+        "quotaLeft": "한도 {{percent}}% 남음"
       },
       "deliveryUnconfirmed": "전달 미확인",
       "starting": "시작 중…",

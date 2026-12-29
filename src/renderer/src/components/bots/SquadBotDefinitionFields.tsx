@@ -8,6 +8,7 @@ import {
   SelectValue
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
+import { withoutSupersededAgents } from '../../../../shared/agent-launch/catalog/superseded-agents'
 import { BOT_AGENTS, BOT_NAME_MAX_LENGTH, type BotAgent } from '../../../../shared/bot-types'
 import {
   SQUAD_BOT_LIMITS,
@@ -89,7 +90,12 @@ export function SquadBotDefinitionFields({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {BOT_AGENTS.map((agent) => (
+              {withoutSupersededAgents(
+                BOT_AGENTS,
+                (agent) => agent,
+                () => true,
+                bot.agent
+              ).map((agent) => (
                 <SelectItem key={agent} value={agent}>
                   {botAgentLabel(agent)}
                 </SelectItem>

@@ -22,6 +22,7 @@ import {
   acceptAgentPickerArguments,
   applyAgentPickerEdit
 } from '../../../../shared/agent-launch/picker/agent-launch-picker-edits'
+import { useOfferedAgentPickerEntries } from './use-offered-agent-picker-entries'
 import { listAgentPickerEntries } from '../../../../shared/agent-launch/picker/agent-launch-picker-listing'
 import { agentMenuRowReady } from '../../../../shared/agent-launch/picker/agent-launch-picker-rows'
 import type { AgentPickerSetup } from '../../../../shared/agent-launch/picker/agent-launch-picker-search'
@@ -84,12 +85,13 @@ type AgentLaunchPickerDropdownProps = {
 /** A form's agent dropdown: the agent rail beside the shared setup card, then where the agent opens. */
 export function AgentLaunchPickerDropdown(props: AgentLaunchPickerDropdownProps) {
   const t = useTranslate()
-  const { entries, agent, draftScope, onPaneChange, blankTerminal, variant = 'launch' } = props
+  const { agent, draftScope, onPaneChange, blankTerminal, variant = 'launch' } = props
+  const entries = useOfferedAgentPickerEntries(props.entries, agent)
   const isSwitcher = variant === 'switcher'
   const leadingChoices = props.choices?.filter((choice) => choice.leading)
   const underChoices = props.choices?.filter((choice) => !choice.leading)
   const leadingRows = useRef<HTMLDivElement>(null)
-  useRetiredAgentPickerDrafts(entries, draftScope, 'select')
+  useRetiredAgentPickerDrafts(props.entries, draftScope, 'select')
   const [paneAgent, setPaneAgent] = useState<Agent | null>(() => {
     const ready = entries.filter((entry) => entry.rows.some(agentMenuRowReady))
     const pool = ready.length > 0 ? ready : entries
@@ -245,7 +247,7 @@ export function AgentLaunchPickerDropdown(props: AgentLaunchPickerDropdownProps)
         // Why keyed: each agent's pane owns its own kept setup and search.
         <AgentLaunchPickerPane
           key={pane.agent}
-          {...props}
+          {...{ ...props, entries }}
           choices={underChoices}
           leadingChoices={leadingChoices}
           initialQuery={switched ? '' : props.initialQuery}

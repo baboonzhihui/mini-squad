@@ -5,6 +5,7 @@ import type { SquadProposal } from '../../../../shared/bots/squad-proposal'
 import { openBotGroup } from '@/lib/bot-group-catalog'
 import { refreshBotGroups } from '@/lib/bot-group-list'
 import { useTranslate } from '@/i18n/use-translate'
+import { appendToNativeChatComposerDraft } from '../native-chat/drafts/native-chat-composer-draft-store'
 import {
   joinableBots,
   proposalErrors,
@@ -56,6 +57,9 @@ export function useSquadManagerProposal(
           { name: group.name, created, reused }
         )
       )
+      if (proposal.request) {
+        appendToNativeChatComposerDraft(`bot-group:${group.id}`, { text: proposal.request })
+      }
       // The group exists even if the sidebar's list could not be read again.
       await refreshBotGroups().catch(() => undefined)
       await openBotGroup(group)

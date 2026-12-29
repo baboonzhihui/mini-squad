@@ -14,6 +14,8 @@ import {
 
 /** Rows a group shows before "Show N more". */
 export const BOT_ITEM_GROUP_ROWS = 5
+/** A room's plan shows whole; more than this is several plans at once. */
+const BOT_ROOM_PLAN_ROWS = 20
 
 /** The desktop's Show more step: first the rest of the loaded rows, then a loaded page's worth. */
 export function botItemGroupPageStep(shown: number, loaded: number): number {
@@ -55,6 +57,16 @@ export const BOT_ITEM_GROUPS_FOLDED_BY_DEFAULT: ReadonlySet<BotItemGroupId> = ne
   'stale',
   'closed'
 ])
+
+/** How a group opens: in a room, what is planned is the work plan its owner came to read. */
+export function botItemGroupStart(
+  id: BotItemGroupId,
+  inRoom: boolean
+): { folded: boolean; rows: number } {
+  return inRoom && id === 'planned'
+    ? { folded: false, rows: BOT_ROOM_PLAN_ROWS }
+    : { folded: BOT_ITEM_GROUPS_FOLDED_BY_DEFAULT.has(id), rows: BOT_ITEM_GROUP_ROWS }
+}
 
 export type BotItemGroups = Record<BotItemGroupId, BotItem[]>
 

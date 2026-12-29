@@ -11,6 +11,7 @@ import { repoCreateErrorText } from './repo-create-error-copy'
 import { translate } from '@/i18n/i18n'
 import { extractIpcErrorMessage } from '@/runtime/errors/ipc-error'
 import { finalizeImportedRepoAfterSkip } from '../completion/add-repo-skip-finalization'
+import { openNewProjectGroupDialog } from '@/components/bots/new-project-group-dialog'
 import { upsertAddedRepoWithProjectHostSetup } from '../completion/add-repo-store-upsert'
 import {
   resolveAddRepoRuntimeTarget,
@@ -154,7 +155,18 @@ export function useCreateRepo(
         toast.success(
           translate('auto.components.sidebar.AddRepoCreateStep.5e97f0c4b9', 'Project created'),
           {
-            description: repo.displayName
+            description: repo.displayName,
+            // Time to read it and reach the next step.
+            duration: 12_000,
+            action: {
+              label: translate('bots.groups.newGroup', 'New group'),
+              onClick: () => {
+                const setup = useAppStore
+                  .getState()
+                  .projectHostSetups.find((entry) => entry.repoId === repo.id)
+                openNewProjectGroupDialog(setup?.projectId ?? repo.id)
+              }
+            }
           }
         )
       }

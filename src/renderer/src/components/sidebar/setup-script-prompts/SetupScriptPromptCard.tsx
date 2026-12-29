@@ -368,7 +368,8 @@ function SetupScriptPromptCard(): React.JSX.Element | null {
     promptTargetHidden ||
     !activeRepo ||
     !renderedPromptState ||
-    (renderedPromptState.status === 'ok' && renderedPromptState.hasEffectiveSetup) ||
+    (renderedPromptState.status === 'ok' &&
+      (renderedPromptState.hasEffectiveSetup || !renderedPromptState.candidate)) ||
     isSilentSetupScriptPromptState(renderedPromptState)
   ) {
     return null

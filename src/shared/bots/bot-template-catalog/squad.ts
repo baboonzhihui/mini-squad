@@ -43,7 +43,7 @@ export const SQUAD_ROLE_PRESETS: readonly SquadRolePreset[] = [
     templateId: 'squad-qa',
     handle: '测试',
     defaultName: '测试工程师',
-    defaultAgent: 'opencode',
+    defaultAgent: 'opencode2',
     summary: '负责测试设计、功能与回归验证、跨端测试验收、缺陷复现与质量报告'
   }
 ]

@@ -52,6 +52,8 @@ export const SquadProposalSchema = lazyZodSchema(() =>
       groupName: singleLine(BOT_GROUP_NAME_MAX_LENGTH),
       projectId: z.string().trim().min(1).max(256),
       summary: z.string().trim().max(2000).optional(),
+      /** What the owner wants done, for the new room's message box. */
+      request: z.string().trim().max(4000).optional(),
       /** The member who answers posts that name nobody. */
       leadKey: z.string().max(64).optional(),
       members: z
