@@ -9,7 +9,7 @@ import { nativeChatToolCategory } from '../native-chat/tools/native-chat-tool-ic
 import { nativeChatFullCommand } from '../native-chat/tools/native-chat-tool-input-text'
 import { toolFilePath } from '../native-chat/tools/native-chat-tool-summary'
 
-export type BotGroupTurnPhase = 'looking' | 'editing' | 'checking' | 'running'
+export type BotGroupTurnPhase = 'thinking' | 'looking' | 'editing' | 'checking' | 'running'
 
 export type BotGroupTurnProgress = {
   /** Each kind of work it has done, in the order it first did it, with the time spent on it. */
@@ -168,6 +168,10 @@ export function botGroupTurnProgress(
       }
     } else if (body.kind === 'message') {
       lastActivityAt = Math.max(lastActivityAt, body.completedAt ?? 0)
+      // Long thought between steps is its own work, not more of the step before it.
+      if (body.role === 'reasoning') {
+        steps.push({ phase: 'thinking', detail: null, at: observedAt, command: false })
+      }
       for (const task of body.blocks.filter(isBackgroundTaskBlock)) {
         lastActivityAt = Math.max(lastActivityAt, task.settledAt ?? 0)
         const at = task.startedAt ?? observedAt

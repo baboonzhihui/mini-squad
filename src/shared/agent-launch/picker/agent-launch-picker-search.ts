@@ -1,4 +1,5 @@
 import { agentPickerModels } from './agent-launch-picker-catalog'
+import { score, tokens, withBareVersions } from './agent-launch-picker-search-words'
 import { resolveAgentChoiceLayers } from '../choices/agent-choice-layers'
 import {
   interleaveAgentPickerMatches,
@@ -61,24 +62,11 @@ const normalizedModels = new WeakMap<AgentPickerModel, string[]>()
 const modelTokens = (model: AgentPickerModel): string[] => {
   let words = normalizedModels.get(model)
   if (!words) {
-    words = tokens([model.id, model.label].join(' '))
+    words = withBareVersions(tokens([model.id, model.label].join(' ')))
     normalizedModels.set(model, words)
   }
   return words
 }
-
-const tokens = (value: string): string[] =>
-  value
-    .toLowerCase()
-    .replace(/extra[\s-]*high/g, 'xhigh')
-    .split(/[\s_\-/·]+/)
-    .filter(Boolean)
-const score = (word: string, values: readonly string[]): number =>
-  values.includes(word)
-    ? 2
-    : word.length >= 2 && values.some((value) => value.startsWith(word))
-      ? 1
-      : 0
 
 /** Finds the words search scores in a label, so highlights agree with what matched. */
 export function agentPickerSearchPattern(query: string): RegExp | null {

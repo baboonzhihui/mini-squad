@@ -132,6 +132,7 @@ export function AgentPickerSearchResults({
     <HighlightedText text={text} matchRanges={matchRanges(text, pattern)} />
   )
   const details = duplicateResultDetails(results)
+  const shared = namesOfSeveralAgents(results)
   return (
     <>
       {agents.map((candidate) => (
@@ -177,6 +178,9 @@ export function AgentPickerSearchResults({
                 <span className="ml-2 text-xs text-muted-foreground">{details.get(setup)}</span>
               ) : null}
             </span>
+            {shared.has(resultName(setup)) ? (
+              <span className="shrink-0 text-xs text-muted-foreground">{setup.entry.label}</span>
+            ) : null}
             {showLegacyTag && setup.model.isLegacy ? (
               <span
                 data-legacy-tag=""
@@ -215,6 +219,19 @@ const matchRanges = (text: string, pattern: RegExp | null): MatchRange[] =>
         end: match.index + match[0].length
       }))
     : []
+
+const resultName = (setup: AgentPickerSetup): string =>
+  `${setup.model.label}\u0000${setup.choices.options?.effort ?? ''}`
+
+/** Names that several agents list, which their icons may not tell apart (OpenCode and OpenCode 2). */
+function namesOfSeveralAgents(results: readonly AgentPickerSetup[]): ReadonlySet<string> {
+  const agents = Map.groupBy(results, resultName)
+  return new Set(
+    [...agents].flatMap(([name, setups]) =>
+      setups.some((setup) => setup.entry.agent !== setups[0].entry.agent) ? [name] : []
+    )
+  )
+}
 
 /** One agent's results that share a visible name (one model from two providers) show their source. */
 function duplicateResultDetails(

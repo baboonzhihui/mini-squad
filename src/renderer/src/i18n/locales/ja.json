@@ -30690,6 +30690,7 @@
       "renameThreadNeedsHostUpdate": "スレッド名を変更するには、{{host}} の Orca を更新してください。",
       "progress": {
         "received": "受け取りました。内容を確認中…",
+        "thinking": "考え中",
         "looking": "調べています",
         "editing": "変更しています",
         "checking": "チェックを実行中",

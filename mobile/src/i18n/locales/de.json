@@ -6637,6 +6637,7 @@
       "clearRoles": "Auswahl aufheben",
       "progress": {
         "received": "Angekommen, liest die Aufgabe…",
+        "thinking": "Denkt nach",
         "looking": "Sieht sich um",
         "editing": "Nimmt Änderungen vor",
         "checking": "Führt Prüfungen aus",

@@ -31488,6 +31488,7 @@
       "renameThreadNeedsHostUpdate": "Чтобы переименовывать обсуждения, обновите Orca на {{host}}.",
       "progress": {
         "received": "Принято, читает задачу…",
+        "thinking": "Думает",
         "looking": "Изучает",
         "editing": "Вносит изменения",
         "checking": "Запускает проверки",

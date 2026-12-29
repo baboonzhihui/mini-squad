@@ -6808,6 +6808,7 @@
       "clearRoles": "Deseleccionar todo",
       "progress": {
         "received": "Recibido, leyendo la tarea…",
+        "thinking": "Pensando",
         "looking": "Revisando",
         "editing": "Haciendo cambios",
         "checking": "Ejecutando comprobaciones",

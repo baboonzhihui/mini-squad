@@ -29982,6 +29982,7 @@
       "renameThreadNeedsHostUpdate": "İleti dizilerini yeniden adlandırmak için {{host}} üzerindeki Orca'yı güncelleyin.",
       "progress": {
         "received": "Alındı, görev okunuyor…",
+        "thinking": "Düşünüyor",
         "looking": "İnceliyor",
         "editing": "Değişiklik yapıyor",
         "checking": "Denetimleri çalıştırıyor",

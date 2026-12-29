@@ -31110,6 +31110,7 @@
       "turnStopped": "Stopped",
       "progress": {
         "received": "Got it, reading the task…",
+        "thinking": "Thinking",
         "looking": "Looking into it",
         "editing": "Making changes",
         "checking": "Running checks",

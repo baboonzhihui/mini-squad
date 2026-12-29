@@ -108,6 +108,26 @@ describe('botGroupTurnProgress', () => {
     })
   })
 
+  it('counts thought after a step as thinking, not as more of that step', () => {
+    const progress = botGroupTurnProgress([
+      turn,
+      call(1, 'shell', { command: 'ls' }),
+      at(2, { kind: 'message', role: 'reasoning', blocks: [{ type: 'text', text: 'Hm' }] })
+    ])!
+    expect(progress.current).toMatchObject({ phase: 'thinking', detail: null, since: 2 * MIN })
+    expect(progress.stages).toEqual([
+      { phase: 'looking', ms: MIN },
+      { phase: 'thinking', ms: 0 }
+    ])
+    // A command still running stays named while the bot thinks beside it.
+    const beside = botGroupTurnProgress([
+      turn,
+      call(1, 'shell', { command: 'pnpm test' }, 'running'),
+      at(2, { kind: 'message', role: 'reasoning', blocks: [{ type: 'text', text: 'Hm' }] })
+    ])!
+    expect(beside.current).toMatchObject({ phase: 'checking', detail: 'pnpm test' })
+  })
+
   it('tells reading, checking and other commands apart', () => {
     const phase = (command: string) => botToolStep('execute', command)?.phase
     expect(phase('git diff --stat -- tests/check.ts')).toBe('looking')

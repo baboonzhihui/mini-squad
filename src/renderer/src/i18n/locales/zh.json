@@ -31619,6 +31619,7 @@
       "turnStopped": "已停止",
       "progress": {
         "received": "已接到，正在看任务…",
+        "thinking": "正在思考",
         "looking": "正在查看",
         "editing": "正在修改",
         "checking": "正在跑检查",

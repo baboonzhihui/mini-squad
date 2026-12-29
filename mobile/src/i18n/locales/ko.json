@@ -7111,6 +7111,7 @@
       "clearRoles": "선택 해제",
       "progress": {
         "received": "받았습니다. 작업을 읽는 중…",
+        "thinking": "생각하는 중",
         "looking": "살펴보는 중",
         "editing": "수정하는 중",
         "checking": "검사 실행 중",

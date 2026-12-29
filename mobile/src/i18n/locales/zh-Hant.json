@@ -6619,6 +6619,7 @@
       "clearRoles": "取消全選",
       "progress": {
         "received": "已收到，正在看任務…",
+        "thinking": "正在思考",
         "looking": "正在查看",
         "editing": "正在修改",
         "checking": "正在執行檢查",

@@ -31061,6 +31061,7 @@
       "renameThreadNeedsHostUpdate": "스레드 이름을 바꾸려면 {{host}}의 Orca를 업데이트하세요.",
       "progress": {
         "received": "받았습니다. 작업을 읽는 중…",
+        "thinking": "생각하는 중",
         "looking": "살펴보는 중",
         "editing": "수정하는 중",
         "checking": "검사 실행 중",

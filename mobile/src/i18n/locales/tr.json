@@ -7148,6 +7148,7 @@
       "clearRoles": "Seçimi kaldır",
       "progress": {
         "received": "Alındı, görev okunuyor…",
+        "thinking": "Düşünüyor",
         "looking": "İnceliyor",
         "editing": "Değişiklik yapıyor",
         "checking": "Denetimleri çalıştırıyor",

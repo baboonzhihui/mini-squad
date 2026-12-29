@@ -38,6 +38,7 @@ function doneText(
       return ms >= MIN_STAGE_MS ? t('bots.groups.progress.looked', 'Looked into it') : null
     case 'checking':
       return ms >= MIN_STAGE_MS ? t('bots.groups.progress.checked', 'Ran checks') : null
+    case 'thinking':
     case 'running':
       return null
   }
@@ -47,6 +48,8 @@ function nowText(phase: BotGroupTurnPhase | undefined, t: Translate): string {
   switch (phase) {
     case undefined:
       return t('bots.groups.progress.received', 'Got it, reading the task…')
+    case 'thinking':
+      return t('bots.groups.progress.thinking', 'Thinking')
     case 'looking':
       return t('bots.groups.progress.looking', 'Looking into it')
     case 'editing':

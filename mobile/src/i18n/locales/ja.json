@@ -6619,6 +6619,7 @@
       "clearRoles": "選択を解除",
       "progress": {
         "received": "受け取りました。内容を確認中…",
+        "thinking": "考え中",
         "looking": "調べています",
         "editing": "変更しています",
         "checking": "チェックを実行中",
