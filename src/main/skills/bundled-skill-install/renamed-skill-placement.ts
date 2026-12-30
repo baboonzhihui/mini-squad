@@ -29,14 +29,35 @@ export async function planFormerSkillPlacements(
   const leaves: BundledSkillOp[] = []
   let installed = false
   const { filesystem, stateDirectory } = input
-  const releasedTarget = async (path: string): Promise<boolean> => {
+  const targetState = async (
+    path: string,
+    digestName: (realPath: string) => string | null
+  ): Promise<'released' | 'other-build' | 'other'> => {
     const realPath = await filesystem.realpath(path)
     if (!realPath || (await hasCloudReceipt(stateDirectory, stateKeysFor(path, realPath)))) {
-      return false
+      return 'other'
     }
     const target = await classifyBundledSkillPath(filesystem, realPath, source, digest)
-    return target.folderClass === 'current' || target.folderClass === 'released'
+    if (target.folderClass === 'current' || target.folderClass === 'released') {
+      return 'released'
+    }
+    const name = target.folderClass === 'edited' ? digestName(realPath) : null
+    if (
+      name !== null &&
+      (await isOtherBuildCopy(
+        filesystem,
+        input.destination,
+        { name, releasedDigests: source.releasedDigests },
+        target.observed
+      ))
+    ) {
+      return 'other-build'
+    }
+    return 'other'
   }
+  const sharedCanonicalKey = sharedRoot
+    ? bundledSkillPathKey(join(sharedRoot.realPath, source.name))
+    : null
   for (const name of source.aliases ?? []) {
     const path = join(root.path, name)
     const keys = stateKeysFor(path, join(root.realPath, name))
@@ -46,6 +67,7 @@ export async function planFormerSkillPlacements(
       continue
     }
     let owned = classified.folderClass === 'released' || classified.folderClass === 'current'
+    let otherBuildLink = false
     const linkedRealPath = observed.kind === 'link' ? await filesystem.realpath(path) : null
     const canonical = bundledSkillPathKey(join(root.realPath, source.name))
     // Junctions store an absolute spelling (linked home, subst drive), so also compare realpaths.
@@ -53,20 +75,39 @@ export async function planFormerSkillPlacements(
       observed.kind === 'link' &&
       (bundledSkillPathKey(resolve(root.realPath, observed.target)) === canonical ||
         (linkedRealPath !== null && bundledSkillPathKey(linkedRealPath) === canonical))
-    if (observed.kind === 'link' && sharedRoot) {
+    if (observed.kind === 'link' && sharedRoot && !forwarding) {
       const target = linkedRealPath ?? resolve(root.realPath, observed.target)
       const formerShared = join(sharedRoot.realPath, name)
       const sharedTarget = (await filesystem.realpath(join(sharedRoot.path, name))) ?? formerShared
       if (bundledSkillPathKey(target) === bundledSkillPathKey(sharedTarget)) {
-        owned = await releasedTarget(join(sharedRoot.path, name))
+        const state = await targetState(join(sharedRoot.path, name), (realPath) => {
+          const key = bundledSkillPathKey(realPath)
+          if (key === sharedCanonicalKey) {
+            return source.name
+          }
+          if (key === bundledSkillPathKey(formerShared)) {
+            return name
+          }
+          return null
+        })
+        owned = state === 'released'
+        otherBuildLink = state === 'other-build'
       }
     }
     if (forwarding) {
-      owned = await releasedTarget(join(root.path, source.name))
+      const state = await targetState(join(root.path, source.name), (realPath) => {
+        const key = bundledSkillPathKey(realPath)
+        return key === canonical || (sharedCanonicalKey !== null && key === sharedCanonicalKey)
+          ? source.name
+          : null
+      })
+      owned = state === 'released'
+      otherBuildLink = state === 'other-build'
     }
     const cloud = await hasCloudReceipt(stateDirectory, keys)
     if (cloud) {
       owned = false
+      otherBuildLink = false
     }
     installed ||= owned || (!cloud && classified.folderClass === 'edited')
     const reason = (await hasPendingCloudTransaction(stateDirectory, keys))
@@ -85,6 +126,9 @@ export async function planFormerSkillPlacements(
       ) {
         orcaTextBesideFiles.add(path)
       }
+      if (root.role === 'shared' && forwarding && otherBuildLink && !reason) {
+        continue
+      }
       leaves.push({
         path,
         role: root.role,
@@ -96,18 +140,20 @@ export async function planFormerSkillPlacements(
           reason ??
           (observed.kind === 'unreadable'
             ? 'unreadable'
-            : classified.folderClass !== 'edited'
-              ? 'other'
-              : // A build from before the rename recorded these bytes under the former name.
-                !cloud &&
-                  (await isOtherBuildCopy(
-                    filesystem,
-                    input.destination,
-                    { name, releasedDigests: source.releasedDigests },
-                    observed
-                  ))
-                ? 'other-build'
-                : 'edited')
+            : otherBuildLink
+              ? 'other-build'
+              : classified.folderClass !== 'edited'
+                ? 'other'
+                : // A build from before the rename recorded these bytes under the former name.
+                  !cloud &&
+                    (await isOtherBuildCopy(
+                      filesystem,
+                      input.destination,
+                      { name, releasedDigests: source.releasedDigests },
+                      observed
+                    ))
+                  ? 'other-build'
+                  : 'edited')
       })
       continue
     }
