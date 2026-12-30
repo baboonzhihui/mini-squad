@@ -17,6 +17,7 @@ function states(now: number): Record<string, Progress> {
         phase: 'looking',
         detail: 'system-tray.ts',
         since: now - 12_000,
+        command: false,
         commandRunning: false
       }
     },
@@ -32,6 +33,7 @@ function states(now: number): Record<string, Progress> {
         phase: 'checking',
         detail: 'pnpm check:changed',
         since: now - 2 * MIN,
+        command: true,
         commandRunning: true
       }
     },
@@ -43,6 +45,7 @@ function states(now: number): Record<string, Progress> {
         phase: 'looking',
         detail: 'main-window-visibility-of-the-app.ts',
         since: now - 5 * MIN,
+        command: false,
         commandRunning: false
       }
     },

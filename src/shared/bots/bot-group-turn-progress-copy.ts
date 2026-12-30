@@ -44,8 +44,12 @@ function doneText(
   }
 }
 
-function nowText(phase: BotGroupTurnPhase | undefined, t: Translate): string {
-  switch (phase) {
+function nowText(
+  step: { phase: BotGroupTurnPhase; command: boolean } | null,
+  t: Translate
+): string {
+  // Reading by command is still running one; only the finished stage calls it looking.
+  switch (step?.phase === 'looking' && step.command ? 'running' : step?.phase) {
     case undefined:
       return t('bots.groups.progress.received', 'Got it, reading the task…')
     case 'thinking':
@@ -71,7 +75,7 @@ export function botRowStatusText(
     return status
   }
   const step = botToolStep(entry.toolName, entry.toolInput)
-  return step ? [nowText(step.phase, t), step.detail].filter(Boolean).join(' · ') : status
+  return step ? [nowText(step, t), step.detail].filter(Boolean).join(' · ') : status
 }
 
 /** A running turn's progress in words, for both apps. */
@@ -91,7 +95,7 @@ export function botGroupTurnProgressLines(
     now: asking
       ? { text: t('bots.groups.progress.asking', 'Waiting for you'), detail: null, ms: null }
       : {
-          text: nowText(current?.phase, t),
+          text: nowText(current, t),
           detail: current?.detail ?? null,
           // Another computer's clock can run a little ahead.
           ms: current ? Math.max(0, now - current.since) : null

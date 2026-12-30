@@ -139,7 +139,8 @@ describe('botGroupTurnProgress', () => {
       "$OutputEncoding=[Console]::OutputEncoding=[Text.Encoding]::UTF8; $dir = 'C:\\a b'\n"
     expect(botToolStep('execute', `${lead}Set-Location $dir\ndotnet test`)).toEqual({
       phase: 'checking',
-      detail: 'dotnet test'
+      detail: 'dotnet test',
+      command: true
     })
     const joined = "[Console]::OutputEncoding=[Text.Encoding]::UTF8 $root = 'C:\\a' "
     expect(botToolStep('execute', `${joined}Set-Location $root pnpm test`)?.detail).toBe(
@@ -147,10 +148,17 @@ describe('botGroupTurnProgress', () => {
     )
     expect(
       botToolStep('execute', "[Console]::OutputEncoding=[Text.Encoding]::UTF8 $root = 'C:…")
-    ).toEqual({ phase: 'running', detail: null })
+    ).toEqual({ phase: 'running', detail: null, command: true })
     expect(botToolStep('execute', "Set-Location 'C:\\Users\\me\\pro…")?.detail).toBeNull()
     expect(botToolStep('execute', '{"Arguments":{},"ServerName":"squad"}')?.detail).toBeNull()
-    expect(botToolStep('write', '{}')).toEqual({ phase: 'editing', detail: null })
+    expect(botToolStep('write', '{}')).toEqual({ phase: 'editing', detail: null, command: false })
     expect(phase('git commit -m "fix the test"')).toBe('running')
+  })
+
+  it("leaves a tool's own guide file unnamed, but not the owner's file of that name", () => {
+    const read = (path: string) => botToolStep('view_file', path)?.detail
+    expect(read('C:\\d\\agy-sessions\\s1\\mcp\\squad_1a\\todos.json')).toBeNull()
+    expect(read('/d/agy-sessions/s1/mcp/squad_1a/update_todos.js…')).toBeNull()
+    expect(read('/repo/mcp/todos.json')).toBe('todos.json')
   })
 })

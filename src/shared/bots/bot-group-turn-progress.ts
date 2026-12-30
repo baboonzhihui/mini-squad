@@ -19,6 +19,8 @@ export type BotGroupTurnProgress = {
     phase: BotGroupTurnPhase
     /** The file's name, or the command. */
     detail: string | null
+    /** The step is a shell command, even one that only reads. */
+    command: boolean
     since: number
     /** A command is under way, which can say nothing for minutes. */
     commandRunning: boolean
@@ -50,6 +52,8 @@ const COMMAND_LEAD =
 const CUT_LEAD = /^(?:(?:\$[\w:]+|\[console\]::\w*)\s*(?:=|$)|(?:cd|set-location|pushd)\s)[^;&]*…$/i
 /** A tool's raw input, which names nothing a person knows. */
 const RAW_INPUT = /^[{[]\s*(?:["}\]]|$)/
+/** Antigravity's own file describing an MCP tool; its name reads as the owner's work. */
+const TOOL_GUIDE_PATH = /[\\/]agy-sessions[\\/][^\\/]+[\\/]mcp[\\/]/
 
 function bareCommand(text: string): string {
   let command = text.trim()
@@ -105,7 +109,11 @@ function toolStep(
     case 'search':
     case 'listFiles':
     case 'webSearch':
-      return { phase: 'looking', detail: path && fileName(path), command: false }
+      return {
+        phase: 'looking',
+        detail: path && !TOOL_GUIDE_PATH.test(path) ? fileName(path) : null,
+        command: false
+      }
     case 'fileChange':
       return { phase: 'editing', detail: path && fileName(path), command: false }
     case 'unknown':
@@ -126,7 +134,7 @@ function toolStep(
 export function botToolStep(
   toolName: string,
   toolInput: string | null | undefined
-): { phase: BotGroupTurnPhase; detail: string | null } | null {
+): { phase: BotGroupTurnPhase; detail: string | null; command: boolean } | null {
   const input = toolInput?.trim() ?? ''
   const text = RAW_INPUT.test(input) ? '' : input
   const step = toolStep({
@@ -136,7 +144,7 @@ export function botToolStep(
     input: { command: text, path: text },
     state: 'running'
   })
-  return step && { phase: step.phase, detail: step.detail || null }
+  return step && { ...step, detail: step.detail || null }
 }
 
 /** Null when `items` hold no turn that is running. */
@@ -223,6 +231,7 @@ function currentOf(
   return {
     phase: now.phase,
     detail: now.detail || null,
+    command: now.command,
     since: now.command ? now.at : (steps[before + 1]?.at ?? now.at),
     commandRunning: live?.command === true
   }
