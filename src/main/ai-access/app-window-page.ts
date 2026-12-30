@@ -19,6 +19,9 @@ const COMMAND_TIMEOUT_MS = 10_000
 const FOCUS_HELD_MS = 60_000
 /** Hover styles are a transition away at most. */
 const HOVER_SETTLE_MS = 200
+/** The manager's first opening looks for engines for 4 to 6 seconds before its box takes text. */
+const ENABLED_WAIT_MS = 15_000
+const IS_OFF = `function () { return this.matches(':disabled,[contenteditable="false"]') }`
 const delay = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
 /** A spinner or a running reply never stops changing, so this gives up after 1.5 s. */
 const SETTLED = `new Promise((resolve) => {
@@ -209,10 +212,11 @@ export class AppWindowPage {
     return { x: hovered.x, y: hovered.y }
   }
 
-  private async placeOf(
+  private async callOn(
     send: CdpCommandSender,
-    ref: string
-  ): Promise<{ x: number; y: number; own: boolean; cover: string }> {
+    ref: string,
+    functionDeclaration: string
+  ): Promise<unknown> {
     const backendNodeId = this.nodeOf(ref)
     const resolved = await send('DOM.resolveNode', { backendNodeId }).catch(() => null)
     const object = isRecord(resolved) && isRecord(resolved.object) ? resolved.object : null
@@ -222,7 +226,19 @@ export class AppWindowPage {
     const called = await send('Runtime.callFunctionOn', {
       objectId: object.objectId,
       returnByValue: true,
-      functionDeclaration: `function () {
+      functionDeclaration
+    })
+    return isRecord(called) && isRecord(called.result) ? called.result.value : null
+  }
+
+  private async placeOf(
+    send: CdpCommandSender,
+    ref: string
+  ): Promise<{ x: number; y: number; own: boolean; cover: string }> {
+    const point = await this.callOn(
+      send,
+      ref,
+      `function () {
         this.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' })
         const { left, top, width, height } = this.getBoundingClientRect()
         const x = left + width / 2
@@ -235,8 +251,7 @@ export class AppWindowPage {
           cover: cover ? (cover.getAttribute('aria-label') || cover.innerText || cover.tagName).slice(0, 80) : ''
         }
       }`
-    })
-    const point = isRecord(called) && isRecord(called.result) ? called.result.value : null
+    )
     if (!isRecord(point) || typeof point.x !== 'number' || typeof point.y !== 'number') {
       throw new Error(`${ref} has no position.`)
     }
@@ -261,11 +276,20 @@ export class AppWindowPage {
     }
   }
 
+  /** A page just opened keeps its box off while it loads, and a click on it then is lost. */
+  private async enabled(send: CdpCommandSender, ref: string): Promise<void> {
+    const until = Date.now() + ENABLED_WAIT_MS
+    while ((await this.callOn(send, ref, IS_OFF)) === true && Date.now() < until) {
+      await delay(50)
+    }
+  }
+
   private async type(
     send: CdpCommandSender,
     action: Extract<AppWindowAction, { kind: 'type' }>
   ): Promise<void> {
     if (action.ref) {
+      await this.enabled(send, action.ref)
       await this.click(send, action.ref, 'left', 1)
     }
     // A box still loading, or drawn again since, takes no focus: the text would go nowhere.

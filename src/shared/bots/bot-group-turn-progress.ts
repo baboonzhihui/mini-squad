@@ -47,7 +47,7 @@ const LOOK_COMMAND =
 const COMMAND_LEAD =
   /^(?:(?:(?:cd(?:\s+\/d)?|set-location|pushd)\s+(?:'[^']*'|"[^"]*"|[^;&\s]+)|(?:(?:\$env:\w+|\$\w+|\[console\]::\w+)\s*=\s*)+(?:'[^']*'|"[^"]*"|\[[\w.]+\](?:::\w+)*(?:\([^)]*\))?|[\d.]+|\$(?:true|false|null)\b))(?:\s*(?:;|&&)\s*|\s+)|(?:\$env:\w+\s*=\s*[^;&\r\n]+|export\s+\w+=[^;&\s]*)\s*(?:;|&&|\r?\n)\s*|\w+=(?:'[^']*'|"[^"]*"|\S*)\s+)/i
 /** What is left of such a lead once a row cut it short. */
-const CUT_LEAD = /^(?:\$[\w:]+|\[console\]::\w*)\s*(?:=|$)[^;]*…$/i
+const CUT_LEAD = /^(?:(?:\$[\w:]+|\[console\]::\w*)\s*(?:=|$)|(?:cd|set-location|pushd)\s)[^;&]*…$/i
 /** A tool's raw input, which names nothing a person knows. */
 const RAW_INPUT = /^[{[]\s*(?:["}\]]|$)/
 
