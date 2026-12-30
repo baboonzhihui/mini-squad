@@ -12,7 +12,8 @@ import { runtimeBotGroups } from '../bots/bot-group-runtime'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { readSquadGroupsStatus } from './squad-groups-status'
 import { readSquadManagerProfile } from './squad-manager-session'
-import type { SquadManagerPromptContext } from './squad-manager-prompt'
+import { engineModelsReader } from './squad-manager-card-models'
+import type { EngineModel, SquadManagerPromptContext } from './squad-manager-prompt'
 
 /** Each is a page or so of text. */
 const SOULS_MAX = 20
@@ -92,6 +93,27 @@ async function readBots(
   )
 }
 
+const ABOUT_MODELS = /模型|引擎|难度|\bmodels?\b|\bengines?\b/i
+const MODELS_MAX = 12
+
+/** Engines list their newest first. A long list that describes nothing, such as OpenCode's 160, gives
+ *  the manager nothing to choose by. */
+async function readModels(
+  runtime: OrcaRuntimeService,
+  agents: readonly BotAgent[]
+): Promise<Map<BotAgent, readonly EngineModel[]>> {
+  const read = engineModelsReader(runtime)
+  const lists = await Promise.all(agents.map(async (agent) => [agent, await read(agent)] as const))
+  return new Map(
+    lists.flatMap(([agent, models]) =>
+      models &&
+      (models.length <= MODELS_MAX * 2 || models.some((model) => Boolean(model.description)))
+        ? [[agent, models.slice(0, MODELS_MAX)] as const]
+        : []
+    )
+  )
+}
+
 function listGroups(runtime: OrcaRuntimeService): BotGroup[] {
   try {
     return runtimeBotGroups(runtime).store.list()
@@ -107,9 +129,16 @@ export async function collectSquadManagerPromptContext(
   /** The owner's message and the exchange before it. */
   talk: string
 ): Promise<SquadManagerPromptContext> {
-  const [projects, bots, statuses] = await Promise.all([
+  const agents = withoutSupersededAgents(
+    engines.agents,
+    (agent) => agent,
+    () => true,
+    engines.defaultAgent
+  )
+  const [projects, bots, models, statuses] = await Promise.all([
     readProjects(runtime),
     readBots(runtime, talk),
+    ABOUT_MODELS.test(talk) ? readModels(runtime, agents) : undefined,
     readSquadGroupsStatus(runtime).catch((error: unknown): SquadGroupStatus[] | null => {
       console.warn('[squad-manager] could not read how the groups stand:', error)
       return null
@@ -126,12 +155,8 @@ export async function collectSquadManagerPromptContext(
       botIds: group.members.map((member) => member.botId),
       status: statuses?.find((status) => status.groupId === group.id) ?? null
     })),
-    engines: withoutSupersededAgents(
-      engines.agents,
-      (agent) => agent,
-      () => true,
-      engines.defaultAgent
-    ),
+    engines: agents,
+    ...(models ? { models } : {}),
     defaultEngine: engines.defaultAgent
   }
 }

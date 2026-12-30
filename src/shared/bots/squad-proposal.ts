@@ -2,7 +2,8 @@
 import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { BOT_GROUP_NAME_MAX_LENGTH } from './bot-group-pick'
-import { singleLine, SquadBotDefinitionSchema } from './squad-bot-definition'
+import { BOT_AGENTS } from '../bot-types'
+import { singleLine, SQUAD_BOT_LIMITS, SquadBotDefinitionSchema } from './squad-bot-definition'
 import { SquadModelIssueSchema } from './squad-model-names'
 
 export const SQUAD_PROPOSAL_FENCE = 'squad-proposal'
@@ -29,7 +30,12 @@ export const SquadProposalMemberSchema = lazyZodSchema(() =>
     z.object({
       kind: z.literal('existing'),
       ...memberFields(),
-      botId: z.string().trim().min(1).max(128)
+      botId: z.string().trim().min(1).max(128),
+      /** What the bot moves to once the owner confirms, in its other groups too. */
+      agent: z.enum(BOT_AGENTS).optional(),
+      /** null: the engine's own default. */
+      model: singleLine(SQUAD_BOT_LIMITS.model).nullable().optional(),
+      modelIssue: SquadModelIssueSchema.optional()
     }),
     z.object({
       kind: z.literal('new'),

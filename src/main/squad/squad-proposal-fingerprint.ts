@@ -12,7 +12,12 @@ export function squadProposalFingerprint(proposal: SquadProposal): string {
     leadKey: leadKey ?? null,
     members: members.map((member) =>
       member.kind === 'existing'
-        ? { key: member.key, botId: member.botId }
+        ? {
+            key: member.key,
+            botId: member.botId,
+            ...(member.agent === undefined ? {} : { agent: member.agent }),
+            ...(member.model === undefined ? {} : { model: member.model })
+          }
         : { key: member.key, bot: Object.entries(member.bot).toSorted() }
     )
   }

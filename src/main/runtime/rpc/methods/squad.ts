@@ -208,7 +208,9 @@ export const SQUAD_METHODS = [
     params: SquadProposalApplyParams,
     handler: async (params, context) => {
       assertSquadOwner(context)
-      return applySquadProposal(context.runtime, params.proposal)
+      return applySquadProposal(context.runtime, params.proposal, {
+        changeBots: (operations) => applySquadBotOperations(context, operations, {})
+      })
     }
   }),
   defineMethod({

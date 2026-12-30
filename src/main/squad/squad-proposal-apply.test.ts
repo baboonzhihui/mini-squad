@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { installFakeAppEnvironment } from '../../../config/scripts/test-runtime/environment/vitest-host-ports-setup'
+import type { SquadBotUpdate } from '../../shared/bots/squad-bot-action'
 import type { SquadProposal } from '../../shared/bots/squad-proposal'
 import { BotController } from '../bots/bot-controller'
 import { botHomeFolder, botsRootFolder, localBotHomeFilesystem } from '../bots/bot-home'
@@ -109,8 +110,19 @@ function makeRuntime() {
     }))
   )
   vi.spyOn(runtime, 'notifyMcpServersChanged').mockImplementation(() => {})
-  const options = { proposalStore: new SquadProposalStore(join(root, 'proposals')) }
-  return { bots, apply: (proposal: unknown) => applySquadProposal(runtime, proposal, options) }
+  const changed: unknown[] = []
+  const options = {
+    proposalStore: new SquadProposalStore(join(root, 'proposals')),
+    changeBots: async (operations: readonly SquadBotUpdate[]) => {
+      changed.push({ operations, groups: groupMock.groups.length })
+      return operations.map(({ botId }) => ({ ok: true as const, botId, name: '' }))
+    }
+  }
+  return {
+    bots,
+    changed,
+    apply: (proposal: unknown) => applySquadProposal(runtime, proposal, options)
+  }
 }
 
 describe('applySquadProposal', () => {
@@ -142,6 +154,24 @@ describe('applySquadProposal', () => {
     await expect(apply(edited)).resolves.toMatchObject({ created: 0 })
     expect(bots.list().map((bot) => bot.name)).toEqual(['前端', '数据分析'])
     expect(groupMock.groups).toHaveLength(1)
+  })
+
+  it('moves only the member its card moves, before the group is made', async () => {
+    const { bots, changed, apply } = makeRuntime()
+    const [moved, kept] = [
+      await bots.create({ name: '前端', agent: 'claude', skipKickoff: true }),
+      await bots.create({ name: '测试', agent: 'claude', skipKickoff: true })
+    ]
+    const { members, ...proposal } = proposalFor(moved.id)
+    await apply({
+      ...proposal,
+      members: [
+        { ...members[0], agent: 'codex', model: 'gpt-6-luna' },
+        { kind: 'existing', key: 'qa', botId: kept.id }
+      ]
+    })
+    const operation = { action: 'update', botId: moved.id, agent: 'codex', model: 'gpt-6-luna' }
+    expect(changed).toEqual([{ operations: [operation], groups: 0 }])
   })
 
   it('takes a bot whose own project is gone, such as one added again under another id', async () => {

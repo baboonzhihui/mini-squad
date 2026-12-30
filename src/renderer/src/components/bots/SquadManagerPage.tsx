@@ -168,6 +168,7 @@ export default function SquadManagerPage(): React.JSX.Element {
               key={proposal.proposal.proposalId}
               proposal={proposal.proposal}
               bots={localBots}
+              groups={groups}
               card={proposal}
               sending={chat.sending}
             />

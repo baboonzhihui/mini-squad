@@ -83,7 +83,7 @@ function memberError(
       ? '这个 Bot 已暂停'
       : joinableBots([bot], projectId, projectIds).length === 0
         ? '它绑定在别的项目上，不能加入'
-        : null
+        : modelError(member.modelIssue, member.model)
 }
 
 export function proposalErrors(

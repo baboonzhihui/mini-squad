@@ -15,6 +15,7 @@ import { cn } from '@/lib/class-names'
 import { modelNameBesideIcon } from '../../../../shared/agent-session/options/model-name-beside-icon'
 import { mascotAvatar } from '../../../../shared/bot-avatar'
 import type { Bot } from '../../../../shared/bot-types'
+import type { BotGroup } from '../../../../shared/bots/bot-group'
 import { BOT_GROUP_NAME_MAX_LENGTH } from '../../../../shared/bots/bot-group-pick'
 import type { SquadProposal, SquadProposalMember } from '../../../../shared/bots/squad-proposal'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
@@ -23,6 +24,7 @@ import { botAgentLabel } from './bot-presentation'
 import { SquadBotDefinitionFields } from './SquadBotDefinitionFields'
 import { SquadManagerCardShell } from './SquadManagerCardShell'
 import { SquadManagerProjectSelect } from './SquadManagerProjectSelect'
+import { SquadMemberEngineChange } from './SquadMemberEngineChange'
 import { addExistingMember } from './squad-manager-cards'
 import { useClaudeThirdPartyService } from './use-claude-third-party-service'
 import { useLowEngineQuota } from './use-low-engine-quota'
@@ -48,6 +50,7 @@ function BotMenuItems({
 function MemberRow({
   member,
   bots,
+  groups,
   addable,
   error,
   disabled,
@@ -56,6 +59,7 @@ function MemberRow({
 }: {
   member: SquadProposalMember
   bots: readonly Bot[]
+  groups: readonly BotGroup[]
   /** Bots that can take a new one's place. */
   addable: readonly Bot[]
   error: string | undefined
@@ -77,8 +81,15 @@ function MemberRow({
           avatar: member.bot.mascot ? mascotAvatar(member.bot.mascot) : null
         } as const)
       : existing
-  const agent = member.kind === 'new' ? member.bot.agent : existing?.agent
-  const model = member.kind === 'new' ? member.bot.model : existing?.launch?.model
+  const moves =
+    member.kind === 'existing' && (member.agent !== undefined || member.model !== undefined)
+  const agent = member.kind === 'new' ? member.bot.agent : (member.agent ?? existing?.agent)
+  const model =
+    member.kind === 'new'
+      ? member.bot.model
+      : moves
+        ? (member.model ?? undefined)
+        : existing?.launch?.model
   const service = useClaudeThirdPartyService(LOCAL_EXECUTION_HOST_ID, agent === 'claude')
   const shownModel = model ?? service?.model
   const quota = useLowEngineQuota(agent, model)
@@ -177,6 +188,17 @@ function MemberRow({
           <X />
         </Button>
       </div>
+      {moves && existing ? (
+        <SquadMemberEngineChange
+          bot={existing}
+          groups={groups}
+          disabled={disabled}
+          onKeep={() => {
+            const { agent: _agent, model: _model, modelIssue: _issue, ...kept } = member
+            onChange(kept)
+          }}
+        />
+      ) : null}
       {error ? <p className="mt-1.5 text-xs text-destructive">{error}</p> : null}
       {open && member.kind === 'new' ? (
         <div className="mt-2.5">
@@ -194,11 +216,13 @@ function MemberRow({
 export function SquadManagerProposalCard({
   proposal,
   bots,
+  groups,
   card,
   sending
 }: {
   proposal: SquadProposal
   bots: readonly Bot[]
+  groups: readonly BotGroup[]
   card: ReturnType<typeof useSquadManagerProposal>
   /** An answer is on its way, which may replace this card. */
   sending: boolean
@@ -245,6 +269,7 @@ export function SquadManagerProposalCard({
           key={member.key}
           member={member}
           bots={bots}
+          groups={groups}
           addable={addable}
           error={errors.get(member.key)}
           disabled={applying}

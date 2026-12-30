@@ -6,7 +6,7 @@ import type { SquadManagerReplyParsed } from '../../shared/bots/squad-manager-re
 import { squadModelId, type SquadModelIssue } from '../../shared/bots/squad-model-names'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 
-type ListedModel = { id: string; label: string }
+type ListedModel = { id: string; label: string; description?: string }
 /** Null when the engine's list could not be read: the name then stays as written. */
 export type ReadEngineModels = (agent: BotAgent) => Promise<readonly ListedModel[] | null>
 
@@ -37,7 +37,7 @@ export function engineModelsReader(
 
 export async function withCardModels(
   reply: SquadManagerReplyParsed,
-  bots: readonly Pick<Bot, 'id' | 'agent'>[],
+  bots: readonly Pick<Bot, 'id' | 'agent' | 'launch'>[],
   read: ReadEngineModels
 ): Promise<SquadManagerReplyParsed> {
   const lists = new Map<BotAgent, ReturnType<ReadEngineModels>>()
@@ -64,7 +64,15 @@ export async function withCardModels(
             members: await Promise.all(
               proposal.members.map(async (member) => {
                 if (member.kind === 'existing') {
-                  return member
+                  const { agent, model, modelIssue: _written, ...kept } = member
+                  const bot = bots.find((entry) => entry.id === member.botId)
+                  const moved = agent !== undefined && agent !== bot?.agent
+                  const found = await named(agent ?? bot?.agent, model)
+                  // What it already runs on is no change to confirm.
+                  const changed =
+                    found.model !== undefined &&
+                    (moved || found.model !== (bot?.launch?.model ?? null))
+                  return { ...kept, ...(moved ? { agent } : {}), ...(changed ? found : {}) }
                 }
                 const { model, modelIssue } = await named(member.bot.agent, member.bot.model)
                 return { ...member, bot: { ...member.bot, model: model ?? undefined }, modelIssue }

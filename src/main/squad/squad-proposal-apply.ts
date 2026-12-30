@@ -4,6 +4,7 @@ import type { Bot } from '../../shared/bot-types'
 import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host/execution-host'
 import type { BotGroup } from '../../shared/bots/bot-group-schema'
 import { isBotBoundElsewhere } from '../../shared/bots/bot-project-context'
+import type { SquadBotOperationResult, SquadBotUpdate } from '../../shared/bots/squad-bot-action'
 import type { SquadProposal, SquadProposalMember } from '../../shared/bots/squad-proposal'
 import { SquadProposalSchema } from '../../shared/bots/squad-proposal'
 import { squadGroupRoleOf } from '../../shared/bots/squad-group-roles'
@@ -16,7 +17,11 @@ import { defaultSquadProposalStore, type SquadProposalStore } from './squad-prop
 import { publicSquadErrorText as errorText } from './squad-public-error'
 import { squadProposalFingerprint } from './squad-proposal-fingerprint'
 
+type ChangeBots = (operations: readonly SquadBotUpdate[]) => Promise<SquadBotOperationResult[]>
+
 export type SquadProposalApplyOptions = {
+  /** Moves members to the engine or model their card shows. */
+  changeBots?: ChangeBots
   proposalStore?: SquadProposalStore
 }
 
@@ -68,6 +73,36 @@ function validateMembers(
     const refusal = joinRefusal(bot, projectId, projectIds)
     if (refusal) {
       throw new Error(`“${bot?.name ?? member.botId}”${refusal}`)
+    }
+  }
+}
+
+/** Before the group is made, so its first turn already runs on what the card said. */
+async function changeMembers(
+  members: readonly SquadProposalMember[],
+  changeBots: ChangeBots | undefined
+): Promise<void> {
+  const operations = members.flatMap((member) =>
+    member.kind === 'existing' && (member.agent !== undefined || member.model !== undefined)
+      ? [
+          {
+            action: 'update' as const,
+            botId: member.botId,
+            ...(member.agent === undefined ? {} : { agent: member.agent }),
+            ...(member.model === undefined ? {} : { model: member.model })
+          }
+        ]
+      : []
+  )
+  if (operations.length === 0) {
+    return
+  }
+  if (!changeBots) {
+    throw new Error('这里不能更换成员的引擎或模型')
+  }
+  for (const result of await changeBots(operations)) {
+    if (!result.ok) {
+      throw new Error(`更换成员的引擎或模型失败：${result.error}`)
     }
   }
 }
@@ -188,6 +223,7 @@ async function applyInner(
     }
     botIdByKey.set(member.key, botId)
   }
+  await changeMembers(members, options.changeBots)
   const botIds = [...botIdByKey.values()]
   const bots = runtime.bots.list().filter((bot) => botIds.includes(bot.id))
   if (bots.some((bot) => bot.projectId)) {
