@@ -1,5 +1,5 @@
 // Model stream-json initialize and short prompt turns without a real Claude CLI; generated wrappers pass the launch log first.
-const { execFileSync } = require('node:child_process')
+const { execFileSync, execSync } = require('node:child_process')
 const { randomUUID } = require('node:crypto')
 const fs = require('node:fs')
 
@@ -72,7 +72,7 @@ function promptText(message) {
   return Array.isArray(content) ? content.map((part) => part?.text ?? '').join('\n') : ''
 }
 
-// Each prompt line `run: <command>` runs in sh, the way an agent's Bash tool would; its output is logged.
+// Each prompt line `run: <command>` runs in the shell, the way an agent's Bash tool would; its output is logged.
 function runPromptCommands(text) {
   for (const line of text.split('\n')) {
     if (!line.startsWith('run: ')) {
@@ -80,10 +80,11 @@ function runPromptCommands(text) {
     }
     let output
     try {
-      output = execFileSync('/bin/sh', ['-c', line.slice(5)], {
-        encoding: 'utf8',
-        env: process.env
-      })
+      const options = { encoding: 'utf8', env: process.env, windowsHide: true }
+      output =
+        process.platform === 'win32'
+          ? execSync(line.slice(5), options)
+          : execFileSync('/bin/sh', ['-c', line.slice(5)], options)
     } catch (error) {
       output = `failed: ${String(error.stderr || error.stdout || error.message)}`
     }
@@ -240,7 +241,11 @@ function startTurn(frame) {
   }
   const slow = prompt.includes('slow')
   const pluginUi = prompt.includes('plugin-ui')
-  const replyText = prompt.includes('long-reply') ? longReply() : 'Stub reply.'
+  // A prompt line `say: <words>` is the reply.
+  const said = promptText(frame.message)
+    .split('\n')
+    .find((line) => line.startsWith('say: '))
+  const replyText = prompt.includes('long-reply') ? longReply() : (said?.slice(5) ?? 'Stub reply.')
   if (prompt.includes('plugin-focus')) {
     write({
       type: 'system',

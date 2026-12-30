@@ -63,6 +63,8 @@ desktop.ini
 /.cache/vite.lock/
 /.cache/typecheck/
 /.cache/fixtures/
+/.cache/hidden-app/
+/.cache/hidden-app-built.json
 /.cache/check-changed.json
 
 *.log

@@ -23,6 +23,7 @@ All UI work — layout, color, typography, spacing, component selection, UX beha
 - Rebuild modified launch-policy code before running an app (stale build wrappers are not safe).
 - Use the `$electron` skill and Playwright CDP for rendered Orca UI checks. Do not use computer-use for Orca UI validation.
 - Rendered UI E2E checks need an explicit, reproducible viewport and state.
+- See a change in the real app with `pnpm app:hidden start`: a hidden window on its own data, with three bots and a group; then `shot <name>`, `run <file.js|->`, `stop` ([hidden app](docs/agents-md-refs/hidden-app.md)). Don't build your own harness or start `pnpm dev` for this.
 - Screenshot presentational components without Electron: `pnpm fixtures:shot <id>` ([fixtures](docs/agents-md-refs/component-fixtures.md)).
 - Screenshots/GIFs: dev build with seeded data, fixtures or mockups only; never real data.
 
