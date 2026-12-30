@@ -184,7 +184,7 @@ export function SquadManagerChatTimeline({
   children?: React.ReactNode
 }): React.JSX.Element {
   const { name } = useSquadManagerProfile()
-  const { booting, initError, messages, sending, streamingText, sendError } = chat
+  const { booting, initError, messages, early, sending, streamingText, sendError } = chat
   return (
     <div
       ref={timelineRef}
@@ -219,6 +219,7 @@ export function SquadManagerChatTimeline({
             )
           )
         : null}
+      {early ? <Message message={early} /> : null}
       {sending ? (
         <ManagerFrame note="正在回答…">
           {streamingText ? (

@@ -42,9 +42,12 @@ export function useSquadManagerChat(args: {
   const [sending, setSending] = useState(false)
   const [streamingText, setStreamingText] = useState<string | null>(null)
   const [sendError, setSendError] = useState<SendErrorState | null>(null)
+  /** Written before the first read came back, which looks for engines for seconds; sent once it does. */
+  const [early, setEarly] = useState<SquadUiMessage | null>(null)
 
   const mountedRef = useRef(true)
   const sendingRef = useRef(false)
+  const earlyRef = useRef<SquadManagerPrompt | null>(null)
   const activeStreamRef = useRef<{ unsubscribe: () => void } | null>(null)
   const streamTokenRef = useRef(0)
   const loadTokenRef = useRef(0)
@@ -163,7 +166,8 @@ export function useSquadManagerChat(args: {
       setupRef.current = initial
       setSetup(initial)
       setMessages(boot.messages)
-      setSendError(null)
+      // One stopped before this read came back keeps its Retry.
+      setSendError((error) => (error?.code === 'cancelled' ? error : null))
       setStreamingText(null)
       depsRef.current.onCards(boot.cards)
       if (boot.answering !== null) {
@@ -178,6 +182,22 @@ export function useSquadManagerChat(args: {
     }
     if (mountedRef.current && token === loadTokenRef.current) {
       setBooting(false)
+      sendEarly()
+    }
+  }
+
+  const sendEarly = (): void => {
+    const prompt = earlyRef.current
+    earlyRef.current = null
+    setEarly(null)
+    if (!prompt) {
+      return
+    }
+    setMessages((prev) => [...prev, createUserUiMessage(prompt)])
+    if (sendingRef.current) {
+      setSendError({ prompt, message: '上一条还在回答，等它答完再点重试' })
+    } else {
+      void watchManagerTurn(prompt)
     }
   }
 
@@ -189,7 +209,7 @@ export function useSquadManagerChat(args: {
     if (
       (!text && images.length === 0) ||
       sendingRef.current ||
-      booting ||
+      earlyRef.current ||
       initError ||
       unavailable !== null
     ) {
@@ -201,6 +221,11 @@ export function useSquadManagerChat(args: {
     }
     setSendError(null)
     const prompt = { text, ...(images.length > 0 ? { images } : {}) }
+    if (booting) {
+      earlyRef.current = prompt
+      setEarly(createUserUiMessage(prompt))
+      return true
+    }
     setMessages((prev) => [...prev, createUserUiMessage(prompt)])
     void watchManagerTurn(prompt)
     return true
@@ -215,18 +240,25 @@ export function useSquadManagerChat(args: {
   }
 
   const cancelSending = (): void => {
-    if (!sendingRef.current) {
+    const unsent = earlyRef.current
+    if (!sendingRef.current && !unsent) {
       return
     }
-    stopStream()
-    void stopSquadManagerTurn().catch((err: unknown) => toast.error(squadManagerErrorMessage(err)))
+    earlyRef.current = null
+    setEarly(null)
+    if (!unsent) {
+      stopStream()
+      void stopSquadManagerTurn().catch((err: unknown) =>
+        toast.error(squadManagerErrorMessage(err))
+      )
+    }
     sendingRef.current = false
     setSending(false)
     setStreamingText(null)
     setSendError({
       code: 'cancelled',
       message: '已取消本次生成，可点击重试',
-      prompt: activePromptRef.current
+      prompt: unsent ?? activePromptRef.current
     })
   }
 
@@ -242,6 +274,7 @@ export function useSquadManagerChat(args: {
       applySetup(next.agent, next.launch),
     unavailable,
     messages,
+    early,
     sending,
     streamingText,
     sendError,

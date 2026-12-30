@@ -14,6 +14,7 @@ import { isTransientSqliteContention } from '../sqlite/sqlite-read-failure'
 import { isHostShuttingDown } from '../startup/quit/host-shutdown-state'
 import { requireStructuredHost } from './bot-chat-session'
 import { runtimeBotGroups, type BotGroupRuntime } from './bot-group-runtime'
+import { askForClosing } from './bot-group-closing'
 import { handOffGroupMentions } from './bot-group-mention-handoffs'
 
 const owners = new WeakMap<BotGroupRuntime, () => boolean>()
@@ -255,6 +256,11 @@ async function settleReply(
   }
   if (finished) {
     await handOffGroupMentions(groups, message, turn, { full: finished.full, saved: finished.text })
+  }
+  if (!restoring && !threadId) {
+    void askForClosing(groups, groupId).catch((error: unknown) =>
+      console.warn('[bot-groups] could not ask for how the work ended', error)
+    )
   }
   return true
 }

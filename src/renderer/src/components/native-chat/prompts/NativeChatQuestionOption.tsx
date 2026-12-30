@@ -13,6 +13,7 @@ export function NativeChatQuestionOption({
   label,
   description,
   preview,
+  advised = false,
   selected,
   disabled,
   onSelect,
@@ -23,6 +24,8 @@ export function NativeChatQuestionOption({
   description?: string
   /** Shown under the row while it is selected, as the agent wrote it. */
   preview?: string
+  /** The asker's own pick, where it is said apart from the label. */
+  advised?: boolean
   selected: boolean
   disabled: boolean
   onSelect: () => void
@@ -30,7 +33,9 @@ export function NativeChatQuestionOption({
   onEnter: () => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const { shown, recommended } = nativeChatQuestionOptionLabel(label)
+  const read = nativeChatQuestionOptionLabel(label)
+  const { shown } = read
+  const recommended = read.recommended || advised
   return (
     // The tile wraps the row and its preview, so the preview reads as part of the picked option.
     // One root whether or not the preview shows, so selecting never remounts the focused row.

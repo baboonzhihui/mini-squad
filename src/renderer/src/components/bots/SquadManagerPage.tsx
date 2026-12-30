@@ -175,9 +175,9 @@ export default function SquadManagerPage(): React.JSX.Element {
           ) : null}
         </SquadManagerChatTimeline>
         <SquadManagerComposer
-          disabled={applying || !ready || chat.unavailable !== null}
-          sending={chat.sending}
-          empty={!chat.messages.some((message) => message.role === 'user')}
+          disabled={applying || Boolean(chat.initError) || chat.unavailable !== null}
+          sending={chat.sending || chat.early !== null}
+          empty={!chat.early && !chat.messages.some((message) => message.role === 'user')}
           bots={localBots}
           engine={chat.engine}
           launch={chat.launch}

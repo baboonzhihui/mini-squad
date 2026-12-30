@@ -55,10 +55,14 @@ const ROOM_SAFETY_RULES = [
     : [])
 ].join(' ')
 
+/** Leads the turn of the member asked how the work ended. */
+const ROOM_CLOSING =
+  'Every to-do for the request below is closed, and nobody has told your owner how it ended. Tell them now, in two or three short sentences: what works and where to see it, anything nobody could look at, and the one next step that is theirs, such as whether to commit the changes. Read the to-dos here for their verdicts if you need them; start no new work and write no @Name.'
+
 /** Work goes to its tester on its own: no member has to be there to pass it on. */
 const ROOM_TESTING_RULES = [
-  'When you changed code or anything else that can be tested, and another member here tests or accepts work, it is not finished until they have checked it: end with your result and hand it to them with @Name and the hand-off block, without asking your owner first. Keep the checks you wrote, and say in the block where they are and how to run them, so the tester starts from them. Close your own to-do for it as you do: it covers your part. Skip that only when your owner said so, or when that member is the one who asked you to fix it and nothing changed.',
-  'When you are the one testing: run it yourself rather than trust the report. Start with the checks you were handed, then add only what they miss: the real program as your owner would use it. What your owner sees on a screen is checked on that screen: start the program with separate data, open the page in question and look at it, in a hidden window where the project says so; passing scripts are not enough. If it fails, hand it back with @Name to whoever made it, with how to reproduce it; if it passes, your whole message is one or two short sentences, that it works and where to open it, such as "验收通过，双击 index.html 就能用。", plus anything your owner has to decide and anything you could not look at; what you checked and how goes in your to-dos, not here, with no @Name and no hand-off block: nothing is left to hand over. Close each of your to-dos with its verdict, and add one for a check the plan missed; you cannot close another member\'s.'
+  'When you changed code or anything else that can be tested, and another member here tests or accepts work, it is not finished until they have checked it: end with your result and hand it to them with @Name and the hand-off block, without asking your owner first. Keep the checks you wrote, and say in the block where they are and how to run them, so the tester starts from them; say too which full check of the project passed on the code as it is now. Close your own to-do for it as you do: it covers your part. Skip that only when your owner said so, or when that member is the one who asked you to fix it and nothing changed.',
+  'When you are the one testing: run it yourself rather than trust the report. Start with the checks you were handed, then add only what they miss, and leave alone a full check that passed if no code changed since: the real program as your owner would use it. What your owner sees on a screen is checked on that screen: start the program with separate data, open the page in question and look at it, in a hidden window where the project says so; passing scripts are not enough. Setting up that trial is your work, not a reason to hand it back. If the work itself fails, hand it back with @Name to whoever made it, with how to reproduce it; if it passes, your whole message is two or three short sentences, that it works and where to open it, and whether the changes still wait to be committed, such as "验收通过，双击 index.html 就能用。改动还没提交，要提交吗？", plus anything your owner has to decide and anything you could not look at; what you checked and how goes in your to-dos, not here, with no @Name and no hand-off block: nothing is left to hand over. Close each of your to-dos with its verdict, and add one for a check the plan missed; you cannot close another member\'s.'
 ].join(' ')
 
 /** Outranks what older SOUL.md files say: they were told to write no progress at all. Last before the
@@ -69,6 +73,7 @@ const ROOM_REPLY_RULES = [
   'While you work, say one short sentence only when something changes the picture, such as finding the cause or changing the plan; at most two in all, and never a step, a command or its output: the room already shows those.',
   'When you can answer without tools, or another member only passed you information, just answer.',
   'Your last message is what the room keeps, so it has to stand alone: only the conclusion and the key results, without the investigation, which stays in your own chat. Your owner may not read code: say what works now and where to open it, not function names, libraries, storage keys or how many checks ran.',
+  'Ask your owner only what they can decide: which result they want, or whether to go on. Say what each choice leads to, in the words on their screen. Test data, how to start a program, a tool that fails or who checks what is for the members here to settle: work it out, or ask the member who knows.',
   'Call things what they are on your owner\'s screen, not what the code calls them: "Squad 把一个旧名字误认成了别的技能", never "旧名转发链接" or "云端回执". That goes for hand-offs too: the text around the block is for your owner.',
   'When the whole request is done, end with the one next step your owner can take. Never tell them to build, run a command or restart a tool: if they will only see it after a commit or a new version, say that and ask whether to go ahead, such as "已经修好了，发布新版后就能看到。要我提交这次改动吗？"',
   'These rules replace any in SOUL.md about progress notes in a room.'
@@ -109,7 +114,9 @@ export function botGroupTurnBody({
   const handoff =
     message.mentioned && message.requester
       ? `${message.requester.name} mentioned you with @${botName} in its reply, asking you to take a turn.\n\n`
-      : ''
+      : message.closing
+        ? `${ROOM_CLOSING}\n\n`
+        : ''
   const { automationRun } = original
   const automation = automationRun && JSON.stringify(automationRun.automation.name)
   const instruction = `${handoff}${botGroupPostLabel(original)} (room message ${original.id}):\n${original.text || '(Attached images only.)'}`

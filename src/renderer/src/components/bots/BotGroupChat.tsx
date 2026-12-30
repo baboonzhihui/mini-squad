@@ -33,6 +33,7 @@ import { BotGroupSessionReader, type BotGroupSession } from './BotGroupSessionRe
 import { BotGroupTranscriptRows, useBotGroupTranscriptRows } from './bot-group-transcript-rows'
 import type { NativeChatMessage } from '../../../../shared/native-chat/native-chat-types'
 import { BotGroupApprovalDock } from './BotGroupApprovalDock'
+import { BotGroupItemAskDock } from './BotGroupItemAskDock'
 import { BotGroupHeaderBar, useBotGroupBoundBranch } from './BotGroupHeaderBar'
 import { BotGroupOldThreadNote } from './BotGroupOldThreadNote'
 import { BotGroupTranscriptContent } from './BotGroupTranscriptContent'
@@ -357,6 +358,12 @@ export function BotGroupChat({
         </NativeChatDockTranscript>
         <NativeChatDock active={isVisible}>
           {group ? <BotGroupApprovalDock group={group} sessions={sessions} /> : null}
+          {group && !threadId ? (
+            <BotGroupItemAskDock
+              group={group}
+              hidden={[...sessions.values()].some((session) => session.prompts.length > 0)}
+            />
+          ) : null}
           {placeGroup && threadId ? (
             <BotGroupOldThreadNote group={placeGroup} />
           ) : (

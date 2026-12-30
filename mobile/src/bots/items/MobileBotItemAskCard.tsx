@@ -5,19 +5,18 @@
 import { useContext, useEffect, useState } from 'react'
 import { Alert, Keyboard, Pressable, Text } from 'react-native'
 import { ChevronUp } from 'lucide-react-native'
+import { botItemQuestionLine } from '../../../../src/shared/bots/bot-item-ask'
 import {
-  botItemQuestionLine,
-  type BotItemQuestionShape
-} from '../../../../src/shared/bots/bot-item-ask'
-import { botItemAnswersText } from '../../../../src/shared/bots/bot-item-answer-lines'
+  botItemAskAnswer,
+  botItemAskPrompt,
+  type BotItemOpenAsk
+} from '../../../../src/shared/bots/bot-item-ask-card'
 import { botItemWaitingAsk } from '../../../../src/shared/bots/bot-item-question-answers'
 import {
   BOT_ITEM_LIMITS,
   type BotItem,
   type BotItemEvent
 } from '../../../../src/shared/bots/bot-items'
-import type { AskAnswerSelection } from '../../../../src/shared/native-chat/input/questions/native-chat-ask-answer'
-import type { AskPrompt } from '../../../../src/shared/native-chat/input/questions/native-chat-ask-types'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { pressedStyle, radii, spacing, typography } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
@@ -36,8 +35,6 @@ import {
   saveBotItemAskCardDraft
 } from './bot-item-ask-card-drafts'
 import { botItemHeldAnswersLimitNotice } from './bot-item-held-answers-notice'
-
-type OpenAsk = { askId: string; shape: BotItemQuestionShape; open: number[] }
 
 // The answer box opens two lines tall under the question, not chat's three, and grows to the usual seven.
 const ANSWER_LINES = { min: 2, max: 7 }
@@ -96,7 +93,10 @@ const stripStylesSheet = themedStyleSheet((colors) => ({
 
 /** The waiting ask's lines no comment answered yet; the item's own copy of its question stands in until
  *  its event is read. */
-export function botItemOpenAsk(item: BotItem, events: readonly BotItemEvent[]): OpenAsk | null {
+export function botItemOpenAsk(
+  item: BotItem,
+  events: readonly BotItemEvent[]
+): BotItemOpenAsk | null {
   const waiting = botItemWaitingAsk(item, events)
   if (waiting) {
     const open = waiting.answers.flatMap((answer, index) => (answer ? [] : [index]))
@@ -119,43 +119,6 @@ export function botItemOpenAsk(item: BotItem, events: readonly BotItemEvent[]): 
   }
 }
 
-function askPrompt({ shape, open }: OpenAsk): AskPrompt {
-  return {
-    questions: open.map((index) => {
-      const decision = shape.decisions[index]!
-      return {
-        question: decision.question,
-        multiSelect: decision.multi === true,
-        options: decision.replies.map((reply) => ({
-          label: reply.label,
-          ...(reply.detail ? { description: reply.detail } : {}),
-          ...(reply.recommended ? { recommended: true as const } : {})
-        }))
-      }
-    })
-  }
-}
-
-/** One comment for the card's answers, each line as a quick reply of its ask writes it, and the open
- *  lines it leaves unanswered. */
-function answerOf(
-  { shape, open }: OpenAsk,
-  selections: readonly AskAnswerSelection[]
-): { text: string; skipped: number[] } {
-  const answers = shape.decisions.map((): string | null => null)
-  selections.forEach((selection, at) => {
-    const index = open[at]!
-    const labels = selection.indices.map((pick) => shape.decisions[index]!.replies[pick]!.label)
-    const words = [...labels, selection.other?.trim() ?? ''].filter(Boolean).join(', ')
-    answers[index] = words || null
-  })
-  return {
-    // One question takes the words alone, as a quick reply sends them.
-    text: shape.decisions.length > 1 ? botItemAnswersText(shape, answers) : (answers[0] ?? ''),
-    skipped: open.filter((index) => !answers[index])
-  }
-}
-
 export function useMobileBotItemAskSlot({
   itemKey,
   ask,
@@ -169,7 +132,7 @@ export function useMobileBotItemAskSlot({
   /** The item on its host, whose card keeps its unsent picks and words when the page closes. */
   itemKey: string
   /** Null while nothing waits. */
-  ask: OpenAsk | null
+  ask: BotItemOpenAsk | null
   online: boolean
   /** A reply is on its way: the card stays mounted under the box, so a reply that fails or answers
    *  nothing gives its picks back. */
@@ -242,7 +205,7 @@ export function useMobileBotItemAskSlot({
     card: (
       <MobileNativeChatAsk
         key={ask.askId}
-        prompt={askPrompt(ask)}
+        prompt={botItemAskPrompt(ask)}
         questionKeys={ask.open.map(String)}
         drafts={{
           saved: readBotItemAskCardDraft(itemKey, ask.askId),
@@ -250,7 +213,7 @@ export function useMobileBotItemAskSlot({
         }}
         answerPending={!online}
         onAnswer={async (selections) => {
-          const { text, skipped } = answerOf(ask, selections)
+          const { text, skipped } = botItemAskAnswer(ask, selections)
           if (!text) {
             return false
           }
