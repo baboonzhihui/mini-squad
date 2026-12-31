@@ -4,12 +4,13 @@ import type { SquadProposal } from '../../shared/bots/squad-proposal'
 
 /** Covers what applying it does; a reworded summary or reason is still the same plan. */
 export function squadProposalFingerprint(proposal: SquadProposal): string {
-  const { proposalId, groupName, projectId, leadKey, members } = proposal
+  const { proposalId, groupName, projectId, leadKey, sourceUrl, members } = proposal
   const canonical = {
     proposalId,
     groupName,
     projectId,
     leadKey: leadKey ?? null,
+    ...(sourceUrl ? { sourceUrl } : {}),
     members: members.map((member) =>
       member.kind === 'existing'
         ? {

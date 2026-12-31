@@ -145,6 +145,8 @@ export const BotGroupSchema = lazyZodSchema(() =>
     /** The Project this room works in (`Project.id`); absent for an unbound folder room. An empty
      *  string is the stored cleared marker, read back as absent. */
     projectId: z.string().min(1).optional().catch(undefined),
+    /** The GitHub issue or pull request the group was made for; its header links there. */
+    sourceUrl: z.string().min(1).max(2048).optional().catch(undefined),
     createdAt: z.number(),
     /** When the group was archived; absent (or null cleared marker) for active groups. */
     archivedAt: z.number().finite().positive().optional().catch(undefined),

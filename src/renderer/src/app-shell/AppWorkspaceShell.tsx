@@ -5,6 +5,7 @@ import { useAppStore } from '@/store/index'
 import { usePluginViewCaptureStore } from '@/store/plugins/capture/plugin-view-capture'
 import { useBotShareReceiveRequest } from '@/components/bots/sharing/bot-share-receive-open'
 import { useHandToBotRequest } from '@/components/bots/hand-to-bot/hand-to-bot-open'
+import { useSendTaskToBotRequest } from '@/components/bots/send-to-bot/send-task-to-bot-open'
 import { TelegramSetupMount } from '@/components/bots/telegram/TelegramSetupMount'
 import { pendingCreationOpensNativeChat } from '@/lib/workspace/creation/pending-worktree-creation'
 import { showsFloatingRightSidebarToggle } from '@/components/right-sidebar/visibility/right-sidebar-visibility'
@@ -47,6 +48,11 @@ const SquadManagerPage = lazy(() => import('../components/bots/SquadManagerPage'
 const HandToBotFlow = lazy(() =>
   import('../components/bots/hand-to-bot/HandToBotFlow').then((module) => ({
     default: module.HandToBotFlow
+  }))
+)
+const SendTaskToBotFlow = lazy(() =>
+  import('../components/bots/send-to-bot/SendTaskToBotFlow').then((module) => ({
+    default: module.SendTaskToBotFlow
   }))
 )
 const BotTemplatesDialog = lazy(() => import('../components/bots/templates/BotTemplatesDialog'))
@@ -140,6 +146,15 @@ function HandToBotMount(): React.JSX.Element | null {
   ) : null
 }
 
+function SendTaskToBotMount(): React.JSX.Element | null {
+  const request = useSendTaskToBotRequest()
+  return request ? (
+    <Suspense fallback={null}>
+      <SendTaskToBotFlow key={request.key} request={request} />
+    </Suspense>
+  ) : null
+}
+
 function ActivePage({ layout }: { layout: AppChromeLayout }): React.JSX.Element {
   const { activeView, hasActiveWorktree, activePendingCreationId, creationLayoutActive } = layout
   return (
@@ -157,6 +172,7 @@ function ActivePage({ layout }: { layout: AppChromeLayout }): React.JSX.Element 
       <BotShareReceiveMount />
       <BotTemplatesMount />
       <HandToBotMount />
+      <SendTaskToBotMount />
       <TelegramSetupMount />
       <Suspense fallback={null}>
         <GitHubInstallMount />

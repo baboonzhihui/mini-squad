@@ -256,7 +256,8 @@ export async function deliverTurn(
       (message.mentioned && message.rootRequestId && groups.store.message(message.rootRequestId)) ||
       message
     const group = groups.store.get(message.groupId)
-    const projectContext = resolveBotGroupProjectScope(groups.runtime, group)
+    const room = groups.store.room(message.groupId, message.threadId)
+    const projectContext = resolveBotGroupProjectScope(groups.runtime, group) ?? undefined
     const body = message.command
       ? structuredAgentSessionCompactBody(message.command.instructions)
       : botGroupTurnBody({
@@ -264,15 +265,12 @@ export async function deliverTurn(
           original,
           botName: turn.botName,
           roomName: group.name,
-          members: await readBotGroupRoster(
-            groups,
-            groups.store.room(message.groupId, message.threadId),
-            turn.botId
-          ),
+          members: await readBotGroupRoster(groups, room, turn.botId),
           remoteMemberNames: group.remoteMembers?.map((member) => member.name),
           context,
           run,
-          ...(projectContext ? { projectContext } : {})
+          sourceUrl: group.sourceUrl,
+          projectContext
         })
     const outcome = await sendGroupTurnInMode(groups, message, run, {
       kind: 'structured-session',

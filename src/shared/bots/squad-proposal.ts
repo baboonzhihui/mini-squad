@@ -66,6 +66,8 @@ export const SquadProposalSchema = lazyZodSchema(() =>
       summary: z.string().trim().max(2000).optional(),
       /** What the owner wants done, for the new room's message box. */
       request: z.string().trim().max(4000).optional(),
+      /** The GitHub issue or pull request the group is for. */
+      sourceUrl: z.string().max(2048).optional().catch(undefined),
       /** The member who answers posts that name nobody. */
       leadKey: z.string().max(64).optional(),
       members: z

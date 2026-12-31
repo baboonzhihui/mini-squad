@@ -12,6 +12,7 @@ import type { BotGroup } from '../../shared/bots/bot-group'
 export const KEPT_FIELDS = [
   ['bot_groups', 'remoteMembers'],
   ['bot_groups', 'projectId'],
+  ['bot_groups', 'sourceUrl'],
   ['bot_groups', 'archivedAt'],
   ['bot_groups', 'keepFromCleanup'],
   ['bot_groups', 'lastActivityAt'],

@@ -22,6 +22,7 @@ import { BOT_GROUP_NAME_MAX_LENGTH } from '../../../../shared/bots/bot-group-pic
 import type { SquadProposal, SquadProposalMember } from '../../../../shared/bots/squad-proposal'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import { BotAvatar } from './BotAvatar'
+import { BotGroupSourceLink } from './BotGroupSourceLink'
 import { botAgentLabel } from './bot-presentation'
 import { SquadBotDefinitionFields } from './SquadBotDefinitionFields'
 import { SquadManagerCardShell } from './SquadManagerCardShell'
@@ -263,6 +264,7 @@ export function SquadManagerProposalCard({
               onChange={(projectId) => change((current) => ({ ...current, projectId }))}
             />
           </div>
+          <BotGroupSourceLink url={proposal.sourceUrl} />
         </>
       }
       summary={proposal.summary}

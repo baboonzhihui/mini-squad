@@ -27,7 +27,10 @@ import { requireGroupBots } from './bot-group-require-bots'
 export { deleteBotGroup } from './bot-group-deletion'
 export { requireGroupBots } from './bot-group-require-bots'
 
-export type CreateBotGroupInput = z.infer<typeof BotGroupCreate> & { initialReplyBotId?: string }
+export type CreateBotGroupInput = z.infer<typeof BotGroupCreate> & {
+  initialReplyBotId?: string
+  sourceUrl?: string
+}
 
 export async function createBotGroup(
   groups: BotGroupRuntime,
@@ -52,6 +55,7 @@ export async function createBotGroup(
       ...home,
       members,
       ...(input.projectId ? { projectId: input.projectId } : {}),
+      ...(input.sourceUrl ? { sourceUrl: input.sourceUrl } : {}),
       ...(remoteMembers.length > 0 ? { remoteMembers } : {}),
       replyMode: { kind: 'bot', botId: replier.id },
       createdAt: now,
