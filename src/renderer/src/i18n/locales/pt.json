@@ -3061,6 +3061,8 @@
       "composioKeyDescription": "Uma chave para todos os bots neste computador, para os apps que você conecta no Composio. Seus logins nos apps ficam com o Composio.",
       "askNewHomeChat": "Perguntar antes de um novo Home Chat",
       "askNewHomeChatDescription": "Confirmar antes que Novo Home Chat substitua a conversa que o bot mantém.",
+      "queueFollowUps": "Enfileirar mensagens enquanto o bot trabalha",
+      "queueFollowUpsDescription": "Se esta opção estiver ativada, a mensagem aguarda até o bot terminar. Caso contrário, o bot a lê na próxima etapa.",
       "notifyCouldNotFinishOnHostDescription": "Uma execução de automação ou worker falha. Só os celulares pareados com {{host}} são avisados.",
       "group": {
         "noAccount": "Conta Orca",
@@ -30791,6 +30793,7 @@
     },
     "groups": {
       "handoffsPaused": "Pausado após {{count}} repasses. Responda para continuar.",
+      "continuedInNextMessage": "Continuou com a sua próxima mensagem",
       "holdJudging": "{{name}} está decidindo",
       "holdManyDetail": "{{count}} repasses automáticos até agora. Verificando se vale continuar.",
       "holdRepeatedDetail": "Os últimos repasses diziam quase a mesma coisa. Verificando se vale continuar.",
@@ -31631,6 +31634,7 @@
       "groupMailNeverStarted": "Esta mensagem nunca iniciou um turno.",
       "groupRemoteUnreachable": "Não foi possível alcançar {{host}}. {{detail}}",
       "groupRemoteUnreachableRetry": "Não foi possível alcançar {{host}}. {{detail}} Publique de novo para tentar outra vez.",
+      "groupRemoteCompact": "{{name}} é executado em {{host}} e não pode ser compactado daqui.",
       "googleAccountsChanged": "As contas do Google dele mudaram desde que você as abriu. Verifique-as e salve novamente.",
       "composioKeyCantCreateSessions": "Esta chave do Composio não consegue criar sessões. Ela precisa de {{permission}}.",
       "composioKeyNeedsPermission": "Esta chave do Composio não tem uma permissão. Ela precisa de {{permission}}.",

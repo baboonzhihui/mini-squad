@@ -16,8 +16,8 @@ vi.mock('../../../squad/squad-groups-status', () => ({ readSquadGroupsStatus: ca
 vi.mock('../../../squad/squad-bots-apply', () => ({ applySquadBotOperations: calls.bots }))
 vi.mock('../../../squad/squad-roles-to-bots', () => ({ addCommonSquadBots: calls.addCommon }))
 vi.mock('../../../squad/squad-proposal-apply', () => ({ applySquadProposal: calls.apply }))
+vi.mock('../../../squad/squad-manager-status', () => ({ readSquadManagerStatus: calls.status }))
 vi.mock('../../../squad/squad-manager-runtime', () => ({
-  readSquadManagerStatus: calls.status,
   readSquadManagerHistory: calls.history,
   sendSquadManagerMessage: calls.send
 }))

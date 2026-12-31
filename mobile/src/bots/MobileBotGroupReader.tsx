@@ -2,16 +2,17 @@ import { memo, useCallback, useEffect, useMemo, useState } from 'react'
 import {
   botGroupOperationAdmitted,
   createBotGroupJournalIndexer,
-  type BotGroupTurn,
-  type indexBotGroupJournal
+  type BotGroupLiveReader
 } from '../../../src/shared/bots/bot-group'
+import { botGroupTakesOverOf } from '../../../src/shared/bots/bot-group-turn-takeovers'
+import type { MobileBotGroupReaderTurn } from './use-mobile-bot-group-transcript'
 import type { StructuredMobileSession } from '../session/native-chat/agent-session/mobile-structured-agent-session-contract'
 import type { StructuredAgentSessionHostSupport } from '../session/native-chat/agent-session/mobile-structured-agent-session-host-support'
 import { useMobileStructuredAgentSession } from '../session/native-chat/agent-session/use-mobile-structured-agent-session'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 
 export type MobileBotGroupSession = StructuredMobileSession & {
-  groupTurnItems: ReturnType<typeof indexBotGroupJournal>
+  groupTurnItems: BotGroupLiveReader
 }
 
 export function useMobileBotGroupSessions() {
@@ -43,7 +44,7 @@ export const MobileBotGroupReader = memo(function Reader({
   visible,
   connected
 }: {
-  turn: Pick<BotGroupTurn, 'sessionId' | 'agent'> & { operationIds: readonly string[] }
+  turn: MobileBotGroupReaderTurn
   client: RpcClient
   pairedHostClient?: RpcClient
   sourceIdentity?: string
@@ -65,9 +66,10 @@ export const MobileBotGroupReader = memo(function Reader({
     onSendError: onError
   })
   const indexJournal = useMemo(() => createBotGroupJournalIndexer(), [])
+  const takesOver = useMemo(() => botGroupTakesOverOf(turn.takeovers), [turn.takeovers])
   const groupTurnItems = useMemo(
-    () => indexJournal(session.journal, turn.operationIds),
-    [indexJournal, session.journal.items, session.journal.submissions, turn.operationIds]
+    () => indexJournal(session.journal, turn.operationIds, undefined, takesOver),
+    [indexJournal, session.journal.items, session.journal.submissions, turn.operationIds, takesOver]
   )
   const { hasMore, loadingEarlier, loadEarlier, status } = session.session
   useEffect(() => {

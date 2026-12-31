@@ -6517,6 +6517,7 @@
       "needsLocalBot": "このグループには、このコンピュータ上のボットが少なくとも 1 つ必要です。",
       "remoteOnComputer": "他のコンピュータのボットは、{{host}} の Orca で追加または削除してください。",
       "handoffsPaused": "引き継ぎを {{count}} 回行ったため一時停止しました。続けるには返信してください。",
+      "continuedInNextMessage": "次のメッセージで続行しました",
       "holdJudging": "{{name}}が判断中です",
       "holdManyDetail": "自動の引き継ぎが {{count}} 回になりました。続けるかどうかを確認しています。",
       "holdRepeatedDetail": "直近の引き継ぎの内容がほぼ同じでした。続けるかどうかを確認しています。",
@@ -8014,6 +8015,7 @@
       "groupMailNeverStarted": "このメールはターンを開始しませんでした。",
       "groupRemoteUnreachable": "{{host}} に接続できませんでした。{{detail}}",
       "groupRemoteUnreachableRetry": "{{host}} に接続できませんでした。{{detail}} もう一度投稿すると再試行します。",
+      "groupRemoteCompact": "{{name}} は {{host}} で動作しているため、ここからは圧縮できません。",
       "composioKeyCantCreateSessions": "この Composio のキーではセッションを作成できません。{{permission}} が必要です。",
       "composioKeyNeedsPermission": "この Composio のキーには権限が不足しています。{{permission}} が必要です。",
       "composioKeyMissingPermission": "この Composio のキーには、Orca が必要とする権限がありません。"

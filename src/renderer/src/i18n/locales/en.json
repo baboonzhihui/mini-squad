@@ -2059,6 +2059,8 @@
       },
       "askNewHomeChat": "Ask before a new Home Chat",
       "askNewHomeChatDescription": "Confirm before New Home Chat replaces the conversation a bot carries.",
+      "queueFollowUps": "Queue follow-ups while a bot works",
+      "queueFollowUpsDescription": "On, a message you send while a bot is working waits until it finishes. Off, the bot picks it up at its next step.",
       "tidyUp": {
         "readChats_one": "read {{count}} chat",
         "readChats_other": "read {{count}} chats",
@@ -31008,6 +31010,7 @@
       "peerFollowedUp": "{{bot}} followed up",
       "peerReadItems": "{{bot}} read an update to its items",
       "handoffsPaused": "Paused after {{count}} hand-offs. Reply to continue.",
+      "continuedInNextMessage": "Continued with your next message",
       "holdJudging": "{{name}} is deciding",
       "holdManyDetail": "{{count}} automatic hand-offs so far. It is checking whether to go on.",
       "holdRepeatedDetail": "The last hand-offs said nearly the same thing. It is checking whether to go on.",
@@ -33186,6 +33189,7 @@
       "groupMailNeverStarted": "This mail never started a turn.",
       "groupRemoteUnreachable": "Couldn't reach {{host}}. {{detail}}",
       "groupRemoteUnreachableRetry": "Couldn't reach {{host}}. {{detail}} Post again to retry.",
+      "groupRemoteCompact": "{{name}} runs on {{host}}, so it can't be compacted from here.",
       "composioKeyCantCreateSessions": "This Composio key can’t create sessions. It needs {{permission}}.",
       "composioKeyNeedsPermission": "This Composio key is missing a permission. It needs {{permission}}.",
       "composioKeyMissingPermission": "This Composio key is missing a permission Squad needs."

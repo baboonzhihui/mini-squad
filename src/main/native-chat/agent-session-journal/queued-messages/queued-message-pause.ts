@@ -218,6 +218,11 @@ function queuedBefore(pause: DerivedQueuePause, card: QueueCard): boolean {
   if ((pause.reason === 'stopped' || pause.mailRuns) && orchestrationMailNotice(card.body?.from)) {
     return false
   }
+  // A command no person's composer holds, as a group room's /compact, has nobody to press Resume.
+  const lifts = pause.reason === 'restarted' || pause.reason === 'failed'
+  if (lifts && card.unattended && card.body?.command) {
+    return false
+  }
   if (pause.messageIds) {
     let members = pauseMembership.get(pause)
     if (!members) {
@@ -228,11 +233,8 @@ function queuedBefore(pause: DerivedQueuePause, card: QueueCard): boolean {
       return false
     }
   }
-  if (pause.reason === 'failed') {
-    return true
-  }
-  if (pause.reason === 'cleared') {
-    return pause.messageIds !== undefined
+  if (pause.reason === 'failed' || pause.reason === 'cleared') {
+    return pause.reason === 'failed' || pause.messageIds !== undefined
   }
   const { since } = pause
   return (

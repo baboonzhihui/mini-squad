@@ -1177,6 +1177,8 @@
       },
       "askNewHomeChat": "새 홈 채팅 전에 확인",
       "askNewHomeChatDescription": "새 홈 채팅이 봇이 이어 가는 대화를 대체하기 전에 확인합니다.",
+      "queueFollowUps": "봇이 작업하는 동안 후속 메시지를 대기열에 추가",
+      "queueFollowUpsDescription": "켜면 봇이 현재 작업을 마친 후 새 메시지를 처리합니다. 끄면 다음 단계에서 처리합니다.",
       "memoryAlreadySaved": "이미 메모리에 있는 내용입니다.",
       "memoryNoFact": "먼저 내용을 입력하세요."
     },
@@ -30921,6 +30923,7 @@
       "peerFollowedUp": "{{bot}}이(가) 후속 메시지를 보냄",
       "peerReadItems": "{{bot}}이(가) 자기 항목의 업데이트를 읽음",
       "handoffsPaused": "인계 {{count}}회 후 일시 중지되었습니다. 계속하려면 답장하세요.",
+      "continuedInNextMessage": "다음 메시지에서 이어서 답변함",
       "holdJudging": "{{name}} 판단 중",
       "holdManyDetail": "자동 인계가 {{count}}회 이루어졌습니다. 계속할지 확인하고 있습니다.",
       "holdRepeatedDetail": "최근 인계 내용이 거의 같습니다. 계속할지 확인하고 있습니다.",
@@ -31553,6 +31556,7 @@
       "groupMailNeverStarted": "이 메일은 턴을 시작하지 못했습니다.",
       "groupRemoteUnreachable": "{{host}}에 연결할 수 없었습니다. {{detail}}",
       "groupRemoteUnreachableRetry": "{{host}}에 연결할 수 없었습니다. {{detail}} 다시 시도하려면 다시 게시하세요.",
+      "groupRemoteCompact": "{{name}}은(는) {{host}}에서 실행되므로 여기서 압축할 수 없습니다.",
       "composioKeyCantCreateSessions": "이 Composio 키로는 세션을 만들 수 없습니다. {{permission}} 권한이 필요합니다.",
       "composioKeyNeedsPermission": "이 Composio 키에 권한이 하나 빠져 있습니다. {{permission}} 권한이 필요합니다.",
       "composioKeyMissingPermission": "이 Composio 키에 Orca에 필요한 권한이 빠져 있습니다."

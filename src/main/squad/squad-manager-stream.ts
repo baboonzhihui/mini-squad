@@ -38,6 +38,8 @@ export type SquadManagerTurnInput = {
   sessionId: string
   turnText: string
   images?: readonly { path: string }[]
+  /** In place of sending `turnText`, such as a compaction, which is no message. */
+  deliver?: () => Promise<Delivered>
   emit: (frame: SquadManagerStreamFrame) => void
   signal?: AbortSignal
   timeoutMs?: number
@@ -185,10 +187,11 @@ export async function runSquadManagerTurn(
     const messageId = mintAgentSessionOperationId(Date.now())
     let delivered: Delivered
     try {
-      delivered = await chats.sendToChat(bot.id, 'owner', turnText, undefined, {
-        messageId,
-        ...(input.images?.length ? { images: input.images } : {})
-      })
+      delivered = await (input.deliver?.() ??
+        chats.sendToChat(bot.id, 'owner', turnText, undefined, {
+          messageId,
+          ...(input.images?.length ? { images: input.images } : {})
+        }))
     } catch (error) {
       return {
         ok: false,

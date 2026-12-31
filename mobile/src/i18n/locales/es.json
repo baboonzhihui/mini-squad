@@ -6696,6 +6696,7 @@
       "needsLocalBot": "Este grupo necesita al menos un bot en este equipo.",
       "remoteOnComputer": "Añade o quita bots de otros equipos desde Orca en {{host}}.",
       "handoffsPaused": "En pausa tras {{count}} traspasos. Responde para continuar.",
+      "continuedInNextMessage": "Continuó con tu siguiente mensaje",
       "holdJudging": "{{name}} está decidiendo",
       "holdManyDetail": "{{count}} traspasos automáticos hasta ahora. Está comprobando si conviene seguir.",
       "holdRepeatedDetail": "Los últimos traspasos decían casi lo mismo. Está comprobando si conviene seguir.",
@@ -8230,6 +8231,7 @@
       "groupMailNeverStarted": "Este mensaje nunca inició un turno.",
       "groupRemoteUnreachable": "No se pudo contactar con {{host}}. {{detail}}",
       "groupRemoteUnreachableRetry": "No se pudo contactar con {{host}}. {{detail}} Publica de nuevo para reintentarlo.",
+      "groupRemoteCompact": "{{name}} se ejecuta en {{host}}, así que no se puede compactar desde aquí.",
       "composioKeyCantCreateSessions": "Esta clave de Composio no puede crear sesiones. Necesita {{permission}}.",
       "composioKeyNeedsPermission": "A esta clave de Composio le falta un permiso. Necesita {{permission}}.",
       "composioKeyMissingPermission": "A esta clave de Composio le falta un permiso que Orca necesita."

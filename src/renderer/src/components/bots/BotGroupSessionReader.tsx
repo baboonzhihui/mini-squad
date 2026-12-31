@@ -4,14 +4,15 @@ import { useStructuredAgentSession } from '../native-chat/session/structured/use
 import { useStructuredAgentSessionOptionStamp } from '../native-chat/session/status/structured-agent-session-status-hooks'
 import {
   createBotGroupJournalIndexer,
-  type indexBotGroupJournal,
-  type BotGroupTurn
+  type BotGroupLiveReader
 } from '../../../../shared/bots/bot-group'
 import { structuredAgentTurnAnchors } from '../../../../shared/native-chat/transcript/turns/native-chat-turn-membership'
+import { botGroupTakesOverOf } from '../../../../shared/bots/bot-group-turn-takeovers'
+import type { BotGroupReader } from './use-bot-group-readers'
 import { useBotGroupSessionHistoryPaging } from './use-bot-group-session-history-paging'
 
 export type BotGroupSession = ReturnType<typeof useStructuredAgentSession> & {
-  groupTurnItems: ReturnType<typeof indexBotGroupJournal>
+  groupTurnItems: BotGroupLiveReader
 }
 
 export const BotGroupSessionReader = memo(function BotGroupSessionReader({
@@ -22,7 +23,7 @@ export const BotGroupSessionReader = memo(function BotGroupSessionReader({
 }: {
   /** The group's host, which runs its members' sessions. */
   target: RuntimeClientTarget
-  turn: Pick<BotGroupTurn, 'sessionId' | 'agent'> & { operationIds: readonly string[] }
+  turn: BotGroupReader
   visible: boolean
   report: (sessionId: string, session: BotGroupSession | null) => void
 }): null {
@@ -40,14 +41,23 @@ export const BotGroupSessionReader = memo(function BotGroupSessionReader({
     [controller.journalItems, controller.submissions]
   )
   const indexJournal = useMemo(() => createBotGroupJournalIndexer(), [])
+  const takesOver = useMemo(() => botGroupTakesOverOf(turn.takeovers), [turn.takeovers])
   const journal = useMemo(
     () =>
       indexJournal(
         { items: controller.journalItems, submissions: controller.submissions },
         turn.operationIds,
-        turnAnchors
+        turnAnchors,
+        takesOver
       ),
-    [indexJournal, controller.journalItems, controller.submissions, turn.operationIds, turnAnchors]
+    [
+      indexJournal,
+      controller.journalItems,
+      controller.submissions,
+      turn.operationIds,
+      turnAnchors,
+      takesOver
+    ]
   )
   useBotGroupSessionHistoryPaging({
     target,

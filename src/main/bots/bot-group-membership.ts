@@ -9,6 +9,7 @@ import {
   type BotGroupUpdate
 } from '../../shared/bots/bot-group'
 import { indexFrozenBotGroupJournal } from './bot-group-frozen-turn-items'
+import { groupTakesOver } from './bot-group-follow-up-delivery'
 import type { Bot } from '../../shared/bot-types'
 import { runKeyedSerializedOperation } from '../../shared/concurrency/keyed-serialized-operations'
 import { requireStructuredHost, startBotSession } from './bot-chat-session'
@@ -196,7 +197,7 @@ export async function retireMembers(groups: BotGroupRuntime, next: BotGroup): Pr
     const { snapshot } = await (
       await host.journalReads(sessionId)
     ).operationWindow({ operationIds })
-    frozen.set(sessionId, indexFrozenBotGroupJournal(snapshot))
+    frozen.set(sessionId, indexFrozenBotGroupJournal(snapshot, groupTakesOver(groups, group.id)))
   }
   groups.store.transaction(() => {
     groups.store.put(group)
@@ -211,13 +212,14 @@ export async function retireMembers(groups: BotGroupRuntime, next: BotGroup): Pr
         ...message,
         turns: message.turns.map((turn) => {
           const read = frozen.get(turn.sessionId)
-          return read
-            ? {
-                ...turn,
-                revoked: true,
-                frozenItems: read(turn.operationId, turn.workerDispatchIds)
-              }
-            : turn
+          if (!read) {
+            return turn
+          }
+          const { items: frozenItems, ...continuation } = read(
+            turn.operationId,
+            turn.workerDispatchIds
+          )
+          return { ...turn, ...continuation, revoked: true, frozenItems }
         })
       })
     }

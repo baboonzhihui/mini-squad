@@ -6517,6 +6517,7 @@
       "needsLocalBot": "此群組至少需要一個位於這台電腦上的機器人。",
       "remoteOnComputer": "請在 {{host}} 上的 Orca 中新增或移除其他電腦上的機器人。",
       "handoffsPaused": "移交 {{count}} 次後已暫停。回覆即可繼續。",
+      "continuedInNextMessage": "已在你的下一則訊息中繼續",
       "holdJudging": "{{name}}判斷中",
       "holdManyDetail": "已自動交接 {{count}} 次，正在看要不要繼續。",
       "holdRepeatedDetail": "最近幾次交接的內容幾乎一樣，正在看要不要繼續。",
@@ -8176,6 +8177,7 @@
       "groupMailNeverStarted": "這封郵件從未開始一輪對話。",
       "groupRemoteUnreachable": "無法連線到 {{host}}。{{detail}}",
       "groupRemoteUnreachableRetry": "無法連線到 {{host}}。{{detail}} 重新發布即可重試。",
+      "groupRemoteCompact": "{{name}} 在 {{host}} 上執行，無法從這裡壓縮。",
       "composioKeyCantCreateSessions": "此 Composio 金鑰無法建立工作階段。它需要 {{permission}}。",
       "composioKeyNeedsPermission": "此 Composio 金鑰缺少一項權限。它需要 {{permission}}。",
       "composioKeyMissingPermission": "此 Composio 金鑰缺少 Orca 需要的權限。"

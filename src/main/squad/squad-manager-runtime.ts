@@ -1,10 +1,8 @@
 // System-level Squad manager session: status, persistent transcript and answering its owner.
-import type { BotAgent } from '../../shared/bot-types'
 import { sameBotAgentSetup } from '../../shared/bots/bot-agent-setup'
 import type {
   SquadManagerHistory,
   SquadManagerImage,
-  SquadManagerStatus,
   SquadManagerStreamFrame
 } from '../../shared/bots/squad-manager'
 import { parseSquadManagerReply } from '../../shared/bots/squad-manager-reply'
@@ -37,7 +35,8 @@ import {
 import { runSquadManagerTurn } from './squad-manager-stream'
 import { liveSquadManagerTurn, openSquadManagerTurn } from './squad-manager-live-turn'
 import { publicSquadErrorText } from './squad-public-error'
-import { squadRolesToBots } from './squad-roles-to-bots'
+import { compactSquadManagerSession } from './squad-manager-compaction'
+import { squadManagerCompaction, squadManagerTurnKind } from './squad-manager-commands'
 import type { SquadManagerSendParams } from '../../shared/rpc-contract/squad-params'
 
 export type SquadManagerOptions = {
@@ -59,49 +58,6 @@ function serializeForRuntime<T>(runtime: OrcaRuntimeService, work: () => Promise
     )
   )
   return run
-}
-
-export async function readSquadManagerStatus(
-  runtime: OrcaRuntimeService
-): Promise<SquadManagerStatus> {
-  const botsEnabled = runtime.bots.enabled()
-  const engines = await resolveSquadManagerEngines(runtime).catch(() => ({
-    agents: [] as BotAgent[],
-    defaultAgent: null,
-    unavailable: {}
-  }))
-  const converted = await squadRolesToBots(runtime).catch(() => null)
-  // Bots deleted since are not news any more.
-  const names = new Set(runtime.bots.list().map((bot) => bot.name))
-  const created = converted?.created.filter((name) => names.has(name)) ?? []
-  const templatesConverted =
-    converted && (created.length > 0 || converted.kept.length > 0)
-      ? { ...converted, created }
-      : null
-  const existing = runtime.bots.systemBot(SQUAD_MANAGER_SYSTEM_ROLE)
-  const available = botsEnabled && engines.agents.length > 0
-  const reason: SquadManagerStatus['reason'] = !botsEnabled
-    ? 'bots_disabled'
-    : engines.agents.length === 0
-      ? 'no_engine'
-      : null
-  const engine =
-    existing?.agent && engines.agents.includes(existing.agent)
-      ? existing.agent
-      : engines.defaultAgent
-  return {
-    available,
-    reason,
-    message: available ? null : squadManagerUnavailableMessage(reason, botsEnabled),
-    engine: engine ?? null,
-    ...(existing?.agent === engine && existing.launch ? { launch: existing.launch } : {}),
-    agents: engines.agents,
-    defaultAgent: engines.defaultAgent,
-    unavailable: engines.unavailable,
-    sessionId: existing?.chatSessionId ?? null,
-    folderWorkspaceId: existing?.folderWorkspaceId ?? null,
-    ...(templatesConverted ? { templatesConverted } : {})
-  }
 }
 
 export async function readSquadManagerHistory(
@@ -216,6 +172,22 @@ async function answerSquadManagerMessage(
   ) {
     await syncBotLaunchOptions(runtime, bot.id, bot.agent, priorSetup)
   }
+  const history = options.historyStore ?? defaultSquadManagerHistoryStore()
+  const compaction = squadManagerCompaction(params.text, params.images?.length ?? 0)
+  if (compaction !== null) {
+    await compactSquadManagerSession({
+      host: await requireStructuredHost(runtime),
+      chats: runtimeBotChats(runtime),
+      bot,
+      sessionId: engineChanged ? null : (existing?.chatSessionId ?? null),
+      text: params.text,
+      instructions: compaction,
+      history,
+      emit,
+      signal
+    })
+    return
+  }
   let images: SquadManagerImage[] = []
   try {
     if (params.images?.length) {
@@ -231,7 +203,6 @@ async function answerSquadManagerMessage(
     emit({ type: 'error', code: 'send_failed', message: publicSquadErrorText(error) })
     return
   }
-  const history = options.historyStore ?? defaultSquadManagerHistoryStore()
   const earlier = await history.fileQuestion(params.text, images)
   const talk = [...earlier.slice(-2).map((message) => message.text), params.text].join('\n')
   const context = await collectSquadManagerPromptContext(runtime, engines, talk)
@@ -257,17 +228,27 @@ async function answerSquadManagerMessage(
       return { ok: false as const }
     }
     emit({ type: 'start', sessionId, agent: bot.agent })
+    const kind = params.text.startsWith('/')
+      ? squadManagerTurnKind(
+          params.text,
+          (await host.readCommands(sessionId).catch(() => null))?.commands
+        )
+      : 'words'
     const result = await runSquadManagerTurn({
       host,
       chats,
       bot,
       sessionId,
-      turnText: formatSquadManagerUserTurn(
-        params.text,
-        context,
-        engineChanged ? earlier : unheardIn({ id: sessionId, agent }, earlier),
-        images.map((image) => image.name)
-      ),
+      turnText:
+        kind === 'command'
+          ? params.text
+          : formatSquadManagerUserTurn(
+              params.text,
+              context,
+              engineChanged ? earlier : unheardIn({ id: sessionId, agent }, earlier),
+              images.map((image) => image.name),
+              kind === 'skill'
+            ),
       images,
       emit,
       signal

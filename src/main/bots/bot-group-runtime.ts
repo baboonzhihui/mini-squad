@@ -166,7 +166,7 @@ export function assertBotGroupQueuedMessageAllowed(
   runtime: OrcaRuntimeService,
   sessionId: string,
   messageId: string,
-  body?: Pick<AgentJournalMessageItem, 'typedBy'>
+  body?: Pick<AgentJournalMessageItem, 'typedBy' | 'command'>
 ): void {
   if (isBotGroupMemberSession(sessionId)) {
     runtimeBotGroups(runtime).assertQueuedMessageAllowed(sessionId, messageId, body)
@@ -303,7 +303,7 @@ export class BotGroupRuntime {
   assertQueuedMessageAllowed = (
     sessionId: string,
     operationId: string,
-    body?: Pick<AgentJournalMessageItem, 'typedBy'>
+    body?: Pick<AgentJournalMessageItem, 'typedBy' | 'command'>
   ) => assertGroupQueuedMessageAllowed(this, sessionId, operationId, body)
   peerScope = (
     sessionId: string,

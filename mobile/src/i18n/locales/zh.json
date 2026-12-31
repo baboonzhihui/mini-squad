@@ -6461,6 +6461,7 @@
       "needsLocalBot": "此群组至少需要一个位于这台电脑上的 bot",
       "remoteOnComputer": "请在 {{host}} 上的 Orca 中添加或移除其他电脑上的 bots",
       "handoffsPaused": "已在 {{count}} 次移交后暂停。回复即可继续",
+      "continuedInNextMessage": "已接着你的下一条消息继续",
       "holdJudging": "{{name}}判断中",
       "holdManyDetail": "已经自动交接 {{count}} 次，正在看要不要继续。",
       "holdRepeatedDetail": "最近几次交接的内容几乎一样，正在看要不要继续。",
@@ -8161,6 +8162,7 @@
       "groupMailNeverStarted": "这封邮件从未开始一轮对话",
       "groupRemoteUnreachable": "无法连接 {{host}}。{{detail}}",
       "groupRemoteUnreachableRetry": "无法连接 {{host}}。{{detail}} 重新发布即可重试",
+      "groupRemoteCompact": "{{name}} 在 {{host}} 上运行，不能在这里压缩",
       "composioKeyCantCreateSessions": "这个 Composio 密钥无法创建会话。它需要 {{permission}}",
       "composioKeyNeedsPermission": "这个 Composio 密钥缺少一项权限。它需要 {{permission}}",
       "composioKeyMissingPermission": "这个 Composio 密钥缺少 Orca 需要的一项权限"

@@ -6696,6 +6696,7 @@
       "needsLocalBot": "Ce groupe a besoin d’au moins un bot sur cet ordinateur.",
       "remoteOnComputer": "Ajoutez ou retirez des bots d’autres ordinateurs dans Orca sur {{host}}.",
       "handoffsPaused": "En pause après {{count}} transferts. Répondez pour continuer.",
+      "continuedInNextMessage": "Poursuivi avec votre message suivant",
       "holdJudging": "{{name}} est en train de décider",
       "holdManyDetail": "{{count}} transferts automatiques jusqu’ici. Vérification en cours pour savoir s’il faut continuer.",
       "holdRepeatedDetail": "Les derniers transferts disaient presque la même chose. Vérification en cours pour savoir s’il faut continuer.",
@@ -8230,6 +8231,7 @@
       "groupMailNeverStarted": "Ce message n’a jamais lancé de tour.",
       "groupRemoteUnreachable": "Impossible de joindre {{host}}. {{detail}}",
       "groupRemoteUnreachableRetry": "Impossible de joindre {{host}}. {{detail}} Publiez à nouveau pour réessayer.",
+      "groupRemoteCompact": "{{name}} s’exécute sur {{host}} et ne peut pas être compacté d’ici.",
       "composioKeyCantCreateSessions": "Cette clé Composio ne peut pas créer de sessions. Elle a besoin de {{permission}}.",
       "composioKeyNeedsPermission": "Il manque une autorisation à cette clé Composio. Elle a besoin de {{permission}}.",
       "composioKeyMissingPermission": "Il manque à cette clé Composio une autorisation dont Orca a besoin."

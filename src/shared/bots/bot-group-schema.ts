@@ -3,6 +3,7 @@ import { BOT_AGENTS } from '../bot-types'
 import { AGENT_TURN_OUTCOMES } from '../agent-status/lifecycle/agent-turn-outcome'
 import { BotAvatarColorSchema } from './bot-avatar-color'
 import { BotStoredOutfitSchema } from './bot-avatar-outfit'
+import { AgentJournalMessageCommandSchema } from '../agent-session/conversation-context/agent-session-compaction'
 import { isAdmissibleAgentJournalRenderItem } from '../agent-session/journal/agent-session-journal-schemas'
 import type { AgentJournalRenderItem } from '../agent-session/journal/agent-session-journal-types'
 import type { NativeChatBlock, NativeChatMessage } from '../native-chat/native-chat-types'
@@ -55,6 +56,8 @@ export const BotGroupTurnSchema = lazyZodSchema(() =>
     outcome: z.enum(AGENT_TURN_OUTCOMES).optional().catch(undefined),
     /** How long the turn worked, in milliseconds, saved beside `reply`. */
     durationMs: z.number().finite().nonnegative().optional().catch(undefined),
+    /** The later person post that joined this turn and took its reply from there on. */
+    continuedBy: z.string().optional().catch(undefined),
     /** Its answer to another member's request: sent as mail, so its own chat shows only the call. */
     answer: z.string().optional(),
     /** The members its reply named, saved as their hand-offs were reserved: a replay wakes none. */
@@ -126,7 +129,11 @@ export const BotGroupMessageSchema = lazyZodSchema(() =>
       z.object({ kind: z.literal('bot'), id: z.string(), name: z.string() })
     ]),
     text: z.string(),
+    /** Keep the sender's choice across remote delivery and pending-send recovery. */
+    followUps: z.enum(['steer', 'queue']).optional().catch(undefined),
     images: z.array(BotGroupMessageImageSchema).optional(),
+    /** The post is this command, which each turn runs instead of reading the room. */
+    command: AgentJournalMessageCommandSchema.optional().catch(undefined),
     createdAt: z.number(),
     rootRequestId: z.string().optional(),
     rootSequence: z.number().optional(),

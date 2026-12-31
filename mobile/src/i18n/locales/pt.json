@@ -6696,6 +6696,7 @@
       "needsLocalBot": "Este grupo precisa de pelo menos um bot neste computador.",
       "remoteOnComputer": "Adicione ou remova bots de outros computadores no Orca em {{host}}.",
       "handoffsPaused": "Pausado após {{count}} repasses. Responda para continuar.",
+      "continuedInNextMessage": "Continuou com a sua próxima mensagem",
       "holdJudging": "{{name}} está decidindo",
       "holdManyDetail": "{{count}} repasses automáticos até agora. Verificando se vale continuar.",
       "holdRepeatedDetail": "Os últimos repasses diziam quase a mesma coisa. Verificando se vale continuar.",
@@ -8230,6 +8231,7 @@
       "groupMailNeverStarted": "Esta mensagem nunca iniciou um turno.",
       "groupRemoteUnreachable": "Não foi possível alcançar {{host}}. {{detail}}",
       "groupRemoteUnreachableRetry": "Não foi possível alcançar {{host}}. {{detail}} Publique de novo para tentar outra vez.",
+      "groupRemoteCompact": "{{name}} é executado em {{host}} e não pode ser compactado daqui.",
       "composioKeyCantCreateSessions": "Esta chave do Composio não consegue criar sessões. Ela precisa de {{permission}}.",
       "composioKeyNeedsPermission": "Esta chave do Composio não tem uma permissão. Ela precisa de {{permission}}.",
       "composioKeyMissingPermission": "Esta chave do Composio não tem uma permissão de que o Orca precisa."

@@ -6530,6 +6530,7 @@
       "needsLocalBot": "Diese Gruppe braucht mindestens einen Bot auf diesem Computer.",
       "remoteOnComputer": "Füge Bots von anderen Computern in Orca auf {{host}} hinzu oder entferne sie.",
       "handoffsPaused": "Nach {{count}} Übergaben pausiert. Antworte, um fortzufahren.",
+      "continuedInNextMessage": "Mit deiner nächsten Nachricht fortgesetzt",
       "holdJudging": "{{name}} entscheidet gerade",
       "holdManyDetail": "Bisher {{count}} automatische Übergaben. Es wird geprüft, ob es weitergehen soll.",
       "holdRepeatedDetail": "Die letzten Übergaben waren fast gleich. Es wird geprüft, ob es weitergehen soll.",
@@ -8044,6 +8045,7 @@
       "groupMailNeverStarted": "Diese Nachricht hat nie einen Durchgang gestartet.",
       "groupRemoteUnreachable": "{{host}} war nicht erreichbar. {{detail}}",
       "groupRemoteUnreachableRetry": "{{host}} war nicht erreichbar. {{detail}} Poste erneut, um es noch einmal zu versuchen.",
+      "groupRemoteCompact": "{{name}} läuft auf {{host}} und kann von hier aus nicht komprimiert werden.",
       "composioKeyCantCreateSessions": "Dieser Composio-Schlüssel kann keine Sitzungen erstellen. Er benötigt {{permission}}.",
       "composioKeyNeedsPermission": "Diesem Composio-Schlüssel fehlt eine Berechtigung. Er benötigt {{permission}}.",
       "composioKeyMissingPermission": "Diesem Composio-Schlüssel fehlt eine Berechtigung, die Orca benötigt."

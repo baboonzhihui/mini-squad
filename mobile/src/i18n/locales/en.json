@@ -6269,6 +6269,7 @@
       "peerTold": "{{from}} told {{to}}",
       "peerFollowedUp": "{{bot}} followed up",
       "handoffsPaused": "Paused after {{count}} hand-offs. Reply to continue.",
+      "continuedInNextMessage": "Continued with your next message",
       "holdJudging": "{{name}} is deciding",
       "holdManyDetail": "{{count}} automatic hand-offs so far. It is checking whether to go on.",
       "holdRepeatedDetail": "The last hand-offs said nearly the same thing. It is checking whether to go on.",
@@ -8601,6 +8602,7 @@
       "groupMailNeverStarted": "This mail never started a turn.",
       "groupRemoteUnreachable": "Couldn't reach {{host}}. {{detail}}",
       "groupRemoteUnreachableRetry": "Couldn't reach {{host}}. {{detail}} Post again to retry.",
+      "groupRemoteCompact": "{{name}} runs on {{host}}, so it can't be compacted from here.",
       "composioKeyCantCreateSessions": "This Composio key can’t create sessions. It needs {{permission}}.",
       "composioKeyNeedsPermission": "This Composio key is missing a permission. It needs {{permission}}.",
       "composioKeyMissingPermission": "This Composio key is missing a permission Squad needs."
