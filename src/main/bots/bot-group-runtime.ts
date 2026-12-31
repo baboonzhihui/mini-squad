@@ -13,6 +13,14 @@ import type {
 } from '../runtime/orchestration/mailbox/structured-pointer/structured-mailbox-pointer-host-contract'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { botGroupRoomMembers, isBotGroupMemberSession } from '../../shared/bots/bot-group'
+import {
+  archiveBotGroup,
+  recordBotGroupActivityForItems,
+  restoreBotGroup,
+  setBotGroupKeep
+} from './bot-group-cleanup-state'
+
+export { recordBotGroupActivityForItems }
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import { BotGroupStore } from './bot-group-store'
 import { migrateBotGroupHomes } from './bot-group-home-migration'
@@ -185,6 +193,7 @@ export function startBotGroupsSoon(runtime: OrcaRuntimeService, isCurrent: () =>
     try {
       if (isCurrent()) {
         const groups = runtimeBotGroups(runtime)
+        groups.store.migrateCleanupActivityTimers(Date.now())
         settleStoredRoomMail(groups)
         settleInterruptedArbitrations(groups)
         void import('./bot-group-latest')
@@ -256,6 +265,10 @@ export class BotGroupRuntime {
   create = (input: CreateBotGroupInput) => createBotGroup(this, input).then(this.named)
   update = (input: z.infer<typeof BotGroupUpdate>) => updateBotGroup(this, input).then(this.named)
   delete = (groupId: string) => deleteBotGroup(this, groupId)
+  archive = (groupId: string, now = Date.now()) => archiveBotGroup(this, groupId, now)
+  restore = (groupId: string, now = Date.now()) => restoreBotGroup(this, groupId, now)
+  setKeep = (groupId: string, keep: boolean, now = Date.now()) =>
+    setBotGroupKeep(this, groupId, keep, now)
   removeBot = (botId: string) => removeBotFromGroups(this, botId)
   send = (input: z.infer<typeof BotGroupSend>, options?: SendBotGroupMessageOptions) =>
     sendBotGroupMessage(this, input, options)

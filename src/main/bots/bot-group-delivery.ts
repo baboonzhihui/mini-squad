@@ -8,6 +8,7 @@ import {
   type BotGroupTurn
 } from '../../shared/bots/bot-group'
 import { botGroupAudience } from '../../shared/bots/bot-group-mentions'
+import { isBotGroupArchived } from './bot-group-cleanup-state'
 import { groupHandoffBreaker } from './bot-group-handoff-breaker'
 import { takeOverHandoffs } from './bot-group-handoff-hold'
 import { settleMemberAgents } from './bot-group-member-agent'
@@ -25,16 +26,15 @@ import { requireStructuredHost } from './bot-chat-session'
 import { assertBotRunWanted, botRunAdmission, type BotRunFields } from './bot-run-message-body'
 import { requireGroupBots } from './bot-group-require-bots'
 import type { BotGroupRuntime } from './bot-group-runtime'
-import { settleDeadGroupMailTurns } from './bot-group-dead-mail-turns'
+import { readBotGroup } from './bot-group-transcript-read'
+export { readBotGroup }
 import { reserveGroupTurns } from './bot-group-turn-reservation'
 import { groupOperationTurn, isGroupTurnStopped } from './bot-group-stopped-turn'
 import { readBotGroupRoster } from './bot-group-roster'
 import { botGroupTurnBody } from './bot-group-turn-body'
 import { resolveBotGroupProjectScope } from './bot-group-project-scope'
 import { deliverRemoteAsks } from './bot-group-remote'
-import { collectRemoteAnswers, presentPageAnswers } from './bot-group-remote-answers'
 import { remoteAsksFor } from './bot-group-remote-question'
-import { presentBotGroupPageMessage } from './bot-group-turn-rows'
 
 export type SendBotGroupMessageOptions = {
   /** This host's own window sent: local dropped images are copied into the store. */
@@ -62,6 +62,9 @@ export async function sendBotGroupMessage(
       return existing
     }
     let group = groups.store.room(input.groupId, input.threadId)
+    if (isBotGroupArchived(group)) {
+      throw new BotFailureError('groupArchived')
+    }
     if (group.revision !== input.revision) {
       throw new BotFailureError('groupChangedBeforeSend')
     }
@@ -128,6 +131,7 @@ export async function sendBotGroupMessage(
       { authorName: null, text: botGroupMessageSummary(stored), at: stored.createdAt },
       { post: stored.sequence }
     )
+    groups.store.recordActivity(group.id, stored.createdAt)
     remoteBodies = remote?.bodies ?? null
     return stored
   })
@@ -180,6 +184,9 @@ function assertTurnActive(
   run?: BotRunFields
 ): void {
   assertBotRunWanted(run)
+  if (isBotGroupArchived(groups.store.get(message.groupId))) {
+    throw new BotFailureError('groupArchived')
+  }
   if (isGroupTurnStopped(groups, message, turn)) {
     throw new BotFailureError('groupTurnInactive')
   }
@@ -272,6 +279,7 @@ export async function deliverTurn(
     if (outcome.kind === 'refused') {
       throw new Error(outcome.refusal.message)
     }
+    groups.store.recordActivity(message.groupId, Date.now())
     return agentSessionSendBodyFingerprint(turn.sessionId, body)
   } catch (error) {
     recordTurnError(groups, message.id, turn.operationId, error)
@@ -291,27 +299,5 @@ export function resumePendingGroupDeliveries(groups: BotGroupRuntime): void {
   }
   for (const { message, turn } of groups.store.pending()) {
     void deliverTurn(groups, message, turn)
-  }
-}
-
-/** One room's latest page; its `group` carries that room's member sessions. */
-export function readBotGroup(
-  groups: BotGroupRuntime,
-  groupId: string,
-  beforeSequence?: number,
-  threadId?: string
-) {
-  const group = groups.store.room(groupId, threadId)
-  const messages = collectRemoteAnswers(
-    groups,
-    groups.store.roomMessages(groupId, threadId, 40, beforeSequence)
-  )
-  settleDeadGroupMailTurns(groups, messages)
-  return {
-    group,
-    messages: presentPageAnswers(messages).map(presentBotGroupPageMessage),
-    hasEarlier:
-      messages.length > 0 &&
-      groups.store.roomMessages(groupId, threadId, 1, messages[0].sequence).length > 0
   }
 }

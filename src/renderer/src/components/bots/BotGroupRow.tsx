@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { callBotRpc } from '@/lib/bot-hosts'
-import { Trash2, Users } from 'lucide-react'
+import { Archive, ArchiveRestore, Pin, PinOff, Trash2, Users } from 'lucide-react'
 import { toast } from 'sonner'
 import { ContextMenuItem, ContextMenuSeparator } from '@/components/ui/context-menu'
 import { createAgentStatusEpochSelector } from '@/lib/agent-status/evidence/agent-status-epoch-selector'
@@ -8,7 +8,17 @@ import { useNow } from '@/lib/window-activity/use-now'
 import { useAppStore } from '@/store'
 import type { AppState } from '@/store/types'
 import { useTranslate } from '@/i18n/use-translate'
-import { openBotGroup } from '@/lib/bot-group-catalog'
+import {
+  archiveBotGroup,
+  openBotGroup,
+  restoreBotGroup,
+  setBotGroupKeep
+} from '@/lib/bot-group-catalog'
+import {
+  DEFAULT_BOT_GROUP_CLEANUP_POLICY,
+  getBotGroupArchiveDaysRemaining,
+  isBotGroupArchived
+} from '@/lib/bot-group-cleanup'
 import type { Bot } from '../../../../shared/bot-types'
 import type { BotGroup } from '../../../../shared/bots/bot-group'
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
@@ -21,7 +31,7 @@ import type { BotRowLine } from './bot-row-activity-line'
 import { botGroupStatus } from '../../../../shared/bots/bot-group-status'
 import { botGroupRowLine } from '../../../../shared/bots/bot-sidebar-entries'
 import { BotSidebarRow } from './BotSidebarRow'
-import { botErrorMessage } from './bot-presentation'
+import { botErrorMessage, botErrorText } from './bot-presentation'
 import { botGroupFaces } from '../../../../shared/bots/bot-group-face-layout'
 import { BotGroupFaces } from './BotGroupFaces'
 
@@ -57,6 +67,18 @@ export function BotGroupRow({
   // Recompute only when agentStatusEpoch or group changes (turn/state updates and freshness ticks).
   const [selectGroupStatus] = useState(createBotGroupStatusSelector)
   const status = useAppStore((state) => selectGroupStatus(state, group))
+  const cleanupPolicy = useAppStore(
+    (state) => state.settings?.groupCleanupPolicy ?? DEFAULT_BOT_GROUP_CLEANUP_POLICY
+  )
+  const archived = isBotGroupArchived(group)
+  const kept = Boolean(group.keepFromCleanup)
+  const archiveDaysRemaining = archived
+    ? null
+    : getBotGroupArchiveDaysRemaining(group, cleanupPolicy, now, status)
+  const showArchiveSoon = archiveDaysRemaining !== null && archiveDaysRemaining <= 1
+  const runAction = (action: () => Promise<unknown>): void => {
+    void action().catch((error: unknown) => toast.error(botErrorText(error)))
+  }
   const line: BotRowLine = {
     kind: 'activity',
     place: null,
@@ -97,9 +119,16 @@ export function BotGroupRow({
       }}
       age={String(group.members.length)}
       line={
-        <span className="truncate text-xs text-muted-foreground">
-          {members.map((bot) => bot.name).join(', ')}
-        </span>
+        <div className="flex min-w-0 items-center gap-1.5">
+          <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+            {members.map((bot) => bot.name).join(', ')}
+          </span>
+          {showArchiveSoon ? (
+            <span className="shrink-0 text-3xs leading-none text-muted-foreground tabular-nums">
+              {t('bots.groups.archivesInOneDay', 'Archives in 1 day')}
+            </span>
+          ) : null}
+        </div>
       }
       hoverDetails={() => (
         <BotGroupHoverDetails
@@ -109,10 +138,30 @@ export function BotGroupRow({
         />
       )}
       menuItems={
-        <ContextMenuItem onSelect={onManageMembers}>
-          <Users className="size-3.5" />
-          {t('bots.groups.manageMembersMenu', 'Manage members…')}
-        </ContextMenuItem>
+        <>
+          <ContextMenuItem onSelect={onManageMembers}>
+            <Users className="size-3.5" />
+            {t('bots.groups.manageMembersMenu', 'Manage members…')}
+          </ContextMenuItem>
+          <ContextMenuSeparator />
+          {archived ? (
+            <ContextMenuItem onSelect={() => runAction(() => restoreBotGroup(group))}>
+              <ArchiveRestore className="size-3.5" />
+              {t('bots.groups.restoreMenu', 'Restore group')}
+            </ContextMenuItem>
+          ) : (
+            <ContextMenuItem onSelect={() => runAction(() => archiveBotGroup(group))}>
+              <Archive className="size-3.5" />
+              {t('bots.groups.archiveMenu', 'Archive group')}
+            </ContextMenuItem>
+          )}
+          <ContextMenuItem onSelect={() => runAction(() => setBotGroupKeep(group, !kept))}>
+            {kept ? <PinOff className="size-3.5" /> : <Pin className="size-3.5" />}
+            {kept
+              ? t('bots.groups.unkeepMenu', 'Stop keeping')
+              : t('bots.groups.keepMenu', 'Keep (skip auto-cleanup)')}
+          </ContextMenuItem>
+        </>
       }
       menuFooter={
         <>

@@ -186,6 +186,60 @@ export const getWorkspaceCleanupSettingsSearchParts = createLocalizedCatalog(
           ),
           ...translateSearchKeyword('components.settings.workspaceCleanup.search.runs', 'runs')
         ]
+      },
+      groupAutoArchive: {
+        title: translate(
+          'components.settings.workspaceCleanup.groupPolicy.autoArchiveTitle',
+          'Auto-archive inactive groups'
+        ),
+        description: translate(
+          'components.settings.workspaceCleanup.groupPolicy.autoArchiveSearchDescription',
+          'Archive groups with no recent messages, bot work, or to-do changes.'
+        ),
+        keywords: [
+          ...cleanupKeywords(),
+          ...translateSearchKeyword('components.settings.workspaceCleanup.search.groups', 'groups'),
+          ...translateSearchKeyword(
+            'components.settings.workspaceCleanup.search.archive',
+            'archive'
+          )
+        ]
+      },
+      groupAutoDelete: {
+        title: translate(
+          'components.settings.workspaceCleanup.groupPolicy.autoDeleteTitle',
+          'Auto-delete archived groups'
+        ),
+        description: translate(
+          'components.settings.workspaceCleanup.groupPolicy.autoDeleteSearchDescription',
+          'Permanently delete chat history and to-dos of archived groups after idle days.'
+        ),
+        keywords: [
+          ...cleanupKeywords(),
+          ...translateSearchKeyword('components.settings.workspaceCleanup.search.groups', 'groups'),
+          ...translateSearchKeyword(
+            'components.settings.workspaceCleanup.search.archive',
+            'archive'
+          )
+        ]
+      },
+      deletedGroups: {
+        title: translate(
+          'components.settings.workspaceCleanup.deletedGroups.title',
+          'Auto-deleted groups'
+        ),
+        description: translate(
+          'components.settings.workspaceCleanup.deletedGroups.searchDescription',
+          'Groups removed by automatic cleanup, with deletion time and final conclusion.'
+        ),
+        keywords: [
+          ...cleanupKeywords(),
+          ...translateSearchKeyword('components.settings.workspaceCleanup.search.groups', 'groups'),
+          ...translateSearchKeyword(
+            'components.settings.workspaceCleanup.search.history',
+            'history'
+          )
+        ]
       }
     }) satisfies Record<string, SettingsSearchEntry>
 )

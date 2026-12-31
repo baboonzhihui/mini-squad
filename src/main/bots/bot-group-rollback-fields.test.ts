@@ -143,6 +143,62 @@ describe('a rollback to a build that predates these fields', () => {
     groups.store.put({ ...group, projectId: 'proj-beta' })
     expect(groups.store.get(group.id).projectId).toBe('proj-beta')
   })
+
+  it('keeps archive and cleanup fields across rollback writes while allowing restore and unkeep to clear and reset them', () => {
+    const { db, groups, group } = room()
+    groups.store.archive(group.id, 1_000)
+    groups.store.setKeepFromCleanup(group.id, true, 2_000)
+    groups.store.recordActivity(group.id, 3_000)
+
+    const raw = JSON.parse(
+      String(db.prepare('SELECT record FROM bot_groups WHERE id = ?').get(group.id)!.record)
+    )
+    delete raw.archivedAt
+    delete raw.keepFromCleanup
+    delete raw.lastActivityAt
+    db.prepare('UPDATE bot_groups SET record = ? WHERE id = ?').run(JSON.stringify(raw), group.id)
+
+    expect(groups.store.get(group.id)).toMatchObject({
+      archivedAt: 1_000,
+      keepFromCleanup: true,
+      lastActivityAt: 3_000
+    })
+
+    // Unkeeping while archived resets archiveTimerResetAt without clearing archivedAt.
+    expect(groups.store.setKeepFromCleanup(group.id, false, 4_000)).toMatchObject({
+      archivedAt: 1_000,
+      keepFromCleanup: false,
+      archiveTimerResetAt: 4_000
+    })
+    // Restoring clears archivedAt (not resurrected by rollback trigger) and resets timers.
+    expect(groups.store.restore(group.id, 5_000)).toMatchObject({
+      archivedAt: undefined,
+      lastActivityAt: 5_000,
+      archiveTimerResetAt: 5_000
+    })
+    // Stale activity timestamp never moves lastActivityAt backward.
+    expect(groups.store.recordActivity(group.id, 2_500)).toBe(false)
+    expect(groups.store.get(group.id).lastActivityAt).toBe(5_000)
+  })
+
+  it('seeds pre-upgrade groups once and leaves later missing timestamps unknown', () => {
+    const { groups, group } = room()
+    expect(groups.store.migrateCleanupActivityTimers(10_000)).toBe(true)
+    expect(groups.store.get(group.id)).toMatchObject({
+      lastActivityAt: 10_000,
+      archiveTimerResetAt: 10_000
+    })
+
+    const next: BotGroup = {
+      ...group,
+      id: 'group-2',
+      folder: 'group-2',
+      folderWorkspaceId: 'home-2'
+    }
+    groups.store.put(next)
+    expect(groups.store.migrateCleanupActivityTimers(20_000)).toBe(false)
+    expect(groups.store.get('group-2').lastActivityAt).toBeUndefined()
+  })
 })
 
 describe('a remote answer arriving', () => {

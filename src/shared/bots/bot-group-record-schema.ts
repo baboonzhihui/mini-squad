@@ -145,6 +145,14 @@ export const BotGroupSchema = lazyZodSchema(() =>
      *  string is the stored cleared marker, read back as absent. */
     projectId: z.string().min(1).optional().catch(undefined),
     createdAt: z.number(),
+    /** When the group was archived; absent (or null cleared marker) for active groups. */
+    archivedAt: z.number().finite().positive().optional().catch(undefined),
+    /** When true, automatic archive and delete skip this group. */
+    keepFromCleanup: z.boolean().optional().catch(undefined),
+    /** Last meaningful group activity (message, bot turn start/end, linked item change). */
+    lastActivityAt: z.number().finite().positive().optional().catch(undefined),
+    /** Timer reset timestamp set by upgrade migration, restore, or unkeep. */
+    archiveTimerResetAt: z.number().finite().positive().optional().catch(undefined),
     /** The original room's members; each thread holds its own sessions for the same bots. */
     members: z.array(BotGroupMemberSchema),
     /** Bots on paired computers, asked in every room of the group. An older or unreadable list is

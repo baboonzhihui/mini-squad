@@ -1,5 +1,6 @@
 import React, { Suspense } from 'react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
+import { useBotGroups } from '@/lib/bot-group-list'
 import { useAppStore } from '@/store'
 import {
   selectFolderWorkspaces,
@@ -11,12 +12,14 @@ const ArchivedWorkspacesSectionSurface = lazy(() => import('./ArchivedWorkspaces
 
 /** Collapsed list of archived workspaces under the workspace list, each with a Restore action. */
 const ArchivedWorkspacesSection = React.memo(function ArchivedWorkspacesSection() {
+  const botGroups = useBotGroups()
   const hasArchived = useAppStore((state) =>
     hasAnyArchivedWorkspace({
       repos: state.repos,
       worktreesByRepo: selectWorktreesByRepo(state),
       folderWorkspaces: selectFolderWorkspaces(state),
-      projectGroups: state.projectGroups
+      projectGroups: state.projectGroups,
+      botGroups
     })
   )
   if (!hasArchived) {

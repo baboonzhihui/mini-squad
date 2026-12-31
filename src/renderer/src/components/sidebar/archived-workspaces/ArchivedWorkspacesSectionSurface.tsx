@@ -1,21 +1,28 @@
-import React, { useId, useMemo, useState } from 'react'
+import React, { Suspense, useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Archive, ChevronRight, Folder } from 'lucide-react'
+import { toast } from 'sonner'
 import { useShallow } from 'zustand/react/shallow'
+import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { useAppStore } from '@/store'
 import {
   selectFolderWorkspaces,
   selectWorktreesByRepo
 } from '@/store/workspaces/catalog/workspace-record-fields'
 import { useTranslate } from '@/i18n/use-translate'
+import { useBotGroups } from '@/lib/bot-group-list'
+import { useNow } from '@/lib/window-activity/use-now'
 import { Collapse } from '@/components/ui/collapse'
 import { Button } from '@/components/ui/button'
 import { RepoMark } from '@/components/repo/RepoMark'
 import { cn } from '@/lib/class-names'
 import { selectExecutionHostDisplayLabel } from '@/runtime/hosts/display/execution-host-display-label'
+import { DEFAULT_BOT_GROUP_CLEANUP_POLICY } from '@/lib/bot-group-cleanup'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
-import { selectArchivedWorkspaceItems, type ArchivedWorkspaceItem } from './archived-workspace-list'
+import { selectArchivedSidebarItems, type ArchivedWorkspaceItem } from './archived-workspace-list'
 import { setWorkspacesArchived } from './set-workspace-archived'
+
+const ArchivedBotGroupRow = lazy(() => import('./ArchivedBotGroupRow'))
 
 const ArchivedWorkspacesSectionSurface = React.memo(function ArchivedWorkspacesSectionSurface() {
   const t = useTranslate()
@@ -26,17 +33,23 @@ const ArchivedWorkspacesSectionSurface = React.memo(function ArchivedWorkspacesS
   const worktreesByRepo = useAppStore(selectWorktreesByRepo)
   const folderWorkspaces = useAppStore(selectFolderWorkspaces)
   const projectGroups = useAppStore((state) => state.projectGroups)
+  const botGroups = useBotGroups()
+  const cleanupPolicy = useAppStore(
+    (state) => state.settings?.groupCleanupPolicy ?? DEFAULT_BOT_GROUP_CLEANUP_POLICY
+  )
   const archivedItems = useMemo(
     () =>
-      selectArchivedWorkspaceItems({
+      selectArchivedSidebarItems({
         repos,
         worktreesByRepo,
         folderWorkspaces,
-        projectGroups
+        projectGroups,
+        botGroups
       }),
-    [repos, worktreesByRepo, folderWorkspaces, projectGroups]
+    [repos, worktreesByRepo, folderWorkspaces, projectGroups, botGroups]
   )
   const [expanded, setExpanded] = useState(false)
+  const now = useNow(60_000)
   const [pendingKeys, setPendingKeys] = useState<ReadonlySet<string>>(new Set())
   // Skip host label lookups while collapsed so unrelated store writes do not recompute them.
   const hostLabels = useAppStore(
@@ -50,26 +63,43 @@ const ArchivedWorkspacesSectionSurface = React.memo(function ArchivedWorkspacesS
     return null
   }
 
-  const restore = async (item: ArchivedWorkspaceItem): Promise<void> => {
-    setPendingKeys((previous) => new Set(previous).add(item.key))
-    await setWorkspacesArchived(
-      [
-        {
-          id: item.workspaceId,
-          hostId: item.hostId,
-          name: item.name,
-          repoId: item.repoId,
-          isDefaultBranch: item.isDefaultBranch
-        }
-      ],
-      false
-    )
-    setPendingKeys((previous) => {
-      const next = new Set(previous)
-      next.delete(item.key)
-      return next
-    })
+  const withPending = async (key: string, work: () => Promise<unknown>): Promise<void> => {
+    setPendingKeys((previous) => new Set(previous).add(key))
+    try {
+      await work()
+    } finally {
+      setPendingKeys((previous) => {
+        const next = new Set(previous)
+        next.delete(key)
+        return next
+      })
+    }
   }
+
+  const restoreWorkspace = (item: ArchivedWorkspaceItem & { key: string }): Promise<void> =>
+    withPending(item.key, () =>
+      setWorkspacesArchived(
+        [
+          {
+            id: item.workspaceId,
+            hostId: item.hostId,
+            name: item.name,
+            repoId: item.repoId,
+            isDefaultBranch: item.isDefaultBranch
+          }
+        ],
+        false
+      )
+    )
+
+  const runGroupAction = (key: string, work: () => Promise<unknown>): Promise<void> =>
+    withPending(key, async () => {
+      try {
+        await work()
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : String(error))
+      }
+    })
 
   return (
     <section
@@ -104,6 +134,20 @@ const ArchivedWorkspacesSectionSurface = React.memo(function ArchivedWorkspacesS
         >
           {archivedItems.map((item, index) => {
             const hostLabel = hostLabels?.[index]
+            if (item.kind === 'group') {
+              return (
+                <Suspense key={item.key} fallback={null}>
+                  <ArchivedBotGroupRow
+                    item={item}
+                    hostLabel={hostLabel}
+                    cleanupPolicy={cleanupPolicy}
+                    now={now}
+                    busy={pendingKeys.has(item.key)}
+                    onRunAction={runGroupAction}
+                  />
+                </Suspense>
+              )
+            }
             const metaParts = [item.containerLabel, hostLabel].filter(Boolean)
             const metaLabel = metaParts.join(' · ')
             return (
@@ -141,7 +185,7 @@ const ArchivedWorkspacesSectionSurface = React.memo(function ArchivedWorkspacesS
                             name: item.name
                           })
                     }
-                    onClick={() => void restore(item)}
+                    onClick={() => void restoreWorkspace(item)}
                     className="shrink-0"
                   >
                     {t('sidebar.archivedWorkspaces.restore', 'Restore')}

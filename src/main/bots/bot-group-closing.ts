@@ -5,6 +5,7 @@ import { BOT_ITEM_OPEN_STATUSES } from '../../shared/bots/bot-items'
 import type { BotGroup, BotGroupMessage, BotGroupTurn } from '../../shared/bots/bot-group'
 import { squadGroupReplier } from '../../shared/bots/squad-group-roles'
 import { runKeyedSerializedOperation } from '../../shared/concurrency/keyed-serialized-operations'
+import { isBotGroupArchived } from './bot-group-cleanup-state'
 import { openHandoffHold } from './bot-group-handoff-hold'
 import { deliverWoken, reserveHandoffTurns } from './bot-group-handoff-wake'
 import type { BotGroupRuntime } from './bot-group-runtime'
@@ -51,6 +52,9 @@ export async function askForClosing(groups: BotGroupRuntime, groupId: string): P
   await sleep(SETTLE_MS, undefined, { ref: false })
   const line = await runKeyedSerializedOperation(groups.queues, groupId, async () => {
     const room = groups.store.room(groupId, undefined)
+    if (isBotGroupArchived(room)) {
+      return null
+    }
     const post = finishedRequest(groups, groupId)
     if (!post || openHandoffHold(groups, groups.store.get(groupId))) {
       return null

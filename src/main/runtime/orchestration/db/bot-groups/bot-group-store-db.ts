@@ -42,6 +42,7 @@ import {
   storedBotGroupReplyOrder
 } from './bot-group-reply-intents-db'
 import { botGroupReplyDbMethods, ensureBotGroupReplyTables } from './bot-group-posted-replies-db'
+import { botGroupCleanupDbMethods } from './bot-group-cleanup-db'
 
 export type { PendingGroupTurn, UnreadBotGroupRoomMailRow } from './bot-group-messages-db'
 export type BotGroupLatestOrder = { post: number } | { after: number; reply: number; tie?: number }
@@ -102,7 +103,8 @@ export function ensureBotGroupTables(this: OrchestrationDbConnection): boolean {
     CREATE TABLE IF NOT EXISTS bot_group_sidebar (group_id TEXT PRIMARY KEY, sidebar_order INTEGER, latest TEXT);
     CREATE TABLE IF NOT EXISTS bot_group_remote_asks (request_id TEXT PRIMARY KEY, message_id TEXT NOT NULL);
     CREATE INDEX IF NOT EXISTS bot_group_remote_asks_message ON bot_group_remote_asks(message_id);
-    CREATE TABLE IF NOT EXISTS bot_group_remote_asks_scanned (id INTEGER PRIMARY KEY CHECK (id = 1), sequence INTEGER NOT NULL);`)
+    CREATE TABLE IF NOT EXISTS bot_group_remote_asks_scanned (id INTEGER PRIMARY KEY CHECK (id = 1), sequence INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS bot_group_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);`)
   ensureBotGroupReplyIntents(this)
   ensureBotGroupReplyTables(this)
   for (const [table, field] of KEPT_FIELDS) {
@@ -217,7 +219,13 @@ export function botGroupExists(this: OrchestrationDbConnection, groupId: string)
 export function putBotGroup(this: OrchestrationDbConnection, group: BotGroup): void {
   this.db
     .prepare(
-      'INSERT INTO bot_groups(id, record) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET record = excluded.record'
+      `INSERT INTO bot_groups(id, record) VALUES (?, ?)
+       ON CONFLICT(id) DO UPDATE SET record = CASE
+         WHEN NOT json_valid(bot_groups.record) THEN excluded.record
+         ELSE json_set(
+           excluded.record,
+           '$.lastActivityAt', max(coalesce(json_extract(bot_groups.record, '$.lastActivityAt'), 0), coalesce(json_extract(excluded.record, '$.lastActivityAt'), 0))
+         ) END`
     )
     .run(group.id, botGroupRecordJson(group))
 }
@@ -259,7 +267,8 @@ export type BotGroupStoreDbMethods = BotGroupMessagesDbMethods & {
   deleteBotGroup: typeof deleteBotGroup
   bindBotGroupPeerMail: typeof bindBotGroupPeerMail
   getBotGroupPeerMailOperation: typeof getBotGroupPeerMailOperation
-} & typeof botGroupReplyDbMethods
+} & typeof botGroupReplyDbMethods &
+  typeof botGroupCleanupDbMethods
 
 export function attachBotGroupStoreDb(ctor: { prototype: object }): void {
   Object.assign(ctor.prototype, {
@@ -273,6 +282,7 @@ export function attachBotGroupStoreDb(ctor: { prototype: object }): void {
     listBotGroupReplyIntents,
     deleteBotGroupReplyIntent,
     ...botGroupReplyDbMethods,
+    ...botGroupCleanupDbMethods,
     listLegacyBotGroups,
     getBotGroup,
     botGroupExists,

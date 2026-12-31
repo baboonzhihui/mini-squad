@@ -1,3 +1,5 @@
+import type { BotGroup } from '../../../../../shared/bots/bot-group'
+import { isBotGroupArchived } from '@/lib/bot-group-cleanup'
 import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
@@ -31,11 +33,26 @@ export type ArchivedWorkspaceItem = {
   lastActivityAt: number
 }
 
+export type ArchivedBotGroupItem = {
+  kind: 'group'
+  key: string
+  hostId: ExecutionHostId
+  group: BotGroup
+  name: string
+  archivedAt: number
+  lastActivityAt: number
+}
+
+export type ArchivedSidebarItem =
+  | ({ kind: 'workspace' } & ArchivedWorkspaceItem)
+  | ArchivedBotGroupItem
+
 type ArchivedWorkspaceInput = {
   repos: readonly Repo[]
   worktreesByRepo: Readonly<Record<string, readonly Worktree[] | undefined>>
   folderWorkspaces: readonly FolderWorkspace[]
   projectGroups: readonly ProjectGroup[]
+  botGroups?: readonly BotGroup[]
 }
 
 function findWorktreeRepo(
@@ -76,6 +93,9 @@ function findEligibleFolderGroup(
 
 /** Fast check for whether the sidebar should load the Archived directory surface. */
 export function hasAnyArchivedWorkspace(input: ArchivedWorkspaceInput): boolean {
+  if (input.botGroups?.some((group) => isBotGroupArchived(group))) {
+    return true
+  }
   for (const worktrees of Object.values(selectWorktreesByRepo(input))) {
     if (!worktrees) {
       continue
@@ -147,4 +167,26 @@ export function selectArchivedWorkspaceItems(
     }
   }
   return items.sort((a, b) => b.lastActivityAt - a.lastActivityAt || a.name.localeCompare(b.name))
+}
+
+/** Builds the combined sorted list of archived workspaces and archived bot groups. */
+export function selectArchivedSidebarItems(input: ArchivedWorkspaceInput): ArchivedSidebarItem[] {
+  const workspaces: ArchivedSidebarItem[] = selectArchivedWorkspaceItems(input).map((item) => ({
+    kind: 'workspace',
+    ...item
+  }))
+  const groups: ArchivedSidebarItem[] = (input.botGroups ?? [])
+    .filter((group) => isBotGroupArchived(group))
+    .map((group) => ({
+      kind: 'group',
+      key: `bot-group:${group.hostId}:${group.id}`,
+      hostId: group.hostId,
+      group,
+      name: group.name,
+      archivedAt: group.archivedAt ?? 0,
+      lastActivityAt: Math.max(group.archivedAt ?? 0, group.lastActivityAt ?? 0)
+    }))
+  return [...workspaces, ...groups].sort(
+    (a, b) => b.lastActivityAt - a.lastActivityAt || a.name.localeCompare(b.name)
+  )
 }

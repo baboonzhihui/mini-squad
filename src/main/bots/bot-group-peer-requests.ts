@@ -11,11 +11,22 @@ import type { MessageRow } from '../runtime/orchestration/db/orchestration-recor
 import type { StructuredMailboxPointerHost } from '../runtime/orchestration/mailbox/structured-pointer/structured-mailbox-pointer-host-contract'
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { JournalSqlReads } from '../native-chat/agent-session-journal/journal-sql-reads'
+import { BotFailureError } from '../../shared/bots/bot-failure-copy'
+import { isBotGroupArchived } from './bot-group-cleanup-state'
 import { requireStructuredHost } from './bot-chat-session'
 import { requireBotGroupMember } from './bot-group-roster'
 import type { BotGroupRuntime } from './bot-group-runtime'
 import type { BotActingTurn } from './bot-request-asker'
-import { mailRoot, mailTurnRan, ownRequestMail, peerAskTurn, rootOf } from './bot-group-mail-root'
+import {
+  mailRoot,
+  mailTurnRan,
+  ownRequestMail,
+  peerAskTurn,
+  recordGroupWorker,
+  rootOf,
+  wokenTurnOperation
+} from './bot-group-mail-root'
+export { recordGroupWorker, wokenTurnOperation }
 
 export type GroupPeerScope = NonNullable<Awaited<ReturnType<typeof groupPeerScope>>>
 
@@ -41,6 +52,9 @@ export async function groupPeerScope(
     throw new Error('This bot is no longer in the group.')
   }
   const { group, member: source, threadId } = found
+  if (isBotGroupArchived(group)) {
+    throw new BotFailureError('groupArchived')
+  }
   const target = requireBotGroupMember(groups, group, targetBotId)
   const reads = await (await requireStructuredHost(groups.runtime)).journalReads(sessionId)
   const submission = await reads.acceptedSendOfRow(sending.rootItemId)
@@ -87,6 +101,7 @@ export function assertGroupPeerScope(groups: BotGroupRuntime, scope: GroupPeerSc
   const group = groups.store.memberOf(scope.source.sessionId)?.group
   if (
     !group ||
+    isBotGroupArchived(group) ||
     ![scope.source, scope.target].every((member) =>
       activeAt(group, member.sessionId, scope.rootSequence)
     )
@@ -110,6 +125,9 @@ export function narrowGroupMailBatch<
   const found = groups.store.memberOf(sessionId)
   if (!found) {
     return { messages, ended: [] }
+  }
+  if (isBotGroupArchived(found.group)) {
+    return { messages: [], ended: messages.map((mail) => mail.id) }
   }
   const live: { mail: T; root: BotGroupPeerScope }[] = []
   const ended: string[] = []
@@ -146,6 +164,9 @@ export function reserveGroupMailTurn(
     throw new Error('This bot is no longer a group member.')
   }
   const { group, member, threadId } = found
+  if (isBotGroupArchived(group)) {
+    throw new BotFailureError('groupArchived')
+  }
   const notice = input.body.from?.orchestration
   if (notice?.message !== 'mail-notice') {
     throw new Error('The group mail provenance cannot be verified.')
@@ -249,6 +270,7 @@ export function reserveGroupMailTurn(
       }
     ]
   })
+  groups.store.recordActivity(group.id, Date.now())
   groups.changed(group.id)
 }
 
@@ -291,44 +313,4 @@ async function turnGroupOperation(
         ?.turns.some((turn) => turn.operationId === operationId && turn.sessionId === sessionId)
     : false
   return owned ? operationId : null
-}
-
-/** For a turn no send opened (a background task's end woke the member), the operation of the
- *  newest earlier turn any send opened, room or not (the caller's ownership check rejects the
- *  rest), widening the read over the newest turns until one did. */
-export async function wokenTurnOperation(
-  reads: Pick<JournalSqlReads, 'operationWindow'>,
-  turnItemId: string
-): Promise<string | null> {
-  for (let newestTurns = 8; ; newestTurns *= 4) {
-    const { snapshot, complete } = await reads.operationWindow({
-      latestTurns: newestTurns,
-      turnShape: true
-    })
-    const operationId = botGroupLatestOperation(snapshot, turnItemId)
-    // A window of the newest turns that lacks the turn never proves it: the live turn is always in
-    // it, and a sending turn a later one followed goes unproven rather than read from the whole chat.
-    if (operationId || complete || !snapshot.items.some((item) => item.itemId === turnItemId)) {
-      return operationId
-    }
-  }
-}
-
-export async function recordGroupWorker(
-  groups: BotGroupRuntime,
-  operation: Promise<string | null>,
-  dispatchId: string
-): Promise<void> {
-  const operationId = await operation
-  if (operationId) {
-    groups.store.bindWorker(dispatchId, operationId)
-    groups.changed()
-    // A report the worker sent before this record existed was held back; offer it again.
-    const sessionId = groups.store
-      .operationMessage(operationId)
-      ?.turns.find((turn) => turn.operationId === operationId)?.sessionId
-    if (sessionId) {
-      groups.runtime.notifyMessageArrived(`orca_session_id:${sessionId}`, 'message')
-    }
-  }
 }

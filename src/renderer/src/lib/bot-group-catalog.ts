@@ -179,14 +179,47 @@ export function selectActiveBotGroupRoomId(state: AppState): string | null {
   return tab?.contentType === 'room' ? tab.entityId : null
 }
 
-/** Deletes the group on its host, then closes its room tab. */
-export async function deleteBotGroup(group: BotGroup): Promise<void> {
-  await callBotRpc(group, 'bots.groups.delete', { groupId: group.id })
+function closeBotGroupTabs(group: BotGroup): void {
   for (const roomId of [group.id, ...(group.threads ?? []).map((thread) => thread.id)]) {
     const room = findRoomTab(useAppStore.getState(), group, roomId)
     if (room) {
       useAppStore.getState().closeUnifiedTab(room.tab.id)
     }
   }
+}
+
+/** Deletes the group on its host, then closes its room tab. */
+export async function deleteBotGroup(group: BotGroup): Promise<void> {
+  await callBotRpc(group, 'bots.groups.delete', { groupId: group.id })
+  closeBotGroupTabs(group)
   await refreshBotHostGroups(group.hostId)
+}
+
+/** Archives the group on its host, then closes its room tab and refreshes the host list. */
+export async function archiveBotGroup(group: BotGroup): Promise<BotGroup> {
+  const { group: archived } = await callBotRpc<{ group: BotGroup }>(group, 'bots.groups.archive', {
+    groupId: group.id
+  })
+  closeBotGroupTabs(group)
+  await refreshBotHostGroups(group.hostId)
+  return archived
+}
+
+/** Restores an archived group on its host and refreshes the host list. */
+export async function restoreBotGroup(group: BotGroup): Promise<BotGroup> {
+  const { group: restored } = await callBotRpc<{ group: BotGroup }>(group, 'bots.groups.restore', {
+    groupId: group.id
+  })
+  await refreshBotHostGroups(group.hostId)
+  return restored
+}
+
+/** Marks or unmarks a group as kept from automatic archive and delete. */
+export async function setBotGroupKeep(group: BotGroup, keep: boolean): Promise<BotGroup> {
+  const { group: updated } = await callBotRpc<{ group: BotGroup }>(group, 'bots.groups.setKeep', {
+    groupId: group.id,
+    keep
+  })
+  await refreshBotHostGroups(group.hostId)
+  return updated
 }
