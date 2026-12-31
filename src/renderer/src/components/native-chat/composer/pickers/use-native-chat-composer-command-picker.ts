@@ -17,6 +17,10 @@ import type { NativeChatPickerItem } from '../../../../../../shared/native-chat/
 import { isNativeChatSideChatCommand } from '../../../../../../shared/native-chat/input/commands/native-chat-side-chat-command'
 
 type PickerArgs = Parameters<typeof useNativeChatPickerState>[0]
+
+/** A chat outside any tab has no folder to scan: its transport reports what it can run. */
+const NONE_REPORTED: PickerArgs['sessionSkills'] = []
+
 type ResumeArgs = Parameters<typeof useNativeChatResumeCommand>[0]
 
 const NO_ORCA_COMMANDS: NativeChatResumeCommand = {
@@ -57,6 +61,7 @@ export function useNativeChatComposerCommandPicker(
 } {
   const { structuredTransport, editor, setNotice, mode, room, ...pickerArgs } = args
   const { agent, terminalTabId } = pickerArgs
+  const picksOwnModel = room?.model !== undefined
   const { agentCommands, sessionSkills } = useNativeChatComposerCatalog(agent, structuredTransport)
   const reported = structuredTransport?.sessionCommands
   const hostSetsGoals = structuredTransport?.threadGoal !== undefined
@@ -84,8 +89,8 @@ export function useNativeChatComposerCommandPicker(
     ...editor,
     agentCommands,
     commandAvailable,
-    wordsOnly: room?.model !== undefined,
-    sessionSkills,
+    wordsOnly: picksOwnModel && !room?.commands,
+    sessionSkills: sessionSkills ?? (room?.commands ? NONE_REPORTED : undefined),
     mentionNameMatches: useNativeChatMentionNameMatches(room),
     onPickerDemand: structuredTransport?.setCommandsMenuOpen,
     skillsChecking: structuredTransport?.commandsChecking === true,
@@ -106,7 +111,6 @@ export function useNativeChatComposerCommandPicker(
     [complete, textareaRef]
   )
   const picker = { ...listed, completeItem }
-  const wordsOnly = room?.model !== undefined
   const resume = useNativeChatResumeCommand({
     structuredTransport,
     agent,
@@ -133,7 +137,7 @@ export function useNativeChatComposerCommandPicker(
   )
   return {
     picker,
-    orcaCommands: wordsOnly ? NO_ORCA_COMMANDS : orcaCommands,
+    orcaCommands: picksOwnModel ? NO_ORCA_COMMANDS : orcaCommands,
     sideChat: mode === undefined && structuredTransport?.sideChat !== undefined,
     sideChatOpening: side.opening,
     sideChatSent: side.sent

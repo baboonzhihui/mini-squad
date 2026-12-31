@@ -118,6 +118,7 @@ export function useSquadManagerChat(args: {
         resolvedAgent = nextAgent
         applySetup(nextAgent, nextAgent === requested.engine ? requested.launch : undefined)
       },
+      onSession: (sessionId) => setStatus((prev) => prev && { ...prev, sessionId }),
       onProgress: setStreamingText,
       onFinish: () => {
         setSending(false)

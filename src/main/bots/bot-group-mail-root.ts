@@ -1,10 +1,5 @@
 // Which group request a mail to a member continues, decided once for delivery and admission.
-import {
-  botGroupLatestOperation,
-  type BotGroupMember,
-  type BotGroupTurn
-} from '../../shared/bots/bot-group'
-import type { JournalSqlReads } from '../native-chat/agent-session-journal/journal-sql-reads'
+import type { BotGroupMember, BotGroupTurn } from '../../shared/bots/bot-group'
 import { BotGroupPeerScopeSchema, type BotGroupPeerScope } from '../../shared/bots/bot-group-schema'
 import { BOT_ITEM_MAIL_SENDER } from '../../shared/bots/bot-item-mail-sender'
 import type { MessageRow } from '../runtime/orchestration/db/orchestration-records'
@@ -182,25 +177,6 @@ export function mailTurnRan(turn: BotGroupTurn | undefined): boolean {
     turn.revoked === true ||
     turn.frozenItems !== undefined
   )
-}
-
-/** For a turn no send opened (a background task's end woke the member), the operation of the
- *  newest earlier turn any send opened, room or not (the caller's ownership check rejects the
- *  rest), widening the read over the newest turns until one did. */
-export async function wokenTurnOperation(
-  reads: Pick<JournalSqlReads, 'operationWindow'>,
-  turnItemId: string
-): Promise<string | null> {
-  for (let newestTurns = 8; ; newestTurns *= 4) {
-    const { snapshot, complete } = await reads.operationWindow({
-      latestTurns: newestTurns,
-      turnShape: true
-    })
-    const operationId = botGroupLatestOperation(snapshot, turnItemId)
-    if (operationId || complete || !snapshot.items.some((item) => item.itemId === turnItemId)) {
-      return operationId
-    }
-  }
 }
 
 export async function recordGroupWorker(

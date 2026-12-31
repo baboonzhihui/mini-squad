@@ -1,7 +1,7 @@
 // Which task each stretch of a member's chat served: a person's post, with the hand-offs, mail,
 // answers and worker reports that followed from it.
 import { BOT_ITEM_MAIL_ID_PREFIX } from '../../shared/bots/bot-item-note-runs'
-import { botGroupTurnSpans, type BotGroupTurnSpan } from '../../shared/bots/bot-group-journal'
+import { botGroupTurnSpans, type BotGroupTurnSpan } from '../../shared/bots/bot-group-turn-spans'
 import type { BotGroupMessage } from '../../shared/bots/bot-group'
 import type { BotGroupRuntime } from './bot-group-runtime'
 import { mailOperation } from './bot-group-mail-root'

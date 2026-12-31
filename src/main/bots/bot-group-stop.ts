@@ -92,12 +92,17 @@ async function returnStoppedQueuedCards(
         card.state === 'waiting'
           ? stoppedGroupQueuedMessage(groups, sessionId, card.messageId)
           : undefined
-      return message ? [{ message, operationId: card.messageId }] : []
+      return message ? [{ message, operationId: card.messageId, command: card.body.command }] : []
     })
     if (stopped.length === 0) {
       continue
     }
-    await journal.queuedMessages.returnStopped(stopped.map(({ operationId }) => operationId))
+    const ids = (commands: boolean) =>
+      stopped
+        .filter(({ command }) => (command !== undefined) === commands)
+        .map(({ operationId }) => operationId)
+    await journal.queuedMessages.returnStopped(ids(false))
+    await journal.queuedMessages.withdraw(ids(true))
     for (const { message, operationId } of stopped) {
       recordTurnError(groups, message.id, operationId, new BotFailureError(failureCode))
     }

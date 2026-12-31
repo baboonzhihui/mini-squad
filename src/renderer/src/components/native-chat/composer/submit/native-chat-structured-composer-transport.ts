@@ -24,6 +24,8 @@ export type NativeChatStructuredComposerTransport = {
   capturePresentation: CaptureStructuredAgentSessionPresentation
   conversationCommands?: readonly AgentSessionConversationCommand[]
   compactInstructions?: boolean
+  /** Commands every chat lists that this one can't run, left out of its `/` menu. */
+  hiddenCommands?: ReadonlySet<string>
   send: (
     text: string,
     attachments: readonly NativeChatComposerImageAttachment[],

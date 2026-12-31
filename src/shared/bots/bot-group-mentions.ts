@@ -2,6 +2,7 @@ import type { Bot } from '../bot-types'
 import { replaceImageReferences } from '../native-chat/attachments/native-chat-image-reference'
 import { NATIVE_CHAT_QUOTED_FILE_REFERENCE } from '../native-chat/input/composer/agent-image-paste'
 import type { BotGroup, BotGroupRemoteMember } from './bot-group-schema'
+import { botGroupCompactCommand } from './bot-group-compact-command'
 import { BotFailureError } from './bot-failure-copy'
 import { botMentionNames, type MentionNamed } from './bot-mention-names'
 
@@ -136,7 +137,7 @@ function roomMemberIds(group: RoomRoster): string[] {
   ]
 }
 
-function roomMentions(
+export function roomMentions(
   text: string,
   group: RoomRoster,
   bots: readonly Named[],
@@ -240,15 +241,20 @@ export function botGroupAudience(text: string, group: Room, bots: readonly Named
 }
 
 /** Who a draft reaches; `addressed` once it mentions someone. A mention still being typed at the
- *  end reaches no one yet. */
+ *  end reaches no one yet. `noCommand`: it carries images the text doesn't show, or its host is too
+ *  old to run one. */
 export function botGroupDraftAudience(
   draft: string,
   group: Room,
-  bots: readonly Named[]
+  bots: readonly Named[],
+  noCommand = false
 ): { ids: string[]; addressed: boolean } | 'invalid' {
   const prose = replaceImageReferences(draft, () => '')
-  const mentions = roomMentions(prose, group, bots).filter(
-    (mention) => !(mention.match === 'none' && mention.end === prose.length)
+  const all = roomMentions(prose, group, bots)
+  const compact = noCommand || prose !== draft ? null : botGroupCompactCommand(prose, all)
+  const mentions = all.filter(
+    ({ match, start, end }) =>
+      start < (compact?.at ?? Infinity) && !(match === 'none' && end === prose.length)
   )
   if (mentions.some((mention) => mention.match === 'ambiguous' || misnamesMember(prose, mention))) {
     return 'invalid'

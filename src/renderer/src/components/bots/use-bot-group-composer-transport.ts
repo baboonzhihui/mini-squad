@@ -3,6 +3,7 @@
 import { botErrorText } from './bot-presentation'
 import { useState } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
+import { useAppStore } from '@/store'
 import { botTarget, callBotRpc } from '@/lib/bot-hosts'
 import { useStructuredAgentSessionHostCapabilityState } from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-capability'
 import { runtimeTargetEnvironmentId } from '@/runtime/rpc/targets/runtime-client-target'
@@ -13,6 +14,8 @@ import { folderWorkspaceKey } from '../../../../shared/workspace/identity/worksp
 import type { NativeChatStructuredComposerTransport } from '../native-chat/composer/submit/native-chat-structured-composer-transport'
 import type { BotGroupSession } from './BotGroupSessionReader'
 import { useBotHostLabel } from './use-bot-host-label'
+import { useBotGroupCommands } from './use-bot-group-commands'
+import type { Bot } from '../../../../shared/bot-types'
 
 const NO_OPTIONS: NativeChatStructuredComposerTransport['optionsSurface'] = {
   getSnapshot: () => [],
@@ -26,6 +29,7 @@ async function sendBotGroupPost({
   threadId,
   text,
   images,
+  followUps,
   setSending,
   onSent
 }: {
@@ -33,6 +37,7 @@ async function sendBotGroupPost({
   threadId: string | undefined
   text: string
   images: readonly string[]
+  followUps: 'steer' | 'queue' | undefined
   setSending: (sending: boolean) => void
   onSent: (message: BotGroupMessage) => void
 }): Promise<true | { refused: string }> {
@@ -43,6 +48,7 @@ async function sendBotGroupPost({
       threadId,
       revision: group.revision,
       messageId: createBrowserUuid(),
+      ...(followUps ? { followUps } : {}),
       text,
       ...(images.length > 0 ? { images } : {})
     })
@@ -59,6 +65,7 @@ export function useBotGroupComposerTransport({
   roomId,
   threadId,
   group,
+  bots,
   chosen,
   onSent,
   onError
@@ -66,11 +73,15 @@ export function useBotGroupComposerTransport({
   roomId: string
   threadId: string | undefined
   group: BotGroup | undefined
+  bots: readonly Bot[]
   chosen: BotGroupSession | undefined
   onSent: (message: BotGroupMessage) => void
   onError: (error: string | null) => void
 }): NativeChatStructuredComposerTransport {
   const t = useTranslate()
+  const followUps = useAppStore((store) =>
+    store.settings ? (store.settings.botFollowUps ?? 'steer') : undefined
+  )
   const [sending, setSending] = useState(false)
   const target = group ? botTarget(group) : null
   const runtimeEnvironmentId = target ? runtimeTargetEnvironmentId(target) : null
@@ -86,6 +97,7 @@ export function useBotGroupComposerTransport({
     '{{host}} needs an update to attach files in group chats.',
     { host: hostLabel ?? t('bots.items.comment.thisServer', 'This server') }
   )
+  const commands = useBotGroupCommands(group, bots)
   // Pick a stable member session so typing `@Bot` never changes the composer target mid-upload.
   const uploadSessionId = group?.members[0]?.sessionId ?? null
   const acceptsImages = Boolean(group && hostTakesAttachments && uploadSessionId)
@@ -123,21 +135,12 @@ export function useBotGroupComposerTransport({
         threadId,
         text,
         images: attachments.map(({ path }) => path),
+        followUps,
         setSending,
         onSent
       })
     },
-    dispatchCommand: async (text) =>
-      text.startsWith('/')
-        ? {
-            handled: true,
-            accepted: false,
-            error: t(
-              'bots.groups.useEachBotSNativeSessionForCommands',
-              'Use each bot’s native session for commands.'
-            )
-          }
-        : { handled: false, accepted: false, error: null },
+    ...commands,
     onError
   }
 }

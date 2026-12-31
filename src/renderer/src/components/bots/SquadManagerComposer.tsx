@@ -14,6 +14,7 @@ import type { NativeChatStructuredComposerTransport } from '../native-chat/compo
 import { BotAvatar } from './BotAvatar'
 import type { BotAgentSetup } from './BotAgentLaunchPicker'
 import { SquadManagerEnginePicker } from './SquadManagerEnginePicker'
+import { useSquadManagerCommands } from './use-squad-manager-commands'
 
 const EXAMPLES = ['新建一个数据分析 Bot', '各群进展怎么样？', '给结账页改版建个群']
 /** Owns the unsent draft and its attachments, so leaving the page keeps them. */
@@ -64,6 +65,7 @@ export function SquadManagerComposer({
   const room: NativeChatComposerRoom = useMemo(
     () => ({
       placeholder: '说说要改哪个 Bot、想建什么群，或问问进展',
+      commands: true,
       mentions: bots.map((bot) => ({
         name: bot.name,
         recentKey: botRefKey(bot),
@@ -94,7 +96,9 @@ export function SquadManagerComposer({
       onChangeAgentSetup
     ]
   )
+  const commands = useSquadManagerCommands(engine, sessionId)
   const transport: NativeChatStructuredComposerTransport = {
+    ...commands,
     runtime: 'local',
     runtimeEnvironmentId: null,
     sessionId: sessionId ?? COMPOSER_KEY,
@@ -104,7 +108,6 @@ export function SquadManagerComposer({
     acceptsImages: true,
     optionsSurface: NO_OPTIONS,
     optionSnapshot: [],
-    sessionCommands: [],
     sendOut: sending,
     ...(sending ? { sendBlockedReason: BUSY } : {}),
     send: (text, attachments) =>
@@ -112,8 +115,6 @@ export function SquadManagerComposer({
         text,
         attachments.map(({ path }) => ({ path, name: basename(path) }))
       ),
-    // The manager takes words, not the engine's own commands.
-    dispatchCommand: async () => ({ handled: false, accepted: false, error: null }),
     // Send says why it waits, so Enter during an answer adds no error.
     onError: (message) => setError(message === BUSY ? null : message)
   }

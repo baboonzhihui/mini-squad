@@ -9,7 +9,7 @@ import {
   type BotGroupSend,
   type BotGroupTurn
 } from '../../shared/bots/bot-group'
-import { botGroupAudience } from '../../shared/bots/bot-group-mentions'
+import { botGroupPostReach } from '../../shared/bots/bot-group-post-reach'
 import { isBotGroupArchived } from './bot-group-cleanup-state'
 import { groupHandoffBreaker } from './bot-group-handoff-breaker'
 import { takeOverHandoffs } from './bot-group-handoff-hold'
@@ -19,9 +19,7 @@ import {
   groupBotAgentDisabledError,
   isBotAgentEnabled
 } from './bot-group-agent-enabled'
-import { stripSentImagePromptMarkers } from '../../shared/native-chat/transcript/images/native-chat-sent-image-prompt-markers'
 import { runKeyedSerializedOperation } from '../../shared/concurrency/keyed-serialized-operations'
-import { sendAgentTurn } from '../runtime/orchestration/turn-delivery/send-agent-turn'
 import { agentSessionSendBodyFingerprint } from '../../shared/agent-session/requests/structured-agent-session-send-mutation'
 import {
   getAgentSessionAttachmentClaimer,
@@ -30,15 +28,16 @@ import {
 import { hasAttachmentStoreReference } from './bot-attachment-images'
 import { admitBotGroupMessageAttachments, botGroupMessageSummary } from './bot-group-attachments'
 import { requireStructuredHost } from './bot-chat-session'
+import { structuredAgentSessionCompactBody } from '../native-chat/agent-session-wire/operations/structured-agent-session-command-turn'
 import { assertBotRunWanted, botRunAdmission, type BotRunFields } from './bot-run-message-body'
 import { requireGroupBots } from './bot-group-require-bots'
 import type { BotGroupRuntime } from './bot-group-runtime'
-import { readBotGroup } from './bot-group-transcript-read'
-export { readBotGroup }
+export { readBotGroup } from './bot-group-transcript-read'
 import { reserveGroupTurns } from './bot-group-turn-reservation'
 import { groupOperationTurn, isGroupTurnStopped } from './bot-group-stopped-turn'
 import { readBotGroupRoster } from './bot-group-roster'
 import { botGroupTurnBody } from './bot-group-turn-body'
+import { sendGroupTurnInMode } from './bot-group-follow-up-delivery'
 import { resolveBotGroupProjectScope } from './bot-group-project-scope'
 import { deliverRemoteAsks } from './bot-group-remote'
 import { remoteAsksFor } from './bot-group-remote-question'
@@ -83,11 +82,7 @@ export async function sendBotGroupMessage(
       group.members.map((member) => member.botId)
     )
     const requestedImages = input.images ?? []
-    const audience = botGroupAudience(
-      stripSentImagePromptMarkers(input.text, requestedImages.length),
-      group,
-      bots
-    )
+    const { audience, command } = botGroupPostReach(input.text, requestedImages.length, group, bots)
     await settleMemberAgents(groups, group.id, audience)
     group = groups.store.room(input.groupId, input.threadId)
     if (requestedImages.length > 0 || hasAttachmentStoreReference(input.text)) {
@@ -115,7 +110,7 @@ export async function sendBotGroupMessage(
       audience,
       history,
       completed,
-      { id: input.messageId, text: input.text, images },
+      { id: input.messageId, text: input.text, images, ...(command ? { command } : {}) },
       groups.store.get(group.id).name
     )
     const disabledTurns = new Map(
@@ -139,14 +134,18 @@ export async function sendBotGroupMessage(
         ...(input.threadId ? { threadId: input.threadId } : {}),
         author: { kind: 'owner' },
         text: input.text,
+        ...(input.followUps ? { followUps: input.followUps } : {}),
         ...(images.length > 0 ? { images } : {}),
+        ...(command ? { command } : {}),
         createdAt: Date.now(),
         turns: storedTurns,
         ...(remote ? { remoteAsks: remote.asks } : {})
       },
       contexts
     )
-    takeOverHandoffs(groups, group.id, input.threadId)
+    if (!command) {
+      takeOverHandoffs(groups, group.id, input.threadId)
+    }
     groups.store.setLatest(
       group.id,
       { authorName: null, text: botGroupMessageSummary(stored), at: stored.createdAt },
@@ -156,19 +155,19 @@ export async function sendBotGroupMessage(
     remoteBodies = remote?.bodies ?? null
     return stored
   })
-  groupHandoffBreaker.begin(message.groupId, message.id)
+  if (!message.command) {
+    groupHandoffBreaker.begin(message.groupId, message.id)
+    if (groups.store.get(message.groupId).autoName) {
+      void import('../squad/squad-group-naming').then((naming) =>
+        naming.nameGroupFromPost(groups, message)
+      )
+    }
+  }
   // Marks its asks in flight before any reader can see the post.
   void deliverRemoteAsks(groups, message, remoteBodies)
   groups.changed(message.groupId)
-  if (groups.store.get(message.groupId).autoName) {
-    void import('../squad/squad-group-naming').then((naming) =>
-      naming.nameGroupFromPost(groups, message)
-    )
-  }
-  for (const turn of message.turns) {
-    if (!turn.error) {
-      void deliverTurn(groups, message, turn)
-    }
+  for (const turn of message.turns.filter(({ error }) => !error)) {
+    void deliverTurn(groups, message, turn)
   }
   return message
 }
@@ -177,16 +176,17 @@ export function assertGroupQueuedMessageAllowed(
   groups: BotGroupRuntime,
   sessionId: string,
   operationId: string,
-  body?: Pick<AgentJournalMessageItem, 'typedBy'>
+  body?: Pick<AgentJournalMessageItem, 'typedBy' | 'command'>
 ): void {
   if (!isBotGroupMemberSession(sessionId)) {
     return
   }
   const found = groupOperationTurn(groups, sessionId, operationId)
   if (!found) {
-    // Typed in the member's own chat, so no room post stands behind it.
+    // Typed in the member's own chat, so no room post stands behind it; a command has no words to vouch for.
     const typist = body?.typedBy?.by
-    if ((typist === 'host' || typist === 'device') && groups.store.memberOf(sessionId)) {
+    const ownChat = typist === 'host' || typist === 'device' || body?.command !== undefined
+    if (ownChat && groups.store.memberOf(sessionId)) {
       return
     }
     throw new BotFailureError('groupRequestUnverifiable')
@@ -257,22 +257,24 @@ export async function deliverTurn(
       message
     const group = groups.store.get(message.groupId)
     const projectContext = resolveBotGroupProjectScope(groups.runtime, group)
-    const body = botGroupTurnBody({
-      message,
-      original,
-      botName: turn.botName,
-      roomName: group.name,
-      members: await readBotGroupRoster(
-        groups,
-        groups.store.room(message.groupId, message.threadId),
-        turn.botId
-      ),
-      remoteMemberNames: group.remoteMembers?.map((member) => member.name),
-      context,
-      run,
-      ...(projectContext ? { projectContext } : {})
-    })
-    const outcome = await sendAgentTurn({
+    const body = message.command
+      ? structuredAgentSessionCompactBody(message.command.instructions)
+      : botGroupTurnBody({
+          message,
+          original,
+          botName: turn.botName,
+          roomName: group.name,
+          members: await readBotGroupRoster(
+            groups,
+            groups.store.room(message.groupId, message.threadId),
+            turn.botId
+          ),
+          remoteMemberNames: group.remoteMembers?.map((member) => member.name),
+          context,
+          run,
+          ...(projectContext ? { projectContext } : {})
+        })
+    const outcome = await sendGroupTurnInMode(groups, message, run, {
       kind: 'structured-session',
       host,
       sessionId: turn.sessionId,
@@ -282,8 +284,8 @@ export async function deliverTurn(
         operationId: turn.operationId,
         expectedRuntimeFence: host.deps.store.requireWritableRecord(turn.sessionId).lease
           .runtimeFence,
-        delivery: 'queue',
-        personsMessage: true,
+        // A person's card waits for Resume after a restart or failure, which no room offers.
+        ...(message.command ? {} : { personsMessage: true as const }),
         beforeRun,
         ...botRunAdmission(run, beforeRun, turn.sessionId, turn.operationId, body)
       }

@@ -50,7 +50,7 @@ async function readContext(
     .filter((message) => (message.rootRequestId ?? message.id) === rootRequestId)
   const [roster, replies] = await Promise.all([
     readBotGroupRoster(groups, room, ''),
-    completedGroupReplies(groups, messages)
+    completedGroupReplies(groups, messages, { groupId, threadId })
   ])
   const botName = new Map(groups.runtime.bots.list().map((bot) => [bot.id, bot.name]))
   const held = pausedHandoff ? [pausedHandoff, ...(pausedHandoff.also ?? [])] : []

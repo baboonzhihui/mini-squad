@@ -16,10 +16,10 @@ import { followSquadManagerTurn } from './squad-manager-follow'
 import { stopSquadManagerTurns } from './squad-manager-live-turn'
 import {
   readSquadManagerHistory,
-  readSquadManagerStatus,
   renewSquadManagerSession,
   sendSquadManagerMessage
 } from './squad-manager-runtime'
+import { readSquadManagerStatus } from './squad-manager-status'
 
 const mock = vi.hoisted(() => ({
   choices: {

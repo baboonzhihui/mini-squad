@@ -2,7 +2,6 @@ import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { useMemo } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { folderWorkspaceKey } from '../../../src/shared/workspace/identity/workspace-scope'
-import type { AgentJournalRenderItem } from '../../../src/shared/agent-session/journal/agent-session-journal-types'
 import { useMobileNativeChatVisualRenderer } from '../session/native-chat/visual/MobileNativeChatVisual'
 import { MobileNativeChatVisualContext } from '../session/native-chat/visual/mobile-native-chat-visual-context'
 import { MobileNativeChatItemSourceContext } from '../session/native-chat/transcript/projection/mobile-native-chat-item-read'
@@ -11,6 +10,7 @@ import { MobileNativeChatRowOverlaysHost } from '../session/native-chat/transcri
 import { Reply, Square } from 'lucide-react-native'
 import { foldMobileNativeChatMessages } from '../session/native-chat/transcript/projection/mobile-native-chat-render-data'
 import {
+  readBotGroupDisplayTurn,
   type BotGroupMessage,
   type BotGroupTurn,
   withBotGroupTurnAnswer
@@ -57,8 +57,6 @@ import {
 } from './use-mobile-bot-group-turn-rows'
 import { useThemedStyles } from '../theme/themed-styles'
 
-const NO_ITEMS: AgentJournalRenderItem[] = []
-
 export { MobileBotGroupReader, useMobileBotGroupSessions, type MobileBotGroupSession }
 
 const transcript = createStructuredQuestionProjection(projectStructuredAgentStartItem)
@@ -66,7 +64,7 @@ const transcript = createStructuredQuestionProjection(projectStructuredAgentStar
 export function MobileBotGroupTurn({
   groupId,
   threadId,
-  turn,
+  turn: savedTurn,
   line,
   detached,
   session,
@@ -105,11 +103,10 @@ export function MobileBotGroupTurn({
   const messageStyles = useThemedStyles(stylesSheet)
   const colors = useMobileColors()
   const t = useMobileTranslation()
-  const journalItems = useMemo(
-    () =>
-      turn.frozenItems ??
-      (session ? session.groupTurnItems(turn.operationId, turn.workerDispatchIds) : NO_ITEMS),
-    [turn.frozenItems, session?.groupTurnItems, turn.operationId, turn.workerDispatchIds]
+  const readTurn = session?.groupTurnItems
+  const { turn, journalItems } = useMemo(
+    () => readBotGroupDisplayTurn(savedTurn, readTurn),
+    [savedTurn, readTurn]
   )
   const { items, expanded, toggleExpanded } = useMobileBotGroupTurnRows({
     client,

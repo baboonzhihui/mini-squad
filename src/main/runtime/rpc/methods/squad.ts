@@ -34,11 +34,11 @@ import {
   readSquadManagerProfile,
   updateSquadManagerProfile
 } from '../../../squad/squad-manager-session'
+import { readSquadManagerStatus } from '../../../squad/squad-manager-status'
 import { stopSquadManagerTurns } from '../../../squad/squad-manager-live-turn'
 import { followSquadManagerTurn } from '../../../squad/squad-manager-follow'
 import {
   readSquadManagerHistory,
-  readSquadManagerStatus,
   sendSquadManagerMessage
 } from '../../../squad/squad-manager-runtime'
 import { defineMethod, defineStreamingMethod, InvalidArgumentError, type RpcContext } from '../core'

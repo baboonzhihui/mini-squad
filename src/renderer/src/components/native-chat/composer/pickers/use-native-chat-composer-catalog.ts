@@ -25,6 +25,7 @@ export function useNativeChatComposerCatalog(
   const reported = structuredTransport?.sessionCommands
   const conversationCommands = structuredTransport?.conversationCommands
   const compactInstructions = structuredTransport?.compactInstructions
+  const hiddenCommands = structuredTransport?.hiddenCommands
   const interactionModeSupported =
     structuredTransport?.optionSnapshot.some((entry) => entry.id === 'interactionMode') === true
   const accountUsage = structuredTransport?.accountUsage !== undefined
@@ -48,11 +49,15 @@ export function useNativeChatComposerCatalog(
       accountUsage,
       fork
     )
-    return sideChat ? withNativeChatSideChatRows(commands, sideChatNotReady) : commands
+    const listed = hiddenCommands
+      ? commands.filter(({ name }) => !hiddenCommands.has(name))
+      : commands
+    return sideChat ? withNativeChatSideChatRows(listed, sideChatNotReady) : listed
   }, [
     accountUsage,
     agent,
     fork,
+    hiddenCommands,
     sideChat,
     sideChatNotReady,
     compactInstructions,

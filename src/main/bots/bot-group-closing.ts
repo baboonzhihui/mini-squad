@@ -38,7 +38,7 @@ async function allClosedAt(groups: BotGroupRuntime, room: BotGroup): Promise<num
 /** The owner's newest post here, once every turn since it is over. */
 function finishedRequest(groups: BotGroupRuntime, groupId: string): BotGroupMessage | null {
   const page = groups.store.roomMessages(groupId, undefined)
-  const post = page.findLast((message) => message.author.kind === 'owner')
+  const post = page.findLast((message) => message.author.kind === 'owner' && !message.command)
   return post &&
     page.every((message) => message.sequence < post.sequence || message.turns.every(isOver))
     ? post

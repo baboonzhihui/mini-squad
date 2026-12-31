@@ -12,6 +12,7 @@ export async function streamSquadManagerTurn({
   launch,
   isCurrent,
   onAgent,
+  onSession,
   onProgress,
   onDone,
   onError,
@@ -22,6 +23,8 @@ export async function streamSquadManagerTurn({
   launch?: BotLaunch | null
   isCurrent: () => boolean
   onAgent: (agent: BotAgent) => void
+  /** The engine session that answers, which a first message or a renewal opens. */
+  onSession: (sessionId: string) => void
   onProgress: (text: string) => void
   onDone: (message: SquadManagerHistoryMessage) => void
   onError: (code: string | null, message: string) => void
@@ -51,6 +54,7 @@ export async function streamSquadManagerTurn({
             return
           }
           if (frame.type === 'start') {
+            onSession(frame.sessionId)
             if (frame.agent) {
               onAgent(frame.agent)
             }
@@ -105,6 +109,7 @@ export async function connectSquadManagerStream({
   sendingRef,
   mountedRef,
   onAgent,
+  onSession,
   onProgress,
   onFinish,
   onDone,
@@ -120,6 +125,7 @@ export async function connectSquadManagerStream({
   sendingRef: { current: boolean }
   mountedRef: { current: boolean }
   onAgent: (agent: BotAgent) => void
+  onSession: (sessionId: string) => void
   onProgress: (text: string) => void
   onFinish: () => void
   onDone: (message: SquadManagerHistoryMessage) => void
@@ -141,6 +147,7 @@ export async function connectSquadManagerStream({
     launch,
     isCurrent: () => mountedRef.current && token === streamTokenRef.current,
     onAgent,
+    onSession,
     onProgress,
     onDone: (message) => {
       finish()

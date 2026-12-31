@@ -56,7 +56,8 @@ const HistoryMessageSchema = lazyZodSchema(() =>
         outcome: z.enum(['continued', 'redirected', 'needs-you'])
       })
       .optional()
-      .catch(undefined)
+      .catch(undefined),
+    command: z.literal('compact').optional().catch(undefined)
   })
 )
 
@@ -193,11 +194,12 @@ export class SquadManagerHistoryStore {
   }
 }
 
-/** What the owner and the manager said to each other, without the records of what it judged. */
+/** What the owner and the manager said to each other, without the records of what it judged and the
+ *  commands it ran. */
 export function squadManagerTalk(
   messages: readonly SquadManagerHistoryMessage[]
 ): SquadManagerHistoryMessage[] {
-  return messages.filter((message) => !message.arbitration)
+  return messages.filter((message) => !message.arbitration && !message.command)
 }
 
 /** The saved conversation as far as this session has not heard it: all of it until it has answered,

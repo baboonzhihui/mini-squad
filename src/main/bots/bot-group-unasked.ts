@@ -52,7 +52,10 @@ export async function askWhatWasOnlyWritten(
     const bot = groups.runtime.bots.list().find((candidate) => candidate.id === turn.botId)
     const ownerSpoke = groups.store
       .roomMessages(groupId, undefined)
-      .some(({ author, sequence }) => author.kind === 'owner' && sequence > message.sequence)
+      .some(
+        ({ author, command, sequence }) =>
+          author.kind === 'owner' && !command && sequence > message.sequence
+      )
     if (
       !member ||
       (member.stoppedThroughSequence ?? 0) >= rootSequence ||

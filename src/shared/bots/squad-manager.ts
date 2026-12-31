@@ -68,6 +68,8 @@ export type SquadManagerHistoryMessage = {
   /** A record that it judged a group's stopped hand-offs: no part of its talk with its owner. Kept
    *  as an assistant message so earlier releases still read the file. */
   arbitration?: SquadManagerArbitrationRecord
+  /** A command and its result, which no engine is told as talk. */
+  command?: 'compact'
 }
 
 export type SquadManagerArbitrationRecord = {

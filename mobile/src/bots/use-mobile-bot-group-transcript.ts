@@ -12,6 +12,11 @@ import { AppState } from 'react-native'
 import { groupedBy } from '../../../src/shared/collections/grouped-by'
 import { botGroupRoomTimeline } from '../../../src/shared/bots/bot-group-room-order'
 import {
+  botGroupTakeoverOperations,
+  type BotGroupTakeoverOperations
+} from '../../../src/shared/bots/bot-group-turn-takeovers'
+import type { BotGroupTurn } from '../../../src/shared/bots/bot-group-schema'
+import {
   earlierBotGroupPage,
   readBotGroupTranscript,
   reduceBotGroupTranscript,
@@ -95,6 +100,13 @@ function reduceRoomTranscript(
     threadId,
     data: reduceBotGroupTranscript(current.threadId === threadId ? current.data : null, action)
   }
+}
+
+/** A member session the room reads its turns from. */
+export type MobileBotGroupReaderTurn = Pick<BotGroupTurn, 'sessionId' | 'agent'> & {
+  operationIds: readonly string[]
+  /** Which of the room's posts took over a turn they joined. */
+  takeovers?: BotGroupTakeoverOperations
 }
 
 /** One room's transcript, the original room's or a thread's; `group` is the last group read in
@@ -271,6 +283,7 @@ export function useMobileBotGroupTranscript(
       ),
     [timeline]
   )
+  const takeovers = useMemo(() => botGroupTakeoverOperations(timeline), [timeline])
   const readers = useMemo(
     () =>
       data?.group.members.flatMap((member) => {
@@ -280,12 +293,13 @@ export function useMobileBotGroupTranscript(
               {
                 sessionId: member.sessionId,
                 agent: bot.agent,
-                operationIds: turns.get(member.sessionId)?.map((turn) => turn.operationId) ?? []
+                operationIds: turns.get(member.sessionId)?.map((turn) => turn.operationId) ?? [],
+                takeovers
               }
             ]
           : []
       }) ?? [],
-    [data?.group.members, bots, turns]
+    [data?.group.members, bots, turns, takeovers]
   )
   return {
     data,

@@ -22,6 +22,7 @@ import {
   botGroupSavedTurnNoReplyKind,
   botGroupSavedTurnStatus,
   botGroupTurnHasSavedEnd,
+  readBotGroupDisplayTurn,
   type BotGroupMessage,
   type BotGroupTurn as Turn
 } from '../../../../shared/bots/bot-group'
@@ -52,7 +53,7 @@ export const BotGroupTurn = memo(function BotGroupTurn({
   hostId,
   groupId,
   threadId,
-  turn,
+  turn: savedTurn,
   align = 'left',
   line,
   detached,
@@ -88,6 +89,11 @@ export const BotGroupTurn = memo(function BotGroupTurn({
 }): React.JSX.Element | null {
   const t = useTranslate()
   useUiLanguageRevision()
+  const readTurn = session?.groupTurnItems
+  const { turn, journalItems } = useMemo(
+    () => readBotGroupDisplayTurn(savedTurn, readTurn),
+    [savedTurn, readTurn]
+  )
   const bot = useMemo(
     () => ({
       hostId,
@@ -101,11 +107,6 @@ export const BotGroupTurn = memo(function BotGroupTurn({
   )
   const { src, outfit } = useBotAvatarLook(bot)
   const submissions = session?.submissions ?? noItems
-  const readTurn = session?.groupTurnItems
-  const journalItems = useMemo(
-    () => turn.frozenItems ?? readTurn?.(turn.operationId, turn.workerDispatchIds) ?? noItems,
-    [turn.frozenItems, turn.operationId, turn.workerDispatchIds, readTurn]
-  )
   const { items, toggleExpanded } = useBotGroupTurnRows({
     hostId,
     groupId,
@@ -202,6 +203,7 @@ export const BotGroupTurn = memo(function BotGroupTurn({
     onRevealDiff: () => {},
     actionablePromptIds: session?.hostWork?.actionablePromptIds
   }
+  const continued = turn.continuedBy !== undefined
   const waiting = !finished && !lifecycle && !showRejection
   const membershipEnded = !finished && turn.revoked && lifecycle?.state !== 'completed'
   const pendingLabel = membershipEnded
@@ -218,23 +220,27 @@ export const BotGroupTurn = memo(function BotGroupTurn({
         ? pausedStop
           ? undefined
           : t('bots.groups.notStarted', 'Not started')
-        : savedEnded
+        : savedEnded && !continued
           ? t('components.agentChildRow.ended', 'Ended')
           : undefined
   const endKind =
     working || showRejection
       ? null
       : botGroupSavedTurnNoReplyKind(
-          settledLifecycle ? { reply: null, outcome: status.verdict } : turn
+          settledLifecycle && !continued ? { reply: null, outcome: status.verdict } : turn
         )
   const endLabel =
     endKind === 'stopped'
       ? messages.length > 0
         ? t('bots.groups.turnStopped', 'Stopped')
         : t('components.native-chat.subagents.stoppedBeforeReply', 'Stopped before replying')
-      : endKind === 'no-reply' && rows.length === 0 && !handoffPayload
-        ? t('components.native-chat.subagents.noReply', 'Ended without a reply')
-        : null
+      : rows.length > 0 || handoffPayload
+        ? null
+        : endKind === 'no-reply'
+          ? t('components.native-chat.subagents.noReply', 'Ended without a reply')
+          : endKind === 'continued'
+            ? t('bots.groups.continuedInNextMessage', 'Continued with your next message')
+            : null
   if (quiet) {
     return null
   }

@@ -7008,6 +7008,7 @@
         "workingCount": "{{count}} çalışıyor"
       },
       "handoffsPaused": "{{count}} devirden sonra duraklatıldı. Devam etmek için yanıtlayın.",
+      "continuedInNextMessage": "Sonraki mesajınızla devam etti",
       "holdJudging": "{{name}} karar veriyor",
       "holdManyDetail": "Şu ana kadar {{count}} otomatik devir yapıldı. Devam edilip edilmeyeceğine bakılıyor.",
       "holdRepeatedDetail": "Son devirler neredeyse aynı şeyi söylüyordu. Devam edilip edilmeyeceğine bakılıyor.",
@@ -8432,6 +8433,7 @@
       "groupMailNeverStarted": "Bu posta hiçbir tur başlatmadı.",
       "groupRemoteUnreachable": "{{host}} cihazına ulaşılamadı. {{detail}}",
       "groupRemoteUnreachableRetry": "{{host}} cihazına ulaşılamadı. {{detail}} Yeniden denemek için tekrar gönderin.",
+      "groupRemoteCompact": "{{name}}, {{host}} üzerinde çalıştığı için buradan sıkıştırılamaz.",
       "composioKeyCantCreateSessions": "Bu Composio anahtarı oturum oluşturamıyor. {{permission}} izni gerekir.",
       "composioKeyNeedsPermission": "Bu Composio anahtarında bir izin eksik. {{permission}} izni gerekir.",
       "composioKeyMissingPermission": "Bu Composio anahtarında Orca'nın ihtiyaç duyduğu bir izin eksik."

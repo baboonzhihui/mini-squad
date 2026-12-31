@@ -23,14 +23,14 @@ function argValue(name) {
 const sessionId = argValue('--session-id') ?? argValue('--resume') ?? randomUUID()
 const write = (frame) => process.stdout.write(`${JSON.stringify(frame)}\n`)
 const initializeResponse = {
-  commands: [],
+  commands: [{ name: 'review-notes', description: 'Reviews the notes', argumentHint: '' }],
   models: [{ value: 'default', displayName: 'Default', description: '' }],
   account: {},
   output_style: 'default',
   available_output_styles: ['default']
 }
 
-// A prompt containing "slow" runs until it is interrupted; one containing "plugin-ui" first gets the
+// `/compact` ends in a compaction. A prompt containing "slow" runs until it is interrupted; one containing "plugin-ui" first gets the
 // frames a plugin's `$.ui.status` and `$.ui.toast` calls produce in stream-json mode; one containing
 // "stream-load" streams continuous text deltas and periodic tool steps until interrupted.
 const TURN_MS = 500
@@ -233,6 +233,25 @@ function startTurn(frame) {
   )
   // The CLI's --replay-user-messages echo, which opens the turn.
   write({ ...frame, isReplay: true })
+  if (promptText(frame.message).startsWith('/compact')) {
+    write({
+      type: 'system',
+      subtype: 'compact_boundary',
+      session_id: sessionId,
+      uuid: randomUUID(),
+      compact_metadata: { trigger: 'manual', pre_tokens: 48_000 }
+    })
+    write({
+      type: 'result',
+      subtype: 'success',
+      uuid: randomUUID(),
+      session_id: sessionId,
+      is_error: false,
+      terminal_reason: 'completed',
+      result: ''
+    })
+    return
+  }
   runPromptCommands(promptText(frame.message))
   const prompt = JSON.stringify(frame.message ?? '')
   if (prompt.includes('stream-load')) {
@@ -372,7 +391,8 @@ process.stdin.on('data', (chunk) => {
         tools: [],
         mcp_servers: [],
         permissionMode: 'default',
-        slash_commands: [],
+        slash_commands: ['review-notes'],
+        skills: ['review-notes'],
         apiKeySource: 'none',
         output_style: 'default'
       })
