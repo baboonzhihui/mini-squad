@@ -189,6 +189,7 @@ describe('a launch step that timed out is withdrawn', () => {
     const launchAgentTerminal = vi.fn()
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: an existing-workspace launch reads only these before its agent starts
     const runtime = {
+      requireStore: () => ({ getSettings: () => ({}) }),
       resolveManagedTerminalWorkspaceTarget: () => lookup.held,
       launchAgentTerminal
     } as unknown as OrcaRuntimeService
@@ -243,6 +244,7 @@ describe('a launch step that timed out is withdrawn', () => {
     >[0])
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: chat reuse reads only these before its send
     const runtime = {
+      requireStore: () => ({ getSettings: () => ({}) }),
       openAgentSessionRecordStore: () => opened.held,
       ensureStructuredAgentSessionHost: async () => {}
     } as unknown as OrcaRuntimeService
@@ -300,6 +302,7 @@ describe('a launch step that timed out is withdrawn', () => {
     await store.flushPendingOrThrowAsync({ drainToStableGeneration: false })
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a restart's settlement reads only these
     const runtime = {
+      requireStore: () => ({ getSettings: () => ({}) }),
       openedAgentSessionRecordStore: () => null,
       openAgentSessionRecordStore: async () => ({ getOperationRow: () => null }),
       canOpenRunTerminals: () => true,
@@ -326,6 +329,7 @@ describe('a launch step that timed out is withdrawn', () => {
     const signals: (AbortSignal | undefined)[] = []
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: an existing-workspace launch reads only these before its agent starts
     const runtime = {
+      requireStore: () => ({ getSettings: () => ({}) }),
       resolveManagedTerminalWorkspaceTarget: async () => ({
         scope: {},
         managedWorktree: { hostId: 'local', displayName: 'wt1' }
@@ -395,6 +399,7 @@ describe('a launch step that timed out is withdrawn', () => {
     }
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: an at-rest create reads only the resolved intent here
     const runtime = {
+      requireStore: () => ({ getSettings: () => ({}) }),
       resolveStructuredAgentSessionCreateIntent: async () => ({
         provider: 'claude',
         agent: 'claude',
@@ -488,6 +493,7 @@ describe('a launch step that timed out is withdrawn', () => {
     const portsOf = (setupHost as unknown as TerminalPorts).localWorktreeTerminalPorts
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a new-workspace launch reads only createManagedWorktree here
     const runtime = {
+      requireStore: () => ({ getSettings: () => ({}) }),
       createManagedWorktree: async (args: { signal?: AbortSignal }) => {
         createSignals.push(args.signal)
         await created.held
@@ -612,6 +618,7 @@ describe('a launch step that timed out is withdrawn', () => {
     const launchAgentTerminal = vi.fn(() => new Promise(() => {}))
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: an existing-workspace launch reads only these before its agent starts
     const runtime = {
+      requireStore: () => ({ getSettings: () => ({}) }),
       resolveManagedTerminalWorkspaceTarget: () => lookup.held,
       launchAgentTerminal,
       getStructuredAgentSessionCreateSupport: () => ({ supported: false }),
@@ -657,6 +664,7 @@ describe('a launch step that timed out is withdrawn', () => {
     setStructuredAgentSessionHost(reuseHost)
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: chat reuse reads only these before its send
     const runtime = {
+      requireStore: () => ({ getSettings: () => ({}) }),
       openAgentSessionRecordStore: async () => ({
         readOnly: false,
         selectWritableRecord: () => ({ kind: 'writable' }),

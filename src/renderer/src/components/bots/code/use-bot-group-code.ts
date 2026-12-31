@@ -2,7 +2,10 @@
 // project, which its other groups share.
 import { useMemo } from 'react'
 import { useAppStore } from '@/store'
-import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
+import {
+  selectDetectedWorktreesByRepo,
+  selectWorktreesByRepo
+} from '@/store/workspaces/catalog/workspace-record-fields'
 import { useBots } from '@/lib/bot-catalog'
 import { useProjectIdByRepoId } from '@/components/sidebar/worktree-list/listing/use-project-bot-group-rows'
 import { resolveReviewRepository } from '@/lib/source-control/review/review-owner'
@@ -47,7 +50,7 @@ export function useBotGroupCode(group: BotGroup | null | undefined): BotGroupCod
   const copy = botGroupCopyInUse(group?.code)
   // The copy is in no list of workspaces, only among the worktrees git reports.
   const detected = useAppStore((state) =>
-    copy ? state.detectedWorktreesByRepo[copy.repoId]?.worktrees : undefined
+    copy ? selectDetectedWorktreesByRepo(state)[copy.repoId]?.worktrees : undefined
   )
   const repos = useAppStore((state) => state.repos)
   const projectIdOfRepoId = useProjectIdByRepoId()

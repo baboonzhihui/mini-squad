@@ -1,22 +1,29 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { RepoWriteLockQueue } from './write-lock-queue'
 
 describe('RepoWriteLockQueue', () => {
   it('serializes concurrent writers in FIFO order on the same repo', async () => {
     const queue = new RepoWriteLockQueue()
     const order: string[] = []
+    const gate = Promise.withResolvers<void>()
 
     const first = queue.withWriteLock('/tmp/demo-repo', { botId: 'fe', taskId: 't1' }, async () => {
       order.push('fe:start')
-      await new Promise((r) => setTimeout(r, 20))
+      await gate.promise
       order.push('fe:end')
     })
 
-    const second = queue.withWriteLock('/tmp/demo-repo', { botId: 'be', taskId: 't2' }, async () => {
-      order.push('be:start')
-      order.push('be:end')
-    })
+    const second = queue.withWriteLock(
+      '/tmp/demo-repo',
+      { botId: 'be', taskId: 't2' },
+      async () => {
+        order.push('be:start')
+        order.push('be:end')
+      }
+    )
 
+    await vi.waitFor(() => expect(order).toEqual(['fe:start']))
+    gate.resolve()
     await Promise.all([first, second])
     expect(order).toEqual(['fe:start', 'fe:end', 'be:start', 'be:end'])
     expect(queue.snapshot('/tmp/demo-repo').activeWriter).toBeNull()
@@ -24,21 +31,13 @@ describe('RepoWriteLockQueue', () => {
 
   it('allows concurrent readers when no writer is active', async () => {
     const queue = new RepoWriteLockQueue()
-    let peak = 0
-    let active = 0
+    const gate = Promise.withResolvers<void>()
 
-    await Promise.all(
-      [1, 2, 3].map(() =>
-        queue.withReadAccess('/tmp/demo-repo', async () => {
-          active += 1
-          peak = Math.max(peak, active)
-          await new Promise((r) => setTimeout(r, 15))
-          active -= 1
-        })
-      )
-    )
+    const reads = [1, 2, 3].map(() => queue.withReadAccess('/tmp/demo-repo', () => gate.promise))
+    await vi.waitFor(() => expect(queue.snapshot('/tmp/demo-repo').activeReaders).toBe(3))
+    gate.resolve()
+    await Promise.all(reads)
 
-    expect(peak).toBe(3)
     expect(queue.snapshot('/tmp/demo-repo').activeReaders).toBe(0)
   })
 })

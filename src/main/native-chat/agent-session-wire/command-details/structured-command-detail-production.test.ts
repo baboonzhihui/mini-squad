@@ -410,6 +410,7 @@ describe('a quiet, already-credited reader and a real membership writer', () => 
     const groups = {
       store,
       queues: new Map(),
+      code: { shown: () => ({}) },
       changed: () => {},
       runtime: {
         ensureStructuredAgentSessionHost: async () => {

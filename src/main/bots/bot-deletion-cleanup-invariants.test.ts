@@ -214,6 +214,7 @@ describe('bot deletion & group cleanup invariants', () => {
     const groupsRuntime = stub<BotGroupRuntime>({
       store: groupStore,
       queues: new Map(),
+      code: { shown: () => ({}) },
       changed: noop,
       untrackHomeFolderId: noop,
       runtime
@@ -479,6 +480,7 @@ describe('bot deletion & group cleanup invariants', () => {
     const groupsRuntime = stub<BotGroupRuntime>({
       store: groupStore,
       queues: new Map(),
+      code: { shown: () => ({}) },
       changed: vi.fn(),
       untrackHomeFolderId: vi.fn(),
       runtime

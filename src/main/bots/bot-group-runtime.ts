@@ -24,7 +24,7 @@ import {
 export { recordBotGroupActivityForItems }
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import { BotGroupStore } from './bot-group-store'
-import { BotGroupCodeStore } from './bot-group-code-store'
+import { BotGroupCodeStore } from '../runtime/orchestration/db/bot-groups/bot-group-code-db'
 import { migrateBotGroupHomes } from './bot-group-home-migration'
 import { settleStoredRoomMail } from './bot-group-remote-answers'
 import { settleInterruptedArbitrations } from './bot-group-handoff-hold'
@@ -248,7 +248,7 @@ export class BotGroupRuntime {
   constructor(readonly runtime: OrcaRuntimeService) {
     const orchestration = runtime.getOrchestrationDb()
     this.store = new BotGroupStore(orchestration)
-    this.code = new BotGroupCodeStore(orchestration.db)
+    this.code = new BotGroupCodeStore(orchestration)
   }
 
   /** The groups as the sidebar lists them, each with the code it works in. */

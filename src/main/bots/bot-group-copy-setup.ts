@@ -1,6 +1,7 @@
 // Makes a group's new copy ready to work in: the local files its project lists, then its setup script.
 import type { Repo } from '../../shared/repository/repo-types'
 import type { BotGroupCopySetup } from '../../shared/bots/bot-group-code'
+import { composeWorktreeId } from '../../shared/worktree/id'
 import { errorMessage } from '../../shared/errors/error-message'
 import { scopeHooksToRepoKind } from '../../shared/folder-workspaces/folder-workspace-hooks'
 import { materializeWorktreeContentPaths } from '../runtime/workspaces/creation/runtime-local-worktree-materialization'
@@ -98,7 +99,7 @@ async function prepare(
   }
   set({ state: 'running' })
   const result = await runHook('setup', path, repo, path, gitOptions, {
-    identity: { worktreeId: `${repo.id}::${path}`, workspacePath: path },
+    identity: { worktreeId: composeWorktreeId(repo.id, path), workspacePath: path },
     timeoutMs: SETUP_TIMEOUT_MS,
     hooks
   })

@@ -178,7 +178,7 @@ it('deletes an expired group with its merged copy, and keeps one whose work is o
   await mergeGroupChanges(groups, A, yes)
   git(unmerged.path, 'update-index', '--skip-worktree', 'shared.txt')
   writeFileSync(join(unmerged.path, 'shared.txt'), 'hidden from git status\n')
-  const now = Date.now()
+  const now = Date.parse('2026-12-01T09:00:00Z')
   groups.store.migrateCleanupActivityTimers(now)
   groups.store.archive(A, now)
   groups.store.archive(B, now)

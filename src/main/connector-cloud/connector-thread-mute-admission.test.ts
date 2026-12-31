@@ -120,6 +120,7 @@ async function botHome(muted: { first?: true; second?: true }) {
     createdFrom: 'manual'
   })
   const folder = store.createFolderWorkspace({
+    name: 'Bot home',
     projectGroupId: group.id,
     folderPath: testState.dir
   })

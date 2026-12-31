@@ -102,6 +102,7 @@ async function reusedChatService() {
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: chat reuse reads only these before its send
   const runtime = {
+    requireStore: () => ({ getSettings: () => ({}) }),
     openAgentSessionRecordStore: async () => ({
       readOnly: false,
       selectWritableRecord: () => ({ kind: 'writable' }),
@@ -204,6 +205,7 @@ function groupRoom(): BotGroupRuntime {
     queues: new Map(),
     deliveries: new Set(),
     changed: () => {},
+    code: { get: () => ({}), shown: () => ({}) },
     runtime: {
       bots: { list: () => [bot], enabled: () => true },
       ensureStructuredAgentSessionHost: async () => {}
@@ -214,6 +216,7 @@ function groupRoom(): BotGroupRuntime {
       get: () => ({ name: 'Room', members: [] }),
       append: (message: BotGroupMessage) => (posted = { ...message, sequence: 1 }),
       setLatest: () => {},
+      recordActivity: () => {},
       pendingContext: () => '',
       message: () => posted,
       update: () => {},
@@ -380,6 +383,7 @@ describe('a launch counts as taken once its agent has the prompt', () => {
     let lookingUp = false
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a new-workspace launch and its setup lookup read only these
     const runtime = {
+      requireStore: () => ({ getSettings: () => ({}) }),
       createManagedWorktree: async (args: {
         onStartupPromptCarry?: (carried: boolean) => void
       }) => {

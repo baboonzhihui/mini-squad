@@ -5,6 +5,8 @@ import { mintAgentSessionOperationId } from '../runtime/orchestration/mailbox/st
 import { deliverTurn } from './bot-group-delivery'
 import { openLiveRoom } from './bot-group-live-room.test-fixture'
 
+const SENT_AT = Date.parse('2026-12-01T09:00:00Z')
+
 const holder: { host?: () => StructuredAgentSessionHost } = vi.hoisted(() => ({}))
 vi.mock('./bot-structured-host', async (load) => ({
   ...(await load<Record<string, unknown>>()),
@@ -72,13 +74,13 @@ it("never joins a hand-off to a turn that is running, and joins the owner's post
       },
       new Map([[operationId, '[]']])
     )
-  const first = handOff('first', mintAgentSessionOperationId(Date.now()))
+  const first = handOff('first', mintAgentSessionOperationId(SENT_AT))
   void deliverTurn(groups, first, first.turns[0]!)
   await eventually(() => expect(said()).toHaveLength(1))
   await turn(turnOf('first').operationId, 'running')
   await rig.settleAccepted(turnOf('first').operationId, 'first')
 
-  const second = handOff('second', mintAgentSessionOperationId(Date.now()))
+  const second = handOff('second', mintAgentSessionOperationId(SENT_AT))
   void deliverTurn(groups, second, second.turns[0]!)
   await eventually(async () =>
     expect(await cardOf('second')).toMatchObject({ state: 'waiting', deliveryMode: 'queue' })
