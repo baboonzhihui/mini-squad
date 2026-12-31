@@ -12,6 +12,7 @@ import {
 } from '../../../../../bots/bot-group-peer-requests'
 import { runtimeBotGroups } from '../../../../../bots/bot-group-runtime'
 import { setStructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
+import { partialRuntimeStore } from '../../../../construction/test-context/runtime-store-partial-fixture'
 import { OrcaRuntimeService } from '../../../../orca-runtime'
 import type { OrchestrationSessionCaller } from '../../../../orchestration/addressing/orchestration-caller-identity'
 import { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
@@ -36,6 +37,7 @@ describe('cross-machine peer replies for bot group members', () => {
     const runtime = new OrcaRuntimeService(null, undefined, {
       orchestrationEnvironmentTransport: transport
     })
+    vi.spyOn(runtime, 'requireStore').mockReturnValue(partialRuntimeStore())
     vi.spyOn(runtime, 'readMachineName').mockReturnValue(machine)
     vi.spyOn(runtime, 'getTerminalHandleForPaneKey').mockReturnValue(null)
     vi.spyOn(runtime, 'getLiveTerminalPaneKey').mockReturnValue(null)
@@ -105,7 +107,9 @@ describe('cross-machine peer replies for bot group members', () => {
     )
     const groupAddress = `orca_session_id:${groupSessionId}`
     const sender = botChat('Scout', groupSessionId)
-    receiveBotHomeMail(b.runtime, botChat('Docs', CHAT_ON_B.slice('orca_session_id:'.length)), {
+    const receiver = botChat('Docs', CHAT_ON_B.slice('orca_session_id:'.length))
+    receiver.bot.chatAgent = receiver.bot.agent
+    receiveBotHomeMail(b.runtime, receiver, {
       others: [sender.record]
     })
     vi.spyOn(a.runtime.bots, 'list').mockReturnValue([sender.bot])

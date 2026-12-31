@@ -65,15 +65,15 @@ const ArchivedWorkspacesSectionSurface = React.memo(function ArchivedWorkspacesS
 
   const withPending = async (key: string, work: () => Promise<unknown>): Promise<void> => {
     setPendingKeys((previous) => new Set(previous).add(key))
-    try {
-      await work()
-    } finally {
-      setPendingKeys((previous) => {
-        const next = new Set(previous)
-        next.delete(key)
-        return next
+    await Promise.resolve()
+      .then(work)
+      .finally(() => {
+        setPendingKeys((previous) => {
+          const next = new Set(previous)
+          next.delete(key)
+          return next
+        })
       })
-    }
   }
 
   const restoreWorkspace = (item: ArchivedWorkspaceItem & { key: string }): Promise<void> =>

@@ -173,9 +173,8 @@ export function WorkspaceCleanupGroupSection({
           ),
           { description: errorMessage(error) }
         )
-      } finally {
-        setSaving(false)
       }
+      setSaving(false)
     },
     [environmentId, t, updateLocalSettings]
   )

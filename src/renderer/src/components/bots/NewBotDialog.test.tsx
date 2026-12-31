@@ -14,6 +14,7 @@ vi.mock('@/lib/bot-catalog', () => ({
   useHostBots: () => []
 }))
 vi.mock('./use-bot-agent-choices', () => ({
+  useBotAgentDisabled: () => false,
   useNewBotAgentMenu: () => ({ model: { state: 'loading' }, choices: ['codex'] })
 }))
 

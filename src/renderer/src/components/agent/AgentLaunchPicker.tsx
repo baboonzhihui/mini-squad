@@ -1,4 +1,4 @@
-import { useAgentLaunchPickerSearchFocus } from './use-agent-launch-picker-search-focus'
+import type { AgentLaunchPickerProps } from './agent-launch-picker-props'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { shallow } from 'zustand/shallow'
 import { sameAgentLaunchPickerModel } from './launch-menu/new-tab-agent-menu-model'
@@ -19,11 +19,11 @@ import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
 import { AgentVariantIcon } from '@/components/agent/icons/AgentVariantIcon'
 import { useTranslate } from '@/i18n/use-translate'
 import { rowLabel } from './launch-menu/agent-menu-row-presentation'
-import type { NewTabAgentMenuModel } from './launch-menu/new-tab-agent-menu-model'
+
 import { useAgentPickerDraftScope } from './AgentLaunchSetupButton'
 import { AgentLaunchPickerMenu } from './AgentLaunchPickerMenu'
 import { AgentLaunchPickerDropdown } from './AgentLaunchPickerDropdown'
-import type { AgentPickerRailVariant } from './AgentPickerAgentRail'
+
 import { AgentInstallOffers } from './AgentInstallOffers'
 import { isAgentMenuZeroReady } from '../../../../shared/agent-launch/picker/agent-launch-picker-listing'
 import { AgentLaunchPickerTrigger, agentSurfaceName } from './AgentLaunchPickerTriggerLabel'
@@ -89,67 +89,20 @@ export const AgentLaunchPicker = memo(
     launchDefaultsContainer,
     unavailableAgentMessage,
     onPick
-  }: {
-    model: NewTabAgentMenuModel
-    entries?: AgentPickerEntry[]
-    triggerLabel?: string
-    /** Muted after triggerLabel, as the launch summary follows an agent's name. */
-    triggerDetail?: string
-    /** In place of the agent's icon, with triggerLabel, for a choice that names no agent: the
-     *  label reads muted, as a placeholder. */
-    triggerIcon?: ReactNode
-    /** Model already resolved by the owning settings page, for the trigger summary only. */
-    defaultModelLabel?: string
-    /** `quiet`: bare text naming the model, for a chat's input box. */
-    inline?: boolean | 'quiet'
-    align?: 'start' | 'end'
-    draftScope?: object
-    worktreeId?: string
-    value?: AgentPickerDraft
-    draftForEntry?: (entry: AgentPickerEntry) => AgentPickerDraft
-    agent: AgentPickerEntry['agent'] | null
-    disabled?: boolean
-    /** Agents only: no models, effort or Open as. */
-    setupDisabled?: boolean
-    /** Apply agent tabs directly and omit the launch surface footer. */
-    selectAgentOnTab?: boolean
-    variant?: AgentPickerRailVariant
-    portalContainer?: HTMLElement | null
-    emptyLabel?: string
-    /** True when this launch is the terminal, so the closed field says "(CLI)". */
-    cli?: boolean
-    /** Non-agent choices, shown as full-width rows under the agents (`leading`: over them) and
-     *  listed by search. */
-    choices?: readonly AgentPickerChoice[]
-    onSelectBlankTerminal?: () => void
-    onTriggerEnter?: () => void
-    onOpenChange?: (open: boolean) => void
-    /** Supplied entries own their catalogs; this says which agent's menu the user is viewing. */
-    onCatalogOpen?: (agent: AgentPickerEntry['agent']) => void
-    /** The saved default; with onSetDefault, right-clicking the selected field or an agent offers "Set as default". */
-    defaultAgent?: AgentPickerEntry['agent'] | 'blank' | null
-    onSetDefault?: (agent: AgentPickerEntry['agent'] | 'blank') => void
-    /** Settings forms: the picked agent's Permissions and Arguments, as fields under the picker. */
-    launchDefaults?: boolean
-    /** Renders those fields here instead, e.g. full width under a narrow picker column. */
-    launchDefaultsContainer?: HTMLElement | null
-    /** Shown instead of falling back to another agent when `agent` is absent from `entries`. */
-    unavailableAgentMessage?: string
-    onPick: (
-      agent: AgentPickerEntry['agent'],
-      draft?: AgentPickerDraft,
-      entry?: AgentPickerEntry,
-      surface?: AgentPickerDraft['surface'],
-      /** The user chose the draft's permission, even one it already showed. */
-      permissionPicked?: boolean
-    ) => void
-  }) {
+  }: AgentLaunchPickerProps) {
     const t = useTranslate()
     const isSwitcher = variant === 'switcher'
     const languageRevision = useUiLanguageRevision()
     const ownDraftScope = useAgentPickerDraftScope()
     const trigger = useRef<HTMLButtonElement>(null)
-    const { searchInput, popupFocusReady, setSearchInput } = useAgentLaunchPickerSearchFocus()
+    const searchInput = useRef<HTMLInputElement>(null)
+    const popupFocusReady = useRef(false)
+    const setSearchInput = useCallback((input: HTMLInputElement | null) => {
+      searchInput.current = input
+      if (popupFocusReady.current) {
+        input?.focus({ preventScroll: true })
+      }
+    }, [])
     const [open, setOpenState] = useState(false)
     const leading = choices?.filter((choice) => choice.leading).length ?? 0
     // Why: typing on the closed trigger opens the menu with that key already in the search field.
@@ -168,7 +121,7 @@ export const AgentLaunchPicker = memo(
         setOpenState(next)
         onOpenChange?.(next)
       },
-      [inline, onOpenChange, leading, popupFocusReady]
+      [inline, onOpenChange, leading]
     )
     const [selected, setSelected] = useState<AgentPickerEntry['agent']>()
     const observedEntries = useAgentLaunchPickerInventory(

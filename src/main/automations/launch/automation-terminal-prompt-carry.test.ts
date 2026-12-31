@@ -61,6 +61,7 @@ function harness(mode: Mode, delivered: boolean) {
   }
   const runtime = {
     store,
+    requireStore: () => store,
     deliverStartupFollowup,
     resolveManagedTerminalWorkspaceTarget: async () => ({
       scope: { folderWorkspace: null },
