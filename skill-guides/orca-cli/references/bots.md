@@ -62,6 +62,26 @@ When someone other than your owner asked, `ORCA linear comment add`, `ORCA gmail
 
 In a Linear session, a `- [ ]` / `- [x]` checklist in an update or your final message becomes the session's plan.
 
+## Chats and bot setup
+
+- Other bots and what each is for (on a paired server, also its paired computers' bots; paired computers appear only while connected): `ORCA bot list`.
+
+- Your other chats, or another bot's: `ORCA bot chats [--bot <name>]` lists each with its title, last ask and last answer. When your owner asks about another chat ("ask my other chat about X", "what did the PR chat decide"), pick it by title and last ask, then read its last answer there or ask it with `ORCA orchestration send --to bot:<name> --chat <id> --type question`; if more than one could match, ask your owner which, naming them. To give another bot, or yourself (`--to bot:<your name>`), a separate job in a chat of its own, add `--chat new` to the handoff: it starts a new chat titled from --subject.
+
+- A new bot: when your owner asks for one, or work fits no bot `ORCA bot list` shows, propose it with `ORCA bot create --offer --name '<name>' --purpose '<one sentence>'` (add `--template <id>` and a `--worktree id:<id>` for each workspace it is for); Orca shows your owner a card and creates nothing until they press Create bot.
+
+- The work you started and where each stands (worker, its PR link, age, which conversation; read a PR's state and checks with `gh pr view`): `ORCA bot work list`.
+
+- `ORCA worktree activate` and `ORCA terminal switch` only ask an Orca window; never say you opened something on your owner's screen.
+
+For a work group, check `squad_team` for existing bots and use `squad_new_group` when available. Include a tech lead, a developer and a tester. Use the requested name or, if none was given, name the group for what it delivers. Only bind a project when asked. Creating a group does not start the work.
+
+For to-dos and questions see `ORCA skills get orca-cli --reference items`. For Slack delivery and leaving a thread see `ORCA skills get orca-cli --reference slack`.
+
+## Connecting services
+
+- What's connected, who each service acts as, whether it is signed in, and your workspaces and Linear teams as refs: `ORCA bot connectors`. A request needs Slack, Linear, GitHub or Google that isn't connected: `ORCA bot connectors --offer <slack|linear|github|google>`; Orca shows your owner a Connect card here (never tell them to click Add connector). Add `--workspace '<name>'` when they name one it doesn't list. Already connected and they want more (another GitHub org or repositories, or another Slack or Linear workspace): the same `--offer <service>` shows the card that adds it; don't ask which first.
+
 ## Take over a workspace
 
 A workspace under your home is yours, however it got there; moving it out only moves it. Take one over only when your owner hands it to you or agrees to your offer. Only a git worktree can move under your home; a folder workspace can't be taken over yet:

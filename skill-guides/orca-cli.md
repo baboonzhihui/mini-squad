@@ -405,6 +405,8 @@ This guide covers worktrees, terminals, and handoffs on its own. At a gate below
 | ---------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
 | Driving Orca's embedded browser: navigation, snapshots, refs, tabs, concurrent pages, or `browser_*` recoveries              | `references/browser.md`          |
 | Creating, editing, running, or inspecting scheduled automations                                                              | `references/automations.md`      |
+| Managing bot to-dos, questions, linked work and item mail                                                                    | `references/items.md`            |
+| Posting in Slack, sending files and cards or leaving a thread                                                                | `references/slack.md`            |
 | Running as a bot: which command reaches Slack, Linear or GitHub, finds a place, starts an automation or hands over a webhook | `references/bots.md`             |
 | Using a card when a chart, structured table or visual comparison clarifies a Slack message                                   | `references/slack-cards.md`      |
 | Running as a bot that uses or sets up an app through Composio, or starts on its events                                       | `references/composio.md`         |
