@@ -1,4 +1,4 @@
-/** One workflow-wait recipe for bot rules and trigger-options, including the post-save fallback. */
+/** Workflow wait instructions for trigger-options, including the post-save fallback. */
 export function workflowWaitRecipe(orca: string): string {
   return [
     `To wait on one GitHub Actions run, first check that trigger-options offers github.workflow_finished as an available trigger (not under "none of these start"); otherwise stop here without promising a completion watch: if \`${orca} bot connectors\` shows no GitHub connector, run \`${orca} bot connectors --offer github\` and make a deadline-only reminder (\`--once --by <expected finish plus margin> [--item <n>]\`); if GitHub is connected but trigger-options lacks github.workflow_finished, just make that reminder (\`--once --by <expected finish plus margin> [--item <n>]\`). Choose the filter before saving; for failure only use contains="[conclusion=failure]".`,
