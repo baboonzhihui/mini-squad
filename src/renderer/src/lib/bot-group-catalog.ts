@@ -1,4 +1,5 @@
-import type { BotGroup } from '../../../shared/bots/bot-group'
+import { findBotGroupRoom, type BotGroup } from '../../../shared/bots/bot-group'
+import type { BotGroupCodeLeft } from '../../../shared/bots/bot-group-code'
 import { botGroupBoundProjectId } from '../../../shared/bots/bot-group-project'
 import { waitForPromiseWithSignal } from '../../../shared/concurrency/abort-signal-reason'
 import { refreshBotHostGroups } from './bot-group-list'
@@ -179,6 +180,18 @@ export function selectActiveBotGroupRoomId(state: AppState): string | null {
   return tab?.contentType === 'room' ? tab.entityId : null
 }
 
+/** Whether the group's row is the current one: its room in front, or a file opened on its page. */
+export function isBotGroupPageActive(state: AppState, group: BotGroup): boolean {
+  const roomId = selectActiveBotGroupRoomId(state)
+  if (roomId !== null) {
+    return findBotGroupRoom([group], roomId) !== null
+  }
+  return (
+    selectFrontTab(state) !== null &&
+    state.activeWorkspaceKey === folderWorkspaceKey(group.folderWorkspaceId)
+  )
+}
+
 function closeBotGroupTabs(group: BotGroup): void {
   for (const roomId of [group.id, ...(group.threads ?? []).map((thread) => thread.id)]) {
     const room = findRoomTab(useAppStore.getState(), group, roomId)
@@ -212,6 +225,25 @@ export async function restoreBotGroup(group: BotGroup): Promise<BotGroup> {
   })
   await refreshBotHostGroups(group.hostId)
   return restored
+}
+
+/** Has the group work in its project's own folder, or back in a copy of its own. */
+export async function setBotGroupDirectEdit(group: BotGroup, on: boolean): Promise<void> {
+  await callBotRpc(group, 'bots.groups.setDirectEdit', { groupId: group.id, on })
+  await refreshBotHostGroups(group.hostId)
+}
+
+/** What only the group's own copy of its project holds; `unknown` when its host can't say. */
+export async function readBotGroupCodeLeft(group: BotGroup): Promise<BotGroupCodeLeft> {
+  const copy = group.code?.copy
+  try {
+    const { left } = await callBotRpc<{ left: BotGroupCodeLeft }>(group, 'bots.groups.codeLeft', {
+      groupId: group.id
+    })
+    return left
+  } catch {
+    return copy ? { state: 'unknown', copy } : { state: 'none' }
+  }
 }
 
 /** Marks or unmarks a group as kept from automatic archive and delete. */

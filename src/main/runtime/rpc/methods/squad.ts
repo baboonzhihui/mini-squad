@@ -46,6 +46,7 @@ import { groupHandoffBreaker } from '../../../bots/bot-group-handoff-breaker'
 import { openHandoffHold } from '../../../bots/bot-group-handoff-hold'
 import { resumeGroupHandoffs } from '../../../bots/bot-group-handoff-settle'
 import { runtimeBotGroups } from '../../../bots/bot-group-runtime'
+import { SQUAD_ROOM_METHODS } from './squad-room'
 import { sharedRepoWriteLockQueue } from '../../../squad/write-lock-queue'
 import { sharedTempWorktreeManager } from '../../../squad/temp-worktree-manager'
 
@@ -61,6 +62,7 @@ function assertSquadOwner(context: Pick<RpcContext, 'caller' | 'callerScope'>): 
 }
 
 export const SQUAD_METHODS = [
+  ...SQUAD_ROOM_METHODS,
   defineMethod({
     name: 'squad.writeLock.status',
     permission: 'workspace',

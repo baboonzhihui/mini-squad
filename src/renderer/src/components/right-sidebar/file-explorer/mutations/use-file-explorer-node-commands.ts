@@ -2,6 +2,7 @@ import type React from 'react'
 import type { RefObject } from 'react'
 import { useCallback, useMemo } from 'react'
 import { useAppStore } from '@/store/index'
+import { useExplorerScope } from '../navigation/explorer-scope'
 import { createNewTerminalTab } from '@/components/terminal/tab-lifecycle/terminal-tab-create'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import {
@@ -81,6 +82,7 @@ export function useFileExplorerNodeCommands({
   const collapseDirSubtree = useAppStore((s) => s.collapseDirSubtree)
   const openModal = useAppStore((s) => s.openModal)
   const showRightSidebarSearch = useAppStore((s) => s.showRightSidebarSearch)
+  const placementWorkspaceId = useExplorerScope()?.placementWorkspaceId
 
   const selectedNodes = useMemo(
     () => rowProjection.getRowsByPaths(selectedPaths),
@@ -148,6 +150,7 @@ export function useFileExplorerNodeCommands({
         return
       }
       showRightSidebarSearch({
+        worktreeId: activeWorktreeId,
         includePattern: folderRelativePathToIncludeGlob(node.relativePath, worktreePath)
       })
     },
@@ -171,9 +174,11 @@ export function useFileExplorerNodeCommands({
       if (!activeWorktreeId || !node.isDirectory) {
         return
       }
-      createNewTerminalTab(activeWorktreeId, undefined, { startupCwd: node.path })
+      createNewTerminalTab(placementWorkspaceId ?? activeWorktreeId, undefined, {
+        startupCwd: node.path
+      })
     },
-    [activeWorktreeId]
+    [activeWorktreeId, placementWorkspaceId]
   )
 
   return {

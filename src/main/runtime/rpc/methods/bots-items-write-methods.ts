@@ -165,7 +165,7 @@ const COMMENT = defineMethod({
   }
 })
 
-async function closeBotItem(
+export async function closeBotItem(
   context: RpcContext,
   params: {
     item: string

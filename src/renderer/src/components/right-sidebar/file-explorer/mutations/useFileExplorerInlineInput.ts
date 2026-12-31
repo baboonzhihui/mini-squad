@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type React from 'react'
 import { toast } from 'sonner'
 import { useAppStore } from '@/store/index'
+import { useExplorerOpenFile } from '../navigation/explorer-scope'
 import { initialContentForNewFile } from '../../../../../../shared/editor/notebooks/new-ipynb-content'
 import { detectLanguage } from '../../../../../../shared/editor-language/editor-language-detect'
 import { getUtf8ByteLength } from '../../../../../../shared/text/utf8-byte-limits'
@@ -113,7 +114,7 @@ export function useFileExplorerInlineInput({
   refreshDir
 }: UseFileExplorerInlineInputParams): UseFileExplorerInlineInputResult {
   const toggleDir = useAppStore((s) => s.toggleDir)
-  const openFile = useAppStore((s) => s.openFile)
+  const openFile = useExplorerOpenFile()
   const [inlineInput, setInlineInput] = useState<InlineInput | null>(null)
   const scrollFocusFrameRef = useRef<number | null>(null)
 

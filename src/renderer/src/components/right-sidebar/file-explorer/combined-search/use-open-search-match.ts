@@ -1,6 +1,7 @@
 import type React from 'react'
 import { useCallback, useEffect, useRef } from 'react'
 import { useAppStore } from '@/store/index'
+import { useExplorerOpenFile } from '../navigation/explorer-scope'
 import type { FileSearchResultOwner } from '@/lib/files/search/file-search-result-owner'
 import type {
   SearchFileResult,
@@ -20,7 +21,7 @@ export function useOpenSearchMatch({
   liveQueryRef: React.RefObject<string>
   isCurrentOwner: (owner: FileSearchResultOwner | null | undefined) => boolean
 }): (fileResult: SearchFileResult, match: SearchMatch) => void {
-  const openFile = useAppStore((s) => s.openFile)
+  const openFile = useExplorerOpenFile()
   const setMarkdownViewMode = useAppStore((s) => s.setMarkdownViewMode)
   const setPendingEditorReveal = useAppStore((s) => s.setPendingEditorReveal)
   const revealRafRef = useRef<number | null>(null)

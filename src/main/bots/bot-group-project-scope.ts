@@ -10,13 +10,29 @@ import {
   getRepoRoutingConnectionId,
   LOCAL_EXECUTION_HOST_ID
 } from '../../shared/execution-host/execution-host'
+import type { BotGroupCode, BotGroupCopy } from '../../shared/bots/bot-group-code'
 import type { Project } from '../../shared/project/project-types'
+import { isFolderRepo } from '../../shared/repository/repo-kind'
 import type { Repo } from '../../shared/repository/repo-types'
 import { runtimeBotGroups } from './bot-group-runtime'
 
-export type BotGroupProjectScope = { projectId: string; name: string; path: string }
+/** How a room may change its project: in its own copy, in one it has yet to make, or in place. */
+export type BotGroupProjectWay =
+  | { kind: 'copy'; copy: BotGroupCopy }
+  | { kind: 'no-copy-yet' }
+  | { kind: 'in-place' }
 
-function primaryLocalRepoPath(project: Project, repos: readonly Repo[]): string | null {
+export type BotGroupProjectScope = {
+  projectId: string
+  name: string
+  /** The folder the room works in now. */
+  path: string
+  /** The project's own folder, which its other groups share. */
+  projectPath: string
+  way: BotGroupProjectWay
+}
+
+function primaryLocalRepo(project: Project, repos: readonly Repo[]): Repo | null {
   const repoIds = [
     ...(project.members ?? []).map((member) => member.repoId),
     ...(project.sourceRepoIds ?? [])
@@ -31,17 +47,20 @@ function primaryLocalRepoPath(project: Project, repos: readonly Repo[]): string 
       getRepoExecutionHostId(repo) === LOCAL_EXECUTION_HOST_ID &&
       !getRepoRoutingConnectionId(repo)
     ) {
-      return repo.path
+      return repo
     }
   }
   return null
 }
 
-/** The bound local Project of a group room, with its primary local repo path; null when unbound. */
-export function resolveBotGroupProjectScope(
-  runtime: OrcaRuntimeService,
+type ScopedGroup = Pick<BotGroup, 'id' | 'projectId' | 'members'>
+
+/** The bound local Project of a group and its primary local repo; null when unbound, or when the
+ *  project is on a host this computer only reaches over SSH. */
+export function resolveBotGroupRepo(
+  runtime: Pick<OrcaRuntimeService, 'bots' | 'listProjects' | 'listRepos'>,
   group: Pick<BotGroup, 'projectId' | 'members'>
-): BotGroupProjectScope | null {
+): { project: Project; repo: Repo } | null {
   const projectId = botGroupBoundProjectId(group, runtime.bots.list())
   if (!projectId) {
     return null
@@ -49,11 +68,38 @@ export function resolveBotGroupProjectScope(
   const projects = runtime.listProjects()
   const current = currentProjectId(projectId, projectIdsByRepoId(projects))
   const project = projects.find((entry) => entry.id === current)
-  if (!project) {
+  const repo = project && primaryLocalRepo(project, runtime.listRepos())
+  return project && repo ? { project, repo } : null
+}
+
+/** Where a group's room works in its bound local Project; null when it has none. */
+export function resolveBotGroupProjectScope(
+  runtime: OrcaRuntimeService,
+  group: ScopedGroup
+): BotGroupProjectScope | null {
+  const found = resolveBotGroupRepo(runtime, group)
+  if (!found) {
     return null
   }
-  const path = primaryLocalRepoPath(project, runtime.listRepos())
-  return path ? { projectId: project.id, name: project.displayName, path } : null
+  const { project, repo } = found
+  const way = botGroupProjectWay(repo, runtimeBotGroups(runtime).code.shown(group.id))
+  return {
+    projectId: project.id,
+    name: project.displayName,
+    path: way.kind === 'copy' ? way.copy.path : repo.path,
+    projectPath: repo.path,
+    way
+  }
+}
+
+export function botGroupProjectWay(
+  repo: Pick<Repo, 'id' | 'kind'>,
+  code: BotGroupCode
+): BotGroupProjectWay {
+  if (isFolderRepo(repo) || code.directEdit || code.finishing) {
+    return { kind: 'in-place' }
+  }
+  return code.copy?.repoId === repo.id ? { kind: 'copy', copy: code.copy } : { kind: 'no-copy-yet' }
 }
 
 /** A private chat's owner turn hears the project groups its bot belongs to, never another room's text. */

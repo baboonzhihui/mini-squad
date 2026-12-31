@@ -9,6 +9,8 @@ import {
   BotGroupArchive,
   BotGroupRestore,
   BotGroupSetKeep,
+  BotGroupSetDirectEdit,
+  BotGroupCodeLeftRead,
   BotGroupDeletedRecords,
   BotGroupNewThread,
   BotGroupRenameThread,
@@ -17,6 +19,7 @@ import {
 import { BotFailureError } from '../../../../shared/bots/bot-failure-copy'
 import { BotGroupUsageQuerySchema } from '../../../../shared/bots/bot-group-usage'
 import { readDeletedBotGroupRecords } from '../../../bots/bot-group-deleted-records'
+import { readGroupCodeLeft, setGroupDirectEdit } from '../../../bots/bot-group-copy'
 import { runtimeBotGroups } from '../../../bots/bot-group-runtime'
 import { readBotGroupUsage } from '../../../bots/bot-group-usage'
 import { defineMethod, type RpcContext } from '../core'
@@ -50,7 +53,7 @@ export const BOT_GROUP_METHODS = [
     share: 'not-shared',
     params: null,
     handler: (_params, { runtime }) => ({
-      groups: runtime.bots.enabled() ? runtimeBotGroups(runtime).store.listing() : []
+      groups: runtime.bots.enabled() ? runtimeBotGroups(runtime).listing() : []
     })
   }),
   defineMethod({
@@ -223,6 +226,29 @@ export const BOT_GROUP_METHODS = [
       return {
         group: await runtimeBotGroups(context.runtime).setKeep(params.groupId, params.keep)
       }
+    }
+  }),
+  defineMethod({
+    name: 'bots.groups.setDirectEdit',
+    permission: 'workspace',
+    share: 'not-shared',
+    params: BotGroupSetDirectEdit,
+    handler: async (params, context) => {
+      assertBotGroupOwner(context)
+      context.runtime.bots.assertEnabled()
+      const groups = runtimeBotGroups(context.runtime)
+      return { code: await setGroupDirectEdit(groups, params.groupId, params.on) }
+    }
+  }),
+  defineMethod({
+    name: 'bots.groups.codeLeft',
+    permission: 'workspace',
+    share: 'not-shared',
+    params: BotGroupCodeLeftRead,
+    handler: async (params, context) => {
+      assertBotGroupOwner(context)
+      context.runtime.bots.assertEnabled()
+      return { left: await readGroupCodeLeft(runtimeBotGroups(context.runtime), params.groupId) }
     }
   }),
   defineMethod({

@@ -18,6 +18,8 @@ export type DeletedBotGroupRecord = {
   name: string
   deletedAt: number
   conclusion: string | null
+  /** Where its merged code went, and the branch's last commit, to find it again. */
+  code?: { branch: string; target: string; commit: string }
 }
 
 type PersistedDeletedBotGroups = {

@@ -15,6 +15,7 @@ import { isHostShuttingDown } from '../startup/quit/host-shutdown-state'
 import { requireStructuredHost } from './bot-chat-session'
 import { runtimeBotGroups, type BotGroupRuntime } from './bot-group-runtime'
 import { askForClosing } from './bot-group-closing'
+import { settleFinishingGroup } from './bot-group-copy'
 import { askWhatWasOnlyWritten } from './bot-group-unasked'
 import { handOffGroupMentions } from './bot-group-mention-handoffs'
 import { settleContinuedGroupTurns } from './bot-group-continued-turns'
@@ -277,6 +278,9 @@ async function settleReply(
   if (!restoring && !threadId) {
     void askForClosing(groups, groupId).catch((error: unknown) =>
       console.warn('[bot-groups] could not ask for how the work ended', error)
+    )
+    void settleFinishingGroup(groups, groupId).catch((error: unknown) =>
+      console.warn('[bot-groups] could not see whether a group finished its old work', error)
     )
   }
   return true

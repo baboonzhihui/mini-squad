@@ -96,4 +96,6 @@ export const BotGroupDelete = GroupId
 export const BotGroupArchive = GroupId
 export const BotGroupRestore = GroupId
 export const BotGroupSetKeep = lazyZodSchema(() => GroupId.extend({ keep: z.boolean() }))
+export const BotGroupSetDirectEdit = lazyZodSchema(() => GroupId.extend({ on: z.boolean() }))
+export const BotGroupCodeLeftRead = GroupId
 export const BotGroupDeletedRecords = null

@@ -79,6 +79,9 @@ export const BOT_FAILURE_COPY = {
   groupReplierGone: 'Choose a current member in Room replies.',
   groupThreadsEnded: 'Groups have one chat now. Continue in the group chat.',
   groupBusyCannotArchive: 'Stop the group before archiving it.',
+  groupBusyCannotSwitchFolder: 'Stop the group before changing where it edits code.',
+  groupCopyNotMerged:
+    'This group’s own copy has work that is not merged yet. Ask the group to merge it first.',
   groupArchived: 'Restore this group before sending messages or running work.',
   groupNeedsLocalBot: 'This group needs at least one bot on this computer.',
   groupNameTaken:

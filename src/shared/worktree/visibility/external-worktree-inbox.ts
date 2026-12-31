@@ -1,6 +1,7 @@
 import { normalizeRuntimePathForComparison } from '../../file-access/cross-platform-path'
 import type { WorktreeVisibilityDefaults, Repo } from '../../repository/repo-types'
 import type { DetectedWorktree, DetectedWorktreeListResult } from '../types'
+import { isSquadCopyPath } from './squad-copies'
 import {
   effectiveExternalWorktreeVisibility,
   isLegacyRepoForExternalWorktreeVisibility
@@ -66,7 +67,11 @@ function isUserFacingExternalWorktree(worktree: DetectedWorktree): boolean {
 
 // Keep per-path recovery available when either visibility policy is off.
 function isImportableExternalWorktree(worktree: DetectedWorktree): boolean {
-  return !worktree.selectedCheckout && worktree.ownership !== 'orca-managed'
+  return (
+    !worktree.selectedCheckout &&
+    worktree.ownership !== 'orca-managed' &&
+    !isSquadCopyPath(worktree.path)
+  )
 }
 
 export function getHiddenImportableExternalWorktrees(

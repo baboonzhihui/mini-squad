@@ -136,6 +136,7 @@ function sameBotGroup(a: BotGroup, b: BotGroup): boolean {
       a.latest?.at === b.latest?.at &&
       a.latest?.text === b.latest?.text &&
       a.latest?.authorName === b.latest?.authorName &&
+      JSON.stringify(a.code) === JSON.stringify(b.code) &&
       sameReplyMode(a.replyMode, b.replyMode) &&
       sameMembers(a.members, b.members) &&
       sameRemoteMembers(a.remoteMembers, b.remoteMembers) &&

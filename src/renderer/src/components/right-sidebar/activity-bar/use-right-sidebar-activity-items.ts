@@ -31,6 +31,7 @@ import type { ActivityBarItem } from './activity-bar-buttons'
 import { activityItemStatus } from './activity-bar-item-names'
 import { useActiveBotGroupForRightSidebar, useBotForWorkspace } from '../../bots/bot-workspace'
 import { useFocusedChatWorkers } from '@/lib/focused-chat-workers'
+import { useBotGroupChangeCount, useBotGroupCode } from '../../bots/code/use-bot-group-code'
 import { useBotNeedsYouCount, useBotNow } from '../../bots/use-bot-now'
 import { usePublishedBotsNeedsYou } from '../../bots/bot-needs-you-published'
 import { useBotGroupMembers } from '../../bots/use-bot-group-members'
@@ -43,6 +44,7 @@ export type RightSidebarActivityItems = {
   pluginFetchStatus: PluginPanelsFetchStatus
   installedPluginTabKeys: Set<string>
   isBotPage: boolean
+  isGroupPage: boolean
 }
 
 export function useRightSidebarActivityItems({
@@ -76,6 +78,9 @@ export function useRightSidebarActivityItems({
   const isGroupHome = group !== null && isFolderWorkspace
   const isProjectGroupRoom = group !== null && !isFolderWorkspace
   const onGroupPage = group !== null
+  const groupCodeView = useBotGroupCode(isGroupHome ? group : null)
+  const groupCode = !groupCodeView ? 'none' : groupCodeView.isGit ? 'git' : 'folder'
+  const groupChanges = useBotGroupChangeCount(groupCodeView)
   const groupMembers = useBotGroupMembers(group)
   const now = useBotNow(bot)
   const { needs } = now
@@ -123,6 +128,8 @@ export function useRightSidebarActivityItems({
       checksShortcut,
       portsShortcut,
       isBot,
+      isGroupHome,
+      groupChanges,
       showsHomeTab,
       needsYou,
       connectorsNeedingOwner,
@@ -150,6 +157,8 @@ export function useRightSidebarActivityItems({
     portsShortcut,
     sourceControlShortcut,
     isBot,
+    isGroupHome,
+    groupChanges,
     showsHomeTab,
     needsYou,
     connectorsNeedingOwner,
@@ -168,6 +177,7 @@ export function useRightSidebarActivityItems({
           hasRemoteHost,
           isBot,
           isGroupHome,
+          groupCode,
           isProjectGroupRoom,
           hasChatWorkers
         }),
@@ -180,6 +190,7 @@ export function useRightSidebarActivityItems({
       hasRemoteHost,
       isBot,
       isGroupHome,
+      groupCode,
       isProjectGroupRoom,
       hasChatWorkers,
       checksStatus
@@ -194,6 +205,7 @@ export function useRightSidebarActivityItems({
     pluginSystemEnabled,
     pluginFetchStatus,
     installedPluginTabKeys,
-    isBotPage: isBot
+    isBotPage: isBot,
+    isGroupPage: isGroupHome
   }
 }

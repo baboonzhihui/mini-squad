@@ -2,6 +2,7 @@ import * as z from 'zod'
 import { BOT_AGENTS, BotNameSchema } from '../bot-types'
 import { BotAvatarColorSchema } from './bot-avatar-color'
 import { BotStoredOutfitSchema } from './bot-avatar-outfit'
+import { BotGroupCodeSchema } from './bot-group-code'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { sliceAtCodeUnitLimit } from '../text/surrogate-safe-text-slice'
 
@@ -164,7 +165,9 @@ export const BotGroupSchema = lazyZodSchema(() =>
     /** Listed beside the record, never in it: its place in the sidebar, set by a drag. */
     sidebarOrder: z.number().int().nonnegative().optional(),
     /** Listed beside the record, never in it. Older hosts list neither. */
-    latest: BotGroupLatestSchema.optional()
+    latest: BotGroupLatestSchema.optional(),
+    /** Listed beside the record, never in it: which code the group works in. */
+    code: BotGroupCodeSchema.optional().catch(undefined)
   })
 )
 

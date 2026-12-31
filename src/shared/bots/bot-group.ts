@@ -33,6 +33,8 @@ export {
   BotGroupArchive,
   BotGroupRestore,
   BotGroupSetKeep,
+  BotGroupSetDirectEdit,
+  BotGroupCodeLeftRead,
   BotGroupDeletedRecords
 } from './bot-group-command-schemas'
 
