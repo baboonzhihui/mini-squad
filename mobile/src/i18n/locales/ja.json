@@ -4100,7 +4100,7 @@
       "waitForStart": "Agent の起動が終わるまでお待ちください。",
       "waitForTurn": "Agent の応答が終わるまで待つか、Agent を停止してください。",
       "waitMoment": "しばらくお待ちください。",
-      "agentNotInstalled": "このチャットのエージェントはインストールされていません。設定 → AI プロバイダーでインストールするか、別のエージェントを選んでください。"
+      "agentNotInstalled": "このチャットの Agent はインストールされていません。設定 → AI プロバイダーでインストールするか、別の Agent を選んでください。"
     },
     "workerAutoClose": {
       "keepOpen": "開いたままにする",

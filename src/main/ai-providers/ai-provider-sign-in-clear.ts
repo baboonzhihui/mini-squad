@@ -31,41 +31,37 @@ export async function clearSavedAiProviderSignIn(
 ): Promise<void> {
   const store = runtime.requireStore()
   const rateLimits = runtime.getUsageRateLimits()
-  switch (id) {
-    case 'claude':
+  const clear: Partial<Record<TuiAgent, () => Promise<void>>> = {
+    claude: async () => {
       for (const account of store.getSettings().claudeManagedAccounts ?? []) {
         await runtime.removeClaudeAccount(account.id)
       }
-      return
-    case 'codex':
+    },
+    codex: async () => {
       for (const account of store.getSettings().codexManagedAccounts ?? []) {
         await runtime.removeCodexAccount(account.id)
       }
-      return
-    case 'antigravity':
-      return clearAntigravity()
-    case 'opencode':
+    },
+    antigravity: clearAntigravity,
+    opencode: async () => {
       await (await import('../opencode/accounts/opencode-go-api-key-store')).clearOpenCodeGoApiKey()
       store.updateSettings?.({ opencodeSessionCookie: '' }, { notifyListeners: true })
-      return clearDataAccounts(runtime, 'opencode')
-    case 'devin':
-      return clearDataAccounts(runtime, 'devin')
-    case 'minimax-code': {
+      await clearDataAccounts(runtime, 'opencode')
+    },
+    devin: () => clearDataAccounts(runtime, 'devin'),
+    'minimax-code': async () => {
       const commands = await import('../minimax/minimax-credential-commands')
       await commands.clearMiniMaxApiKeyCredential(rateLimits)
       await commands.clearMiniMaxSessionCookieCredential(rateLimits)
-      return
+    },
+    dsh: async () => {
+      const commands = await import('../deepseek/deepseek-credential-commands')
+      await commands.clearDeepSeekApiKeyCredential(rateLimits)
+    },
+    zcode: async () => {
+      const commands = await import('../zcode/zcode-plan-credential-commands')
+      await commands.forgetZcodePlanApiKey(rateLimits)
     }
-    case 'dsh':
-      await (
-        await import('../deepseek/deepseek-credential-commands')
-      ).clearDeepSeekApiKeyCredential(rateLimits)
-      return
-    case 'zcode':
-      await (
-        await import('../zcode/zcode-plan-credential-commands')
-      ).clearZcodePlanApiKeyCredential(rateLimits)
-      break
-    default:
   }
+  await clear[id]?.()
 }

@@ -13,6 +13,7 @@ import {
   JS_PLUGIN_DISABLE_PATTERN,
   SECONDARY_SCAN_DISABLE_PATTERN
 } from './secondary-scan-directive-pattern.mjs'
+import { scanInChunks } from './command-line-chunks.mjs'
 
 const SOURCE_FILE_PATTERN = /\.(?:[cm]?[jt]sx?)$/
 const ROOT_CODE_QUALITY_IGNORED_PREFIXES = ['cloud/']
@@ -597,7 +598,7 @@ export function main(
 
   let failures = 0
   for (const scan of OXLINT_SCANS) {
-    const diagnostics = runOxlintScan(root, scan, files).filter(
+    const diagnostics = scanInChunks(files, (part) => runOxlintScan(root, scan, part)).filter(
       (diagnostic) =>
         !isSuppressedDiagnostic(diagnostic, root) &&
         !isCastingDirectiveUnusedWarning(diagnostic, root) &&
@@ -620,8 +621,9 @@ export function main(
     )
   }
 
-  const astGrepFindings = runAstGrepScan(root, files).filter((diagnostic) =>
-    diagnosticTouchesAddedLines(diagnostic, rangesByFile, root, baseBlocks, movedCodeMatcher)
+  const astGrepFindings = scanInChunks(files, (part) => runAstGrepScan(root, part)).filter(
+    (diagnostic) =>
+      diagnosticTouchesAddedLines(diagnostic, rangesByFile, root, baseBlocks, movedCodeMatcher)
   )
   for (const diagnostic of astGrepFindings) {
     printDiagnostic(diagnostic, root)

@@ -45,8 +45,7 @@ export function UninstallAiProviderDialog({
   const bots = foundBots ?? state.bots
   const { name } = provider
 
-  const uninstall = async (): Promise<void> => {
-    setPending(true)
+  const attempt = async (): Promise<void> => {
     try {
       const reply = await uninstallAiProvider(target, provider.id, clearSignIn)
       if (reply.status === 'in-use') {
@@ -70,9 +69,12 @@ export function UninstallAiProviderDialog({
           name
         })
       )
-    } finally {
-      setPending(false)
     }
+  }
+
+  const uninstall = async (): Promise<void> => {
+    setPending(true)
+    await attempt().finally(() => setPending(false))
   }
 
   return (

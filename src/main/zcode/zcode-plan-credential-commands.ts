@@ -63,10 +63,14 @@ export async function saveZcodePlanApiKeyCredential(
   return getZcodePlanCredentialsStatus()
 }
 
+export async function forgetZcodePlanApiKey(rateLimits: UsageRefresher | null): Promise<void> {
+  await clearZcodePlanApiKey()
+  refreshAfterChange(rateLimits, 'clear')
+}
+
 export async function clearZcodePlanApiKeyCredential(
   rateLimits: UsageRefresher | null
 ): Promise<ZcodePlanCredentialsStatus> {
-  await clearZcodePlanApiKey()
-  refreshAfterChange(rateLimits, 'clear')
+  await forgetZcodePlanApiKey(rateLimits)
   return getZcodePlanCredentialsStatus()
 }

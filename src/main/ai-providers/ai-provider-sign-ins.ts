@@ -28,7 +28,7 @@ async function fileMatches(path: string, pattern: RegExp): Promise<boolean> {
 const envSet = (...names: string[]): boolean => names.some((name) => process.env[name]?.trim())
 
 async function any(...checks: (boolean | Promise<boolean>)[]): Promise<boolean> {
-  return (await Promise.all(checks)).some(Boolean)
+  return (await Promise.all(checks.map((check) => Promise.resolve(check)))).some(Boolean)
 }
 
 async function runChecks(checks: Partial<Record<TuiAgent, Check>>): Promise<AiProviderSignIns> {
@@ -185,10 +185,11 @@ export function readOwnAiProviderSignIns(
         exists(join(getHostKimiHome(), 'credentials'))
       )
     },
-    zcode: async () =>
-      (
-        await import('../rate-limits/providers/zcode/zcode-usage-credentials')
-      ).hasZcodeCliPlanCredentials(),
+    zcode: () =>
+      any(
+        fileMatches(join(home, '.zcode', 'cli', 'config.json'), /"apiKey"\s*:\s*"[^"]/),
+        exists(join(home, '.zcode', 'v2', 'credentials.json'))
+      ),
     'minimax-code': async () => envSet('MINIMAX_API_KEY'),
     dsh: async () => envSet('DEEPSEEK_API_KEY')
   }

@@ -17,18 +17,20 @@ export function useInstallAiProvider(target: RuntimeClientTarget): {
     pending,
     install: async ({ id, name, agent }) => {
       setPending(true)
-      try {
-        await installAiProvider(target, id, agent)
-        return true
-      } catch (error) {
-        console.warn('[ai-providers] could not install', error)
-        toast.error(
-          t('settings.aiProviders.installFailed', 'Couldn’t install {{name}}. Try again.', { name })
-        )
-        return false
-      } finally {
-        setPending(false)
-      }
+      const installed = await installAiProvider(target, id, agent).then(
+        () => true,
+        (error: unknown) => {
+          console.warn('[ai-providers] could not install', error)
+          toast.error(
+            t('settings.aiProviders.installFailed', 'Couldn’t install {{name}}. Try again.', {
+              name
+            })
+          )
+          return false
+        }
+      )
+      setPending(false)
+      return installed
     }
   }
 }

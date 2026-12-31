@@ -120,7 +120,8 @@ function setupLine({ state }: BotGroupCopySetup, t: Translate): string | null {
         'bots.groups.code.installSkipped',
         'The project’s setup script was not run: it has not been approved.'
       )
-    default:
+    case 'none':
+    case 'ready':
       return null
   }
 }

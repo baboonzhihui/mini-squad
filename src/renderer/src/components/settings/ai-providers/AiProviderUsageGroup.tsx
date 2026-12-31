@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { StatsHostScope } from '@/components/stats/StatsHostScope'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
+import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import type { AiProvider } from '../../../../../shared/ai-providers/ai-provider-catalog'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { getStatusBarToggles } from '../appearance/appearance-status-bar-search'
@@ -15,6 +16,8 @@ type TokenTracking = {
   observe: () => () => void
   setEnabled: (enabled: boolean) => Promise<void>
 }
+
+const usageActions = () => useAppStore.getState()
 
 /** Token tracking for the providers whose own session logs Squad reads. */
 function useTokenTracking(provider: AiProvider): TokenTracking | null {
@@ -31,23 +34,18 @@ function useTokenTracking(provider: AiProvider): TokenTracking | null {
     setOpenCodeUsageEnabled,
     observeMuseUsage,
     setMuseUsageEnabled
-  } = useAppStore.getState()
-  switch (provider.id) {
-    case 'claude':
-      return { enabled: claude, observe: observeClaudeUsage, setEnabled: setClaudeUsageEnabled }
-    case 'codex':
-      return { enabled: codex, observe: observeCodexUsage, setEnabled: setCodexUsageEnabled }
-    case 'opencode':
-      return {
-        enabled: opencode,
-        observe: observeOpenCodeUsage,
-        setEnabled: setOpenCodeUsageEnabled
-      }
-    case 'muse':
-      return { enabled: muse, observe: observeMuseUsage, setEnabled: setMuseUsageEnabled }
-    default:
-      return null
+  } = usageActions()
+  const tracked: Partial<Record<TuiAgent, TokenTracking>> = {
+    claude: { enabled: claude, observe: observeClaudeUsage, setEnabled: setClaudeUsageEnabled },
+    codex: { enabled: codex, observe: observeCodexUsage, setEnabled: setCodexUsageEnabled },
+    opencode: {
+      enabled: opencode,
+      observe: observeOpenCodeUsage,
+      setEnabled: setOpenCodeUsageEnabled
+    },
+    muse: { enabled: muse, observe: observeMuseUsage, setEnabled: setMuseUsageEnabled }
   }
+  return tracked[provider.id] ?? null
 }
 
 function tokenTrackingLabel(t: Translate): string {
