@@ -3,6 +3,7 @@ import type {
   AgentJournalRenderItem,
   AgentJournalSubmission
 } from '../agent-session/journal/agent-session-journal-types'
+import { readAgentJournalTurn } from '../agent-session/lifecycle/records/agent-session-turn-record'
 import { structuredAgentTurnAnchors } from '../native-chat/transcript/turns/native-chat-turn-membership'
 
 type GroupJournal = {
@@ -184,6 +185,64 @@ export function botGroupLatestOperation(snapshot: GroupJournal, turnItemId: stri
     }
   }
   return null
+}
+
+export type BotGroupTurnSpan = {
+  startedAt: number
+  /** Null while it runs; its last row's time when it was over without its end being seen. */
+  completedAt: number | null
+  /** Null when no message is known to have opened it. */
+  operationId: string | null
+  /** Messages it took in while running, which another one opened. */
+  joined: { at: number; operationId: string }[]
+}
+
+/** When each root turn ran and the group operation it served, oldest first; a turn no message
+ *  opened continues the one before it, as in `botGroupLatestOperation`. */
+export function botGroupTurnSpans(snapshot: GroupJournal): BotGroupTurnSpan[] {
+  const anchors = structuredAgentTurnAnchors(snapshot.items, snapshot.submissions)
+  const turns = new Map(
+    snapshot.items.map((item) => [item.itemId, readAgentJournalTurn(item.body)] as const)
+  )
+  const lastRowAt = new Map<string, number>()
+  for (const { turnScope, observedAt } of snapshot.items) {
+    if (turnScope?.kind === 'turn') {
+      const { turnItemId } = turnScope
+      lastRowAt.set(turnItemId, Math.max(observedAt, lastRowAt.get(turnItemId) ?? 0))
+    }
+  }
+  let operationId: string | null = null
+  const spans: BotGroupTurnSpan[] = []
+  for (const turnItemId of anchors.keys()) {
+    const submission = turnSubmission(snapshot, turnItemId, anchors)
+    if (submission && !botGroupOrcaContinue(submission)) {
+      operationId = botGroupSendOperation(submission)
+    }
+    const turn = turns.get(turnItemId)
+    if (turn?.startedAt === undefined) {
+      continue
+    }
+    spans.push({
+      startedAt: turn.startedAt,
+      completedAt:
+        turn.completedAt ??
+        (turn.state === 'running'
+          ? null
+          : Math.max(turn.startedAt, lastRowAt.get(turnItemId) ?? 0)),
+      operationId,
+      joined: snapshot.submissions.flatMap((sent) =>
+        sent.answeredInTurn?.via === 'steer' && sent.answeredInTurn.turnItemId === turnItemId
+          ? [
+              {
+                at: sent.handedOverAt ?? sent.submittedAt,
+                operationId: botGroupSendOperation(sent)
+              }
+            ]
+          : []
+      )
+    })
+  }
+  return spans.toSorted((left, right) => left.startedAt - right.startedAt)
 }
 
 /** The session took this operation in, so a turn with no loaded rows is older than the window,

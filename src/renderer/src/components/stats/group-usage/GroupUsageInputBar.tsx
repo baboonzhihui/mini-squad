@@ -28,14 +28,12 @@ export function GroupUsageInputBar({ tokens }: { tokens: BotUsageTokens }): Reac
     }
   ]
   return (
-    <section className="rounded-lg border border-border/60 bg-card/40 p-4">
-      <h4 className="text-sm font-semibold text-foreground">
-        {t('stats.groupUsage.inputMix', 'Input')}
-      </h4>
+    <div>
+      <p className="text-xs text-muted-foreground">{t('stats.groupUsage.inputMix', 'Input')}</p>
       {tokens.inputTokens > 0 ? (
         <div
           aria-hidden
-          className="mt-3 flex h-3 overflow-hidden rounded-full border border-border/60 bg-muted"
+          className="mt-2 flex h-3 overflow-hidden rounded-full border border-border/60 bg-muted"
         >
           {parts.map(({ key, value, color }) =>
             value ? (
@@ -59,6 +57,6 @@ export function GroupUsageInputBar({ tokens }: { tokens: BotUsageTokens }): Reac
           </div>
         ))}
       </dl>
-    </section>
+    </div>
   )
 }

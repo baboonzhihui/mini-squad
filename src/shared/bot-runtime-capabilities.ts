@@ -162,6 +162,8 @@ export const BOTS_PROJECT_BINDING_RUNTIME_CAPABILITY = 'bots.project-binding.v1'
 
 // Host serves bots.groups.usage: the tokens its groups and their bots used.
 export const BOTS_GROUP_USAGE_RUNTIME_CAPABILITY = 'bots.group-usage.v1' as const
+// Its report also has tasks, cache misses and what new conversations start with.
+export const BOTS_GROUP_USAGE_TASKS_RUNTIME_CAPABILITY = 'bots.group-usage.v2' as const
 
 export const BOT_RUNTIME_CAPABILITIES = [
   BOTS_GROUPS_RUNTIME_CAPABILITY,
@@ -206,5 +208,6 @@ export const BOT_RUNTIME_CAPABILITIES = [
   BOTS_ITEM_MARK_PRUNE_RUNTIME_CAPABILITY,
   BOTS_ITEM_CLEAR_CURSOR_RUNTIME_CAPABILITY,
   BOTS_PROJECT_BINDING_RUNTIME_CAPABILITY,
-  BOTS_GROUP_USAGE_RUNTIME_CAPABILITY
+  BOTS_GROUP_USAGE_RUNTIME_CAPABILITY,
+  BOTS_GROUP_USAGE_TASKS_RUNTIME_CAPABILITY
 ] as const

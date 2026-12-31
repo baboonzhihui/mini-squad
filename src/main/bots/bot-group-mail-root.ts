@@ -116,9 +116,19 @@ export function mailRoot(
     )
     return scope.success ? scope.data : null
   }
+  return operationRoot(groups, groupId, member, mail.id, mailOperation(groups, mail))
+}
+
+/** The room turn a mail follows up: the one whose cross-machine ask it answers, or that started
+ *  the worker reporting. */
+export function mailOperation(
+  groups: BotGroupRuntime,
+  mail: Pick<MessageRow, 'id' | 'thread_id' | 'from_handle' | 'reply_to'>
+): string | null {
+  const db = groups.runtime.getOrchestrationDb()
   const peerOperationId = peerAskTurn(groups, mail)
   if (peerOperationId) {
-    return operationRoot(groups, groupId, member, mail.id, peerOperationId)
+    return peerOperationId
   }
   // A worker's final report settles its Dispatch as it lands, so its recorded sender comes first.
   const dispatch =
@@ -135,7 +145,7 @@ export function mailRoot(
   if (!operationId) {
     warnUnboundWorkerMail(mail.id, dispatch)
   }
-  return operationRoot(groups, groupId, member, mail.id, operationId)
+  return operationId
 }
 
 /** The room turn whose cross-machine ask a mail answers: its reply, or the unpair notice on its

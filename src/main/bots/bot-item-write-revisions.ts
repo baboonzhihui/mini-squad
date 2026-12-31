@@ -19,6 +19,7 @@ const OP_MARK_REACH: Record<BotItemsOp, BotItemMarkReach> = {
   links: 'none',
   events: 'none',
   eventsBefore: 'none',
+  botEventBefore: 'none',
   linksTo: 'none',
   itemsLinking: 'none',
   activeCleanupHolds: 'none',

@@ -56,6 +56,7 @@ async function readRollout({ path, threadId }: Rollout): Promise<SessionUsageEve
     if (parsed) {
       // Codex counts cache hits inside input, and never says what it wrote to the cache.
       events.push({
+        thread: threadId,
         key: parsed.eventKey,
         at: Date.parse(parsed.timestamp),
         model: parsed.model,

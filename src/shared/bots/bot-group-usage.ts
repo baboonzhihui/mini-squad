@@ -2,6 +2,9 @@
 import * as z from 'zod'
 import {
   addSessionTokens,
+  sessionInputTokens,
+  sessionUncachedTokens,
+  type SessionCacheMiss,
   type SessionTokens,
   type SessionUsageGap
 } from '../agent-usage/session-usage'
@@ -14,6 +17,8 @@ export const BotGroupUsageQuerySchema = lazyZodSchema(() =>
     /** Null is the group's first conversation; every one when absent. */
     threadId: z.string().min(1).max(256).nullable().optional(),
     botId: z.string().min(1).max(256).optional(),
+    /** Only these tasks, each by the id of the post that started it. */
+    taskIds: z.array(z.string().min(1).max(512)).min(1).max(20).optional(),
     since: z.number().nonnegative(),
     /** Now when absent. */
     until: z.number().nonnegative().optional()
@@ -24,6 +29,8 @@ export type BotGroupUsageQuery = z.infer<typeof BotGroupUsageQuerySchema>
 export type BotUsageTokens = SessionTokens & {
   /** Everything sent in: fresh, read from the cache and written to it. */
   inputTokens: number
+  /** What the cache didn't serve: fresh input and cache writes. */
+  uncachedInputTokens: number
   /** Cache reads over all input; null when nothing was sent in, which is not 0%. */
   cacheReadShare: number | null
 }
@@ -44,15 +51,75 @@ export type BotUsageMember = {
   /** Null when every chat it had here is a gap. */
   tokens: BotUsageTokens | null
   models: (BotUsageTokens & { agent: string; model: string | null })[]
+  /** Oldest first; null when its engines never report cache reads, so none can be told. */
+  misses: BotUsageMiss[] | null
+  starts: BotUsageStart[]
   gaps: BotUsageGap[]
+}
+
+/** A call that sent again, uncached, most of what its conversation had sent before. */
+export type BotUsageMiss = SessionCacheMiss & {
+  at: number
+  agent: string
+  model: string | null
+  inputTokens: number
+  uncachedInputTokens: number
+  /** The task it was for; null when that can't be told, absent when tasks weren't asked for. */
+  taskId?: string | null
+}
+
+export type BotUsageMissTotal = { calls: number; uncachedInputTokens: number }
+
+/** What conversations' first calls sent, by engine: the size of a new conversation. */
+export type BotUsageStart = {
+  agent: string
+  /** Of the subagents a bot started, which are conversations of their own. */
+  subagents?: true
+  conversations: number
+  inputTokens: number
+  uncachedInputTokens: number
+}
+
+/** One bot's part in a task. */
+export type BotUsageShare = {
+  botId: string | null
+  name: string | null
+  /** Null when its chat is a gap. */
+  tokens: BotUsageTokens | null
+  misses: BotUsageMissTotal | null
+  /** How long its turns ran. */
+  durationMs: number
+}
+
+/** A person's post, or an automation's, and every turn that followed from it. */
+export type BotUsageTask = {
+  id: string
+  /** Null is the group's first conversation. */
+  threadId: string | null
+  at: number
+  /** How the post starts; empty when it was only images. */
+  text: string
+  automation?: true
+  /** Began before `since`: only its calls after that are in the numbers. */
+  partial?: true
+  tokens: BotUsageTokens | null
+  misses: BotUsageMissTotal | null
+  /** How long any of its bots worked, so not how long it waited for an answer. */
+  durationMs: number
+  members: BotUsageShare[]
 }
 
 export type BotGroupUsage = {
   id: string
   name: string
   tokens: BotUsageTokens | null
+  misses: BotUsageMissTotal | null
   members: BotUsageMember[]
   gaps: BotUsageGap[]
+  /** Newest first; absent unless one group or some tasks were asked for. */
+  tasks?: BotUsageTask[]
+  /** Calls that can't be told to be one task's. With `tasks` it adds up to `tokens`. */
+  unsorted?: { tokens: BotUsageTokens | null; misses: BotUsageMissTotal | null }
 }
 
 export type BotGroupUsageReport = {
@@ -60,15 +127,17 @@ export type BotGroupUsageReport = {
   until: number
   /** All of `groups` together. */
   tokens: BotUsageTokens | null
+  misses: BotUsageMissTotal | null
   groups: BotGroupUsage[]
 }
 
 export function botUsageTokens(tokens: SessionTokens): BotUsageTokens {
   const { calls, freshInputTokens, cacheReadTokens, cacheWriteTokens, outputTokens } = tokens
-  const inputTokens = freshInputTokens + cacheReadTokens + (cacheWriteTokens ?? 0)
+  const inputTokens = sessionInputTokens(tokens)
   return {
     calls,
     inputTokens,
+    uncachedInputTokens: sessionUncachedTokens(tokens),
     freshInputTokens,
     cacheReadTokens,
     cacheWriteTokens,
@@ -81,6 +150,30 @@ export function botUsageTokens(tokens: SessionTokens): BotUsageTokens {
 export function sumBotUsage(parts: readonly (SessionTokens | null)[]): BotUsageTokens | null {
   const known = parts.filter((part) => part !== null)
   return known.length === 0 ? null : botUsageTokens(known.reduce(addSessionTokens))
+}
+
+/** Null when none of them could be told. */
+export function sumBotUsageMisses(
+  parts: readonly (BotUsageMissTotal | null)[]
+): BotUsageMissTotal | null {
+  const known = parts.filter((part) => part !== null)
+  return known.length === 0
+    ? null
+    : {
+        calls: known.reduce((sum, part) => sum + part.calls, 0),
+        uncachedInputTokens: known.reduce((sum, part) => sum + part.uncachedInputTokens, 0)
+      }
+}
+
+export function botUsageMissTotal(
+  misses: readonly Pick<BotUsageMiss, 'uncachedInputTokens'>[] | null
+): BotUsageMissTotal | null {
+  return (
+    misses && {
+      calls: misses.length,
+      uncachedInputTokens: misses.reduce((sum, miss) => sum + miss.uncachedInputTokens, 0)
+    }
+  )
 }
 
 export function mergeBotUsageGaps(gaps: readonly BotUsageGap[]): BotUsageGap[] {

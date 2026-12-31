@@ -2,6 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterAll, beforeAll, expect, it, vi } from 'vitest'
+import { addSessionTokens, sessionCallTokens } from '../../../shared/agent-usage/session-usage'
 import Database from '../../sqlite/sync-database'
 
 const home = mkdtempSync(join(tmpdir(), 'session-usage-'))
@@ -188,6 +189,16 @@ it('counts each request once, in one meaning for every engine, inside the window
     },
     { claudeProfileDirs: [], openCodeAccountDataDirs: [], userDataPath: join(home, 'data') }
   )
+  const sums = results.map((result) =>
+    'gap' in result
+      ? result
+      : {
+          rows: [...Map.groupBy(result.calls, ({ model }) => model)].map(([model, calls]) => ({
+            model,
+            ...calls.map(sessionCallTokens).reduce(addSessionTokens)
+          }))
+        }
+  )
   const row = (
     model: string,
     calls: number,
@@ -198,7 +209,7 @@ it('counts each request once, in one meaning for every engine, inside the window
   ) => ({
     rows: [{ model, calls, freshInputTokens, cacheReadTokens, cacheWriteTokens, outputTokens }]
   })
-  expect(results).toEqual([
+  expect(sums).toEqual([
     row('claude-opus-5-5', 2, 11, 1_000, 200, 52),
     row('claude-opus-5-5', 1, 20, 1_300, 0, 7),
     row('gpt-5.4', 3, 170, 280, null, 23),

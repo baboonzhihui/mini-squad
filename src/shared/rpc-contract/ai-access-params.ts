@@ -96,6 +96,8 @@ export const AiAccessUsage = lazyZodSchema(() =>
     group: Named.optional(),
     thread: Named.optional(),
     bot: Named.optional(),
+    /** Tasks by id, whichever groups they are in. */
+    tasks: z.array(z.string().min(1).max(512)).min(1).max(20).optional(),
     since: z.number().nonnegative(),
     until: z.number().nonnegative().optional()
   })

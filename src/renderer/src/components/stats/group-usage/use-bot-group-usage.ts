@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import { BOTS_GROUP_USAGE_RUNTIME_CAPABILITY } from '../../../../../shared/bot-runtime-capabilities'
+import { BOTS_GROUP_USAGE_TASKS_RUNTIME_CAPABILITY } from '../../../../../shared/bot-runtime-capabilities'
 import type { BotGroup } from '../../../../../shared/bots/bot-group'
 import {
   botUsageRangeStart,
@@ -32,7 +32,7 @@ async function readGroupUsage(
     host.kind === 'environment' &&
     !(await runtimeEnvironmentSupportsCapability(
       host.environmentId,
-      BOTS_GROUP_USAGE_RUNTIME_CAPABILITY
+      BOTS_GROUP_USAGE_TASKS_RUNTIME_CAPABILITY
     ))
   ) {
     return 'too-old'

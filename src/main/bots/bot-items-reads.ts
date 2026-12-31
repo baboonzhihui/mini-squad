@@ -117,6 +117,20 @@ export class BotItemsReads extends BotItemsTables {
     return { item, startedIn: typeof startedIn === 'string' && startedIn ? startedIn : null }
   }
 
+  /** The newest thing a bot's chat did to the same item before this event: for an owner's answer,
+   *  the turn that asked. */
+  botEventBefore(eventId: number): BotItemEventRecord | null {
+    const row = this.db
+      .prepare(
+        `SELECT prior.* FROM item_events AS event JOIN item_events AS prior
+           ON prior.item_uid = event.item_uid AND prior.id < event.id
+         WHERE event.id = ? AND json_extract(prior.actor, '$.kind') = 'bot'
+         ORDER BY prior.id DESC LIMIT 1`
+      )
+      .get(eventId)
+    return row ? eventRecordOf(row) : null
+  }
+
   /** Whom the item was added for, as its `made` event kept it; null when the add could not tell. */
   madeActsFor(uid: string): BotRequestAsker[] | null {
     const made = this.db
