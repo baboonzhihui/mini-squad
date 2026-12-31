@@ -8,12 +8,17 @@ import type {
   WorktreeRowView
 } from '../worktree/workspace-list/workspace-list-types'
 import {
+  MobileBotsArchivedHeader,
   MobileBotsListEnd,
   MobileBotsPausedHeader,
   MobileBotsSectionHeader,
   MobileBotsShowMore
 } from './MobileBotsSectionHeader'
-import { HOST_BOTS_PAUSED_OPEN_KEY, toggleHostBotListOpen } from './host-bot-list-opens-store'
+import {
+  HOST_BOTS_ARCHIVED_OPEN_KEY,
+  HOST_BOTS_PAUSED_OPEN_KEY,
+  toggleHostBotListOpen
+} from './host-bot-list-opens-store'
 import { setHostBotsShownAll } from './host-bots-shown-all-store'
 import { MobileBotGroupRow } from './MobileBotHomeRow'
 import { MobileBotChatPaging, MobileBotChatRow } from './MobileBotChatRows'
@@ -30,7 +35,8 @@ export function isBotsListRow(view: WorktreeRowView | undefined): boolean {
       view.botChat ||
       view.botChatPaging ||
       view.botsShowMore ||
-      view.botsPaused)
+      view.botsPaused ||
+      view.botsArchived)
   )
 }
 
@@ -117,6 +123,14 @@ export function useMobileBotsListParts(
         <MobileBotsPausedHeader
           facts={view.botsPaused}
           onToggle={() => hostId && toggleHostBotListOpen(hostId, HOST_BOTS_PAUSED_OPEN_KEY)}
+        />
+      )
+    }
+    if (view.botsArchived) {
+      return (
+        <MobileBotsArchivedHeader
+          facts={view.botsArchived}
+          onToggle={() => hostId && toggleHostBotListOpen(hostId, HOST_BOTS_ARCHIVED_OPEN_KEY)}
         />
       )
     }

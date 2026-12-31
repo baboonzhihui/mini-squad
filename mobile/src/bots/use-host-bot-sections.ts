@@ -18,7 +18,11 @@ import { useBotPurposes } from './use-bot-purposes'
 import { useHostBotChatListInputs } from './use-host-bot-chat-trees'
 import { usePublishedBotStatuses } from './use-published-bot-statuses'
 import { hostBotFoldKey } from './host-bot-fold-key'
-import { HOST_BOTS_PAUSED_OPEN_KEY, useHostBotListOpens } from './host-bot-list-opens-store'
+import {
+  HOST_BOTS_ARCHIVED_OPEN_KEY,
+  HOST_BOTS_PAUSED_OPEN_KEY,
+  useHostBotListOpens
+} from './host-bot-list-opens-store'
 
 /** The host list's Bots section, drawn from every host's bots, their chats and the list's search. */
 export function useHostBotSections(args: {
@@ -49,6 +53,7 @@ export function useHostBotSections(args: {
   } = args
   const opens = useHostBotListOpens(args.hostId)
   const pausedOpen = opens.has(HOST_BOTS_PAUSED_OPEN_KEY)
+  const archivedOpen = opens.has(HOST_BOTS_ARCHIVED_OPEN_KEY)
   const searching = search.trim() !== ''
   const folds = useMemo(
     () => phoneBotFolds(collapsedGroups, listings, searching ? null : opens),
@@ -84,6 +89,7 @@ export function useHostBotSections(args: {
         search,
         showPaused,
         pausedOpen,
+        archivedOpen,
         purposes,
         drawRow: drawBotRow(lastVisited),
         lineageStores: args.lineageStores,
@@ -98,6 +104,7 @@ export function useHostBotSections(args: {
       search,
       showPaused,
       pausedOpen,
+      archivedOpen,
       purposes,
       lastVisited,
       args.lineageStores,

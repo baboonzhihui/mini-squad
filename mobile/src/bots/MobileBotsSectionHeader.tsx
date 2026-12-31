@@ -199,6 +199,35 @@ export function MobileBotsPausedHeader({
   )
 }
 
+/** The Archived section, last in the list: its title and count with the chevron after them. */
+export function MobileBotsArchivedHeader({
+  facts,
+  onToggle
+}: {
+  facts: NonNullable<WorktreeRowView['botsArchived']>
+  onToggle: () => void
+}) {
+  const colors = useMobileColors()
+  const styles = useThemedStyles(stylesSheet)
+  const t = useMobileTranslation()
+  return (
+    <Pressable
+      onPress={onToggle}
+      accessibilityRole="button"
+      accessibilityState={{ expanded: facts.open }}
+      style={({ pressed }) => [styles.paused, pressed && styles.pausedPressed]}
+    >
+      <Text style={styles.pausedTitle} numberOfLines={1}>
+        {t('bots.list.archived', 'Archived')}
+      </Text>
+      <Text style={styles.pausedCount}>{facts.count}</Text>
+      <DisclosureChevron expanded={facts.open} collapsedDeg={-90} expandedDeg={0}>
+        <ChevronDown size={15} color={colors.textMuted} strokeWidth={2.2} />
+      </DisclosureChevron>
+    </Pressable>
+  )
+}
+
 const PAUSED_FACE = 18
 
 // Where a bot row's name starts: its padding, the 32 pt picture and its gap.

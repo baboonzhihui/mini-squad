@@ -22,6 +22,7 @@ import {
   botGroupMenuActions,
   canCreateBotGroup
 } from './bot-group-menu-actions'
+import { restoreMobileBotGroup } from './restore-mobile-bot-group'
 import { botGroupRouteHref } from './bot-group-room-host'
 import { rpcClientForExecutionHost } from '../worktree/execution-hosts/execution-host-scoped-rpc-client'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
@@ -128,6 +129,14 @@ export function useMobileBotGroupEditor(controller: HostScreenController): Mobil
   }
   const changed = controller.newBot.created
   const currentActions = actions?.pairedHostId === hostId ? actions : null
+  const restoreClient = currentActions ? scopedClient(currentActions.hostId) : null
+  const restore = (): void => {
+    if (currentActions && restoreClient) {
+      void restoreMobileBotGroup(restoreClient, currentActions.group.id).then((failure) =>
+        failure === null ? changed() : setDeleteFailure(failure)
+      )
+    }
+  }
   const currentDeleting = deleting?.pairedHostId === hostId ? deleting : null
   const currentEditing = editing?.pairedHostId === hostId ? editing : null
   const deleteClient = currentDeleting ? scopedClient(currentDeleting.hostId) : null
@@ -175,6 +184,7 @@ export function useMobileBotGroupEditor(controller: HostScreenController): Mobil
               edit(currentActions.group, currentActions.hostId)
             }
           },
+          onRestore: restoreClient && currentActions?.group.archivedAt ? restore : null,
           onDelete:
             currentActions && scopedClient(currentActions.hostId)
               ? () => setDeleting(currentActions)
