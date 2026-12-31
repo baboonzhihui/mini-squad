@@ -3,43 +3,49 @@
 // they outlive a restart, and nothing here switches a branch or drops work that is not merged.
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
-import type { GitWorktreeInfo } from '../../shared/worktree/types'
-import { gitExecFileAsync } from '../git/command-runner/git-exec-file'
 import { areWorktreePathsEqual } from '../git/worktrees/catalog/worktree-path-comparison'
 import { listWorktreesStrict } from '../git/worktrees/catalog/worktree-listing'
 import {
   removeMissingWorktreeRegistration,
   removeWorktree
 } from '../git/worktrees/removal/worktree-removal'
-import { resolveWorktreeAddTimeoutMs } from '../git/worktrees/worktree-operation-options'
+import { isWorktreePathMissing } from '../workspaces/removal/worktree-removal-safety'
+import {
+  hasLeftovers,
+  readWorktreeLeftovers,
+  type WorktreeLeftovers
+} from './temp-worktree-leftovers'
+import {
+  catchUpCopy,
+  mergeCopy,
+  mergeRefusalOf,
+  settleInterruptedMerge,
+  type MergeRefused,
+  type MergeResult
+} from './temp-worktree-merge'
+import {
+  git,
+  gitOrNull,
+  readHandles,
+  ROOM_BRANCH_PREFIX,
+  TEMP_BRANCH_PREFIX,
+  writeFacts,
+  type TempWorktreeHandle
+} from './temp-worktree-records'
 import { sharedRepoWriteLockQueue, type RepoWriteLockQueue } from './write-lock-queue'
 
-export type TempWorktreeHandle = {
-  repoPath: string
-  worktreePath: string
-  tempBranch: string
-  targetBranch: string
-  botId: string
-  taskId: string
-  createdAt: number
-}
-
-/** `uncommitted`: changes are not committed yet. `empty`: nothing was committed. `conflict`: both
- *  sides changed the same lines. `blocked`: the target's own folder can't take it now. */
-export type MergeRefusal = 'uncommitted' | 'empty' | 'conflict' | 'blocked'
+export type { TempWorktreeHandle } from './temp-worktree-records'
 
 export type MergeAndCleanupResult =
   | { merged: true; targetBranch: string; cleaned: boolean; message?: string }
-  | {
-      merged: false
-      reason: MergeRefusal
-      conflict: boolean
-      message: string
-      worktreePath: string
-      tempBranch: string
-    }
+  | MergeRefused
 
-const BRANCH_PREFIX = 'squad/tmp/'
+/** Why a copy was kept: what is only there, or that it could not be told. */
+export type CopyRemoval =
+  | { removed: true }
+  | { removed: false; left: WorktreeLeftovers }
+  | { removed: false; error: string }
+
 const EXCLUDE_LINE = '/.squad/worktrees/'
 
 function sanitizeSegment(value: string): string {
@@ -52,26 +58,9 @@ function sanitizeSegment(value: string): string {
   )
 }
 
-/** Checkouts and merges write as many files as a new worktree does. */
-async function git(
-  cwd: string,
-  args: string[],
-  timeout = resolveWorktreeAddTimeoutMs()
-): Promise<string> {
-  const { stdout } = await gitExecFileAsync(args, { cwd, timeout })
-  return stdout.trim()
-}
-
-/** Null when git says no, as it does for a key or ref that is not there. */
-const gitOrNull = (cwd: string, args: string[]): Promise<string | null> =>
-  git(cwd, args).catch(() => null)
-
 function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
-
-const branchOf = (worktree: Pick<GitWorktreeInfo, 'branch'>): string =>
-  worktree.branch.replace(/^refs\/heads\//, '')
 
 /** The copies live in the project's folder; its own `git status` and `git add .` must not see them. */
 async function hideCopies(repoPath: string): Promise<void> {
@@ -92,6 +81,8 @@ export class TempWorktreeManager {
     botId: string
     taskId: string
     baseBranch?: string
+    /** Makes the group's one copy. */
+    groupId?: string
   }): Promise<TempWorktreeHandle> {
     const from = resolve(params.repoPath)
     const targetBranch =
@@ -106,33 +97,56 @@ export class TempWorktreeManager {
     const repoPath = resolve(
       main && !main.isBare ? main.path : await git(from, ['rev-parse', '--show-toplevel'])
     )
-    const { botId, taskId } = params
+    const { botId, taskId, groupId } = params
     return this.lockQueue.withWriteLock(repoPath, { botId, taskId }, async () => {
       const createdAt = Date.now()
-      const slug = `${sanitizeSegment(botId)}-${sanitizeSegment(taskId)}-${createdAt.toString(36)}`
-      const tempBranch = `${BRANCH_PREFIX}${slug}`
+      const stamp = createdAt.toString(36)
+      const slug = groupId
+        ? `room-${sanitizeSegment(groupId).slice(0, 8)}-${stamp}`
+        : `${sanitizeSegment(botId)}-${sanitizeSegment(taskId)}-${stamp}`
+      const tempBranch = groupId
+        ? `${ROOM_BRANCH_PREFIX}${slug.slice('room-'.length)}`
+        : `${TEMP_BRANCH_PREFIX}${slug}`
       const worktreePath = join(repoPath, '.squad', 'worktrees', slug)
       await hideCopies(repoPath)
       await mkdir(dirname(worktreePath), { recursive: true })
+      // Written first, so a copy whose making was cut short is still known.
+      await writeFacts(repoPath, tempBranch, {
+        target: targetBranch,
+        bot: botId,
+        task: taskId,
+        created: String(createdAt),
+        path: worktreePath,
+        ...(groupId ? { group: groupId } : {})
+      })
       const start = `refs/heads/${targetBranch}`
-      await git(repoPath, ['worktree', 'add', '-b', tempBranch, worktreePath, start])
-      const facts = { target: targetBranch, bot: botId, task: taskId, created: String(createdAt) }
-      for (const [key, value] of Object.entries(facts)) {
-        await git(repoPath, ['config', '--local', `branch.${tempBranch}.squad-${key}`, value])
+      try {
+        await git(repoPath, ['worktree', 'add', '-b', tempBranch, worktreePath, start])
+      } catch (error) {
+        await this.dropConfig(repoPath, tempBranch)
+        throw error
       }
-      return { repoPath, worktreePath, tempBranch, targetBranch, botId, taskId, createdAt }
+      return {
+        repoPath,
+        worktreePath,
+        tempBranch,
+        targetBranch,
+        botId,
+        taskId,
+        createdAt,
+        ...(groupId ? { groupId } : {})
+      }
     })
   }
 
   /** The copies of this project, whichever run of Squad made them. */
-  async list(repoPath: string): Promise<TempWorktreeHandle[]> {
-    const worktrees = await listWorktreesStrict(resolve(repoPath))
-    const handles = await Promise.all(
-      worktrees
-        .filter((worktree) => branchOf(worktree).startsWith(BRANCH_PREFIX))
-        .map((worktree) => this.read(resolve(worktrees[0].path), worktree))
-    )
-    return handles.flatMap((handle) => handle ?? [])
+  list(repoPath: string): Promise<TempWorktreeHandle[]> {
+    return readHandles(repoPath)
+  }
+
+  /** The group's copy in this project; null when it has none. */
+  async findOfGroup(repoPath: string, groupId: string): Promise<TempWorktreeHandle | null> {
+    return (await this.list(repoPath)).find((handle) => handle.groupId === groupId) ?? null
   }
 
   /** The copy at this path; throws when there is none. */
@@ -147,115 +161,92 @@ export class TempWorktreeManager {
     return handle
   }
 
-  private async read(
-    repoPath: string,
-    worktree: GitWorktreeInfo
-  ): Promise<TempWorktreeHandle | null> {
-    const tempBranch = branchOf(worktree)
-    const fact = (key: string) =>
-      gitOrNull(repoPath, ['config', '--local', '--get', `branch.${tempBranch}.squad-${key}`])
-    const [targetBranch, botId, taskId, createdAt] = await Promise.all([
-      fact('target'),
-      fact('bot'),
-      fact('task'),
-      fact('created')
-    ])
-    return targetBranch
-      ? {
-          repoPath,
-          worktreePath: resolve(worktree.path),
-          tempBranch,
-          targetBranch,
-          botId: botId ?? '',
-          taskId: taskId ?? '',
-          createdAt: Number(createdAt) || 0
-        }
-      : null
+  /** Merges, and leaves the copy on its branch at the merged result to go on from. */
+  async mergeBack(handle: TempWorktreeHandle): Promise<MergeResult> {
+    return this.locked(handle, async () => {
+      const result = await mergeCopy(handle)
+      if (result.merged) {
+        await catchUpCopy(handle)
+      }
+      return result
+    })
   }
 
-  /** Merges inside the copy, so a conflict never reaches the target's own folder, then moves the
-   *  target to the result. Anything short of merged leaves the copy as it was. */
   async mergeBackAndCleanup(handle: TempWorktreeHandle): Promise<MergeAndCleanupResult> {
-    const { repoPath, worktreePath, tempBranch, targetBranch, botId, taskId } = handle
-    const target = `refs/heads/${targetBranch}`
-    const refuse = (reason: MergeRefusal, message: string): MergeAndCleanupResult => ({
-      merged: false,
-      reason,
-      conflict: reason === 'conflict',
-      message,
-      worktreePath,
-      tempBranch
-    })
-    return this.lockQueue.withWriteLock(repoPath, { botId, taskId }, async () => {
-      if (await git(worktreePath, ['status', '--porcelain'])) {
-        return refuse('uncommitted', '副本里还有没提交的改动。请先在副本里提交，再重新合并')
+    return this.locked(handle, async () => {
+      const result = await mergeCopy(handle)
+      if (!result.merged) {
+        return result
       }
-      const targetHead = await git(repoPath, ['rev-parse', '--verify', target])
-      if (
-        (await git(repoPath, ['rev-list', '--count', `${target}..refs/heads/${tempBranch}`])) ===
-        '0'
-      ) {
-        return refuse(
-          'empty',
-          '副本里没有新的提交，没有内容可以合并。如果改动写在了别处请检查；确实不需要这个副本时，用 cleanup 删除'
-        )
-      }
-      const merged = await this.mergeInCopy(handle, targetHead)
-      if (!merged) {
-        return refuse(
-          'conflict',
-          `和 ${targetBranch} 有冲突，已撤销这次合并，两边都没有变。请在副本里执行 git merge ${targetBranch}，解决冲突并提交，再重新合并`
-        )
-      }
-      const checkout = (await listWorktreesStrict(repoPath)).find(
-        (worktree) => worktree.branch === target
-      )
-      try {
-        await (checkout
-          ? git(checkout.path, ['merge', '--ff-only', merged])
-          : git(repoPath, ['update-ref', target, merged, targetHead]))
-      } catch (error) {
-        return refuse(
-          'blocked',
-          `${targetBranch} 所在的文件夹现在不能接收合并，多半是那里有没提交的改动会被覆盖。副本和那边的改动都没有动：${errorText(error)}`
-        )
-      }
-      try {
-        await removeWorktree(repoPath, worktreePath, false, { deleteBranch: false })
-        await this.dropBranch(handle)
-      } catch (error) {
-        return {
-          merged: true,
-          targetBranch,
-          cleaned: false,
-          message: `已合并，但副本没能删除，可以稍后用 cleanup 删除：${errorText(error)}`
-        }
-      }
-      return { merged: true, targetBranch, cleaned: true }
+      const removal = await this.removeIfSavedLocked(handle)
+      return removal.removed
+        ? { ...result, cleaned: true }
+        : {
+            ...result,
+            cleaned: false,
+            message: `已合并，但副本没有删除：${
+              'error' in removal
+                ? removal.error
+                : `里面还有只在这里的文件（${[...removal.left.uncommitted, ...removal.left.localFiles].slice(0, 5).join('、')}）`
+            }。确认不需要后，用 cleanup 删除`
+          }
     })
   }
 
-  /** The merge commit, or null on a conflict. The copy is back on its own branch either way. */
-  private async mergeInCopy(
-    { worktreePath, tempBranch, botId, taskId }: TempWorktreeHandle,
-    targetHead: string
-  ): Promise<string | null> {
-    await git(worktreePath, ['checkout', '--quiet', '--detach', targetHead])
+  /** Checks the copy's branch out again when somebody deleted its folder. */
+  async restoreFolder(handle: TempWorktreeHandle): Promise<void> {
+    const { repoPath, worktreePath, tempBranch } = handle
+    await this.locked(handle, async () => {
+      if (await isWorktreePathMissing(worktreePath)) {
+        await git(repoPath, ['worktree', 'add', '--force', worktreePath, tempBranch])
+      }
+    })
+  }
+
+  /** What a merge would refuse before trying, after undoing one a restart cut short. */
+  async checkMerge(handle: TempWorktreeHandle): Promise<MergeRefused | null> {
+    return this.locked(handle, async () => {
+      await settleInterruptedMerge(handle)
+      return mergeRefusalOf(handle)
+    })
+  }
+
+  /** Brings a copy with nothing of its own up to its target, so new work starts from the newest code. */
+  async catchUp(handle: TempWorktreeHandle): Promise<void> {
+    await this.locked(handle, () => catchUpCopy(handle))
+  }
+
+  /** Deletes the copy and its branch only when nothing in them exists nowhere else. */
+  async removeIfSaved(handle: TempWorktreeHandle): Promise<CopyRemoval> {
+    return this.locked(handle, () => this.removeIfSavedLocked(handle))
+  }
+
+  private locked<T>(
+    { repoPath, botId, taskId }: TempWorktreeHandle,
+    work: () => Promise<T>
+  ): Promise<T> {
+    return this.lockQueue.withWriteLock(repoPath, { botId, taskId }, work)
+  }
+
+  private async removeIfSavedLocked(handle: TempWorktreeHandle): Promise<CopyRemoval> {
+    const { repoPath, worktreePath, tempBranch } = handle
     try {
-      const message = `chore(squad): merge ${botId}/${taskId} from temp worktree`
-      const conflicted = await git(worktreePath, ['merge', '--no-ff', tempBranch, '-m', message])
-        .then(() => false)
-        .catch(async (error: unknown) => {
-          if (await gitOrNull(worktreePath, ['diff', '--name-only', '--diff-filter=U'])) {
-            return true
-          }
-          throw error
-        })
-      return conflicted ? null : await git(worktreePath, ['rev-parse', 'HEAD'])
-    } finally {
-      // Fails harmlessly when no merge is under way.
-      await gitOrNull(worktreePath, ['merge', '--abort'])
-      await git(worktreePath, ['checkout', '--quiet', tempBranch])
+      await settleInterruptedMerge(handle)
+      const ref = `refs/heads/${tempBranch}`
+      const head = await git(repoPath, ['rev-parse', '--verify', ref])
+      const left = await readWorktreeLeftovers(handle)
+      if (hasLeftovers(left)) {
+        return { removed: false, left }
+      }
+      await ((await isWorktreePathMissing(worktreePath))
+        ? removeMissingWorktreeRegistration(repoPath, worktreePath)
+        : removeWorktree(repoPath, worktreePath, false, { deleteBranch: false }))
+      // Only at the commit just checked: one made since stays.
+      await git(repoPath, ['update-ref', '-d', ref, head])
+      await this.dropConfig(repoPath, tempBranch)
+      return { removed: true }
+    } catch (error) {
+      return { removed: false, error: errorText(error) }
     }
   }
 
@@ -275,6 +266,10 @@ export class TempWorktreeManager {
 
   private async dropBranch({ repoPath, tempBranch }: TempWorktreeHandle): Promise<void> {
     await git(repoPath, ['branch', '-D', tempBranch])
+  }
+
+  private async dropConfig(repoPath: string, branch: string): Promise<void> {
+    await gitOrNull(repoPath, ['config', '--local', '--remove-section', `branch.${branch}`])
   }
 }
 

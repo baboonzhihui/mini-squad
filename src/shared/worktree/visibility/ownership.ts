@@ -18,6 +18,7 @@ import {
   type WorktreeVisibilitySourceMatcher
 } from './visibility-sources'
 import { isLegacyRepoForExternalWorktreeVisibility } from './external-worktree-visibility'
+import { isSquadCopyPath } from './squad-copies'
 import { shouldShowWorktree } from './worktree-visibility-resolution'
 import type { GlobalSettings } from '../../settings/global-settings-types'
 import type { OrcaWorkspaceLayout } from '../paths/orca-workspace-layout'
@@ -121,6 +122,10 @@ export function classifyWorktreeOwnership(args: {
 }): WorktreeOwnership {
   if (args.hasStrongOrcaMeta ?? hasStrongOrcaMetadata(args.meta)) {
     return 'orca-managed'
+  }
+
+  if (isSquadCopyPath(args.worktree.path)) {
+    return 'agent-scratch'
   }
 
   const visibilitySource =

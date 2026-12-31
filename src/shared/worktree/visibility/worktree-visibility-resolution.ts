@@ -7,6 +7,7 @@ import {
   effectiveWorktreeSourceVisibility,
   type WorktreeVisibilitySourceMatcher
 } from './visibility-sources'
+import { isSquadCopyPath } from './squad-copies'
 import type { GlobalSettings } from '../../settings/global-settings-types'
 import type { Repo } from '../../repository/repo-types'
 import type { Worktree, WorktreeOwnership } from '../types'
@@ -36,6 +37,9 @@ export function shouldShowWorktree(args: {
     })
   ) {
     return true
+  }
+  if (isSquadCopyPath(args.worktree.path)) {
+    return false
   }
   if (args.visibilitySource) {
     return (
