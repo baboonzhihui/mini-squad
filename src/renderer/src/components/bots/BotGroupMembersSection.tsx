@@ -4,13 +4,22 @@ import { useTranslate } from '@/i18n/use-translate'
 import type { Bot } from '../../../../shared/bot-types'
 import { BotAvatar } from './BotAvatar'
 import { openBotModelSettings, useBotModelDisplay } from './bot-model-summary'
+import { useBotGroupMemberLaunch } from './bot-group-member-models-store'
 import { useLowEngineQuota } from './use-low-engine-quota'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 
-function BotGroupMemberCardRow({ bot }: { bot: Bot }): React.JSX.Element {
+function BotGroupMemberCardRow({
+  bot,
+  groupId
+}: {
+  bot: Bot
+  groupId?: string
+}): React.JSX.Element {
   const t = useTranslate()
-  const model = useBotModelDisplay(bot)
-  const quota = useLowEngineQuota(bot.agent, bot.launch?.model)
+  const groupLaunch = useBotGroupMemberLaunch(groupId, bot.id)
+  const effectiveLaunch = groupLaunch ?? bot.launch
+  const model = useBotModelDisplay({ ...bot, launch: effectiveLaunch })
+  const quota = useLowEngineQuota(bot.agent, effectiveLaunch?.model)
   // The usage read here is this computer's.
   const quotaLeft = bot.hostId === LOCAL_EXECUTION_HOST_ID ? quota : null
   const hint = t(
@@ -66,9 +75,11 @@ function BotGroupMemberCardRow({ bot }: { bot: Bot }): React.JSX.Element {
 }
 
 export function BotGroupMembersSection({
-  members
+  members,
+  groupId
 }: {
   members: readonly Bot[]
+  groupId?: string
 }): React.JSX.Element | null {
   const t = useTranslate()
   if (members.length === 0) {
@@ -90,7 +101,7 @@ export function BotGroupMembersSection({
       </div>
       <div className="flex flex-col gap-0.5">
         {members.map((bot) => (
-          <BotGroupMemberCardRow key={bot.id} bot={bot} />
+          <BotGroupMemberCardRow key={bot.id} bot={bot} groupId={groupId} />
         ))}
       </div>
     </section>

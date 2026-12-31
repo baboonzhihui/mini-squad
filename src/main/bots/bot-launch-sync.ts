@@ -1,15 +1,20 @@
-// Propagate updated bot launch settings to the bot's existing home-workspace chats.
+// Propagate updated bot launch settings to the bot's existing home-workspace chats and group members.
 import type { Bot } from '../../shared/bot-types'
-import { isBotGroupMemberSession } from '../../shared/bots/bot-group'
+import { botGroupRoomMembers, isBotGroupMemberSession } from '../../shared/bots/bot-group'
 import { botHomes } from '../../shared/bots/bot-home-of'
+import { botLaunchSeedOptions } from '../../shared/bots/bot-launch'
 import { runKeyedSerializedOperation } from '../../shared/concurrency/keyed-serialized-operations'
+import { STRUCTURED_LAUNCH_SEED_OPTION_IDS } from '../../shared/native-chat/input/session-options/native-chat-session-option-defaults'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
+import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-host'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { workspaceConversationKeys } from '../runtime/agent-session/records/agent-session-conversation-key-index'
+import { BotGroupStore } from './bot-group-store'
 import { botHomeRootOf } from './bot-home-chat-name'
 import { botEffectiveLaunchOptions } from './bot-start-options'
 import { requireStructuredHost } from './bot-structured-host'
 
+const GROUP_SEAT_BATCH = 200
 const launchSyncQueues = new Map<string, Promise<void>>()
 
 function excludedNonHomeRoots(
@@ -41,6 +46,49 @@ function excludedNonHomeRoots(
     }
   }
   return excluded
+}
+
+function readGroupMemberSessionIds(runtime: OrcaRuntimeService, botId: string): string[] {
+  try {
+    const db = runtime.getExistingOrchestrationDb?.() ?? runtime.getOrchestrationDb()
+    const ids = new BotGroupStore(db).list().flatMap((group) =>
+      botGroupRoomMembers(group)
+        .flat()
+        .filter((member) => member.botId === botId)
+        .map((member) => member.sessionId)
+    )
+    return [...new Set(ids)]
+  } catch (error: unknown) {
+    console.warn('[bots] could not read group member sessions for launch sync', botId, error)
+    return []
+  }
+}
+
+async function syncGroupMembers(
+  runtime: OrcaRuntimeService,
+  host: StructuredAgentSessionHost,
+  bot: Pick<Bot, 'id' | 'agent' | 'launch'>,
+  previousSetup: Pick<Bot, 'agent' | 'launch'> | undefined,
+  options: Readonly<Record<string, string>>,
+  previousOptions: Readonly<Record<string, string>> | undefined
+): Promise<void> {
+  const next = botLaunchSeedOptions(bot.launch)
+  const previous = botLaunchSeedOptions(previousSetup?.launch)
+  const editedKeys = STRUCTURED_LAUNCH_SEED_OPTION_IDS.filter(
+    (key) => previousSetup?.agent !== bot.agent || previous?.[key] !== next?.[key]
+  )
+  if (editedKeys.length === 0) {
+    return
+  }
+  const seatIds = readGroupMemberSessionIds(runtime, bot.id)
+  for (let i = 0; i < seatIds.length; i += GROUP_SEAT_BATCH) {
+    await host.mutations.applyLaunchOptionsBatch(seatIds.slice(i, i + GROUP_SEAT_BATCH), {
+      provider: bot.agent,
+      options,
+      ...(previousOptions ? { previousOptions } : {}),
+      editedKeys
+    })
+  }
 }
 
 export function syncBotLaunchOptions(
@@ -100,6 +148,7 @@ export function syncBotLaunchOptions(
         options,
         ...(previousOptions ? { previousOptions } : {})
       })
+      await syncGroupMembers(runtime, host, bot, previousSetup, options, previousOptions)
     } catch (error: unknown) {
       console.warn("[bots] could not propagate updated launch options to bot's chats", botId, error)
     }

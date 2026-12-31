@@ -22,6 +22,7 @@ import { BotAvatar } from './BotAvatar'
 import { BotGroupFaces } from './BotGroupFaces'
 import { BotGroupMembersSection } from './BotGroupMembersSection'
 import { openBotModelSettings, useBotModelDisplay } from './bot-model-summary'
+import { useBotGroupMemberLaunch } from './bot-group-member-models-store'
 import { botQuietLine } from './BotPanelHeader'
 
 const LazyBotGroupMembersDialog = lazy(() =>
@@ -37,8 +38,9 @@ const MENU_ROWS = 6
 /** Names the picture's label lists before "and N more". */
 const NAMED = 3
 
-function MemberRow({ bot }: { bot: Bot }): React.JSX.Element {
-  const model = useBotModelDisplay(bot)
+function MemberRow({ bot, groupId }: { bot: Bot; groupId?: string }): React.JSX.Element {
+  const groupLaunch = useBotGroupMemberLaunch(groupId, bot.id)
+  const model = useBotModelDisplay({ ...bot, launch: groupLaunch ?? bot.launch })
   return (
     <DropdownMenuItem onSelect={() => openBotModelSettings(bot)}>
       <BotAvatar bot={bot} className="size-7 shrink-0 rounded-full text-sm" />
@@ -167,7 +169,7 @@ export function BotGroupPanelHeader({
               style={{ maxHeight: `${MENU_ROWS * 2.75}rem` }}
             >
               {members.map((bot) => (
-                <MemberRow key={bot.id} bot={bot} />
+                <MemberRow key={bot.id} bot={bot} groupId={group.id} />
               ))}
             </div>
           </DropdownMenuContent>
@@ -228,7 +230,7 @@ export function BotGroupPanelHeader({
           </Suspense>
         ) : null}
       </div>
-      <BotGroupMembersSection members={members} />
+      <BotGroupMembersSection members={members} groupId={group.id} />
     </div>
   )
 }

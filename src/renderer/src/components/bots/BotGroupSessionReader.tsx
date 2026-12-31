@@ -1,6 +1,7 @@
 import { memo, useEffect, useMemo } from 'react'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { useStructuredAgentSession } from '../native-chat/session/structured/use-structured-agent-session'
+import { useStructuredAgentSessionOptionStamp } from '../native-chat/session/status/structured-agent-session-status-hooks'
 import {
   createBotGroupJournalIndexer,
   type indexBotGroupJournal,
@@ -25,12 +26,14 @@ export const BotGroupSessionReader = memo(function BotGroupSessionReader({
   visible: boolean
   report: (sessionId: string, session: BotGroupSession | null) => void
 }): null {
+  const hostOptionStamp = useStructuredAgentSessionOptionStamp(turn.sessionId, target)
   const controller = useStructuredAgentSession({
     sessionId: turn.sessionId,
     agent: turn.agent,
     target,
     isVisible: visible,
-    queueFollowUps: true
+    queueFollowUps: true,
+    hostOptionStamp
   })
   const turnAnchors = useMemo(
     () => structuredAgentTurnAnchors(controller.journalItems, controller.submissions),

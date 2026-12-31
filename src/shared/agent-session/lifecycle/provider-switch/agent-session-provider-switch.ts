@@ -82,6 +82,22 @@ export function isAgentSessionOptions(value: unknown): value is Record<string, s
   )
 }
 
+export function isAgentSessionPickedOptionKeys(value: unknown): value is string[] {
+  return (
+    Array.isArray(value) &&
+    value.length <= MAX_OPTIONS_COUNT &&
+    value.every((k) => typeof k === 'string' && k.length > 0 && k.length <= MAX_OPTION_KEY_OR_VALUE)
+  )
+}
+
+export function hasValidAgentSessionOptions(record: Record<string, unknown>): boolean {
+  return (
+    (record.options === undefined || isAgentSessionOptions(record.options)) &&
+    (record.pickedOptionKeys === undefined ||
+      isAgentSessionPickedOptionKeys(record.pickedOptionKeys))
+  )
+}
+
 /** The options a queued card's turn runs with. While picks apply, a pick's own options decide (an
  *  empty set: none). Otherwise the card's own, unless its saved `optionsAgent` differs from the
  *  chat's current agent (legacy untagged cards drop stale options once the chat has switched). */

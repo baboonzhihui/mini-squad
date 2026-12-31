@@ -1,3 +1,4 @@
+import { isBotGroupMemberSession } from '../../../../shared/bots/bot-group'
 import { isAgentSessionInteractionMode } from '../../../../shared/agent-session/options/permissions/agent-session-interaction-mode'
 import type {
   StructuredAgentSessionStatusPublisher,
@@ -9,7 +10,10 @@ import {
   type AgentSessionLastTurn
 } from '../../../../shared/agent-session/lifecycle/records/agent-session-last-turn'
 import type { AgentSessionRecordStore } from '../../../runtime/agent-session/records/agent-session-record-store'
-import type { StatusPublication } from './structured-agent-session-status-feed-deps'
+import type {
+  StructuredAgentSessionStatusFeedDeps,
+  StatusPublication
+} from './structured-agent-session-status-feed-deps'
 import type { AgentSessionExecutionLocation } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import type {
   AgentSessionStatusEvent,
@@ -17,6 +21,7 @@ import type {
 } from '../../../../shared/agent-session/agent-session-wire'
 import type { StructuredAgentSessionHostDeps } from '../host/structured-agent-session-host-types'
 import {
+  renamedStructuredStatusSummary,
   structuredSummaryConversationNaming,
   structuredSummaryHostProgram
 } from './structured-agent-session-status-summary'
@@ -38,6 +43,9 @@ export function savedStructuredAgentSessionStatus(
   const outcome =
     turn?.state === 'open' || (!turn && markerAt !== undefined) ? 'cancellation' : turn?.outcome
   const model = normalizeOptionalField(record.options?.model, AGENT_MODEL_MAX_LENGTH)
+  const effort = record.options?.effort
+  const fastMode = record.options?.fastMode
+  const serviceTier = record.options?.serviceTier
   const interactionMode = record.options?.interactionMode
   const launchDirectory = agentSessionPinnedLaunchDirectory(record)
   return {
@@ -51,6 +59,9 @@ export function savedStructuredAgentSessionStatus(
     ...(outcome ? { turnOutcome: outcome } : {}),
     ...(at !== undefined ? { statusStartedAt: at } : {}),
     ...(model ? { model } : {}),
+    ...(effort ? { effort } : {}),
+    ...(fastMode ? { fastMode } : {}),
+    ...(serviceTier ? { serviceTier } : {}),
     ...(isAgentSessionInteractionMode(interactionMode) ? { interactionMode } : {}),
     ...(isAgentChatPermissionMode(record.permissionMode)
       ? { permissionMode: record.permissionMode }
@@ -150,6 +161,30 @@ export type SavedStructuredStatusPublisher = (
 export type SavedStructuredStatusGroup = (
   visit: (publish: SavedStructuredStatusPublisher) => void
 ) => void
+
+export function publishUnloadedRecordNotes(
+  sessionId: string,
+  published: Map<string, StatusPublication>,
+  deps: Pick<StructuredAgentSessionStatusFeedDeps, 'getConversation' | 'namingFailure'>,
+  broadcast: (event: AgentSessionStatusEvent) => void
+): void {
+  const publication = published.get(sessionId)
+  if (publication) {
+    const summary = renamedStructuredStatusSummary(publication.summary, deps, sessionId)
+    if (summary) {
+      published.set(sessionId, { ...publication, summary })
+      broadcast({ type: 'status', session: summary })
+    }
+    return
+  }
+  // Never-started group seats still need option stamp broadcasts without creating sidebar rows.
+  if (isBotGroupMemberSession(sessionId)) {
+    const record = deps.getConversation(sessionId)
+    if (record) {
+      broadcast({ type: 'status', session: savedStructuredAgentSessionStatus(record) })
+    }
+  }
+}
 
 export function createSavedStructuredStatusGroup(
   isOpen: (id: string) => boolean,

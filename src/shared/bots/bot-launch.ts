@@ -110,6 +110,87 @@ function optionsModelOffers(
   )
 }
 
+// A model with no static options may skip an effort it lacks unless its send refuses it;
+// live-catalog-only options (e.g. Codex speed tiers) cannot be refused from the static row.
+function modelMayRunOption(
+  agent: AgentType,
+  modelId: string | undefined,
+  id: string,
+  value: string
+): boolean {
+  const catalog = getAgentSessionOptionLaunchCatalog(agent)
+  const row = catalog && modelId !== undefined ? findCatalogModel(catalog, modelId) : undefined
+  if (!(row?.options ?? catalog?.unknownModelOptions)?.length) {
+    return !(id === 'effort' && confirmsListedEffortAtSend(agent))
+  }
+  const unlisted = catalog?.unknownModelOptions?.find((option) => option.id === id)?.kind
+  if (
+    row &&
+    !row.options.some((option) => option.id === id) &&
+    unlisted?.type === 'select' &&
+    unlisted.choices.length === 0
+  ) {
+    return true
+  }
+  return id in optionsModelOffers(agent, modelId ?? '', { [id]: value })
+}
+
+/** A group member's options and remaining explicit picks after a save edited `editedKeys` of its
+ *  bot's launch. Only keys listed in `pickedKeys` resist the bot's value; they clear once the bot
+ *  matches them or another change removes them for compatibility. */
+export function groupMemberOptionsAfterLaunchEdit(
+  agent: AgentType,
+  seat: Readonly<Record<string, string>>,
+  bot: Readonly<Record<string, string>>,
+  editedKeys: readonly string[],
+  pickedKeys: readonly string[] = []
+): { options: Record<string, string>; pickedOptionKeys: string[] } {
+  const next: Record<string, string> = { ...seat }
+  const nextPicked = new Set(pickedKeys)
+  if (editedKeys.includes('model')) {
+    if (nextPicked.has('model')) {
+      if (bot.model === seat.model) {
+        nextPicked.delete('model')
+      }
+    } else if (bot.model === undefined) {
+      delete next.model
+    } else {
+      next.model = bot.model
+    }
+  }
+  const modelChanged = next.model !== seat.model
+  for (const key of editedKeys) {
+    if (key === 'model') {
+      continue
+    }
+    const value = bot[key]
+    if (nextPicked.has(key)) {
+      if (value === seat[key]) {
+        nextPicked.delete(key)
+      }
+      continue
+    }
+    if (value === undefined) {
+      delete next[key]
+    } else if (next.model === bot.model || modelMayRunOption(agent, next.model, key, value)) {
+      next[key] = value
+    }
+  }
+  // Drop unedited options only if the new model would refuse them at send, clearing their pick too.
+  if (modelChanged) {
+    for (const key of ['effort', 'fastMode', 'serviceTier'] as const) {
+      if (editedKeys.includes(key) || next[key] === undefined) {
+        continue
+      }
+      if (next.model !== undefined && !modelMayRunOption(agent, next.model, key, next[key])) {
+        delete next[key]
+        nextPicked.delete(key)
+      }
+    }
+  }
+  return { options: next, pickedOptionKeys: [...nextPicked] }
+}
+
 /** A model or option picked in one of the bot's own conversations, kept on the bot as the owner's
  *  chat picks are kept for chats: a pick for another model keeps only the options that model offers,
  *  and a guessed CLI default (`adoptModelAsLaunchDefault: false`) never becomes the bot's model. */

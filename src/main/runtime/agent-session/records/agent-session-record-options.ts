@@ -1,4 +1,5 @@
 import { agentSessionRefusalError } from '../../../../shared/agent-session/failures/agent-session-wire-refusals'
+import { isBotGroupMemberSession } from '../../../../shared/bots/bot-group'
 import type { AgentSessionOptionsReplacement } from '../../../../shared/agent-session/options/protocol/agent-session-options-replacement'
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import type { AgentSessionModelOption } from '../../../../shared/agent-session/options/model-catalog/agent-session-model-option'
@@ -13,14 +14,37 @@ export function replaceAgentSessionRecordOptions(
   if (lease.runtimeFence !== replacement.fence || (lease.claimStatus !== 'live' && !atRest)) {
     throw agentSessionRefusalError('agent_session_ownership_unknown', { reason: 'leaseMoved' })
   }
-  return 'options' in replacement
-    ? { ...record, options: { ...replacement.options }, updatedAt: replacement.now }
-    : { ...record, permissionMode: replacement.permissionMode, updatedAt: replacement.now }
+  if ('options' in replacement) {
+    const { pickedOptionKeys: _oldPicked, ...rest } = record
+    const picked =
+      replacement.pickedOptionKeys === undefined
+        ? record.pickedOptionKeys
+        : replacement.pickedOptionKeys && replacement.pickedOptionKeys.length > 0
+          ? [...new Set(replacement.pickedOptionKeys)]
+          : undefined
+    return {
+      ...rest,
+      options: { ...replacement.options },
+      ...(picked ? { pickedOptionKeys: picked } : {}),
+      updatedAt: replacement.now
+    }
+  }
+  return { ...record, permissionMode: replacement.permissionMode, updatedAt: replacement.now }
 }
 
 export type AtRestAgentSessionOptionsReplacement = AgentSessionOptionsReplacement & {
   expectedUpdatedAt: number
   expectedOptions: Readonly<Record<string, string>>
+  expectedPickedOptionKeys?: readonly string[]
+}
+
+export function samePickedOptionKeys(
+  left: readonly string[] | undefined,
+  right: readonly string[] | undefined
+): boolean {
+  const a = new Set(left ?? [])
+  const b = new Set(right ?? [])
+  return a.size === b.size && [...a].every((k) => b.has(k))
 }
 
 export function shallowOptionsEqual(
@@ -44,7 +68,9 @@ export function replaceAtRestAgentSessionOptionsBatch(
       record.lease.runtimeFence !== entry.fence ||
       record.lease.claimStatus !== 'released' ||
       record.lease.ownerProcess !== null ||
-      !shallowOptionsEqual(record.options ?? {}, entry.expectedOptions)
+      !shallowOptionsEqual(record.options ?? {}, entry.expectedOptions) ||
+      (entry.expectedPickedOptionKeys !== undefined &&
+        !samePickedOptionKeys(record.pickedOptionKeys, entry.expectedPickedOptionKeys))
     ) {
       continue
     }
@@ -70,9 +96,20 @@ export function pickAgentSessionOption(
   record: AgentSessionRecord,
   { key, value, models: _models, ...at }: AgentSessionOptionPick
 ): AgentSessionRecord {
+  let pickedOptionKeys: string[] | null | undefined
+  if (isBotGroupMemberSession(record.sessionId)) {
+    const nextPicked = new Set(record.pickedOptionKeys ?? [])
+    if (value === '') {
+      nextPicked.delete(key)
+    } else {
+      nextPicked.add(key)
+    }
+    pickedOptionKeys = nextPicked.size > 0 ? [...nextPicked] : null
+  }
   return replaceAgentSessionRecordOptions(record, {
     ...at,
-    options: { ...record.options, [key]: value }
+    options: { ...record.options, [key]: value },
+    ...(pickedOptionKeys !== undefined ? { pickedOptionKeys } : {})
   })
 }
 

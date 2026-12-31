@@ -1,5 +1,8 @@
 import type { AgentSessionStatusSummary } from '../../../../shared/agent-session/agent-session-wire'
-import { createSavedStructuredStatusGroup } from './structured-agent-session-saved-status'
+import {
+  createSavedStructuredStatusGroup,
+  publishUnloadedRecordNotes
+} from './structured-agent-session-saved-status'
 import type { AgentChildWorkEvidence } from '../../../../shared/agent-status/child-work/agent-status-child-work-evidence'
 import type { AgentChildWorkView } from '../../../../shared/agent-status/child-work/agent-status-child-work-view'
 import type { AgentSessionJournal } from '../../agent-session-journal/journal-store'
@@ -16,7 +19,6 @@ import {
   type StructuredAgentSessionStatusFeedDeps
 } from './structured-agent-session-status-feed-deps'
 import {
-  renamedStructuredStatusSummary,
   releasedStructuredStatusSummary,
   retainedStructuredStatusSummaries,
   structuredAgentSessionStatusSummary,
@@ -151,13 +153,7 @@ export class StructuredAgentSessionStatusFeed {
       this.publish(sessionId)
       return
     }
-    const publication = this.published.get(sessionId)
-    const summary =
-      publication && renamedStructuredStatusSummary(publication.summary, this.deps, sessionId)
-    if (publication && summary) {
-      this.published.set(sessionId, { ...publication, summary })
-      this.broadcast({ type: 'status', session: summary })
-    }
+    publishUnloadedRecordNotes(sessionId, this.published, this.deps, this.broadcast)
   }
 
   readPublished = (sessionId: string) => this.published.get(sessionId)?.summary

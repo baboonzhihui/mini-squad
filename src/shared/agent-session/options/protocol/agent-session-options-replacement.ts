@@ -4,4 +4,7 @@ export type AgentSessionOptionsReplacement = {
   sessionId: string
   fence: number
   now: number
-} & ({ options: Readonly<Record<string, string>> } | { permissionMode: string })
+} & (
+  | { options: Readonly<Record<string, string>>; pickedOptionKeys?: readonly string[] | null }
+  | { permissionMode: string }
+)

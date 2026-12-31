@@ -37,6 +37,7 @@ import { BotGroupItemAskDock } from './BotGroupItemAskDock'
 import { BotGroupHeaderBar, useBotGroupBoundBranch } from './BotGroupHeaderBar'
 import { BotGroupOldThreadNote } from './BotGroupOldThreadNote'
 import { BotGroupTranscriptContent } from './BotGroupTranscriptContent'
+import { usePublishBotGroupMemberLaunches } from './bot-group-member-models-store'
 import {
   readNativeChatDraftCache,
   writeNativeChatDraftCache
@@ -149,6 +150,7 @@ export function BotGroupChat({
   )
   const chosenId = group?.members.find((member) => member.botId === recipientId)?.sessionId
   const chosen = chosenId ? sessions.get(chosenId) : undefined
+  usePublishBotGroupMemberLaunches(group, threadId, sessions)
   const composerRef = useRef<NativeChatComposerHandle>(null)
   const working =
     group?.members.some((member) => sessions.get(member.sessionId)?.isWorking) ?? false

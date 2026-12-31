@@ -47,6 +47,7 @@ import {
 
 import type { AgentSessionRunPlacement } from './agent-session-run-placement'
 import {
+  hasValidAgentSessionOptions,
   hasValidOptionalProviderSwitchFields,
   isAgentSessionOptions,
   type AgentSessionProviderSwitchFields
@@ -142,6 +143,8 @@ export type AgentSessionRecord = AgentSessionProviderSwitchFields & {
   launchDirectory?: string
   /** Provider options the user chose, replayed whenever a new owner starts the session. */
   options?: Record<string, string>
+  /** Option keys explicitly picked in a group composer; cleared on engine switch or when superseded. */
+  pickedOptionKeys?: string[]
   /** The permission mode the user chose; Orca's, so a provider's options answer never replaces it. */
   permissionMode?: string
   usageLimitContinueCancel?: { turnItemId: string; resetsAt: number }
@@ -325,7 +328,7 @@ export function isPersistedAgentSessionObservationRecord(
       isOptionalAgentSessionLaunchedAccount(record.launchedAccount) &&
       (record.launchDirectory === undefined ||
         isBoundedString(record.launchDirectory, MAX_PATH_LENGTH)) &&
-      (record.options === undefined || isAgentSessionOptions(record.options)) &&
+      hasValidAgentSessionOptions(record) &&
       (record.permissionMode === undefined ||
         isBoundedString(record.permissionMode, MAX_ID_LENGTH)) &&
       isOptionalUsageLimitContinueCancel(record.usageLimitContinueCancel) &&
