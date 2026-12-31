@@ -43,6 +43,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { ButtonGroup } from '@/components/ui/button-group'
 import { Button } from '@/components/ui/button'
+import { GitHubTaskBotMenuItems } from '@/components/bots/send-to-bot/GitHubTaskBotMenuItems'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 export function TaskPageGitHubRows({
   model
@@ -323,6 +324,7 @@ export function TaskPageGitHubRows({
                         <ExternalLink className="size-4" />
                         {t('auto.components.TaskPage.c1d1600362', 'Open in browser')}
                       </DropdownMenuItem>
+                      <GitHubTaskBotMenuItems item={item} />
                     </DropdownMenuContent>
                   </DropdownMenu>
                 ) : (
@@ -378,6 +380,7 @@ export function TaskPageGitHubRows({
                         <ExternalLink className="size-4" />
                         {t('auto.components.TaskPage.c1d1600362', 'Open in browser')}
                       </DropdownMenuItem>
+                      <GitHubTaskBotMenuItems item={item} />
                     </DropdownMenuContent>
                   </DropdownMenu>
                 ) : null}

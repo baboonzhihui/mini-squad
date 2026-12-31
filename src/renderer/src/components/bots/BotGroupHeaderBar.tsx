@@ -3,6 +3,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useTranslate } from '@/i18n/use-translate'
 import type { BotGroup } from '../../../../shared/bots/bot-group'
 import { getWorktreeGitIdentityDisplay } from '../../../../shared/worktree/row-display/git-identity-display'
+import { BotGroupSourceLink } from './BotGroupSourceLink'
 import { useBotGroupCode } from './code/use-bot-group-code'
 
 /** The group's name, and the branch it really works on. */
@@ -39,6 +40,7 @@ export function BotGroupHeaderBar({
           </TooltipContent>
         </Tooltip>
       ) : null}
+      <BotGroupSourceLink url={group.sourceUrl} />
     </div>
   )
 }

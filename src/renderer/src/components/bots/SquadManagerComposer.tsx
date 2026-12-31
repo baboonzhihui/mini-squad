@@ -13,12 +13,11 @@ import type { NativeChatComposerRoom } from '../native-chat/composer/native-chat
 import type { NativeChatStructuredComposerTransport } from '../native-chat/composer/submit/native-chat-structured-composer-transport'
 import { BotAvatar } from './BotAvatar'
 import type { BotAgentSetup } from './BotAgentLaunchPicker'
+import { SQUAD_MANAGER_COMPOSER_KEY as COMPOSER_KEY } from './squad-manager-composer-key'
 import { SquadManagerEnginePicker } from './SquadManagerEnginePicker'
 import { useSquadManagerCommands } from './use-squad-manager-commands'
 
 const EXAMPLES = ['新建一个数据分析 Bot', '各群进展怎么样？', '给结账页改版建个群']
-/** Owns the unsent draft and its attachments, so leaving the page keeps them. */
-const COMPOSER_KEY = 'squad-manager'
 
 const BUSY = '正在回答，按 Esc 可以停止'
 

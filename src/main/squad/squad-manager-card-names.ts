@@ -1,6 +1,7 @@
 // The manager writes bots and projects by name: a smaller model copies a long id wrong. The card the
 // owner confirms holds their ids.
 import type { Bot } from '../../shared/bot-types'
+import { squadProposalSource } from '../../shared/bots/squad-source-link'
 import { botMentionNames } from '../../shared/bots/bot-mention-names'
 import type { SquadManagerReplyParsed } from '../../shared/bots/squad-manager-reply'
 
@@ -21,7 +22,9 @@ function idOf(entries: readonly Named[], written: string): string {
 export function withCardIds(
   reply: SquadManagerReplyParsed,
   bots: readonly Pick<Bot, 'id' | 'name' | 'handle' | 'templateId'>[],
-  projects: readonly { id: string; displayName: string }[]
+  projects: readonly { id: string; displayName: string }[],
+  /** What the owner said in this talk, newest last. */
+  ownerMessages: readonly string[] = []
 ): SquadManagerReplyParsed {
   const botEntries = bots.map((bot) => ({ id: bot.id, names: botMentionNames(bot) }))
   const projectEntries = projects.map(({ id, displayName }) => ({ id, names: [displayName] }))
@@ -33,6 +36,7 @@ export function withCardIds(
           proposal: {
             ...proposal,
             projectId: idOf(projectEntries, proposal.projectId),
+            sourceUrl: squadProposalSource(proposal.sourceUrl, ownerMessages),
             members: proposal.members.map((member) =>
               member.kind === 'existing'
                 ? { ...member, botId: idOf(botEntries, member.botId) }

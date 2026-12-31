@@ -270,7 +270,10 @@ async function answerSquadManagerMessage(
   }
   const bots = runtime.bots.list()
   const reply = await withCardModels(
-    withCardIds(parseSquadManagerReply(answer.text), bots, runtime.listProjects()),
+    withCardIds(parseSquadManagerReply(answer.text), bots, runtime.listProjects(), [
+      ...earlier.flatMap(({ role, text }) => (role === 'user' ? [text] : [])),
+      params.text
+    ]),
     bots,
     engineModelsReader(runtime)
   )

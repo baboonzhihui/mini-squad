@@ -62,8 +62,12 @@ export function useSquadManagerProposal(
           { name: group.name, created, reused }
         )
       )
-      if (proposal.request) {
-        appendToNativeChatComposerDraft(`bot-group:${group.id}`, { text: proposal.request })
+      const { request = '', sourceUrl } = proposal
+      const text = [request, request.includes(sourceUrl ?? '') ? '' : sourceUrl]
+        .filter(Boolean)
+        .join('\n')
+      if (text) {
+        appendToNativeChatComposerDraft(`bot-group:${group.id}`, { text })
       }
       // The group exists even if the sidebar's list could not be read again.
       await refreshBotGroups().catch(() => undefined)

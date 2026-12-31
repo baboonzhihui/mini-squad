@@ -16,6 +16,7 @@ import { isBotAgentEnabled, squadAgentDisabledMessage } from '../bots/bot-group-
 import { createSquadBot } from './squad-bot-create'
 import { defaultSquadProposalStore, type SquadProposalStore } from './squad-proposal-store'
 import { publicSquadErrorText as errorText } from './squad-public-error'
+import { squadSourceUrl } from '../../shared/bots/squad-source-link'
 import { squadProposalFingerprint } from './squad-proposal-fingerprint'
 
 type ChangeBots = (operations: readonly SquadBotUpdate[]) => Promise<SquadBotOperationResult[]>
@@ -123,6 +124,7 @@ async function findOrCreateGroup(
   initialReplyBotId: string | undefined
 ): Promise<BotGroup> {
   const groups = runtimeBotGroups(runtime)
+  const sourceUrl = proposal.sourceUrl && squadSourceUrl(proposal.sourceUrl)
   const existing = groups.store.list().find(
     (entry) =>
       entry.name === proposal.groupName &&
@@ -140,7 +142,8 @@ async function findOrCreateGroup(
       name: proposal.groupName,
       botIds: [...botIds],
       ...(initialReplyBotId ? { initialReplyBotId } : {}),
-      projectId: proposal.projectId
+      projectId: proposal.projectId,
+      ...(sourceUrl ? { sourceUrl } : {})
     })
   } catch (error) {
     throw new Error(`创建群组失败：${errorText(error)}。已经建好的 Bot 会保留，可以直接重试`, {
