@@ -49,7 +49,14 @@ function project(openItems = 0) {
     getOrchestrationDb: () => db,
     getExistingOrchestrationDb: () => db,
     bots: { enabled: () => true, list: () => [], systemBot: () => null },
-    botItems: { store: () => store, existingStore: async () => store, forgetChats: async () => {} },
+    // Its reads need their `this`, as the real one's do: one that loses it holds back every cleanup.
+    botItems: {
+      store: () => store,
+      async existingStore() {
+        return this.store()
+      },
+      forgetChats: async () => {}
+    },
     notifyBotGroupsChanged: () => {},
     notifyWorktreesChanged: () => {},
     deleteFolderWorkspace: async () => {},
