@@ -25,11 +25,15 @@ export function listClaudeProfileHomes(dataRoot: string): string[] {
 }
 
 async function listClaudeProfileHomesWithCompletenessAsync(
-  dataRoot: string
+  dataRoot: string,
+  strict = false
 ): Promise<{ homes: string[]; complete: boolean }> {
   const root = join(dataRoot, 'claude-profiles')
   let complete = true
-  const entries = await readdir(root, { withFileTypes: true }).catch(() => {
+  const entries = await readdir(root, { withFileTypes: true }).catch((error) => {
+    if (strict && !isDefinitiveAbsence(error)) {
+      throw error
+    }
     complete = false
     return []
   })
@@ -39,7 +43,15 @@ async function listClaudeProfileHomesWithCompletenessAsync(
         return null
       }
       const home = join(root, entry.name, 'home')
-      const info = await lstat(home).catch(() => null)
+      const info = await lstat(home).catch((error) => {
+        if (strict && !isDefinitiveAbsence(error)) {
+          throw error
+        }
+        return null
+      })
+      if (strict && info?.isSymbolicLink()) {
+        return home
+      }
       if (!info?.isDirectory()) {
         // An account dir without home yet can gain one without touching claude-profiles's mtime.
         complete = false
@@ -105,7 +117,10 @@ export class ClaudeProfileHomesCache {
     return this.copiedLoginMarkerCheck
   }
 
-  async accountHomesAsync(): Promise<string[]> {
+  async accountHomesAsync(strict = false): Promise<string[]> {
+    if (strict) {
+      return (await listClaudeProfileHomesWithCompletenessAsync(this.dataRoot, true)).homes
+    }
     const generation = this.generation
     const root = join(this.dataRoot, 'claude-profiles')
     const dirInfo = await stat(root, { bigint: true }).catch(() => null)

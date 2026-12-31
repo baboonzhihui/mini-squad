@@ -1,6 +1,7 @@
 // Loaded on first host install: the host, router and every provider adapter stay out of startup.
 
 import { noteWarmCliActivity } from '../../../cli/warm/warm-cli-activity'
+import { keepOpenClaudeConversations } from '../../../claude/transcripts/claude-open-chat-retention'
 import { writeStructuredAgentSessionOrcaNote } from '../../../native-chat/agent-session-wire/structured-agent-session-orca-note'
 import { readTurnEndedItems } from '../../../native-chat/agent-session-wire/structured-agent-session-turn-context'
 import { bindAtRestCommandContexts } from '../../../native-chat/agent-session-wire/options/at-rest-command-context'
@@ -254,6 +255,7 @@ export async function installOnJournal(
       hasLiveChild: (sessionId) => installedHost.agentRunning(sessionId),
       serialize: (sessionId, task) => installedHost.serialize(sessionId, task),
       reconcileRestartLeases: () => installedHost.reconcileRestartLeases(),
+      keepOpenConversations: () => keepOpenClaudeConversations(store),
       deleteSessionCheckpoints: (sessionId) => installedHost.deleteSessionCheckpoints(sessionId),
       logger: deps.logger
     })
