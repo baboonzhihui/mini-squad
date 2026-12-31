@@ -130,10 +130,10 @@ export function buildSetupSettingsSections(
       ? [
           {
             id: 'workspace-cleanup',
-            title: t('components.settings.workspaceCleanup.title', 'Workspace Cleanup'),
+            title: t('components.settings.workspaceCleanup.title', 'Archive and Cleanup'),
             description: t(
               'components.settings.workspaceCleanup.description',
-              "Remove workspaces you're done with. Before removing anything, Squad checks again for unsaved work."
+              'See what is archived, what waits for you and what is left behind, and clean it up. Work found nowhere else is never deleted by itself.'
             ),
             icon: BrushCleaning,
             searchEntries: getWorkspaceCleanupSettingsSearchEntries(),

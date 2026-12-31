@@ -27,12 +27,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { useTranslate } from '@/i18n/use-translate'
 import { useBotHostOffline } from '@/lib/bot-host-views'
-import {
-  archiveBotGroup,
-  restoreBotGroup,
-  setBotGroupDirectEdit,
-  setBotGroupKeep
-} from '@/lib/bot-group-catalog'
+import { restoreBotGroup, setBotGroupDirectEdit, setBotGroupKeep } from '@/lib/bot-group-catalog'
 import { isBotGroupArchived } from '@/lib/bot-group-cleanup'
 import { botErrorText } from './bot-presentation'
 import type { Bot } from '../../../../shared/bot-types'
@@ -51,6 +46,7 @@ const LazyBotGroupMembersDialog = lazy(() =>
 )
 import { useBotGroupCode } from './code/use-bot-group-code'
 import { BotPanelHostLine } from './BotPanelHostLine'
+import { useBotGroupArchive } from './use-bot-group-archive'
 import { useBotGroupDelete } from './use-bot-group-delete'
 
 /** The header's picture slot, a bot header's `size-9`. */
@@ -114,6 +110,7 @@ export function BotGroupPanelHeader({
   const offline = useBotHostOffline(group.hostId)
   const [managing, setManaging] = useState(false)
   const deleteGroup = useBotGroupDelete()
+  const archiveGroup = useBotGroupArchive()
   const archived = isBotGroupArchived(group)
   const kept = Boolean(group.keepFromCleanup)
   const hasGitProject = useBotGroupCode(group)?.isGit === true
@@ -268,10 +265,10 @@ export function BotGroupPanelHeader({
             ) : (
               <DropdownMenuItem
                 disabled={offline}
-                onSelect={() => runAction(() => archiveBotGroup(group))}
+                onSelect={() => runAction(() => archiveGroup(group))}
               >
                 <Archive />
-                {t('bots.groups.archiveMenu', 'Archive group')}
+                {t('bots.groups.archiveGroupMenu', 'Archive group…')}
               </DropdownMenuItem>
             )}
             <DropdownMenuItem

@@ -9,6 +9,7 @@ import {
   MEMORY_BLOCK_GUIDE,
   PROPOSAL_BLOCK_GUIDE
 } from './squad-manager-prompt-guides'
+import type { SquadManagerCleanup } from './squad-manager-cleanup'
 import { tuiAgentDisplayName } from '../../shared/agent-launch/catalog/tui-agent-display-names'
 
 export type EngineModel = { label: string; description?: string }
@@ -35,6 +36,7 @@ export type SquadManagerPromptContext = {
     name: string
     projectId: string | null
     botIds: readonly string[]
+    archivedAt?: number | null
     /** Null when it could not be read. */
     status: SquadGroupStatus | null
   }[]
@@ -42,6 +44,8 @@ export type SquadManagerPromptContext = {
   /** What each engine offers, only when the talk is about models. */
   models?: ReadonlyMap<BotAgent, readonly EngineModel[]>
   defaultEngine: BotAgent | null
+  /** Only when the talk is about cleaning up; null when it could not be read. */
+  cleanup?: SquadManagerCleanup | null
 }
 
 const CAPS = {
@@ -67,6 +71,22 @@ export function safeJsonBlock(value: unknown): string {
     .replace(/</g, '\\u003c')
     .replace(/>/g, '\\u003e')
     .replace(/&/g, '\\u0026')
+}
+
+function cleanupData({ deletedGroups, deletedWorkspaces, needsOwner }: SquadManagerCleanup) {
+  const when = (at: number): string => new Date(at).toLocaleString()
+  return {
+    deletedGroups: deletedGroups.map(({ name, at, conclusion }) => ({
+      name: oneLine(name, 60),
+      at: when(at),
+      conclusion: conclusion ? oneLine(conclusion, 200) : null
+    })),
+    deletedWorkspaces: deletedWorkspaces.map(({ name, at }) => ({
+      name: oneLine(name, 80),
+      at: when(at)
+    })),
+    needsOwner: needsOwner.map(({ group, why }) => ({ group: oneLine(group, 60), why }))
+  }
 }
 
 /** All live context as one JSON data block with unforgeable markers and an explicit untrusted-data notice. */
@@ -110,6 +130,7 @@ export function formatSquadManagerContext(context: SquadManagerPromptContext): s
     groups: context.groups.slice(0, CAPS.groups).map((group) => ({
       name: oneLine(group.name, 60),
       project: project(group.projectId),
+      ...(group.archivedAt ? { archivedAt: new Date(group.archivedAt).toLocaleString() } : {}),
       bots: named(group.botIds.slice(0, 32)),
       status: group.status
         ? {
@@ -130,7 +151,10 @@ export function formatSquadManagerContext(context: SquadManagerPromptContext): s
               : null
           }
         : 'unavailable'
-    }))
+    })),
+    ...(context.cleanup === undefined
+      ? {}
+      : { cleanup: context.cleanup ? cleanupData(context.cleanup) : 'unavailable' })
   }
   return [
     SQUAD_CONTEXT_OPEN,
@@ -199,6 +223,11 @@ export function buildSquadManagerSystemPrompt(): string {
     '- 数字以上下文 `groups[].status` 为准：`needsYou` 等 owner 处理，`working` 进行中，`planned` 待开始，`done` 已完成。`handoffsPaused` 为 true 表示自动交接停了，要 owner 点「继续执行」，`handoffsNote` 是原因；`handoffsJudging` 为 true 表示交接次数较多，程序正在请你判断，还不用 owner 处理。',
     '- 先说哪里需要 owner 处理，再说各群进展。`status` 为 `unavailable` 时说明没读到，不要猜。',
     '- 不要把某一天的进展写进记忆。',
+    '- 带 `archivedAt` 的群已经归档，不算在进行中；owner 问起时再说。',
+    '',
+    '## 说明清理',
+    '- 问到归档、清理或删除时，按上下文 `cleanup` 说：`deletedGroups` 和 `deletedWorkspaces` 是最近 30 天自动清理掉的群和工作区；`needsOwner` 是已归档、但因为 `why` 里的原因不会自动删除、要他处理的群。都没有就直接说没有；`cleanup` 是 `unavailable` 时说没读到，不要猜。',
+    '- 清理这件事你只说明，不能做：不要归档、恢复、合并或删除任何群、分支、工作树和文件，不要为此运行命令，也没有对应的卡片。要处理时，请他打开「设置 → 归档与清理」自己点。',
     '',
     '## 记忆',
     '- owner 说「记住……」「以后都……」，或要你忘掉什么时，在回复里加一个记忆块，由程序写进你的记忆；不要自己改 MEMORY.md。它可以和一个卡片块同时出现。`forget` 写要忘掉那条的原话。',

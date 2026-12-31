@@ -18,7 +18,7 @@ import {
   readWorktreeLeftovers
 } from '../squad/temp-worktree-leftovers'
 import { sharedTempWorktreeManager as copies } from '../squad/temp-worktree-manager'
-import type { TempWorktreeHandle } from '../squad/temp-worktree-records'
+import { git, type TempWorktreeHandle } from '../squad/temp-worktree-records'
 import { hasActiveBotGroupMembers, isBotGroupArchived } from './bot-group-cleanup-state'
 import { groupCopySetupDone, prepareGroupCopy } from './bot-group-copy-setup'
 import { botGroupProjectWay, resolveBotGroupRepo } from './bot-group-project-scope'
@@ -154,33 +154,41 @@ export async function findGroupCopy(
   return repo && repo.kind !== 'folder' ? copies.findOfGroup(repo.path, group.id) : null
 }
 
-/** What deleting the group's copy would lose. Never throws: what can't be read is `unknown`. */
-export async function readGroupCodeLeft(
+/** What deleting the group's copy would lose, and its branch's commit. Never throws: what can't be
+ *  read is `unknown`. */
+export async function readGroupCode(
   groups: BotGroupRuntime,
   groupId: string
-): Promise<BotGroupCodeLeft> {
-  const group = groups.store.get(groupId)
+): Promise<{ code: BotGroupCodeLeft; head: string | null }> {
   const { copy } = groups.code.shown(groupId)
+  let head: string | null = null
   try {
-    const handle = await findGroupCopy(groups, group)
+    const handle = await findGroupCopy(groups, groups.store.get(groupId))
     if (!handle) {
       // Saved here but not known to git: somebody moved or detached it, so nothing is certain.
-      return copy ? { state: 'unknown', copy } : { state: 'none' }
+      return { code: copy ? { state: 'unknown', copy } : { state: 'none' }, head }
     }
+    head = await git(handle.repoPath, ['rev-parse', '--verify', `refs/heads/${handle.tempBranch}`])
     const left = await readWorktreeLeftovers(handle)
     if (!hasLeftovers(left)) {
-      return { state: 'saved' }
+      return { code: { state: 'saved' }, head }
     }
+    const kept = copy ?? copyOf(handle)
     return {
-      state: 'unsaved',
-      uncommitted: left.uncommitted.length,
-      unmerged: left.unmerged,
-      localFiles: left.localFiles.length,
-      copy: copy ?? copyOf(handle)
+      code: left.offBranch
+        ? { state: 'unknown', copy: kept }
+        : {
+            state: 'unsaved',
+            uncommitted: left.uncommitted.length,
+            unmerged: left.unmerged,
+            localFiles: left.localFiles.length,
+            copy: kept
+          },
+      head
     }
   } catch (error) {
     console.warn('[bot-groups] could not read what a group’s copy holds', groupId, error)
-    return copy ? { state: 'unknown', copy } : { state: 'none' }
+    return { code: copy ? { state: 'unknown', copy } : { state: 'none' }, head }
   }
 }
 

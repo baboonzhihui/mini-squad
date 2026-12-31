@@ -28,6 +28,7 @@ import { botGroupReplyDraft } from '../../../src/shared/bots/bot-group-mentions'
 import { useMobileBotGroupComposer } from './use-mobile-bot-group-composer'
 import { MobileBotGroupDeleteConfirm } from './MobileBotGroupDeleteConfirm'
 import { botGroupMenuActions } from './bot-group-menu-actions'
+import { restoreMobileBotGroup } from './restore-mobile-bot-group'
 import { groupSend } from './bot-group-operations'
 import { MobileBotFaceStack } from './MobileBotFaceStack'
 import { useMobileBotGroupTranscript } from './use-mobile-bot-group-transcript'
@@ -304,6 +305,14 @@ export function MobileBotGroupRoom({
         actions={botGroupMenuActions({
           t,
           onManageMembers: () => setMenu('members'),
+          onRestore:
+            group?.archivedAt && connected
+              ? () =>
+                  void restoreMobileBotGroup(client, groupId).then((failure) => {
+                    setError(failure)
+                    transcript.refresh()
+                  })
+              : null,
           onDelete: group && connected ? () => setMenu('delete') : null
         })}
         onClose={() => setMenu(null)}

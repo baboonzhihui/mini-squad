@@ -25361,8 +25361,8 @@
         "keywordRevoke": "revoke"
       },
       "workspaceCleanup": {
-        "title": "Workspace Cleanup",
-        "description": "Remove workspaces you're done with. Before removing anything, Squad checks again for unsaved work.",
+        "title": "Archive and Cleanup",
+        "description": "See what is archived, what waits for you and what is left behind, and clean it up. Work found nowhere else is never deleted by itself.",
         "unsupportedHost": "This host runs an Squad version without automatic cleanup. Update Squad on it to use these settings.",
         "previewFailed": "Couldn't check which workspaces this change matches.",
         "pinFailed": "Couldn't keep {{name}}.",
@@ -25519,10 +25519,12 @@
           "schedule": "schedule",
           "bots": "bots",
           "groups": "groups",
-          "archive": "archive"
+          "archive": "archive",
+          "worktrees": "worktrees",
+          "branches": "branches"
         },
         "groupPolicy": {
-          "title": "Group archive and cleanup",
+          "title": "Settings",
           "autoArchiveTitle": "Auto-archive inactive groups",
           "autoArchiveSearchDescription": "Archive groups with no recent messages, bot work, or to-do changes.",
           "autoArchiveDescription": "No activity for {{count}} days. Just opening a group does not count.",
@@ -31085,6 +31087,12 @@
         "leftBehind": "{{count}} uncommitted files in the project folder are not in this copy.",
         "leftBehind_one": "{{count}} uncommitted file in the project folder is not in this copy."
       },
+      "deleteWithCode": "Delete its code too",
+      "discardCodeTitle": "Delete code that is not merged?",
+      "discardCodeLoses": "You lose: {{what}}. Branch {{branch}} is deleted with it. This can’t be undone.",
+      "discardCodeUnknown": "Squad can’t tell what is in it. Everything on branch {{branch}} and in {{path}} is deleted. This can’t be undone.",
+      "discardCodeConfirm": "Delete group and code",
+      "discardCodeKept": "The group is deleted, but its code changed or is in use, so it was kept.",
       "deleteCodeSaved": "Its code is all merged, so its own copy of the project and its branch are deleted too.",
       "deleteCodeUnknown": "Squad can’t tell whether its code is all merged, so nothing of it is deleted. It stays on branch {{branch}}, in {{path}}.",
       "deleteCodeUncommitted": "{{count}} files not committed",
@@ -31178,7 +31186,21 @@
         "quiet": "Nothing new for {{minutes}} minutes",
         "openChat": "See its steps",
         "stop": "Stop"
-      }
+      },
+      "archiveGroupMenu": "Archive group…",
+      "archiveTodosOpen": "{{count}} to-dos are not done.",
+      "archiveTodosOpen_one": "{{count}} to-do is not done.",
+      "archiveTodosNone": "No to-dos are left.",
+      "archiveCodeNone": "It has no code of its own to merge.",
+      "archiveCodeSaved": "Its code is all committed and merged.",
+      "archiveCodeUnknown": "Squad can’t tell whether its code is all merged. It stays as it is.",
+      "archiveCodeUnsaved": "Not all its code is in {{target}}: {{what}}.",
+      "archiveCommitFirst": "Its files have to be committed before it can be merged.",
+      "archiveTitle": "Archive {{name}}?",
+      "archiveUnread": "Squad couldn’t read its to-dos and code. Archiving changes neither.",
+      "archiveRestorable": "You can restore it any time from Archived.",
+      "mergeAndArchive": "Merge and archive",
+      "archiveOnly": "Archive only"
     },
     "google": {
       "turnOn": {
@@ -33216,6 +33238,7 @@
       "groupThreadsEnded": "Groups have one chat now. Continue in the group chat.",
       "groupBusyCannotArchive": "Stop the group before archiving it.",
       "groupBusyCannotSwitchFolder": "Stop the group before changing where it edits code.",
+      "groupCodeChanged": "This group’s code changed since you looked. Nothing was deleted. Check it again.",
       "groupCopyNotMerged": "This group’s own copy has work that is not merged yet. Ask the group to merge it first.",
       "groupArchived": "Restore this group before sending messages or running work.",
       "groupNeedsLocalBot": "This group needs at least one bot on this computer.",
@@ -34253,5 +34276,122 @@
       "disconnect": "Disconnect",
       "update": "Update"
     }
+  },
+  "cleanupPage": {
+    "workspaces": {
+      "title": "Workspace cleanup",
+      "description": "Delete workspaces by hand, or by rules that check for unsaved work first."
+    },
+    "records": {
+      "title": "Cleanup history",
+      "description": "What was cleaned up, what was kept, and why."
+    },
+    "unreadable": "Squad can’t tell what is in it",
+    "merge": {
+      "uncommitted": "It has files not committed. Commit them first.",
+      "empty": "It has nothing left to merge.",
+      "conflict": "It conflicts with {{target}}. Nothing was merged and nothing changed.",
+      "blocked": "Files not committed in the folder of {{target}} are in the way. Nothing changed.",
+      "branch": "It is not on its own branch right now.",
+      "changed": "It changed since you looked. Check it again.",
+      "done": "Merged into {{target}}",
+      "failed": "Not merged",
+      "action": "Merge"
+    },
+    "workspaceOf": "Workspace · {{project}}",
+    "workspace": "Workspace",
+    "notDeleted": "Not deleted by itself",
+    "restore": "Restore",
+    "delete": "Delete",
+    "activityUnknown": "Last activity unknown",
+    "activeToday": "Active in the last day",
+    "idleDays": "No activity for {{count}} days",
+    "idleDays_one": "No activity for 1 day",
+    "kept": "Kept",
+    "deletesSoon": "Deleted at the next cleanup",
+    "deletesIn": "Deleted in {{count}} days",
+    "deletesIn_one": "Deleted in 1 day",
+    "archivesSoon": "Archived at the next cleanup",
+    "archivesIn": "Archived in {{count}} days",
+    "archivesIn_one": "Archived in 1 day",
+    "archivedGroup": "Archived group",
+    "group": "Group",
+    "waitsForYou": "A question waits for your answer",
+    "view": "View",
+    "keep": "Keep",
+    "archive": "Archive",
+    "codeMerged": "Code all merged",
+    "openFolder": "Open folder",
+    "leftCopy": "Bot’s copy · {{project}}",
+    "allIn": "All in {{target}}",
+    "otherTool": "Another tool",
+    "mergeUnknown": "Can’t tell whether it is merged",
+    "noBranch": "On no branch",
+    "noFiles": "No files left behind",
+    "locked": "Locked by the tool that made it",
+    "lastCommit": "Last commit {{date}}",
+    "longLived": "The project keeps it",
+    "deleteMergedOf": "Delete {{count}} merged in {{project}}",
+    "deleteMerged": "Delete {{count}} merged",
+    "needsYou": {
+      "title": "Needs you",
+      "description": "Work found nowhere else, or a question of yours to answer. None of it is deleted by itself."
+    },
+    "inProgress": {
+      "title": "In progress",
+      "description": "Groups still open. One is archived after its days without activity."
+    },
+    "archived": {
+      "title": "Archived",
+      "description": "Chats, to-dos and code are all still here."
+    },
+    "otherTools": {
+      "title": "Made by other tools",
+      "description": "Worktrees that Codex, Claude Code and the like made. Squad never deletes them by itself."
+    },
+    "looseBranches": {
+      "title": "Branches on their own",
+      "description": "Branches no worktree uses. Squad never deletes them by itself."
+    },
+    "reading": "Reading groups, worktrees and branches…",
+    "projectsUnread": "Couldn’t read: {{projects}}",
+    "moreBranches": "{{count}} newer branches of {{project}} are listed once these are gone.",
+    "moreBranches_one": "{{count}} newer branch of {{project}} is listed once these are gone.",
+    "refused": {
+      "gone": "It is already gone.",
+      "changed": "There is more in it now than when you looked. Check it again.",
+      "unsaved": "It holds work that is found nowhere else.",
+      "inUse": "A worktree is using it.",
+      "longLived": "It is a branch the project keeps.",
+      "locked": "The tool that made it has locked it.",
+      "failed": "Git reported an error."
+    },
+    "irreversible": "This can’t be undone.",
+    "notDeletedName": "{{name}} was not deleted",
+    "deletedName": "Deleted {{name}}",
+    "branchKept": "Its commits stay on branch {{branch}}.",
+    "detachedKept": "{{count}} commits are on no branch. They are kept on a new one.",
+    "detachedKept_one": "{{count}} commit is on no branch. It is kept on a new one.",
+    "branchGoes": "Branch {{branch}} is all merged and is deleted with it.",
+    "branchStays": "Branch {{branch}} and its commits are kept.",
+    "deleteCopyTitle": "Delete this copy and its branch?",
+    "loses": "You lose: {{what}}.",
+    "deleteWorktreeTitle": "Delete this worktree?",
+    "deleteDirtyWorktreeTitle": "Delete files that are only here?",
+    "worktreeClean": "Everything in it is committed.",
+    "toolStillUses": "If {{tool}} still works in it, that chat loses its folder.",
+    "deleteBranchTitle": "Delete branch {{branch}}?",
+    "deleteUnmergedBranchTitle": "Delete a branch that is not merged?",
+    "branchMerged": "Everything in it is already in {{target}}.",
+    "branchUnknown": "Squad can’t tell whether it is merged. It may hold work found nowhere else.",
+    "branchNotIn": "{{count}} commits are not in {{target}}.",
+    "branchNotIn_one": "{{count}} commit is not in {{target}}.",
+    "branchOnlyHere": "{{count}} of them are on no other branch. You lose them.",
+    "branchOnlyHere_one": "{{count}} of them is on no other branch. You lose it.",
+    "branchElsewhere": "Another branch still has them.",
+    "deleteAnyway": "Delete anyway",
+    "deleteMergedTitle": "Delete {{count}} merged branches?",
+    "deleteMergedTitle_one": "Delete {{count}} merged branch?",
+    "allMerged": "Everything in them is already in {{target}}."
   }
 }

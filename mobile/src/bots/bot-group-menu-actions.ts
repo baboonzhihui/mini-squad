@@ -1,4 +1,4 @@
-import { ArrowUpDown, Bot as BotIcon, Users } from 'lucide-react-native'
+import { ArchiveRestore, ArrowUpDown, Bot as BotIcon, Users } from 'lucide-react-native'
 import type { ActionSheetAction } from '../components/sheets/ActionSheetModal'
 import type { useMobileTranslation } from '../i18n/use-mobile-translation'
 
@@ -56,10 +56,21 @@ export function botCreateMenuActions(input: {
 export function botGroupMenuActions(input: {
   t: Translate
   onManageMembers: () => void
+  /** Only for an archived group its host can be asked to restore. */
+  onRestore: (() => void) | null
   onDelete: (() => void) | null
 }): ActionSheetAction[] {
-  const { t, onDelete } = input
+  const { t, onRestore, onDelete } = input
   return [
+    ...(onRestore
+      ? [
+          {
+            label: t('bots.groups.restoreMenu', 'Restore group'),
+            icon: ArchiveRestore,
+            onPress: onRestore
+          }
+        ]
+      : []),
     {
       label: t('bots.groups.manageMembersMenu', 'Manage members…'),
       closeBeforePress: true,

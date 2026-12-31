@@ -24088,8 +24088,8 @@
           "wholeFolderKept": "保留整个文件夹",
           "deleteTogether": "文件夹内的工作区一并删除"
         },
-        "title": "工作区清理",
-        "description": "移除你已不再需要的工作区。在移除任何内容之前，Squad 会再次检查是否有未保存的工作",
+        "title": "归档与清理",
+        "description": "查看已归档的、要你处理的和留下来没清的，在这里一起清理。别处没有的内容，不会自动删除",
         "unsupportedHost": "此主机上的 Squad 版本不支持自动清理，请更新该主机上的 Squad 以使用这些设置",
         "previewFailed": "无法检查此更改会匹配哪些工作区",
         "pinFailed": "无法保留 {{name}}",
@@ -24236,10 +24236,12 @@
           "schedule": "计划",
           "bots": "bots",
           "groups": "群组",
-          "archive": "归档"
+          "archive": "归档",
+          "worktrees": "工作树",
+          "branches": "分支"
         },
         "groupPolicy": {
-          "title": "群组自动归档与清理",
+          "title": "设置",
           "autoArchiveTitle": "自动归档不活跃群组",
           "autoArchiveSearchDescription": "连续一段时间没有新消息、机器人工作或待办变化时自动归档群组",
           "autoArchiveDescription": "连续 {{count}} 天没有活动时自动归档，只点开看不算",
@@ -31584,6 +31586,12 @@
         "installSkipped": "项目的安装脚本还没获得批准，所以没有运行",
         "leftBehind": "项目文件夹里有 {{count}} 个没提交的文件，没有带到这份代码里"
       },
+      "deleteWithCode": "连代码一起删",
+      "discardCodeTitle": "要删除还没合并的代码吗？",
+      "discardCodeLoses": "会丢掉：{{what}}。分支 {{branch}} 也会一起删除，无法恢复",
+      "discardCodeUnknown": "Squad 查不清里面有什么。分支 {{branch}} 和文件夹 {{path}} 里的内容会全部删除，无法恢复",
+      "discardCodeConfirm": "删除群和代码",
+      "discardCodeKept": "群已删除，但代码刚刚有变化或正在使用，所以保留了",
       "deleteCodeSaved": "它的代码都已合并，所以它自己的那份代码和分支会一起删除",
       "deleteCodeUnknown": "Squad 查不清它的代码是否都已合并，所以代码不会删除，会留在分支 {{branch}}，文件夹 {{path}}",
       "deleteCodeUncommitted": "{{count}} 个文件没提交",
@@ -31674,7 +31682,20 @@
         "quiet": "已经 {{minutes}} 分钟没有新动作",
         "openChat": "看过程",
         "stop": "停止"
-      }
+      },
+      "archiveGroupMenu": "归档群组…",
+      "archiveTodosOpen": "还有 {{count}} 条待办没做完",
+      "archiveTodosNone": "没有剩下的待办",
+      "archiveCodeNone": "这个群没有自己的代码要合并",
+      "archiveCodeSaved": "代码都已提交并合并",
+      "archiveCodeUnknown": "查不清代码是否都已合并，归档后代码保持原样",
+      "archiveCodeUnsaved": "代码还没全部合并到 {{target}}：{{what}}",
+      "archiveCommitFirst": "要先提交这些文件，才能合并",
+      "archiveTitle": "归档 {{name}}？",
+      "archiveUnread": "没读到这个群的待办和代码情况。归档不会改动它们",
+      "archiveRestorable": "之后可以随时从“已归档”里恢复",
+      "mergeAndArchive": "合并并归档",
+      "archiveOnly": "只归档"
     },
     "settingsView": {
       "project": "项目",
@@ -32776,6 +32797,7 @@
       "groupThreadsEnded": "群组现在只有一个聊天，请到群聊里继续",
       "groupBusyCannotArchive": "请先停止群组里的成员，再归档",
       "groupBusyCannotSwitchFolder": "请先停止群组里的成员，再切换修改代码的位置",
+      "groupCodeChanged": "这个群的代码刚刚有变化，什么都没有删除，请重新确认",
       "groupCopyNotMerged": "这个群自己的那份代码里还有没合并的内容，请先让群里合并",
       "groupArchived": "请先恢复这个群组，再发消息或运行任务",
       "groupNeedsLocalBot": "这个群组至少需要一个在这台电脑上的机器人",
@@ -33782,5 +33804,114 @@
       "disconnect": "断开",
       "update": "更新"
     }
+  },
+  "cleanupPage": {
+    "workspaces": {
+      "title": "工作区清理",
+      "description": "手动删除工作区，或按规则自动清理，删除前都会先检查有没有没保存的内容"
+    },
+    "records": {
+      "title": "清理记录",
+      "description": "清理了什么、保留了什么，以及原因"
+    },
+    "unreadable": "读不到里面的状态",
+    "merge": {
+      "uncommitted": "里面还有文件没提交，请先提交",
+      "empty": "没有需要合并的内容了",
+      "conflict": "和 {{target}} 有冲突，没有合并，两边都没有变",
+      "blocked": "{{target}} 所在的文件夹里有没提交的文件挡着，没有合并，两边都没有变",
+      "branch": "它现在不在自己的分支上",
+      "changed": "它刚刚有变化，请重新确认",
+      "done": "已合并到 {{target}}",
+      "failed": "没有合并",
+      "action": "合并"
+    },
+    "workspaceOf": "工作区 · {{project}}",
+    "workspace": "工作区",
+    "notDeleted": "不会自动删除",
+    "restore": "恢复",
+    "delete": "删除",
+    "activityUnknown": "不知道最后什么时候用过",
+    "activeToday": "最近一天有活动",
+    "idleDays": "{{count}} 天没活动",
+    "kept": "已保留",
+    "deletesSoon": "下次清理时删除",
+    "deletesIn": "{{count}} 天后删除",
+    "archivesSoon": "下次清理时归档",
+    "archivesIn": "{{count}} 天后归档",
+    "archivedGroup": "已归档的群",
+    "group": "群",
+    "waitsForYou": "有问题等你回答",
+    "view": "查看",
+    "keep": "保留",
+    "archive": "归档",
+    "codeMerged": "代码都已合并",
+    "openFolder": "打开文件夹",
+    "leftCopy": "Bot 的副本 · {{project}}",
+    "allIn": "内容都在 {{target}} 里",
+    "otherTool": "其他工具",
+    "mergeUnknown": "查不清是否已合并",
+    "noBranch": "不在任何分支上",
+    "noFiles": "没有留下的文件",
+    "locked": "被创建它的工具锁定",
+    "lastCommit": "最后提交于 {{date}}",
+    "longLived": "项目长期使用的分支",
+    "deleteMergedOf": "删除 {{project}} 里已合并的 {{count}} 个",
+    "deleteMerged": "删除已合并的 {{count}} 个",
+    "needsYou": {
+      "title": "要你处理",
+      "description": "有别处没有的内容，或有问题等你回答，所以不会自动删除"
+    },
+    "inProgress": {
+      "title": "进行中",
+      "description": "还开着的群，到了天数没活动就会归档"
+    },
+    "archived": {
+      "title": "已归档",
+      "description": "聊天、待办和代码都还在"
+    },
+    "otherTools": {
+      "title": "其他工具建的",
+      "description": "Codex、Claude Code 等工具建的工作树，只能由你手动清理"
+    },
+    "looseBranches": {
+      "title": "单独的分支",
+      "description": "没有工作树在用的分支，只能由你手动清理"
+    },
+    "reading": "正在读取群、工作树和分支…",
+    "projectsUnread": "没读到这些项目：{{projects}}",
+    "moreBranches": "{{project}} 还有 {{count}} 个较新的分支，清理掉上面的再列出",
+    "refused": {
+      "gone": "它已经不在了",
+      "changed": "里面的内容比你刚才看到的多，请重新确认",
+      "unsaved": "里面有别处没有的内容",
+      "inUse": "有工作树正在用它",
+      "longLived": "这是项目长期使用的分支",
+      "locked": "创建它的工具把它锁定了",
+      "failed": "Git 报错了"
+    },
+    "irreversible": "删除后无法恢复",
+    "notDeletedName": "没有删除 {{name}}",
+    "deletedName": "已删除 {{name}}",
+    "branchKept": "它的提交保留在分支 {{branch}} 上",
+    "detachedKept": "有 {{count}} 次提交不在任何分支上，会保留到一个新分支",
+    "branchGoes": "分支 {{branch}} 已全部合并，会一起删除",
+    "branchStays": "分支 {{branch}} 和上面的提交会保留",
+    "deleteCopyTitle": "删除这个副本和它的分支？",
+    "loses": "会丢掉：{{what}}",
+    "deleteWorktreeTitle": "删除这个工作树？",
+    "deleteDirtyWorktreeTitle": "要删除只在这里有的文件吗？",
+    "worktreeClean": "里面的内容都已提交",
+    "toolStillUses": "如果 {{tool}} 还在用它，那边的对话会找不到文件夹",
+    "deleteBranchTitle": "删除分支 {{branch}}？",
+    "deleteUnmergedBranchTitle": "要删除还没合并的分支吗？",
+    "branchMerged": "里面的内容都已经在 {{target}} 里",
+    "branchUnknown": "查不清它是否已合并，里面可能有别处没有的内容",
+    "branchNotIn": "有 {{count}} 次提交不在 {{target}} 里",
+    "branchOnlyHere": "其中 {{count}} 次别的分支也没有，删除后会丢掉",
+    "branchElsewhere": "这些提交在别的分支上还有",
+    "deleteAnyway": "仍然删除",
+    "deleteMergedTitle": "删除 {{count}} 个已合并的分支？",
+    "allMerged": "它们的内容都已经在 {{target}} 里"
   }
 }

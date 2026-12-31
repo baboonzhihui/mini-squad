@@ -234,6 +234,22 @@ export function ConfirmationDialogSurface({
                 t('auto.components.confirmation.dialog.56f5c60e0c', 'Cancel')}
             </DialogCancel>
           )}
+          {options?.alternative ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              onKeyDown={ignoreRepeatedKey}
+              onClick={(event) => {
+                if (isFreshClick(event)) {
+                  activeRequest?.options.alternative?.onChosen()
+                  settle(true)
+                }
+              }}
+            >
+              {options.alternative.label}
+            </Button>
+          ) : null}
           <Button
             ref={confirmButtonRef}
             type="button"

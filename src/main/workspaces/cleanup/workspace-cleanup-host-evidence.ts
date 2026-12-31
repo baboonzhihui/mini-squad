@@ -6,6 +6,7 @@ import { summaryHostId } from './workspace-cleanup-folder-membership'
 import { listClientUnsavedEditorWorktreeIds } from './workspace-cleanup-client-unsaved-editors'
 import { runtimeVisibleRepos } from '../../runtime/workspaces/catalog/runtime-visible-catalog'
 import { isFolderRepo } from '../../../shared/repository/repo-kind'
+import { cleanupToolOfPath } from '../../../shared/squad/cleanup-overview'
 import type { Repo } from '../../../shared/repository/repo-types'
 import {
   isRepoOnCatalogHost,
@@ -67,6 +68,8 @@ export function isOwnedCleanupSummary(
 ): boolean {
   return (
     repos.has(summary.repoId) &&
+    // Another tool's worktree is its owner's to clean up by hand, also when the sidebar lists it.
+    cleanupToolOfPath(summary.path) === 'other' &&
     summaryHostId(summary) === LOCAL_EXECUTION_HOST_ID &&
     summary.workspaceKind !== 'folder-workspace'
   )

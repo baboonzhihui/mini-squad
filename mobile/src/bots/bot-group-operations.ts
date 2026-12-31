@@ -115,6 +115,15 @@ export const groupDelete = bindDeferredRpcOperation(
     read: rpcResultVariant('group-deleted', z.object({}))
   })
 )
+export const groupRestore = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'bot-groups.restore',
+    method: 'bots.groups.restore',
+    acceptance: 'require-result-or-throw-message',
+    barrier: 'after-caller-barrier',
+    read: rpcResultVariant('group-restored', z.object({ group: BotGroupSchema }))
+  })
+)
 export const groupResumeCircuitBreaker = bindDeferredRpcOperation(
   defineRpcOperation({
     name: 'bot-groups.resume-circuit-breaker',

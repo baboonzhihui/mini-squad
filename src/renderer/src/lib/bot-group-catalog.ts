@@ -1,5 +1,9 @@
 import { findBotGroupRoom, type BotGroup } from '../../../shared/bots/bot-group'
-import type { BotGroupCodeLeft } from '../../../shared/bots/bot-group-code'
+import type {
+  CleanupGroup,
+  CleanupMergeOutcome,
+  CleanupSeen
+} from '../../../shared/squad/cleanup-overview'
 import { botGroupBoundProjectId } from '../../../shared/bots/bot-group-project'
 import { waitForPromiseWithSignal } from '../../../shared/concurrency/abort-signal-reason'
 import { refreshBotHostGroups } from './bot-group-list'
@@ -21,6 +25,9 @@ import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-reco
 import { readBots } from '@/lib/bot-catalog'
 import type { Worktree } from '../../../shared/worktree/types'
 import type { Tab } from '../../../shared/workspace-layout/tab-groups/tab-types'
+
+/** It waits its turn behind the project's other merges. */
+const MERGE_TIMEOUT_MS = 5 * 60_000
 
 /** The real Project worktree a group's room runs in: its bound Project's main worktree, else null. */
 export function resolveBotGroupProjectWorktree(
@@ -201,11 +208,19 @@ function closeBotGroupTabs(group: BotGroup): void {
   }
 }
 
-/** Deletes the group on its host, then closes its room tab. */
-export async function deleteBotGroup(group: BotGroup): Promise<void> {
-  await callBotRpc(group, 'bots.groups.delete', { groupId: group.id })
+/** Deletes the group on its host, then closes its room tab. `discardCode`: its code goes too, as its
+ *  owner was shown it. True when code stayed on that computer. */
+export async function deleteBotGroup(
+  group: BotGroup,
+  discardCode?: CleanupSeen
+): Promise<{ codeKept?: boolean }> {
+  const { codeKept } = await callBotRpc<{ codeKept?: boolean }>(group, 'bots.groups.delete', {
+    groupId: group.id,
+    ...(discardCode ? { discardCode } : {})
+  })
   closeBotGroupTabs(group)
   await refreshBotHostGroups(group.hostId)
+  return { codeKept }
 }
 
 /** Archives the group on its host, then closes its room tab and refreshes the host list. */
@@ -216,6 +231,25 @@ export async function archiveBotGroup(group: BotGroup): Promise<BotGroup> {
   closeBotGroupTabs(group)
   await refreshBotHostGroups(group.hostId)
   return archived
+}
+
+/** Merges the group's code up to the commit its owner was shown; `thenArchive` archives it once merged. */
+export async function mergeBotGroup(
+  group: BotGroup,
+  head: string,
+  thenArchive = false
+): Promise<CleanupMergeOutcome> {
+  const { outcome } = await callBotRpc<{ outcome: CleanupMergeOutcome }>(
+    group,
+    'squad.cleanup.mergeGroup',
+    { groupId: group.id, head, thenArchive },
+    { timeoutMs: MERGE_TIMEOUT_MS }
+  )
+  if (thenArchive && outcome.kind === 'merged') {
+    closeBotGroupTabs(group)
+  }
+  await refreshBotHostGroups(group.hostId)
+  return outcome
 }
 
 /** Restores an archived group on its host and refreshes the host list. */
@@ -233,16 +267,15 @@ export async function setBotGroupDirectEdit(group: BotGroup, on: boolean): Promi
   await refreshBotHostGroups(group.hostId)
 }
 
-/** What only the group's own copy of its project holds; `unknown` when its host can't say. */
-export async function readBotGroupCodeLeft(group: BotGroup): Promise<BotGroupCodeLeft> {
-  const copy = group.code?.copy
+/** A group's code, to-dos and questions as its host reads them now; null when it can't say. */
+export async function readBotGroupCleanup(group: BotGroup): Promise<CleanupGroup | null> {
   try {
-    const { left } = await callBotRpc<{ left: BotGroupCodeLeft }>(group, 'bots.groups.codeLeft', {
-      groupId: group.id
+    const { groups } = await callBotRpc<{ groups: CleanupGroup[] }>(group, 'squad.cleanup.groups', {
+      groupIds: [group.id]
     })
-    return left
+    return groups[0] ?? null
   } catch {
-    return copy ? { state: 'unknown', copy } : { state: 'none' }
+    return null
   }
 }
 

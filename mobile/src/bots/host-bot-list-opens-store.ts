@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react'
 
 /** The Paused bots section's key among a host's opens. */
 export const HOST_BOTS_PAUSED_OPEN_KEY = 'bots-paused'
+export const HOST_BOTS_ARCHIVED_OPEN_KEY = 'bots-archived'
 
 // What the phone's Bots list has opened, per paired host: bots (by fold key) and the Paused section.
 // Everything starts folded on a phone; kept while the app runs.

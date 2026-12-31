@@ -13,6 +13,7 @@ import { BotGroupUsageQuerySchema } from '../bots/bot-group-usage'
 import {
   BotGroupArchive,
   BotGroupCreate,
+  BotGroupDelete,
   BotGroupNewThread,
   BotGroupRead,
   BotGroupRenameThread,
@@ -1038,6 +1039,15 @@ import {
   SpeechSetupRead
 } from './speech/speech-params'
 import {
+  SquadCleanupBranchParams,
+  SquadCleanupCopyParams,
+  SquadCleanupGroupsParams,
+  SquadCleanupMergeCopyParams,
+  SquadCleanupMergeGroupParams,
+  SquadCleanupProjectParams,
+  SquadCleanupWorktreeParams
+} from './squad-cleanup-params'
+import {
   SquadBotsAddCommonParams,
   SquadBotsApplyParams,
   SquadClaudeServiceParams,
@@ -1531,9 +1541,8 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.googleSetup.start': GoogleSetupStart,
   'bots.googleSetup.write': GoogleSetupWrite,
   'bots.groups.archive': BotGroupArchive,
-  'bots.groups.codeLeft': BotGroupArchive,
   'bots.groups.create': BotGroupCreate,
-  'bots.groups.delete': BotGroupArchive,
+  'bots.groups.delete': BotGroupDelete,
   'bots.groups.deletedRecords': null,
   'bots.groups.list': null,
   'bots.groups.newThread': BotGroupNewThread,
@@ -2484,6 +2493,13 @@ export const RPC_PARAMS_BY_METHOD = {
   'squad.bots.addCommon': SquadBotsAddCommonParams,
   'squad.bots.apply': SquadBotsApplyParams,
   'squad.claude.service': SquadClaudeServiceParams,
+  'squad.cleanup.groups': SquadCleanupGroupsParams,
+  'squad.cleanup.mergeCopy': SquadCleanupMergeCopyParams,
+  'squad.cleanup.mergeGroup': SquadCleanupMergeGroupParams,
+  'squad.cleanup.project': SquadCleanupProjectParams,
+  'squad.cleanup.removeBranch': SquadCleanupBranchParams,
+  'squad.cleanup.removeCopy': SquadCleanupCopyParams,
+  'squad.cleanup.removeWorktree': SquadCleanupWorktreeParams,
   'squad.groups.status': SquadGroupsStatusParams,
   'squad.handoff.resetCircuitBreaker': SquadHandoffResetCircuitBreakerParams,
   'squad.handoff.status': SquadHandoffStatusParams,

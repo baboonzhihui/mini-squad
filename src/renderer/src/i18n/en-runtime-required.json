@@ -1790,6 +1790,7 @@
       "groupThreadsEnded": "Groups have one chat now. Continue in the group chat.",
       "groupBusyCannotArchive": "Stop the group before archiving it.",
       "groupBusyCannotSwitchFolder": "Stop the group before changing where it edits code.",
+      "groupCodeChanged": "This group’s code changed since you looked. Nothing was deleted. Check it again.",
       "groupCopyNotMerged": "This group’s own copy has work that is not merged yet. Ask the group to merge it first.",
       "groupArchived": "Restore this group before sending messages or running work.",
       "groupImageNotStored": "Only pasted or attached images can go in a group message.",
@@ -1895,7 +1896,9 @@
       "deleteCodeUncommitted": "{{count}} files not committed",
       "deleteCodeUncommitted_one": "{{count}} file not committed",
       "deleteCodeUnmerged": "{{count}} commits not merged",
-      "deleteCodeUnmerged_one": "{{count}} commit not merged"
+      "deleteCodeUnmerged_one": "{{count}} commit not merged",
+      "archiveTodosOpen": "{{count}} to-dos are not done.",
+      "archiveTodosOpen_one": "{{count}} to-do is not done."
     },
     "hover": {
       "itemsNeedYou_one": "{{count}} item it flagged for you",
@@ -4465,5 +4468,23 @@
       "hostRowOffer_one": "{{count}} project opens this distro's files from Windows.",
       "hostRowOffer_other": "{{count}} projects open this distro's files from Windows."
     }
+  },
+  "cleanupPage": {
+    "idleDays": "No activity for {{count}} days",
+    "idleDays_one": "No activity for 1 day",
+    "deletesIn": "Deleted in {{count}} days",
+    "deletesIn_one": "Deleted in 1 day",
+    "archivesIn": "Archived in {{count}} days",
+    "archivesIn_one": "Archived in 1 day",
+    "moreBranches": "{{count}} newer branches of {{project}} are listed once these are gone.",
+    "moreBranches_one": "{{count}} newer branch of {{project}} is listed once these are gone.",
+    "detachedKept": "{{count}} commits are on no branch. They are kept on a new one.",
+    "detachedKept_one": "{{count}} commit is on no branch. It is kept on a new one.",
+    "branchNotIn": "{{count}} commits are not in {{target}}.",
+    "branchNotIn_one": "{{count}} commit is not in {{target}}.",
+    "branchOnlyHere": "{{count}} of them are on no other branch. You lose them.",
+    "branchOnlyHere_one": "{{count}} of them is on no other branch. You lose it.",
+    "deleteMergedTitle": "Delete {{count}} merged branches?",
+    "deleteMergedTitle_one": "Delete {{count}} merged branch?"
   }
 }

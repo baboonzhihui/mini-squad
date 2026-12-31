@@ -11,6 +11,7 @@ import type {
   StructuredMailboxPointerHost,
   StructuredMailOwner
 } from '../runtime/orchestration/mailbox/structured-pointer/structured-mailbox-pointer-host-contract'
+import type { CleanupSeen } from '../../shared/squad/cleanup-overview'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { botGroupRoomMembers, isBotGroupMemberSession } from '../../shared/bots/bot-group'
 import {
@@ -287,7 +288,8 @@ export class BotGroupRuntime {
 
   create = (input: CreateBotGroupInput) => createBotGroup(this, input).then(this.named)
   update = (input: z.infer<typeof BotGroupUpdate>) => updateBotGroup(this, input).then(this.named)
-  delete = (groupId: string) => deleteBotGroup(this, groupId)
+  delete = (groupId: string, discardCode?: CleanupSeen) =>
+    deleteBotGroup(this, groupId, discardCode)
   archive = (groupId: string, now = Date.now()) => archiveBotGroup(this, groupId, now)
   restore = (groupId: string, now = Date.now()) => restoreBotGroup(this, groupId, now)
   setKeep = (groupId: string, keep: boolean, now = Date.now()) =>

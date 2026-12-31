@@ -6386,7 +6386,8 @@
         "changed_other": "Changed {{count}} files",
         "longCommand": "This command has run for {{minutes}} minutes",
         "quiet": "Nothing new for {{minutes}} minutes"
-      }
+      },
+      "restoreMenu": "Restore group"
     },
     "templates": {
       "squad-pm": {
@@ -6909,7 +6910,8 @@
       "showMoreBots_one": "Show {{count}} more bot",
       "showMoreBots_other": "Show {{count}} more bots",
       "paused": "Paused",
-      "pausedSummary": "{{title}}, {{count}} bots, {{attention}} need you"
+      "pausedSummary": "{{title}}, {{count}} bots, {{attention}} need you",
+      "archived": "Archived"
     },
     "chats": {
       "replying": "Replying…",

@@ -3,6 +3,7 @@ import { lstat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
 import { gitOptionalLocksDisabledEnv } from '../git/command-runner/git-environment/git-process-env'
+import { resolveGitDir } from '../git/source-control/resolve-git-dir'
 import { gitStreamStdout } from '../git/command-runner/git-stream-stdout'
 import { readWorktreeAtRiskLocalFiles } from '../git/worktrees/removal/worktree-at-risk-local-files'
 import { assertWorktreeCleanForRemoval } from '../git/worktrees/removal/worktree-removal-preflight'
@@ -37,11 +38,27 @@ export async function readWorktreeLeftovers(
   if (!Number.isInteger(unmerged)) {
     throw new Error(`Could not count the commits of ${tempBranch}.`)
   }
+  return {
+    unmerged,
+    ...(await readCheckoutLeftovers({ repoPath, worktreePath, branch: tempBranch }))
+  }
+}
+
+/** What a worktree's folder holds beside its commits; `branch` is the one it belongs on, if any. */
+export async function readCheckoutLeftovers({
+  repoPath,
+  worktreePath,
+  branch
+}: {
+  repoPath: string
+  worktreePath: string
+  branch: string | null
+}): Promise<Omit<WorktreeLeftovers, 'unmerged'>> {
   if (await isWorktreePathMissing(worktreePath)) {
-    return { uncommitted: [], unmerged, localFiles: [], offBranch: false }
+    return { uncommitted: [], localFiles: [], offBranch: false }
   }
   const head = await gitOrNull(worktreePath, ['symbolic-ref', '--quiet', '--short', 'HEAD'])
-  const merging = await gitOrNull(worktreePath, ['rev-parse', '--quiet', '--verify', 'MERGE_HEAD'])
+  const midway = await hasOperationUnderWay(worktreePath)
   const uncommitted = [
     ...(await readStatusPaths(worktreePath)),
     ...(await readHiddenChanges(worktreePath))
@@ -56,10 +73,20 @@ export async function readWorktreeLeftovers(
   }
   return {
     uncommitted,
-    unmerged,
     localFiles: local.paths ?? local.samplePaths,
-    offBranch: head !== tempBranch || merging !== null
+    offBranch: (branch !== null && head !== branch) || midway
   }
+}
+
+/** A merge, rebase or pick stopped halfway keeps work where no count here looks. */
+async function hasOperationUnderWay(worktreePath: string): Promise<boolean> {
+  const gitDir = await resolveGitDir(worktreePath)
+  for (const name of ['MERGE_HEAD', 'CHERRY_PICK_HEAD', 'rebase-merge', 'rebase-apply']) {
+    if (!(await isWorktreePathMissing(join(gitDir, name)))) {
+      return true
+    }
+  }
+  return false
 }
 
 /** Changed and new paths as `git status` sees them, whatever the user's settings hide from it. */

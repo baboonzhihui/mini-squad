@@ -24,6 +24,8 @@ export type ConfirmationDialogOptions = {
   /** The verb the button performs ("Delete", "Restart"); there is no generic default. */
   confirmLabel: string
   cancelLabel?: string
+  /** A second way to say yes, between Cancel and the confirm button; it settles true. */
+  alternative?: { label: string; onChosen: () => void }
   confirmVariant?: 'default' | 'destructive'
   surface?: 'security'
   /** Asked while a menu stays open under it, e.g. a picker that commits on a tab, so it sits above menus. */

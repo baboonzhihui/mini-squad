@@ -163,10 +163,10 @@ export async function hasUnansweredBotGroupQuestions(
       }
     }
   }
-  const existingStore = groups.runtime.botItems?.existingStore
-  if (existingStore) {
+  const { botItems } = groups.runtime
+  if (botItems?.existingStore) {
     try {
-      const store = await existingStore(false)
+      const store = await botItems.existingStore(false)
       if (store) {
         const chatIds = [...new Set(botGroupSessionIds([group, ...(group.threads ?? [])]))]
         const botIds = [

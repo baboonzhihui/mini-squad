@@ -6552,7 +6552,8 @@
         "changed_other": "改了 {{count}} 个文件",
         "longCommand": "这条命令已经跑了 {{minutes}} 分钟",
         "quiet": "已经 {{minutes}} 分钟没有新动作"
-      }
+      },
+      "restoreMenu": "恢复群组"
     },
     "templates": {
       "title": "Bot 模板",
@@ -7019,7 +7020,8 @@
       "updateToSee": "更新 {{host}} 上的 Orca 以查看它的 bots",
       "showMore": "再显示 {{count}} 个",
       "showMoreBots_one": "再显示 {{count}} 个 bot",
-      "showMoreBots_other": "再显示 {{count}} 个 bots"
+      "showMoreBots_other": "再显示 {{count}} 个 bots",
+      "archived": "已归档"
     },
     "items": {
       "chat": {

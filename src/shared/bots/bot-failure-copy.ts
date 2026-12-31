@@ -80,6 +80,8 @@ export const BOT_FAILURE_COPY = {
   groupThreadsEnded: 'Groups have one chat now. Continue in the group chat.',
   groupBusyCannotArchive: 'Stop the group before archiving it.',
   groupBusyCannotSwitchFolder: 'Stop the group before changing where it edits code.',
+  groupCodeChanged:
+    'This group’s code changed since you looked. Nothing was deleted. Check it again.',
   groupCopyNotMerged:
     'This group’s own copy has work that is not merged yet. Ask the group to merge it first.',
   groupArchived: 'Restore this group before sending messages or running work.',

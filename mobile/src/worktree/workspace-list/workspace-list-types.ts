@@ -79,6 +79,8 @@ export type WorktreeRowView = WorktreeHostContextView & {
     /** Each paused bot's Needs you facts, which the folded header adds up. */
     needs: readonly NonNullable<Section['botPreview']>[number]['needs'][]
   }
+  /** The Bots list's one Archived header, last, drawn over the first archived group's home row. */
+  botsArchived?: { count: number; open: boolean }
   /** A bot worker's workspace under its chat, drawn as one line. */
   botChatLine?: MobileBotChatLineFacts
   /** Drawn faded, as a paused bot and its workspaces are. */
