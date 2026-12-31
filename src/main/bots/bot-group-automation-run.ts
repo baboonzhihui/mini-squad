@@ -9,6 +9,7 @@ import { isBotGroupArchived } from './bot-group-cleanup-state'
 import { botGroupMessageSummary } from './bot-group-attachments'
 import { botGroupRoomTitle } from './bot-group-member-chat-names'
 import { assertBotRunWanted, type BotRunFields } from './bot-run-message-body'
+import { groupBotAgentDisabledError, isBotAgentEnabled } from './bot-group-agent-enabled'
 import { deliverTurn } from './bot-group-delivery'
 import type { BotGroupRuntime } from './bot-group-runtime'
 import { reserveGroupTurns } from './bot-group-turn-reservation'
@@ -40,7 +41,7 @@ export async function sendBotGroupAutomationRun(
   text: string,
   run?: BotRunFields
 ): Promise<BotRunSend> {
-  const message = await runKeyedSerializedOperation(
+  const { stored: message, refused } = await runKeyedSerializedOperation(
     groups.queues,
     groupOf(groups, bot, sessionId),
     async () => {
@@ -67,6 +68,19 @@ export async function sendBotGroupAutomationRun(
         () => run?.messageId
       )
       assertBotRunWanted(run)
+      const disabledRefusal = isBotAgentEnabled(groups.runtime, bot.agent)
+        ? null
+        : groupBotAgentDisabledError(bot.agent)
+      const storedTurns = disabledRefusal
+        ? turns.map((turn) => ({
+            ...turn,
+            error: disabledRefusal.message,
+            failure: disabledRefusal.data.botFailure
+          }))
+        : turns
+      if (disabledRefusal) {
+        contexts.clear()
+      }
       const stored = groups.store.append(
         {
           id: randomUUID(),
@@ -78,7 +92,7 @@ export async function sendBotGroupAutomationRun(
           ...(run?.automationRun ? { automationRun: run.automationRun } : {}),
           ...(run?.memorySource ? { memorySource: run.memorySource } : {}),
           ...(run?.memorySource && run.triggeredBy ? { triggeredBy: run.triggeredBy } : {}),
-          turns
+          turns: storedTurns
         },
         contexts
       )
@@ -88,10 +102,13 @@ export async function sendBotGroupAutomationRun(
         { post: stored.sequence }
       )
       groups.store.recordActivity(room.id, stored.createdAt)
-      return stored
+      return { stored, refused: disabledRefusal }
     }
   )
   groups.changed(message.groupId)
+  if (refused) {
+    throw refused
+  }
   const [turn] = message.turns
   const fingerprint = turn ? await deliverTurn(groups, message, turn, run) : undefined
   if (!turn || fingerprint === undefined) {

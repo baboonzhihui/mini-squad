@@ -1,3 +1,5 @@
+import { recordTurnError } from './bot-group-turn-error'
+export { recordTurnError } from './bot-group-turn-error'
 import { BotFailureError } from '../../shared/bots/bot-failure-copy'
 import type { z } from 'zod'
 import type { AgentJournalMessageItem } from '../../shared/agent-session/journal/agent-session-journal-types'
@@ -12,6 +14,11 @@ import { isBotGroupArchived } from './bot-group-cleanup-state'
 import { groupHandoffBreaker } from './bot-group-handoff-breaker'
 import { takeOverHandoffs } from './bot-group-handoff-hold'
 import { settleMemberAgents } from './bot-group-member-agent'
+import {
+  assertGroupBotAgentEnabled,
+  groupBotAgentDisabledError,
+  isBotAgentEnabled
+} from './bot-group-agent-enabled'
 import { stripSentImagePromptMarkers } from '../../shared/native-chat/transcript/images/native-chat-sent-image-prompt-markers'
 import { runKeyedSerializedOperation } from '../../shared/concurrency/keyed-serialized-operations'
 import { sendAgentTurn } from '../runtime/orchestration/turn-delivery/send-agent-turn'
@@ -111,6 +118,20 @@ export async function sendBotGroupMessage(
       { id: input.messageId, text: input.text, images },
       groups.store.get(group.id).name
     )
+    const disabledTurns = new Map(
+      turns.flatMap((turn) =>
+        isBotAgentEnabled(groups.runtime, turn.agent)
+          ? []
+          : [[turn.operationId, groupBotAgentDisabledError(turn.agent)] as const]
+      )
+    )
+    const storedTurns = turns.map((turn) => {
+      const refusal = disabledTurns.get(turn.operationId)
+      return refusal ? { ...turn, error: refusal.message, failure: refusal.data.botFailure } : turn
+    })
+    for (const operationId of disabledTurns.keys()) {
+      contexts.delete(operationId)
+    }
     const stored = groups.store.append(
       {
         id: input.messageId,
@@ -120,7 +141,7 @@ export async function sendBotGroupMessage(
         text: input.text,
         ...(images.length > 0 ? { images } : {}),
         createdAt: Date.now(),
-        turns,
+        turns: storedTurns,
         ...(remote ? { remoteAsks: remote.asks } : {})
       },
       contexts
@@ -145,7 +166,9 @@ export async function sendBotGroupMessage(
     )
   }
   for (const turn of message.turns) {
-    void deliverTurn(groups, message, turn)
+    if (!turn.error) {
+      void deliverTurn(groups, message, turn)
+    }
   }
   return message
 }
@@ -171,6 +194,10 @@ export function assertGroupQueuedMessageAllowed(
   try {
     assertTurnActive(groups, found.message, found.turn)
   } catch (error) {
+    // A paused seat keeps its waiting card for Resume instead of failing it.
+    if (error instanceof BotFailureError && error.data.botFailure.code === 'groupBotPaused') {
+      throw error
+    }
     recordTurnError(groups, found.message.id, operationId, error)
     groups.changed(found.message.groupId)
     throw error
@@ -191,32 +218,13 @@ function assertTurnActive(
     throw new BotFailureError('groupTurnInactive')
   }
   const bot = groups.runtime.bots.list().find((bot) => bot.id === turn.botId)
-  if (!bot || bot.paused || !groups.runtime.bots.enabled()) {
+  if (!bot || !groups.runtime.bots.enabled()) {
     throw new BotFailureError('groupBotUnavailable')
   }
-}
-
-export function recordTurnError(
-  groups: BotGroupRuntime,
-  messageId: string,
-  operationId: string,
-  error: unknown
-): void {
-  const current = groups.store.message(messageId)
-  if (current) {
-    groups.store.update({
-      ...current,
-      turns: current.turns.map((item) =>
-        item.operationId === operationId
-          ? {
-              ...item,
-              error: error instanceof Error ? error.message : String(error),
-              ...(error instanceof BotFailureError ? { failure: error.data.botFailure } : {})
-            }
-          : item
-      )
-    })
+  if (bot.paused) {
+    throw new BotFailureError('groupBotPaused')
   }
+  assertGroupBotAgentEnabled(groups.runtime, bot.agent)
 }
 
 /** Resolves to the sent body's fingerprint once the member's session took the turn. `run`: the
@@ -233,6 +241,10 @@ export async function deliverTurn(
   }
   groups.deliveries.add(turn.operationId)
   try {
+    const bot = groups.runtime.bots.list().find((candidate) => candidate.id === turn.botId)
+    if (bot) {
+      assertGroupBotAgentEnabled(groups.runtime, bot.agent)
+    }
     const host = await requireStructuredHost(groups.runtime)
     if (await (await host.journalReads(turn.sessionId)).operationSent(turn.operationId)) {
       return undefined

@@ -14,11 +14,16 @@ import {
 } from '../../../shared/agent-session/requests/structured-agent-session-send-mutation'
 import { automationRunAcceptedTarget } from './automation-agent-run-result'
 import { publishChatTabInBackground } from '../../runtime/session-tabs/chat/background-chat-tab-publication'
+import { assertTuiAgentLaunchEnabled } from '../../agent-launch/disabled-agent-launch-refusal'
 
 export async function reuseAutomationChat(
   runtime: OrcaRuntimeService,
   { automation, run, runs, gate }: AutomationChatLaunchRequest
 ): Promise<AutomationChatAgentLaunch | null> {
+  assertTuiAgentLaunchEnabled(
+    automation.agentId,
+    runtime.requireStore().getSettings().disabledTuiAgents
+  )
   let preparationError: { error: unknown } | undefined
   const store = await runtime.openAgentSessionRecordStore().catch((error: unknown) => {
     preparationError = { error }

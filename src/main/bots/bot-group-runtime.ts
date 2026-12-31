@@ -64,6 +64,17 @@ import type { BotChatLookup } from '../runtime/integrations/automations/runtime-
 
 const runtimes = new WeakMap<OrcaRuntimeService, BotGroupRuntime>()
 
+/** Loaded bot-group runtime, if already opened; never lazily opens SQLite. */
+export function loadedBotGroups(runtime: object): BotGroupRuntime | undefined {
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: WeakMap lookup only accepts OrcaRuntimeService instances stored by runtimeBotGroups.
+  return runtimes.get(runtime as OrcaRuntimeService)
+}
+
+/** Bot id owning a loaded group member session, if any; never lazily opens SQLite. */
+export function loadedBotGroupMemberBotId(runtime: object, sessionId: string): string | null {
+  return loadedBotGroups(runtime)?.store.memberOf(sessionId)?.member.botId ?? null
+}
+
 /** Cached home folder ids of loaded bot groups without lazily opening SQLite on alert paths. */
 export function loadedBotGroupHomeFolderIds(runtime: OrcaRuntimeService): readonly string[] {
   return runtimes.get(runtime)?.homeFolderIds() ?? []
@@ -286,8 +297,8 @@ export class BotGroupRuntime {
   }
   turnRows = (params: z.infer<typeof BotGroupTurnRows>, signal?: AbortSignal) =>
     readBotGroupTurnRows(this, params.groupId, params.operationId, params.threadId, signal)
-  stop = (groupId: string, botId?: string, threadId?: string) =>
-    stopBotGroup(this, groupId, botId, threadId)
+  stop = (groupId: string, botId?: string, threadId?: string, options?: { reason?: 'paused' }) =>
+    stopBotGroup(this, groupId, botId, threadId, options)
   resumePending = () => resumePendingGroupDeliveries(this)
   assertQueuedMessageAllowed = (
     sessionId: string,

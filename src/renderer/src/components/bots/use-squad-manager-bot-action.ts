@@ -3,6 +3,7 @@ import { toast } from 'sonner'
 import type { Bot } from '../../../../shared/bot-types'
 import type { SquadBotAction, SquadBotOperation } from '../../../../shared/bots/squad-bot-action'
 import { createNonSecureContextUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
+import { useAppStore } from '@/store'
 import { botActionErrors } from './squad-manager-cards'
 import { applySquadBotOperations } from './squad-manager-contract'
 import { squadManagerErrorMessage } from './squad-manager-errors'
@@ -10,6 +11,7 @@ import type { SettleSquadCard } from './squad-manager-messages'
 
 /** The bot-changes card the owner is looking at: edited here, carried out on the host. */
 export function useSquadManagerBotAction(bots: readonly Bot[], onSettled: SettleSquadCard) {
+  const disabledTuiAgents = useAppStore((state) => state.settings?.disabledTuiAgents)
   const [action, setAction] = useState<SquadBotAction | null>(null)
   /** One a row, so editing a new bot's name keeps its row and focus. */
   const [keys, setKeys] = useState<readonly string[]>([])
@@ -18,8 +20,8 @@ export function useSquadManagerBotAction(bots: readonly Bot[], onSettled: Settle
   /** Each changed bot's SOUL.md as the card shows it, so a newer edit is never overwritten. */
   const [souls, setSouls] = useState<Readonly<Record<string, string>>>({})
   const errors = useMemo(
-    () => (action ? botActionErrors(action, bots) : new Map<string, string>()),
-    [action, bots]
+    () => (action ? botActionErrors(action, bots, disabledTuiAgents) : new Map<string, string>()),
+    [action, bots, disabledTuiAgents]
   )
   const waitingForSoul =
     action?.operations.some(

@@ -1,3 +1,4 @@
+import type { StructuredAgentSessionCreateArgs } from './structured-agent-session-create-args'
 import { computeAgentSessionPayloadFingerprint } from '../../../../../../shared/agent-session/lifecycle/operations/agent-session-mutation-envelope'
 import type { NewChatTabPerson } from '../../../../../bots/team-share/teammate-rules'
 import { withCreateTabPerson, type ChatAuthor } from './structured-agent-session-create-tab-person'
@@ -38,6 +39,8 @@ import type { StructuredAgentId } from '../../../../../../shared/agent-session/l
 import { resolveUncommittedStructuredCreate } from './structured-agent-session-precommit-refusal'
 import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../../shared/workspace-layout/layout-owner-switch'
 import { structuredAgentSessionClosedBeforeCreate } from './structured-agent-session-close-before-create'
+import { isTuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent-config'
+import { assertTuiAgentLaunchEnabled } from '../../../../../agent-launch/disabled-agent-launch-refusal'
 import type { ChatTabPlacement } from '../../../../session-tabs/chat/agent-session-tab-layout'
 
 export type PreparedStructuredAgentSessionCreate = {
@@ -82,6 +85,12 @@ export async function prepareStructuredAgentSessionCreateForWorktree(args: {
     throw agentSessionRefusalError('agent_session_operation_invalid', {
       reason: 'requestMalformed'
     })
+  }
+  if (isTuiAgent(args.agent)) {
+    assertTuiAgentLaunchEnabled(
+      args.agent,
+      args.runtime.requireStore().getSettings().disabledTuiAgents
+    )
   }
   const structuredAgentCliSourceEvidence =
     args.structuredAgentCliSourceEvidence ??
@@ -281,29 +290,9 @@ export async function commitStructuredAgentSessionCreate(args: {
   return tabId ? { ...result, value: { ...result.value, tabId } } : result
 }
 
-export async function createStructuredAgentSessionForWorktree(args: {
-  runtime: OrcaRuntimeService
-  ensureHost: () => Promise<StructuredAgentSessionHost>
-  caller: StructuredAgentSessionCaller
-  envelope: AgentSessionMutationEnvelope
-  worktree: string
-  agent: StructuredAgentId
-  activate: boolean
-  optionsMode?: 'replace-model-selection'
-  options?: Readonly<Record<string, string>>
-  tabId?: string
-  /** Create without starting the agent; its first message starts it. */
-  atRest?: true
-  /** Whom the chat's tab is for, decided by the creator (`commitStructuredAgentSessionCreate`). */
-  person: NewChatTabPerson
-  stampsActsFor?: true
-  author?: ChatAuthor
-  firstMessage?: StructuredAgentSessionFirstMessage
-  signal?: AbortSignal
-  userConversationName?: string
-  beforeFirstMessage?: () => void | Promise<void>
-  beforeDelivery?: () => boolean
-}): Promise<AgentSessionMutationResult<AgentSessionAttachResult>> {
+export async function createStructuredAgentSessionForWorktree(
+  args: StructuredAgentSessionCreateArgs
+): Promise<AgentSessionMutationResult<AgentSessionAttachResult>> {
   // An at-rest create's ledger row is keyed by its intent, as a client's create is.
   const envelope = args.atRest
     ? { ...args.envelope, payloadFingerprint: structuredAgentSessionCreateIntentFingerprint(args) }

@@ -1,8 +1,15 @@
 import { useMemo } from 'react'
+import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { botHostTarget } from '@/lib/bot-hosts'
-import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import { useAppStore } from '@/store'
+import {
+  LOCAL_EXECUTION_HOST_ID,
+  type ExecutionHostId
+} from '../../../../shared/execution-host/execution-host'
 import type { AgentDetectionTarget } from '@/lib/agent-session/launch/inventory/useDetectedAgents'
 import { isBotAgent, type BotAgent } from '../../../../shared/bot-types'
+import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
+import { isTuiAgentEnabled } from '../../../../shared/agent-launch/catalog/tui-agent-selection'
 import { useAgentMenuObservation } from '../agent/launch-menu/use-new-tab-agent-menu-rows'
 import type {
   AgentMenuRowsTarget,
@@ -14,6 +21,7 @@ import { useWslHostDistro } from '@/components/wsl-host-mark/WslHostMark'
 export type BotAgentMenu = {
   model: NewTabAgentMenuModel
   choices: BotAgent[]
+  disabledAgents: readonly TuiAgent[] | undefined
   /** The agent a new bot starts on among those it can start there without installing them first
    *  (`readyBotDefaultAgent`); while the menu loads, the host's default as known so far, so New bot
    *  doesn't open on another agent first. */
@@ -45,6 +53,7 @@ export function useBotAgentMenu(
   return {
     model,
     choices: botAgentChoices(model, current, installedOnly),
+    disabledAgents: preferences.disabledTuiAgents,
     defaultAgent:
       model.state === 'settled'
         ? readyBotDefaultAgent(model, model.defaultTuiAgent)
@@ -52,6 +61,16 @@ export function useBotAgentMenu(
           ? hostDefault
           : undefined
   }
+}
+
+/** True when this computer turned off a local bot's engine in Settings → Agents. */
+export function useBotAgentDisabled(bot: { hostId: ExecutionHostId; agent: BotAgent }): boolean {
+  const disabled = useAppStore((state) => state.settings?.disabledTuiAgents)
+  return (
+    bot.hostId === LOCAL_EXECUTION_HOST_ID &&
+    !isWebClientLocation() &&
+    !isTuiAgentEnabled(bot.agent, disabled)
+  )
 }
 
 /** The agents a bot can be set to on the host; see `botAgentChoices`. */

@@ -37,6 +37,7 @@ import { BotGroupFaces } from './BotGroupFaces'
 import { BotGroupMembersSection } from './BotGroupMembersSection'
 import { openBotModelSettings, useBotModelDisplay } from './bot-model-summary'
 import { useBotGroupMemberLaunch } from './bot-group-member-models-store'
+import { useBotAgentDisabled } from './use-bot-agent-choices'
 import { botQuietLine } from './BotPanelHeader'
 
 const LazyBotGroupMembersDialog = lazy(() =>
@@ -53,13 +54,22 @@ const MENU_ROWS = 6
 const NAMED = 3
 
 function MemberRow({ bot, groupId }: { bot: Bot; groupId?: string }): React.JSX.Element {
+  const t = useTranslate()
   const groupLaunch = useBotGroupMemberLaunch(groupId, bot.id)
   const model = useBotModelDisplay({ ...bot, launch: groupLaunch ?? bot.launch })
+  const agentDisabled = useBotAgentDisabled(bot)
   return (
     <DropdownMenuItem onSelect={() => openBotModelSettings(bot)}>
       <BotAvatar bot={bot} className="size-7 shrink-0 rounded-full text-sm" />
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[13px] leading-5">{bot.name}</span>
+        <span className="flex items-center gap-1.5">
+          <span className="truncate text-[13px] leading-5">{bot.name}</span>
+          {agentDisabled ? (
+            <span className="shrink-0 rounded bg-status-warning-background px-1 py-0.5 text-2xs leading-none text-status-warning-text">
+              {t('bots.groups.panel.agentDisabled', 'Disabled')}
+            </span>
+          ) : null}
+        </span>
         {bot.agent ? (
           <span className="flex items-center gap-1 truncate text-xs leading-4 text-muted-foreground">
             <AgentIcon agent={bot.agent} size={11} className="shrink-0" />

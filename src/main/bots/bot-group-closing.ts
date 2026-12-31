@@ -7,6 +7,7 @@ import { squadGroupReplier } from '../../shared/bots/squad-group-roles'
 import { runKeyedSerializedOperation } from '../../shared/concurrency/keyed-serialized-operations'
 import { isBotGroupArchived } from './bot-group-cleanup-state'
 import { openHandoffHold } from './bot-group-handoff-hold'
+import { isBotAgentEnabled } from './bot-group-agent-enabled'
 import { deliverWoken, reserveHandoffTurns } from './bot-group-handoff-wake'
 import type { BotGroupRuntime } from './bot-group-runtime'
 
@@ -72,6 +73,7 @@ export async function askForClosing(groups: BotGroupRuntime, groupId: string): P
         .filter(
           (bot) =>
             !bot.paused &&
+            isBotAgentEnabled(groups.runtime, bot.agent) &&
             room.members.some(
               (member) =>
                 member.botId === bot.id && (member.stoppedThroughSequence ?? 0) < post.sequence

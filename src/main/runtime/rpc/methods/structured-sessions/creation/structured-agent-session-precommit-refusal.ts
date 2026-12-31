@@ -51,6 +51,14 @@ function precommitRefusal(error: unknown, agent?: string): AgentSessionWireRefus
       ? { ...refusal, createAttemptRefusedBeforeCommit: true }
       : refusal
   }
+  if (
+    error instanceof Error &&
+    'code' in error &&
+    error.code === 'agent_unconfigured' &&
+    error.message
+  ) {
+    return refuseUnclassified(UNCODED_PRECOMMIT_REFUSAL_CODE, error.message)
+  }
   const code = wireRefusalCode(error)
   if (code) {
     return refuseUnclassified(code, PRECOMMIT_REFUSAL_MESSAGE)

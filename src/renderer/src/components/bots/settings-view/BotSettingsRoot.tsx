@@ -26,6 +26,7 @@ import { botSkillSourceNames, useBotOwnSkills } from '../../settings/bots/use-bo
 import { useBotPictureSetting } from '../../settings/bots/use-bot-picture-setting'
 import { BotNameInlineEdit } from '../BotNameInlineEdit'
 import { BotPictureButton } from '../BotPictureButton'
+import { useBotAgentDisabled } from '../use-bot-agent-choices'
 import { botAgentLabel } from '../bot-presentation'
 import { countValue, memoryValue, tidyUpValue } from '../bot-settings-row-states'
 import { useBotTools } from '../bot-tool-checks'
@@ -190,6 +191,7 @@ export function BotSettingsRoot({
 }): React.JSX.Element {
   const t = useTranslate()
   const computer = useBotComputerName(bot)
+  const agentDisabled = useBotAgentDisabled(bot)
   const permissionValue = useBotPermissionRowValue(bot, computer)
   const deleteBot = useDeleteBot(bot)
   const controlsOff = useContext(SettingsControlsOffContext)
@@ -222,7 +224,11 @@ export function BotSettingsRoot({
         <SettingsInsetRow
           icon={<BotIcon />}
           title={t('settings.bots.agent', 'Agent')}
-          value={botAgentLabel(bot.agent)}
+          value={
+            agentDisabled
+              ? `${botAgentLabel(bot.agent)} (${t('bots.groups.panel.agentDisabled', 'Disabled')})`
+              : botAgentLabel(bot.agent)
+          }
           page="agent"
           onOpen={() => open('agent')}
         />

@@ -1,9 +1,12 @@
 // Checks and edits on the manager's cards before the owner confirms them.
-import type { Bot } from '../../../../shared/bot-types'
+import type { Bot, BotAgent } from '../../../../shared/bot-types'
+import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
+import { isTuiAgentEnabled } from '../../../../shared/agent-launch/catalog/tui-agent-selection'
 import {
   squadModelIssueText,
   type SquadModelIssue
 } from '../../../../shared/bots/squad-model-names'
+import { botAgentLabel } from './bot-presentation'
 import type { SquadBotAction, SquadBotOperation } from '../../../../shared/bots/squad-bot-action'
 import { SquadBotOperationsSchema } from '../../../../shared/bots/squad-bot-action'
 import { SquadBotDefinitionSchema } from '../../../../shared/bots/squad-bot-definition'
@@ -62,11 +65,21 @@ export function joinableBots(
   )
 }
 
+function disabledAgentError(
+  agent: BotAgent,
+  disabledAgents: readonly TuiAgent[] | undefined
+): string | null {
+  return isTuiAgentEnabled(agent, disabledAgents)
+    ? null
+    : `${botAgentLabel(agent)} 已停用，请先在设置中启用或改选其他引擎`
+}
+
 function memberError(
   member: SquadProposalMember,
   bots: readonly Bot[],
   projectId: string,
-  projectIds: ReadonlySet<string>
+  projectIds: ReadonlySet<string>,
+  disabledAgents: readonly TuiAgent[] | undefined
 ): string | null {
   if (member.kind === 'new') {
     const parsed = SquadBotDefinitionSchema.safeParse(member.bot)
@@ -74,7 +87,8 @@ function memberError(
       ? firstIssue(parsed.error)
       : nameTaken(member.bot.name, bots)
         ? '已有同名的 Bot，请换个名称，或改用已有的'
-        : modelError(member.modelIssue, member.bot.model)
+        : (disabledAgentError(member.bot.agent, disabledAgents) ??
+          modelError(member.modelIssue, member.bot.model))
   }
   const bot = localBots(bots).find((entry) => entry.id === member.botId)
   return !bot
@@ -83,20 +97,22 @@ function memberError(
       ? '这个 Bot 已暂停'
       : joinableBots([bot], projectId, projectIds).length === 0
         ? '它绑定在别的项目上，不能加入'
-        : modelError(member.modelIssue, member.model)
+        : (disabledAgentError(member.agent ?? bot.agent, disabledAgents) ??
+          modelError(member.modelIssue, member.model))
 }
 
 export function proposalErrors(
   proposal: SquadProposal,
   bots: readonly Bot[],
-  projectIds: ReadonlySet<string>
+  projectIds: ReadonlySet<string>,
+  disabledAgents?: readonly TuiAgent[]
 ): SquadCardErrors {
   const errors = new Map<string, string>()
   const names = new Set<string>()
   for (const member of proposal.members) {
     const name = member.kind === 'new' ? member.bot.name.trim().toLowerCase() : null
     const error =
-      memberError(member, bots, proposal.projectId, projectIds) ??
+      memberError(member, bots, proposal.projectId, projectIds, disabledAgents) ??
       (name && names.has(name) ? '这份方案里有两个同名的 Bot' : null)
     if (name) {
       names.add(name)
@@ -171,10 +187,14 @@ export function addExistingMember(proposal: SquadProposal, botId: string): Squad
       }
 }
 
-export function botActionErrors(action: SquadBotAction, bots: readonly Bot[]): SquadCardErrors {
+export function botActionErrors(
+  action: SquadBotAction,
+  bots: readonly Bot[],
+  disabledAgents?: readonly TuiAgent[]
+): SquadCardErrors {
   const errors = new Map<string, string>()
   action.operations.forEach((operation, index) => {
-    const error = operationError(operation, bots)
+    const error = operationError(operation, bots, disabledAgents)
     if (error) {
       errors.set(String(index), error)
     }
@@ -186,7 +206,11 @@ export function botActionErrors(action: SquadBotAction, bots: readonly Bot[]): S
   return errors
 }
 
-function operationError(operation: SquadBotOperation, bots: readonly Bot[]): string | null {
+function operationError(
+  operation: SquadBotOperation,
+  bots: readonly Bot[],
+  disabledAgents: readonly TuiAgent[] | undefined
+): string | null {
   const parsed = SquadBotOperationsSchema.safeParse([operation])
   if (!parsed.success) {
     return firstIssue(parsed.error)
@@ -194,7 +218,8 @@ function operationError(operation: SquadBotOperation, bots: readonly Bot[]): str
   if (operation.action === 'create') {
     return nameTaken(operation.bot.name, bots)
       ? '已有同名的 Bot，请换个名称'
-      : modelError(operation.modelIssue, operation.bot.model)
+      : (disabledAgentError(operation.bot.agent, disabledAgents) ??
+          modelError(operation.modelIssue, operation.bot.model))
   }
   if (!localBots(bots).some((bot) => bot.id === operation.botId)) {
     return `没有找到这个 Bot（${operation.botId}）`
@@ -204,7 +229,9 @@ function operationError(operation: SquadBotOperation, bots: readonly Bot[]): str
     nameTaken(operation.name, bots, operation.botId)
     ? '已有同名的 Bot，请换个名称'
     : operation.action === 'update'
-      ? modelError(operation.modelIssue, operation.model)
+      ? ((operation.agent !== undefined
+          ? disabledAgentError(operation.agent, disabledAgents)
+          : null) ?? modelError(operation.modelIssue, operation.model))
       : null
 }
 

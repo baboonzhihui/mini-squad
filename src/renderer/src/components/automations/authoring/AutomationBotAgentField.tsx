@@ -8,6 +8,7 @@ import type { AutomationBotTarget } from '../../../../../shared/automations/auto
 import { modelNameBesideIcon } from '../../../../../shared/agent-session/options/model-name-beside-icon'
 import type { Bot } from '../../../../../shared/bot-types'
 import { botAutomationSetup } from '../../../../../shared/bots/bot-agent-setup'
+import { isTuiAgentEnabled } from '../../../../../shared/agent-launch/catalog/tui-agent-selection'
 import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 import { AUTOMATION_EDITOR_SECTION_LABEL_CLASS, Field } from '../automation-page-parts'
 
@@ -32,6 +33,9 @@ export function AutomationBotAgentField({
   const menu = useBotAgentMenu(bot.hostId, true, setup.agent)
   // A run in a chat continues that chat, whichever agent it is on.
   const inChat = target.runsIn !== 'new'
+  const botAgentDisabled = !isTuiAgentEnabled(bot.agent, menu.disabledAgents)
+  const setupAgentDisabled = !inChat && !isTuiAgentEnabled(setup.agent, menu.disabledAgents)
+  const disabledTag = t('bots.groups.panel.agentDisabled', 'Disabled')
   return (
     <Field
       labelClassName={AUTOMATION_EDITOR_SECTION_LABEL_CLASS}
@@ -44,6 +48,7 @@ export function AutomationBotAgentField({
         worktreeId={folderWorkspaceKey(bot.folderWorkspaceId)}
         withPermission={false}
         disabled={inChat}
+        agentDisabled={setupAgentDisabled}
         inherit={
           inChat
             ? {
@@ -55,7 +60,9 @@ export function AutomationBotAgentField({
                 label: t('automations.botTarget.agentSameAsBot', 'Same as {{name}}', {
                   name: bot.name
                 }),
-                detail: botSetupDetail(bot),
+                detail: botAgentDisabled
+                  ? `${botSetupDetail(bot)} · ${disabledTag}`
+                  : botSetupDetail(bot),
                 agent: bot.agent,
                 chosen: !setup.own,
                 onChoose: () => {
@@ -68,6 +75,15 @@ export function AutomationBotAgentField({
           onChange({ ...target, agentSetup: { agent, ...(launch ? { launch } : {}) } })
         }
       />
+      {setupAgentDisabled ? (
+        <p role="status" className="text-xs text-status-warning-text">
+          {t(
+            'automations.botTarget.agentDisabled',
+            '{{agent}} is disabled. Re-enable it in Settings or choose another engine.',
+            { agent: botAgentLabel(setup.agent) }
+          )}
+        </p>
+      ) : null}
       {inChat ? (
         <p className="text-xs text-muted-foreground">
           {t(

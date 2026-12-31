@@ -6,7 +6,8 @@ import { mintAgentSessionOperationId } from '../runtime/orchestration/mailbox/st
 export function cancelBotSessionTurn(
   host: StructuredAgentSessionHost,
   callerKey: string,
-  sessionId: string
+  sessionId: string,
+  options?: { onlyRunning?: true }
 ) {
   return host.cancel(
     { callerKey },
@@ -21,6 +22,7 @@ export function cancelBotSessionTurn(
           fields: {}
         })
       }
-    }
+    },
+    options
   )
 }

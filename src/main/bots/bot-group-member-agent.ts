@@ -14,6 +14,7 @@ import {
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { readAgentSessionRecordStore } from '../runtime/orchestration/addressing/session-lineage/structured-session-lineage'
 import { botTurns } from './bot-automation-sessions'
+import { isBotAgentEnabled } from './bot-group-agent-enabled'
 import { retireMembers, startMembers } from './bot-group-membership'
 import { runtimeBotGroups, type BotGroupRuntime } from './bot-group-runtime'
 import {
@@ -34,6 +35,10 @@ export async function settleMemberAgents(
   let group = groups.store.get(groupId)
   const pending = new Set(groups.store.pending().map(({ turn }) => turn.sessionId))
   for (const bot of groups.runtime.bots.list().filter(({ id }) => botIds.includes(id))) {
+    // Keep a disabled bot's original member chat untouched until its engine is re-enabled.
+    if (!isBotAgentEnabled(groups.runtime, bot.agent)) {
+      continue
+    }
     const stale = botGroupRoomMembers(group)
       .flat()
       .filter(({ botId, sessionId }) => {

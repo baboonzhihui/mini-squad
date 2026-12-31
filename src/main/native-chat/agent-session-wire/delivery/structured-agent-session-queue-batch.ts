@@ -12,6 +12,7 @@ import { captureHostStructuredAgentSessionWork } from '../observations/structure
 import type { StructuredAgentSessionMutationContext } from '../operations/structured-agent-session-mutation-context'
 import { journalRowReceiptResult } from '../operations/structured-agent-session-mutation-plans'
 import { mutateQueued } from './structured-agent-session-queued-mutations'
+import { assertChatNotPaused } from '../termination/structured-agent-session-pause-admission'
 import { isAgentSessionProviderSwitchReleased } from '../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch-release'
 
 function invalid(message: string) {
@@ -48,12 +49,14 @@ export function sendAllQueuedStructuredAgentMessages(
         batch,
         clientMessageId,
         ctx.fence,
-        () =>
-          captureHostStructuredAgentSessionWork(
+        () => {
+          assertChatNotPaused(context, ctx.sessionId)
+          return captureHostStructuredAgentSessionWork(
             { store: context.deps.store, sessions: context.sessions },
             ctx.sessionId,
             ctx.journal
-          ),
+          )
+        },
         ctx.operationReceipt,
         context.deps.isProviderSwitchReleased?.() ?? isAgentSessionProviderSwitchReleased()
       )

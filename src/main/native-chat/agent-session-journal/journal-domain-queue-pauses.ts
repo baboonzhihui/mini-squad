@@ -1,4 +1,5 @@
 import type Database from '../../sqlite/sync-database'
+import { isBotGroupMemberSession } from '../../../shared/bots/bot-group'
 import type {
   JournalQueuePauseMarks,
   JournalQueueReopenCause,
@@ -119,6 +120,7 @@ export function readJournalDomainQueuePauseContext(
       ...accepted,
       latestPersonAcceptedTurnSequence: accepted.latestPersonAcceptedSequence,
       failedAt,
+      roomSeat: isBotGroupMemberSession(target.sessionId),
       ...(failedQueueTurnSequence(failedAt, marks.resumedSequence) && turnItemId !== null
         ? {
             failedAtUsageLimit:

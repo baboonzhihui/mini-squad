@@ -8,6 +8,7 @@ import {
 } from '../../../../shared/execution-host/execution-host'
 import { BotAvatar } from './BotAvatar'
 import { BotPickRow } from './BotPickList'
+import { useBotAgentDisabled } from './use-bot-agent-choices'
 import { useBotHostLabel } from './use-bot-host-label'
 
 export function BotGroupMemberRow({
@@ -35,6 +36,8 @@ export function BotGroupMemberRow({
   describedBy?: string
   onToggle: () => void
 }): React.JSX.Element {
+  const t = useTranslate()
+  const agentDisabled = useBotAgentDisabled(bot)
   return (
     <BotPickRow
       role="checkbox"
@@ -56,7 +59,18 @@ export function BotGroupMemberRow({
       on={on}
       pop={pop}
       indicator={compact ? 'checkbox' : 'badge'}
-      trailing={showHost ? <MemberHost hostId={bot.hostId} /> : null}
+      trailing={
+        showHost || agentDisabled ? (
+          <span className="flex shrink-0 items-center gap-1.5">
+            {agentDisabled ? (
+              <span className="shrink-0 rounded bg-status-warning-background px-1 py-0.5 text-2xs leading-none text-status-warning-text">
+                {t('bots.groups.panel.agentDisabled', 'Disabled')}
+              </span>
+            ) : null}
+            {showHost ? <MemberHost hostId={bot.hostId} /> : null}
+          </span>
+        ) : null
+      }
     />
   )
 }

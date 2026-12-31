@@ -107,7 +107,8 @@ export function useNativeChatComposerNotice(
 /** Retain send/command errors until dismissed or replaced; drop refusals when their visible blocking cause ends. */
 export function useNativeChatComposerError(
   causes: StructuredConversationCommandCauses,
-  sessionKey?: string
+  sessionKey?: string,
+  botPaused = false
 ): {
   composerError: (NativeChatComposerNoticeContent & { onDismiss: () => void }) | null
   reportComposerError: NativeChatStructuredComposerTransport['onError']
@@ -142,7 +143,9 @@ export function useNativeChatComposerError(
   )
   const shown =
     line !== null &&
-    (!line.refusedWhile || line.refusedWhile === 'mentionHold' || causes[line.refusedWhile])
+    (!line.refusedWhile ||
+      line.refusedWhile === 'mentionHold' ||
+      (line.refusedWhile === 'botPaused' ? botPaused : causes[line.refusedWhile]))
       ? line
       : null
   // Dropped, not hidden: the cause coming back later is not what this refusal was about.

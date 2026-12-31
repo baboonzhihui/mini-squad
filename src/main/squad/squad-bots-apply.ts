@@ -10,6 +10,7 @@ import type {
 import { BOT_OWN_SKILLS_FOLDER } from '../../shared/bots/bot-package'
 import { soulDescription } from '../../shared/bot-soul'
 import { type BotHomeFilesystem, botHomeFolder, localBotHomeFilesystem } from '../bots/bot-home'
+import { assertSquadAgentEnabled } from '../bots/bot-group-agent-enabled'
 import { linkBotOwnSkills } from '../bots/bot-own-skills'
 import { deleteBotHandler } from '../runtime/rpc/methods/bots-delete-cleanup'
 import { updateBot } from '../runtime/rpc/methods/bots-update'
@@ -89,6 +90,9 @@ async function applyOperation(
   if (operation.action === 'delete') {
     await deleteBotHandler({ botId: bot.id }, runtime)
     return { botId: bot.id, name: bot.name }
+  }
+  if (operation.agent !== undefined) {
+    assertSquadAgentEnabled(runtime, operation.agent)
   }
   const home = botHomeFolder(bot)
   if (operation.soul !== undefined) {

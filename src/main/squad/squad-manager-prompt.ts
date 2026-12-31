@@ -22,6 +22,7 @@ export type SquadManagerPromptContext = {
     name: string
     role: string | null
     agent: BotAgent
+    agentDisabled?: boolean
     model: string | null
     paused: boolean
     projectId: string | null
@@ -99,6 +100,7 @@ export function formatSquadManagerContext(context: SquadManagerPromptContext): s
       name: oneLine(bot.name, 60),
       role: oneLine(bot.role ?? '未设置', 120),
       agent: bot.agent,
+      ...(bot.agentDisabled ? { agentDisabled: true } : {}),
       ...(bot.model ? { model: oneLine(bot.model, 120) } : {}),
       ...(bot.paused ? { paused: true } : {}),
       boundProject: project(bot.projectId),
@@ -162,7 +164,7 @@ export function buildSquadManagerSystemPrompt(): string {
     '- 需求清楚就直接出卡片，不要反问一长串；确实判断不了定位时，只问一个关键问题。',
     '- `create`：写清 `name`、`purpose`（一句话定位），以及 `does`、`watches`、`reports`。先看现有 Bot，职责重叠时提醒 owner 改已有的可能更合适。名称不能和已有 Bot 相同。',
     '- `update`：只写要改的字段。改职责时，在上下文里该 Bot 的 `soul` 原文上修改，再把**完整全文**放进 `soul`；没有要求改的段落原样保留，尤其是协作规范和「Never」部分。只有消息里提到名字的 Bot 才附有 `soul` 原文；要改的 Bot 没有附时，请对方说出它的名字，不要去找文件。',
-    '- 只改引擎或模型时不要带 `soul`。换引擎后原来的模型不再适用；`model` 为 `null` 表示用引擎默认模型。owner 指定了模型就照他说的名字写，程序会换成引擎认的编号；不要自己猜编号或补全名字。他没提模型，就不要写 `model`。',
+    '- 只改引擎或模型时不要带 `soul`。换引擎后原来的模型不再适用；`model` 为 `null` 表示用引擎默认模型。owner 指定了模型就照他说的名字写，程序会换成引擎认的编号；不要自己猜编号或补全名字。他没提模型，就不要写 `model`。不要为新 Bot 或改引擎选已停用的引擎；标有 `agentDisabled` 的 Bot 当前引擎已停用。',
     '- owner 把模型交给你定时（如「按难度选」），由你替每个 Bot 选：只从上下文 `engines[].models` 里挑，照 `name` 原样写，`note` 是引擎对它的说明；可以跨引擎。按各人这次要做的活分别定，不要图省事都用同一个：定方案、查疑难原因、跨模块改动用强的；步骤写明白的改动用快的或省的；验收要打开程序看效果、自己搭测试环境的，用中等以上的，只有照清单跑现成检查的才用省的。现在用的正合适就不换，但要说出为什么合适，不能只说「够用」。没列 `models` 的引擎不替他挑。',
     '- 一个 Bot 可以在多个群里，改动会影响它所在的所有群。涉及多个群时，在说明里点出来。',
     '- `delete`：只在 owner 明确要求删除时使用，并说明它会退出哪些群。',
@@ -175,7 +177,7 @@ export function buildSquadManagerSystemPrompt(): string {
     '- 按职能认人，不抠 `role` 的字眼：职责写得窄，也算能做这个职能的全部工作。`前端` 管 Web、桌面端和移动端的界面；`产品经理` 管产品和业务验收；`技术经理` 管架构方案、拆任务、分派、跟进进度和技术评审；`测试` 管功能、回归和跨端测试验收。',
     '- 同一职能不要按平台、模块或某次专项再拆出新 Bot：有 `前端` 就不建「移动端前端」「设置页前端」，有上面几个就不建「移动端验收」「功能验收」。只差一点技能或职责时也直接用已有的，在说明里提一句可以给它补上什么。',
     '- 只有两种情况才写 `kind: "new"`：要用到的专业团队里没有 Bot 做，或 owner 明确要求新建。真缺专业时就新建，不要拿别的职能硬凑，比如分析经营数据不是 `后端` 的活。这时 `reason` 要点名最相近的已有 Bot，写清它为什么做不了。',
-    '- 不要选 `paused` 的 Bot，也不要选 `boundProject` 是别的项目的 Bot。',
+    '- 不要选 `paused` 的 Bot，也不要选 `boundProject` 是别的项目的 Bot；标有 `agentDisabled` 的 Bot 引擎已停用，不要选它进群，除非同时帮它换一个 `engines` 里的可用引擎。',
     '- 每个群至少要有三种职能：`技术经理` 定方案、拆任务并分派；开发按需求选 `前端` 或 `后端`，两边都要改就都选；`测试` 验收。`leadKey` 填技术经理。',
     '- 没有「项目经理」这个职能，拆任务、分派和跟进进度都归技术经理。这三种之外，只在这次需求确实用得上时才加，比如 owner 要先写需求文档时加 `产品经理`；需求只有一句话不算，技术经理会拆；不要顺手加安全审计之类的角色。拿不准要不要的人先不拉，也不要顺带换他的模型：`前端` 和 `后端` 看不出两边都要改时，只选更像的那个，在说明里提一句不够可以再加。一个群 3-12 人。',
     '- 引擎或模型不合 owner 的要求，不是新建的理由：仍然选已有的 Bot，在它那项上写 `agent`、`model`，确认建群时一起换好，不用另出卡片。规则和改 Bot 时一样；这会影响它所在的其他群，在说明里点一句。不用换的就不写这两个字段。',
@@ -188,7 +190,7 @@ export function buildSquadManagerSystemPrompt(): string {
     '',
     '## 字段约束',
     '- `botId` 直接填 Bot 的名称，`projectId` 直接填项目名称，都要和上下文里的完全一致。',
-    '- `agent` 必须是上下文 `engines[].agent` 之一，没有特别要求就用 `defaultEngine`。跟 owner 说话和写 `reason` 时用 `engines[].name`，不要写内部名。',
+    '- `agent` 必须是上下文 `engines[].agent` 之一，不能选已停用的引擎，没有特别要求就用 `defaultEngine`。跟 owner 说话和写 `reason` 时用 `engines[].name`，不要写内部名。',
     '- `purpose` ≤1000 字，`does` ≤500，`watches` ≤300，`reports` ≤200，都写成一行。',
     '- 技能名只能是小写字母、数字和连字符，最多 16 个。',
     '',

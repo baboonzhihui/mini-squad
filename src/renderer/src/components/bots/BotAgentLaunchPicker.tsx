@@ -1,3 +1,10 @@
+import {
+  type BotAgentSetup,
+  botAgentSetupFromDraft,
+  botAgentSetupOnDefaults,
+  permissionOn
+} from './bot-agent-picker-setup'
+export { type BotAgentSetup, botAgentSetupFromDraft } from './bot-agent-picker-setup'
 // @protected-copy scope=file
 // Picks a bot's permission, including for a bot made from someone else's link.
 // The bot's agent with its model, effort and permissions: the agent picker, chat only, keeping a setup.
@@ -24,10 +31,7 @@ import {
   type AgentPickerEntry
 } from '../../../../shared/agent-launch/picker/agent-launch-picker'
 import { agentChatPermissionModes } from '../../../../shared/agent-launch/permissions/agent-chat-permission-support'
-import {
-  isAgentChatPermissionMode,
-  type AgentChatPermissionMode
-} from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
+import type { AgentChatPermissionMode } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
 import { isBotAgent, type BotAgent } from '../../../../shared/bot-types'
 import {
   LOCAL_EXECUTION_HOST_ID,
@@ -35,7 +39,8 @@ import {
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
 import { keptSetupCatalog } from '../../../../shared/agent-launch/picker/agent-launch-kept-setup-catalog'
-import { botLaunchFromChoices, type BotLaunch } from '../../../../shared/bots/bot-launch'
+import { botAgentLabel } from './bot-presentation'
+import { useBotAgentDisabled } from './use-bot-agent-choices'
 import {
   botDefaultPermissionBadgeLabel,
   botKeptDefaultPermission
@@ -47,47 +52,7 @@ import {
 } from './use-bot-new-chat-permission'
 import type { BotPermissionIntent } from './use-bot-agent-setup'
 
-export type BotAgentSetup = {
-  agent: BotAgent
-  launch?: BotLaunch
-  permissionMode?: AgentChatPermissionMode
-}
-
 type Projection = { signature: string; entry: AgentPickerEntry; draft: AgentPickerDraft }
-
-/** The bot's permission override where `agent` offers it; otherwise the agent's default. */
-function permissionOn(
-  agent: string,
-  mode: AgentChatPermissionMode | undefined
-): AgentChatPermissionMode | undefined {
-  return agentChatPermissionModes(agent)?.modes.find((offered) => offered === mode)
-}
-
-/** What a pick in the bot's picker keeps: the choices made, and nothing for what follows the defaults. */
-export function botAgentSetupFromDraft(agent: BotAgent, draft: AgentPickerDraft): BotAgentSetup {
-  const launch = botLaunchFromChoices(draft.choices)
-  const { permissionMode } = draft.choices
-  return {
-    agent,
-    ...(launch ? { launch } : {}),
-    ...(isAgentChatPermissionMode(permissionMode) ? { permissionMode } : {})
-  }
-}
-
-/** `value` back on its agent's chat defaults, or none when it already is. A permission the picker
- *  doesn't offer stays. */
-function botAgentSetupOnDefaults(
-  value: BotAgentSetup,
-  withPermission: boolean
-): BotAgentSetup | undefined {
-  if (!value.launch && !(withPermission && value.permissionMode)) {
-    return undefined
-  }
-  return {
-    agent: value.agent,
-    ...(!withPermission && value.permissionMode ? { permissionMode: value.permissionMode } : {})
-  }
-}
 
 /** New bot's "Chat default": the menu's first choice, checked while nothing else is chosen. */
 export type BotAgentChatDefault = { chosen: boolean; onChoose: () => void }
@@ -222,6 +187,8 @@ type BotAgentLaunchPickerProps = {
   /** Offered first in the menu, in place of the Use chat defaults link. */
   chatDefault?: BotAgentChatDefault
   disabled?: boolean
+  /** True when the bot's saved engine is turned off in Settings → Agents. */
+  agentDisabled?: boolean
   /** Offered under the card; while chosen, the field shows it instead of `value`. */
   inherit?: BotAgentLaunchInherit
   /** A bot from a link: the owner's permission, which another agent opens with in place of the one
@@ -287,6 +254,7 @@ function BotAgentLaunchPickerInner({
   showChatDefaultHint = true,
   chatDefault,
   disabled,
+  agentDisabled,
   inherit,
   keptPermission,
   onChange,
@@ -362,6 +330,23 @@ function BotAgentLaunchPickerInner({
     !inline && !chatDefault && !inherit ? botAgentSetupOnDefaults(value, withPermission) : undefined
   const chatDefaultLabel = t('bots.new.chatDefault', 'Chat default')
   const chatDefaultChosen = Boolean(chatDefault?.chosen)
+  const localDisabled = useBotAgentDisabled({
+    hostId:
+      parseExecutionHostId(
+        model.state === 'settled' ? model.pickerContext?.executionHostId : undefined
+      )?.id ?? LOCAL_EXECUTION_HOST_ID,
+    agent: value.agent
+  })
+  const currentAgentDisabled = agentDisabled ?? localDisabled
+  const showDisabledAgent = currentAgentDisabled && !inherit?.chosen && !chatDefaultChosen
+  const disabledAgentLabel = t('bots.groups.panel.agentDisabled', 'Disabled')
+  const disabledAgentMessage = showDisabledAgent
+    ? t(
+        'agentPicker.agentDisabledEmpty',
+        '{{agent}} is disabled. Re-enable it in Settings → Agents or choose another engine.',
+        { agent: botAgentLabel(value.agent) }
+      )
+    : undefined
   const chatDefaultChoice = chatDefault
     ? {
         id: 'chat-default',
@@ -400,7 +385,13 @@ function BotAgentLaunchPickerInner({
             ? { triggerLabel: chatDefaultLabel, triggerIcon: chatDefaultFieldDot }
             : quiet
               ? { triggerLabel: quiet.label, triggerDetail: quiet.detail, triggerIcon: quiet.icon }
-              : {})}
+              : showDisabledAgent
+                ? {
+                    triggerLabel: botAgentLabel(value.agent),
+                    triggerDetail: disabledAgentLabel,
+                    unavailableAgentMessage: disabledAgentMessage
+                  }
+                : {})}
         draftScope={scope}
         draftForEntry={draftForEntry}
         disabled={disabled}

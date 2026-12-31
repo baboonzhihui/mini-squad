@@ -7,6 +7,7 @@ import { SQUAD_MANAGER_TITLE, type SquadManagerProfile } from '../../shared/bots
 import { sameBotAgentSetup } from '../../shared/bots/bot-agent-setup'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { botHomeFolder, botsRootFolder, localBotHomeFilesystem } from '../bots/bot-home'
+import { isBotAgentEnabled } from '../bots/bot-group-agent-enabled'
 import { hostBotAgentChoices } from '../runtime/rpc/methods/bots-agent-choices'
 
 export const SQUAD_MANAGER_SYSTEM_ROLE = 'squad-manager' as const
@@ -35,7 +36,7 @@ export async function resolveSquadManagerEngines(
       ready.add(agent)
     }
   }
-  const agents = BOT_AGENTS.filter((agent) => ready.has(agent))
+  const agents = BOT_AGENTS.filter((agent) => ready.has(agent) && isBotAgentEnabled(runtime, agent))
   const configuredDefault = choices.defaultAgent
   const defaultAgent =
     configuredDefault && agents.includes(configuredDefault)
@@ -123,14 +124,18 @@ export async function updateSquadManagerProfile(
 ): Promise<SquadManagerProfile> {
   runtime.bots.assertEnabled()
   const existing = runtime.bots.systemBot(SQUAD_MANAGER_SYSTEM_ROLE)
-  const bot =
-    existing ??
-    (await ensureSquadManagerBot(
-      runtime,
-      pickSquadManagerEngine(await resolveSquadManagerEngines(runtime), undefined, null) ??
-        'claude',
+  let bot = existing
+  if (!bot) {
+    const engine = pickSquadManagerEngine(
+      await resolveSquadManagerEngines(runtime),
+      undefined,
       null
-    ))
+    )
+    if (!engine) {
+      throw new Error(squadManagerUnavailableMessage('no_engine', true))
+    }
+    bot = await ensureSquadManagerBot(runtime, engine, null)
+  }
   await runtime.bots.update(bot.id, changes)
   return readSquadManagerProfile(runtime)
 }

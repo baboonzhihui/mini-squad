@@ -56,6 +56,7 @@ export const AGENT_SESSION_REFUSAL_REASONS = {
     'messagesUnsettled',
     /** The chat's queued messages hold too much text to show on every client. */
     'queueTooLarge',
+    'botPaused',
     'rewindRefused',
     'rewindUnconfirmed',
     // A prompt card or an option

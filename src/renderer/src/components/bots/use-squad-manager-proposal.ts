@@ -5,6 +5,7 @@ import type { SquadProposal } from '../../../../shared/bots/squad-proposal'
 import { openBotGroup } from '@/lib/bot-group-catalog'
 import { refreshBotGroups } from '@/lib/bot-group-list'
 import { useTranslate } from '@/i18n/use-translate'
+import { useAppStore } from '@/store'
 import { appendToNativeChatComposerDraft } from '../native-chat/drafts/native-chat-composer-draft-store'
 import {
   joinableBots,
@@ -23,12 +24,16 @@ export function useSquadManagerProposal(
   onSettled: SettleSquadCard
 ) {
   const t = useTranslate()
+  const disabledTuiAgents = useAppStore((state) => state.settings?.disabledTuiAgents)
   const [proposal, setProposal] = useState<SquadProposal | null>(null)
   const [applying, setApplying] = useState(false)
   const [applyError, setApplyError] = useState<string | null>(null)
   const errors = useMemo(
-    () => (proposal ? proposalErrors(proposal, bots, projectIds) : new Map<string, string>()),
-    [bots, projectIds, proposal]
+    () =>
+      proposal
+        ? proposalErrors(proposal, bots, projectIds, disabledTuiAgents)
+        : new Map<string, string>(),
+    [bots, disabledTuiAgents, projectIds, proposal]
   )
 
   const joinable = useMemo(

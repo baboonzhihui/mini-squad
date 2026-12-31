@@ -14,6 +14,7 @@ import type { JournalSqlReads } from '../native-chat/agent-session-journal/journ
 import { BotFailureError } from '../../shared/bots/bot-failure-copy'
 import { isBotGroupArchived } from './bot-group-cleanup-state'
 import { requireStructuredHost } from './bot-chat-session'
+import { assertGroupBotAgentEnabled } from './bot-group-agent-enabled'
 import { requireBotGroupMember } from './bot-group-roster'
 import type { BotGroupRuntime } from './bot-group-runtime'
 import type { BotActingTurn } from './bot-request-asker'
@@ -224,6 +225,7 @@ export function reserveGroupMailTurn(
   if (!bot || bot.paused) {
     throw new Error('This group bot is paused or unavailable.')
   }
+  assertGroupBotAgentEnabled(groups.runtime, bot.agent)
   const botOf = (sessionId: string) =>
     groups.runtime.bots
       .list()

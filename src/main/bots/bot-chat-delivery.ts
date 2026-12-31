@@ -7,6 +7,8 @@ import {
 } from '../runtime/orchestration/turn-delivery/send-agent-turn'
 import { mintAgentSessionOperationId } from '../runtime/orchestration/mailbox/structured-pointer/structured-pointer-operation-id'
 import type { TookOverNotice } from '../../shared/native-chat/took-over-notice'
+import { isTuiAgent } from '../../shared/agent-launch/catalog/tui-agent-config'
+import { assertTuiAgentLaunchEnabled } from '../agent-launch/disabled-agent-launch-refusal'
 import {
   assertBotRunWanted,
   botMessageBody,
@@ -39,7 +41,8 @@ export const deliver = async (
   sessionId: string,
   text: string,
   from?: BotChatSender,
-  run?: BotRunFields
+  run?: BotRunFields,
+  getDisabledTuiAgents?: () => Iterable<unknown> | null | undefined
 ): Promise<Delivered> => {
   const sender =
     from === 'bot-created' || from === 'card-answer'
@@ -51,6 +54,13 @@ export const deliver = async (
           : {}
   const body = { ...botMessageBody(text, run), ...sender }
   const operationId = run?.messageId ?? mintAgentSessionOperationId(Date.now())
+  const record = host.deps.store.requireWritableRecord(sessionId)
+  const assertEnabled = () => {
+    if (getDisabledTuiAgents && isTuiAgent(record.provider)) {
+      assertTuiAgentLaunchEnabled(record.provider, getDisabledTuiAgents())
+    }
+  }
+  assertEnabled()
   assertBotRunWanted(run)
   const outcome = await sendAgentTurn({
     kind: 'structured-session',
@@ -61,11 +71,27 @@ export const deliver = async (
       body,
       ...(from ? {} : { personsMessage: true }),
       operationId,
-      expectedRuntimeFence: host.deps.store.requireWritableRecord(sessionId).lease.runtimeFence,
+      expectedRuntimeFence: record.lease.runtimeFence,
       delivery: 'queue',
       // Asked again once a mutation queued ahead of it lets the send run.
-      ...(run?.beforeDelivery ? { beforeRun: () => assertBotRunWanted(run) } : {}),
-      ...botRunAdmission(run, () => assertBotRunWanted(run), sessionId, operationId, body)
+      ...(run?.beforeDelivery || getDisabledTuiAgents
+        ? {
+            beforeRun: () => {
+              assertEnabled()
+              assertBotRunWanted(run)
+            }
+          }
+        : {}),
+      ...botRunAdmission(
+        run,
+        () => {
+          assertEnabled()
+          assertBotRunWanted(run)
+        },
+        sessionId,
+        operationId,
+        body
+      )
     }
   })
   return { sessionId, outcome, fingerprint: agentSessionSendBodyFingerprint(sessionId, body) }

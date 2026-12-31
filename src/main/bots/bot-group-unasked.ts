@@ -5,6 +5,7 @@ import { runKeyedSerializedOperation } from '../../shared/concurrency/keyed-seri
 import { splitSquadHandoff } from '../../shared/squad/handoff-protocol'
 import { isBotGroupArchived } from './bot-group-cleanup-state'
 import { deliverWoken, reserveHandoffTurns } from './bot-group-handoff-wake'
+import { isBotAgentEnabled } from './bot-group-agent-enabled'
 import { withoutMarkdownCode } from './bot-group-reply-prose'
 import type { BotGroupRuntime } from './bot-group-runtime'
 
@@ -57,6 +58,7 @@ export async function askWhatWasOnlyWritten(
       (member.stoppedThroughSequence ?? 0) >= rootSequence ||
       !bot ||
       bot.paused ||
+      !isBotAgentEnabled(groups.runtime, bot.agent) ||
       ownerSpoke ||
       groups.store.message(id)
     ) {

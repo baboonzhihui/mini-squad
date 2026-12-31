@@ -6,6 +6,7 @@ import { botTemplate } from '../../shared/bots/bot-templates'
 import type { SquadBotDefinition } from '../../shared/bots/squad-bot-definition'
 import type { BotOwnSkillSeed } from '../../shared/rpc-contract/bots-lifecycle-params'
 import { botHomeFolder, botsRootFolder, localBotHomeFilesystem } from '../bots/bot-home'
+import { assertSquadAgentEnabled } from '../bots/bot-group-agent-enabled'
 import { applyBotOwnSkillFiles, applyBotOwnSkills } from '../bots/bot-own-skill-package'
 import { createBotFromTemplate } from '../bots/bot-template-create'
 import { BOT_TEMPLATE_SKILL_TEXT } from '../bots/bot-template-skill-text'
@@ -43,6 +44,7 @@ export async function createSquadBot(
   definition: SquadBotDefinition,
   from: { templateId?: string; notes?: string } = {}
 ): Promise<Bot> {
+  assertSquadAgentEnabled(runtime, definition.agent)
   const deps = botShareCreateDeps(runtime)
   const { name, handle, purpose, watches, does, reports, skills, agent, model, mascot } = definition
   const template = botTemplate(from.templateId)

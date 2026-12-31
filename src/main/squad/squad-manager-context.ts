@@ -8,6 +8,7 @@ import type { SquadGroupStatus } from '../../shared/bots/squad-group-status'
 import { BOT_OWN_SKILLS_FOLDER } from '../../shared/bots/bot-package'
 import { botHomeFolder, localBotHomeFilesystem } from '../bots/bot-home'
 import { botMentionNames } from '../../shared/bots/bot-mention-names'
+import { isBotAgentEnabled } from '../bots/bot-group-agent-enabled'
 import { runtimeBotGroups } from '../bots/bot-group-runtime'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { readSquadGroupsStatus } from './squad-groups-status'
@@ -80,6 +81,7 @@ async function readBots(
       name: bot.name,
       role: roster.find((entry) => entry.id === bot.id)?.specialty ?? null,
       agent: bot.agent,
+      agentDisabled: !isBotAgentEnabled(runtime, bot.agent),
       model: bot.launch?.model ?? null,
       paused: bot.paused,
       projectId: bot.projectId ?? null,
@@ -129,12 +131,19 @@ export async function collectSquadManagerPromptContext(
   /** The owner's message and the exchange before it. */
   talk: string
 ): Promise<SquadManagerPromptContext> {
+  const enabledAgents = engines.agents.filter((agent) => isBotAgentEnabled(runtime, agent))
+  const preferredDefault =
+    engines.defaultAgent && enabledAgents.includes(engines.defaultAgent)
+      ? engines.defaultAgent
+      : null
   const agents = withoutSupersededAgents(
-    engines.agents,
+    enabledAgents,
     (agent) => agent,
     () => true,
-    engines.defaultAgent
+    preferredDefault
   )
+  const defaultEngine =
+    preferredDefault && agents.includes(preferredDefault) ? preferredDefault : (agents[0] ?? null)
   const [projects, bots, models, statuses] = await Promise.all([
     readProjects(runtime),
     readBots(runtime, talk),
@@ -157,6 +166,6 @@ export async function collectSquadManagerPromptContext(
     })),
     engines: agents,
     ...(models ? { models } : {}),
-    defaultEngine: engines.defaultAgent
+    defaultEngine
   }
 }

@@ -36,6 +36,7 @@ export async function captureChatStopTarget(
     stoppedPrePrompt?: boolean
     stoppedSend?: boolean
     withdrawsContinue?: boolean
+    hasActionablePrompt?: boolean
   }
 ): Promise<ChatStopTarget | null> {
   const { child, turnId } = input
@@ -66,7 +67,11 @@ export async function captureChatStopTarget(
     ctx.agent !== undefined && ctx.agents.capabilities(ctx.agent)?.threadGoal === true
   if (
     !child ||
-    (turnId === undefined && !input.stoppedSend && !(await isMainAgentWorking(ctx)) && !canHaveGoal)
+    (turnId === undefined &&
+      !input.stoppedSend &&
+      !(await isMainAgentWorking(ctx)) &&
+      !input.hasActionablePrompt &&
+      !canHaveGoal)
   ) {
     return queued || input.stoppedPrePrompt || input.withdrawsContinue
       ? { ...target, reach: 'withdraw', marks: true }

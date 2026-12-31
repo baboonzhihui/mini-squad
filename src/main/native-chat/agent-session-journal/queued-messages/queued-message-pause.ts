@@ -14,6 +14,9 @@ import {
   type JournalReopenFloor
 } from './queued-message-pause-marks'
 
+/** Marks the Stop that pausing a bot makes. */
+export const BOT_PAUSE_CALLER = 'bot-pause'
+
 export type QueuePauseReason = 'stopped' | 'failed' | 'cleared' | 'restarted'
 
 export type DerivedQueuePause = {
@@ -102,6 +105,8 @@ export type QueuePauseFacts = {
   failedAt?: number
   /** Whether the failed turn stopped at a usage limit; only then does it hold other agents' mail. */
   failedAtUsageLimit?: boolean
+  /** Whether this journal is a group room member seat; a bot-pause Stop leaves its queue unlocked. */
+  roomSeat?: boolean
   reopenFloor: JournalReopenFloor | null
 }
 export type QueuePauseContext = QueuePauseFacts & {
@@ -120,7 +125,8 @@ export function createQueuePauseContext(
     marks,
     input.latestPersonAcceptedTurnSequence ?? latestAcceptedTurnSequence
   )
-  if (stop) {
+  // A paused bot's seat waits while the bot is paused, and no room shows a Resume for its queue.
+  if (stop && !(input.roomSeat && stop.event.caller === BOT_PAUSE_CALLER)) {
     pauses.push({ reason: 'stopped', since: { epoch, sequence: stop.sequence } })
   }
   const failed = failedQueueTurnSequence(input.failedAt ?? 0, marks.resumedSequence)

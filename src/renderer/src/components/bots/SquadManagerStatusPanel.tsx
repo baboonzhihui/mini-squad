@@ -20,6 +20,7 @@ import { openBotItem } from './items/bot-item-open'
 import { groupsOfBot } from './squad-manager-cards'
 import type { SquadGroupView, SquadNeed } from './squad-group-views'
 import { useBotHostLabel } from './use-bot-host-label'
+import { useBotAgentDisabled } from './use-bot-agent-choices'
 import { useBotPanelFold } from './use-bot-panel-fold'
 import { useSquadManagerProfile } from './squad-manager-profile-store'
 
@@ -150,6 +151,37 @@ function GroupRow({
   )
 }
 
+function BotStatusRow({
+  bot,
+  groups
+}: {
+  bot: Bot
+  groups: readonly SquadGroupView['group'][]
+}): React.JSX.Element {
+  const agentDisabled = useBotAgentDisabled(bot)
+  return (
+    <button type="button" className={ROW_CLASS} onClick={() => openBotSettings(bot.id)}>
+      <BotAvatar bot={bot} className="size-6 shrink-0 rounded-md text-xs" />
+      <span className="min-w-0 flex-1 truncate text-xs font-medium">{bot.name}</span>
+      {bot.paused ? <span className="shrink-0 text-xs text-muted-foreground">已暂停</span> : null}
+      {agentDisabled ? (
+        <span className="shrink-0 rounded bg-status-warning-background px-1 py-0.5 text-2xs leading-none text-status-warning-text">
+          已停用
+        </span>
+      ) : null}
+      {bot.agent ? (
+        <span className="shrink-0" title={botAgentLabel(bot.agent)}>
+          <AgentIcon agent={bot.agent} size={14} />
+          <span className="sr-only">{botAgentLabel(bot.agent)}</span>
+        </span>
+      ) : null}
+      <span className="w-12 shrink-0 text-right text-xs text-muted-foreground tabular-nums">
+        {groupsOfBot(bot, groups).length} 个群
+      </span>
+    </button>
+  )
+}
+
 /** How every group stands, and the bots; nothing here changes a group's work. */
 export function SquadManagerStatusPanel({
   views
@@ -190,27 +222,7 @@ export function SquadManagerStatusPanel({
         {bots.length > 0 ? (
           <div className={CARD_CLASS}>
             {bots.map((bot) => (
-              <button
-                key={botRefKey(bot)}
-                type="button"
-                className={ROW_CLASS}
-                onClick={() => openBotSettings(bot.id)}
-              >
-                <BotAvatar bot={bot} className="size-6 shrink-0 rounded-md text-xs" />
-                <span className="min-w-0 flex-1 truncate text-xs font-medium">{bot.name}</span>
-                {bot.paused ? (
-                  <span className="shrink-0 text-xs text-muted-foreground">已暂停</span>
-                ) : null}
-                {bot.agent ? (
-                  <span className="shrink-0" title={botAgentLabel(bot.agent)}>
-                    <AgentIcon agent={bot.agent} size={14} />
-                    <span className="sr-only">{botAgentLabel(bot.agent)}</span>
-                  </span>
-                ) : null}
-                <span className="w-12 shrink-0 text-right text-xs text-muted-foreground tabular-nums">
-                  {groupsOfBot(bot, groups).length} 个群
-                </span>
-              </button>
+              <BotStatusRow key={botRefKey(bot)} bot={bot} groups={groups} />
             ))}
           </div>
         ) : (

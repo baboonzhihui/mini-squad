@@ -12,6 +12,8 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/class-names'
+import { useAppStore } from '@/store'
+import { isTuiAgentEnabled } from '../../../../shared/agent-launch/catalog/tui-agent-selection'
 import { modelNameBesideIcon } from '../../../../shared/agent-session/options/model-name-beside-icon'
 import { mascotAvatar } from '../../../../shared/bot-avatar'
 import type { Bot } from '../../../../shared/bot-types'
@@ -91,6 +93,8 @@ function MemberRow({
         ? (member.model ?? undefined)
         : existing?.launch?.model
   const service = useClaudeThirdPartyService(LOCAL_EXECUTION_HOST_ID, agent === 'claude')
+  const disabledTuiAgents = useAppStore((state) => state.settings?.disabledTuiAgents)
+  const agentDisabled = Boolean(agent && !isTuiAgentEnabled(agent, disabledTuiAgents))
   const shownModel = model ?? service?.model
   const quota = useLowEngineQuota(agent, model)
   return (
@@ -110,6 +114,11 @@ function MemberRow({
                 <span className="truncate">
                   {shownModel ? modelNameBesideIcon(shownModel, botAgentLabel(agent)) : '默认模型'}
                 </span>
+              </span>
+            ) : null}
+            {agentDisabled ? (
+              <span className="shrink-0 rounded bg-status-warning-background px-1 py-0.5 text-2xs leading-none text-status-warning-text">
+                已停用
               </span>
             ) : null}
           </div>

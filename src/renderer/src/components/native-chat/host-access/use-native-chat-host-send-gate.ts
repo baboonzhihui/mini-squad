@@ -8,25 +8,27 @@ import {
 } from './use-native-chat-host-permission-gate'
 import type { NativeChatHostOutage } from './use-native-chat-host-outage'
 
-/** What holds Send on the chat's host: its permission check, or a stopped WSL distro only Start may boot. */
+/** What holds Send on the chat's host: its permission check, a stopped WSL distro, or its bot's pause. */
 export function useNativeChatHostSendGate(
   target: RuntimeClientTarget,
   agent: AgentType,
-  outage: NativeChatHostOutage | null
-): NativeChatHostPermissionGate {
+  outage: NativeChatHostOutage | null,
+  pausedReason: string | null = null
+): NativeChatHostPermissionGate & { blockedByPause?: boolean } {
   const t = useTranslate()
   const permission = useNativeChatHostPermissionGate(target, agent, structuredAgentLabel(agent))
-  if (permission.sendBlockedReason !== null || outage?.kind !== 'stopped') {
+  const reason =
+    outage?.kind === 'stopped'
+      ? t('components.native-chat.hostOutage.startToSend', 'Start {{distro}} to send.', {
+          distro: outage.hostLabel
+        })
+      : pausedReason
+  if (permission.sendBlockedReason !== null || reason === null) {
     return permission
   }
   return {
     ...permission,
-    sendBlockedReason: t(
-      'components.native-chat.hostOutage.startToSend',
-      'Start {{distro}} to send.',
-      {
-        distro: outage.hostLabel
-      }
-    )
+    sendBlockedReason: reason,
+    blockedByPause: outage?.kind !== 'stopped'
   }
 }

@@ -1,3 +1,4 @@
+import { createBackgroundChannel } from './structured-agent-session-background-channel'
 import * as usageLimit from '../recovery/structured-agent-session-host-background'
 import { createStructuredAgentSessionConversationReads } from './structured-agent-session-conversation-reads'
 import { continuationContextReader as contextReader } from '../recovery/structured-agent-session-continuation-context'
@@ -15,7 +16,7 @@ import { createStructuredAgentSessionTabSurface as createTabs } from './structur
 import { flushStructuredAgentSessionHost } from '../termination/structured-agent-session-host-teardown'
 import type * as HostTypes from './structured-agent-session-host-types'
 import { StructuredAgentSessionEventRecovery as EventRecovery } from '../termination/structured-agent-session-event-recovery'
-import { StructuredAgentSessionBackgroundTaskChannel as Background } from '../publication/subscribers/structured-agent-session-background-task-channel'
+import type { StructuredAgentSessionBackgroundTaskChannel as Background } from '../publication/subscribers/structured-agent-session-background-task-channel'
 import { StructuredAgentSessionClientDelivery } from '../publication/subscribers/structured-agent-session-client-delivery'
 import { createStructuredAgentSessionPublicationWiring } from './structured-agent-session-publication-wiring'
 import * as resume from '../recovery/structured-agent-session-restart-resume-host'
@@ -71,13 +72,8 @@ export class StructuredAgentSessionHost {
     this.deps = deps = sessionLogger.withNeverThrowingLogger(deps)
     deps.rewindCheckpoints = this.rewindCheckpoints
     this.clientDelivery.watchAtRestCommands(deps.adapter)
-    this.background = new Background(
-      deps,
-      this.sessions,
-      this.clientDelivery.subscribers,
-      (sessionId) => this.lifetime.conversation(sessionId),
-      this.clientDelivery.readCurrentWork,
-      this.clientDelivery
+    this.background = createBackgroundChannel(deps, this.sessions, this.clientDelivery, (id) =>
+      this.lifetime.conversation(id)
     )
     this.runtimeState = new StructuredAgentSessionHostRuntimeState(
       deps,
@@ -141,6 +137,7 @@ export class StructuredAgentSessionHost {
 
   hasSession = (sessionId: string): boolean => this.sessions.has(sessionId)
   loadedSessionIds = this.sessions.loadedSessionIds
+  startingSessionIds = (): string[] => this.runtimeState.startFlights.startingSessionIds()
   chatSessionCount = (): number => this.runtimeState.startFlights.countWith(this.loadedSessionIds())
   readonly reads = createStructuredAgentSessionConversationReads(() => ({
     ...this.lifetimeContext(),

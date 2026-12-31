@@ -7,6 +7,7 @@ import { mergeBotEffectiveSkillRepoIds } from '../bots/bot-project-runtime-env'
 import { botStructuredSessionWiring, type WiredBot } from '../bots/bot-structured-session-wiring'
 import { botChatJournal } from '../bots/bot-chat-reads'
 import type { RuntimeStore } from './construction/runtime-store-contract'
+import type { AgentSessionConversationView } from '../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
 import type { AdmittedMessage } from '../native-chat/agent-session-wire/host/structured-agent-session-host-types'
 import type { QueuedMessageAdmission } from '../native-chat/agent-session-wire/delivery/structured-agent-session-queued-mail'
 import { isStructuredAttentionMuted } from './agent-session/lifecycle/structured-agent-session-mobile-attention'
@@ -28,6 +29,11 @@ export abstract class OrcaRuntimeWithBotSessionHost extends OrcaRuntimeWithBots 
   protected assertStructuredQueuedMessageAllowed(
     ..._message: Parameters<QueuedMessageAdmission>
   ): void {}
+
+  /** Whether a chat is a paused bot's own chat or group seat; the runtime overrides it. */
+  protected isBotChatPaused(_sessionId: string, _founding?: AgentSessionConversationView): boolean {
+    return false
+  }
 
   private readonly wiredBotLookup = createBotLookupIndex(() => this.wiredBots())
 
@@ -73,6 +79,8 @@ export abstract class OrcaRuntimeWithBotSessionHost extends OrcaRuntimeWithBots 
       }),
       assertQueuedMessageAllowed: (...message: Parameters<QueuedMessageAdmission>) =>
         this.assertStructuredQueuedMessageAllowed(...message),
+      chatPaused: (sessionId: string, founding?: AgentSessionConversationView) =>
+        this.isBotChatPaused(sessionId, founding),
       onMessageAdmitted: (message: AdmittedMessage) => this.onChatMessageAdmitted(message),
       teammateListsChat: (sessionId: string, workspaceId: string) =>
         this.teammateListsChat(sessionId, workspaceId),

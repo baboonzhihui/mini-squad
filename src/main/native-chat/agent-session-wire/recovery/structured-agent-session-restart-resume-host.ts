@@ -1,3 +1,4 @@
+import { restartWitnessDelegates } from './structured-agent-session-restart-witness-delegates'
 // Listing reserves nothing; actions reserve offers and settle them as completed or failed.
 
 import { randomUUID } from 'node:crypto'
@@ -53,7 +54,10 @@ type LiveSession = StructuredAgentSessionRestartOfferSession
 
 export function createStructuredAgentSessionRestartResume(
   deps: Parameters<typeof restartOfferClosed>[0] &
-    Pick<StructuredAgentSessionHostDeps, 'adapter' | 'recoveryCapsule' | 'logger' | 'agents'>,
+    Pick<
+      StructuredAgentSessionHostDeps,
+      'adapter' | 'recoveryCapsule' | 'logger' | 'agents' | 'chatPaused'
+    >,
   sessions: ReadonlyMap<string, LiveSession>,
   surfaces: StructuredAgentSessionRestartResumeSurfaces
 ): StructuredAgentSessionRestartResume {
@@ -158,7 +162,10 @@ export function createStructuredAgentSessionRestartResume(
     const derived = await derive(markers, 'may-be-held')
     retireSuperseded(derived.superseded)
     const eligible = restartRowsFor(derived.candidates, audience).filter(
-      (candidate) => requested.has(candidate.sessionId) && candidate.recordedAt >= recordedSince
+      (candidate) =>
+        requested.has(candidate.sessionId) &&
+        candidate.recordedAt >= recordedSince &&
+        (!automatic || !deps.chatPaused?.(candidate.sessionId))
     )
     progress.skipExcluded(sessionIds ?? [], eligible)
     if (eligible.length === 0) {
@@ -297,13 +304,7 @@ export function createStructuredAgentSessionRestartResume(
   const dismissals = createRestartOfferDismissals()
 
   return {
-    adoptCrashCuts: witnesses.recordCrashCuts,
-    passOverAutomatic: witnesses.passOverAutomatic,
-    ...witnesses.cuts,
-    beginTeardown: witnesses.begin,
-    captureBeforeStop: witnesses.beforeStop,
-    confirmStopped: witnesses.stopped,
-    recordMarkers: witnesses.record,
+    ...restartWitnessDelegates(witnesses),
     list,
     listFailures,
     // Block old witnesses after dismissal; later captures are fresh interruptions.

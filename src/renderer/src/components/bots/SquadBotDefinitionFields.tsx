@@ -9,13 +9,16 @@ import {
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { withoutSupersededAgents } from '../../../../shared/agent-launch/catalog/superseded-agents'
-import { BOT_AGENTS, BOT_NAME_MAX_LENGTH, type BotAgent } from '../../../../shared/bot-types'
+import { isTuiAgentEnabled } from '../../../../shared/agent-launch/catalog/tui-agent-selection'
+import { BOT_NAME_MAX_LENGTH, type BotAgent } from '../../../../shared/bot-types'
 import {
   SQUAD_BOT_LIMITS,
   type SquadBotDefinition
 } from '../../../../shared/bots/squad-bot-definition'
+import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import { botAgentLabel } from './bot-presentation'
 import { parseSkillNames } from './squad-manager-cards'
+import { useBotAgentMenu } from './use-bot-agent-choices'
 
 function Field({
   label,
@@ -62,6 +65,14 @@ export function SquadBotDefinitionFields({
   onChange: (bot: SquadBotDefinition) => void
 }): React.JSX.Element {
   const [skills, setSkills] = useState(() => bot.skills.join(', '))
+  const menu = useBotAgentMenu(LOCAL_EXECUTION_HOST_ID, true, undefined, true)
+  const available = withoutSupersededAgents(
+    menu.choices,
+    (agent) => agent,
+    () => true
+  )
+  const currentAvailable = menu.model.state === 'loading' || available.includes(bot.agent)
+  const currentDisabled = !isTuiAgentEnabled(bot.agent, menu.disabledAgents)
   const set = (key: OptionalField, value: string): void => onChange(withField(bot, key, value))
   return (
     <div className="space-y-2">
@@ -77,9 +88,9 @@ export function SquadBotDefinitionFields({
         <Field label="引擎">
           <Select
             value={bot.agent}
-            disabled={disabled}
+            disabled={disabled || menu.model.state === 'loading'}
             onValueChange={(value) => {
-              const agent = BOT_AGENTS.find((entry: BotAgent) => entry === value)
+              const agent = available.find((entry: BotAgent) => entry === value)
               if (agent && agent !== bot.agent) {
                 const { model: _model, ...rest } = bot
                 onChange({ ...rest, agent })
@@ -90,18 +101,23 @@ export function SquadBotDefinitionFields({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {withoutSupersededAgents(
-                BOT_AGENTS,
-                (agent) => agent,
-                () => true,
-                bot.agent
-              ).map((agent) => (
+              {!currentAvailable ? (
+                <SelectItem key={bot.agent} value={bot.agent} disabled>
+                  {botAgentLabel(bot.agent)}（{currentDisabled ? '已停用' : '不可用'}）
+                </SelectItem>
+              ) : null}
+              {available.map((agent) => (
                 <SelectItem key={agent} value={agent}>
                   {botAgentLabel(agent)}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
+          {!currentAvailable ? (
+            <p className="text-2xs text-status-warning-text">
+              {currentDisabled ? '该引擎已停用，请重选可用引擎' : '该引擎当前不可用，请重选'}
+            </p>
+          ) : null}
         </Field>
         <Field label="模型">
           <Input

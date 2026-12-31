@@ -121,8 +121,9 @@ export function structuredAgentSessionMutationDelegates(
   return {
     cancel: (
       caller: StructuredAgentSessionCaller,
-      params: Parameters<typeof cancelStructuredAgentSessionTurn>[2]
-    ) => cancelStructuredAgentSessionTurn(context(), caller, params),
+      params: Parameters<typeof cancelStructuredAgentSessionTurn>[2],
+      options?: Parameters<typeof cancelStructuredAgentSessionTurn>[3]
+    ) => cancelStructuredAgentSessionTurn(context(), caller, params, options),
     supportsTurnInterrupt: (sessionId: string): boolean => {
       const { deps } = context()
       return structuredSessionSupportsTurnInterrupt(deps.store, deps.adapter, sessionId)

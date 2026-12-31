@@ -1,4 +1,5 @@
 import type { JournalReopenFloor } from '../queued-messages/queued-message-pause-marks'
+import { isBotGroupMemberSession } from '../../../../shared/bots/bot-group'
 import type { JournalReducerState } from '../projection/journal-reducer'
 import type { QueuedMessageRow } from '../queued-messages/queued-message-table'
 import { isLiveJournalQueueCard } from '../queued-messages/journal-queue-retention'
@@ -107,6 +108,7 @@ export class JournalInputCardIndex {
           latestPersonAcceptedTurnSequence:
             this.journalInputOrder(state).latestPersonAcceptedSequence(),
           failedAt,
+          roomSeat: isBotGroupMemberSession(state.sessionId),
           reopenFloor
         },
         derived.clearMembers

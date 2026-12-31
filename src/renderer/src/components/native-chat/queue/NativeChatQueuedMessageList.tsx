@@ -26,6 +26,7 @@ export function NativeChatQueuedMessageList({
   agentName,
   statedFailures,
   steerHeld = false,
+  botPaused = false,
   focusComposer,
   editAttachTo
 }: {
@@ -36,6 +37,7 @@ export function NativeChatQueuedMessageList({
   statedFailures?: readonly AgentSessionFailureFact[]
   /** The chat reads Stopping: no card steers into the turn a Stop is ending. */
   steerHeld?: boolean
+  botPaused?: boolean
   /** Where focus goes once Steer, Delete or a closing edit takes the focused card away. */
   focusComposer?: () => void
   /** The chat files added in a card's editor attach to, as its chat box attaches them. */
@@ -209,6 +211,7 @@ export function NativeChatQueuedMessageList({
               listId={listId}
               onToggle={toggle}
               onClearAll={() => refocusAfter(controller.clear())}
+              resumeHeld={botPaused}
               onResume={() => refocusAfter(controller.resume())}
               sendAll={
                 sendAll && { block: sendAll.block, onPress: () => refocusAfter(sendAll.send()) }

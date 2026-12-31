@@ -1,3 +1,4 @@
+import { foundingRefusal } from './structured-agent-session-founding-validation'
 import type { StructuredAgentSessionCreateOptions } from './structured-agent-session-create-options'
 import { settleOpeningThenRegister } from './structured-agent-session-opening-withdrawal'
 import {
@@ -44,12 +45,11 @@ import {
   pinnedAgentSessionLaunchEnv
 } from './structured-agent-session-launch-env'
 
-import {
-  adapterSupportsCreateIfDeclared,
-  hostCanStartRecord
-} from '../providers/structured-agent-session-provider-support'
+import { hostCanStartRecord } from '../providers/structured-agent-session-provider-support'
 
 import { performSend } from '../operations/structured-agent-session-turns'
+import { assertChatNotPaused } from '../termination/structured-agent-session-pause-admission'
+import { holdClosedStructuredAgentSessionSends } from '../delivery/structured-agent-session-queued-pause'
 
 import { observedReceipt } from '../operations/structured-agent-session-operation-settlement'
 
@@ -69,30 +69,9 @@ export async function foundConversation(
   const { store } = deps
   const sessionId = params.envelope.sessionId
   const prior = store.getRecord(sessionId)
-  if (params.envelope.expectedRuntimeFence !== null || params.agent !== params.provider) {
-    return {
-      ok: false,
-      refusal: refuse(
-        'agent_session_operation_invalid',
-        { reason: 'requestMalformed' },
-        'The create request is malformed.'
-      )
-    }
-  }
-  if (
-    prior
-      ? !hostCanStartRecord(deps, prior)
-      : !deps.agents.definition(params.agent) ||
-        !adapterSupportsCreateIfDeclared(deps.adapter, params.location, params.agent)
-  ) {
-    return {
-      ok: false,
-      refusal: refuse(
-        'structured_agent_session_unsupported',
-        { reason: 'hostUnsupported' },
-        'This execution host cannot create the requested chat.'
-      )
-    }
+  const refusal = foundingRefusal(deps, params, prior)
+  if (refusal) {
+    return { ok: false, refusal }
   }
   // Pinned when the host named a folder (an adopted sub-folder conversation) or the workspace floats.
   const launchDirectory = prior
@@ -190,8 +169,19 @@ export async function foundConversation(
   // before that, and a withdrawal that fails leaves the chat closed and unregistered.
   const keep = () => existing || context.sessions.set(sessionId, session)
   const unsaved = () => (committed = false)
-  const register = () =>
-    settleOpeningThenRegister(session.journal, replayed ? {} : options, fence, unsaved, keep)
+  const founding = agentSessionConversationView(candidate.record)
+  const register = async () => {
+    // A pause that landed since the send: keep the opening message waiting as a queued card.
+    const kept =
+      replayed ||
+      !options.firstMessage ||
+      !deps.chatPaused?.(sessionId, founding) ||
+      (await holdClosedStructuredAgentSessionSends(deps, sessionId, session.journal, {
+        mark: 'always'
+      }))
+    const opening = kept ? options : { ...options, beforeDelivery: () => false }
+    await settleOpeningThenRegister(session.journal, replayed ? {} : opening, fence, unsaved, keep)
+  }
   let installation: Awaited<ReturnType<typeof importAdoptedTranscript>>
   try {
     if (!replayed) {
@@ -206,8 +196,9 @@ export async function foundConversation(
       const first = options.firstMessage
       if (first) {
         await options.beforeFirstMessage?.()
-        const send = () =>
-          performSend(
+        const send = () => {
+          assertChatNotPaused(context, sessionId, founding)
+          return performSend(
             {
               sessionId,
               forkInstall: installation,
@@ -247,6 +238,7 @@ export async function foundConversation(
               refusal: openingMessageReceiptRefusal(error, first.clientMessageId, params.envelope)
             }
           })
+        }
         const sent = await (params.fork ? params.fork.withAdmission(send) : send())
         if (!sent.ok) {
           return sent

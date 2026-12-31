@@ -7,6 +7,7 @@ import { BotFailureError } from '../../shared/bots/bot-failure-copy'
 import { recordTurnError } from './bot-group-delivery'
 import { takeOverHandoffs } from './bot-group-handoff-hold'
 import { stoppedGroupQueuedMessage } from './bot-group-stopped-turn'
+import { BOT_PAUSE_CALLER } from '../native-chat/agent-session-journal/queued-messages/queued-message-pause'
 import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-host'
 
 /** The cutoff and the cancels are one room operation, so a send at the new revision cannot start
@@ -15,8 +16,10 @@ export function stopBotGroup(
   groups: BotGroupRuntime,
   groupId: string,
   botId?: string,
-  threadId?: string
+  threadId?: string,
+  options?: { reason?: 'paused' }
 ) {
+  const paused = options?.reason === 'paused'
   return runKeyedSerializedOperation(groups.queues, groupId, async () => {
     const group = groups.store.get(groupId)
     const previous = botGroupRoom(group, threadId)
@@ -55,14 +58,19 @@ export function stopBotGroup(
     const stopped = previous.members.filter(stopping)
     const cancelled = await Promise.all(
       stopped.map(({ sessionId }) =>
-        cancelBotSessionTurn(host, `bot-group-stop:${groupId}`, sessionId)
+        cancelBotSessionTurn(
+          host,
+          paused ? BOT_PAUSE_CALLER : `bot-group-stop:${groupId}`,
+          sessionId
+        )
       )
     )
     await returnStoppedQueuedCards(
       groups,
       host,
       stopped.map(({ sessionId }) => sessionId),
-      group.id
+      group.id,
+      paused ? 'groupBotPaused' : 'groupTurnInactive'
     )
     return cancelled
   })
@@ -73,7 +81,8 @@ async function returnStoppedQueuedCards(
   groups: BotGroupRuntime,
   host: StructuredAgentSessionHost,
   sessionIds: readonly string[],
-  groupId: string
+  groupId: string,
+  failureCode: 'groupTurnInactive' | 'groupBotPaused' = 'groupTurnInactive'
 ): Promise<void> {
   let returned = false
   for (const sessionId of sessionIds) {
@@ -90,7 +99,7 @@ async function returnStoppedQueuedCards(
     }
     await journal.queuedMessages.returnStopped(stopped.map(({ operationId }) => operationId))
     for (const { message, operationId } of stopped) {
-      recordTurnError(groups, message.id, operationId, new BotFailureError('groupTurnInactive'))
+      recordTurnError(groups, message.id, operationId, new BotFailureError(failureCode))
     }
     returned = true
   }

@@ -119,6 +119,7 @@ function makeRuntime() {
     }
   }
   return {
+    store,
     bots,
     changed,
     apply: (proposal: unknown) => applySquadProposal(runtime, proposal, options)
@@ -210,5 +211,43 @@ describe('applySquadProposal', () => {
     }
     expect(bots.list()).toHaveLength(2)
     expect(groupMock.groups).toEqual([])
+  })
+
+  it('refuses disabled engines for new and existing bots, allows switching away, and recovers when re-enabled', async () => {
+    const { store, bots, apply } = makeRuntime()
+    const disabledBot = await bots.create({ name: '后端', agent: 'codex', skipKickoff: true })
+    const okBot = await bots.create({ name: '前端', agent: 'claude', skipKickoff: true })
+    store.updateSettings({ disabledTuiAgents: ['codex'] })
+
+    await expect(apply(proposalFor(okBot.id))).rejects.toThrow('已停用')
+    const { members, ...base } = proposalFor(disabledBot.id)
+    await expect(
+      apply({
+        ...base,
+        members: [members[0], { kind: 'existing', key: 'ok', botId: okBot.id }]
+      })
+    ).rejects.toThrow('已停用')
+    expect(bots.list()).toHaveLength(2)
+    expect(groupMock.groups).toEqual([])
+
+    await expect(
+      apply({
+        ...base,
+        members: [
+          { ...members[0], agent: 'claude' },
+          { kind: 'existing', key: 'ok', botId: okBot.id }
+        ]
+      })
+    ).resolves.toMatchObject({ created: 0, reused: 2 })
+
+    store.updateSettings({ disabledTuiAgents: [] })
+    await expect(
+      apply({
+        ...base,
+        proposalId: 'team_apply_reenabled',
+        groupName: '恢复后建群',
+        members: [members[0], { kind: 'existing', key: 'ok', botId: okBot.id }]
+      })
+    ).resolves.toMatchObject({ created: 0, reused: 2 })
   })
 })

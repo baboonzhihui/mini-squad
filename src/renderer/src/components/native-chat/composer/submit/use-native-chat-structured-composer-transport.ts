@@ -108,12 +108,13 @@ export function useNativeChatStructuredComposerTransport(args: {
   reveal: { revealLatest: () => void; captureRevealLatest: () => () => void }
   /** Host reason for refusing turns and holding Send. */
   sendBlockedReason?: string | null
+  blockedByPause?: boolean
 }): NativeChatStructuredComposerTransport {
   const { props, controller, forks, sendThroughLaunch, starting, worktreeId, optionPickerRequest } =
     args
   const { setOptionPickerRequest, onError, harnessSwitch } = args
   const { revealLatest: onSubmitted, captureRevealLatest: captureAdmittedReveal } = args.reveal
-  const { transportEnabled } = args
+  const { transportEnabled, blockedByPause } = args
   const t = useTranslate()
   const sendBlockedReason =
     args.sendBlockedReason ??
@@ -229,6 +230,7 @@ export function useNativeChatStructuredComposerTransport(args: {
       sendOut: controller.sendOut,
       sendFollowUp: controller.sendFollowUp,
       steerInterrupts: controller.queuedMessages.steerInterrupts === true,
+      ...(blockedByPause ? { sendBlockedDetail: { refusedWhile: 'botPaused' } } : {}),
       ...(sendBlockedReason !== null ? { sendBlockedReason } : {}),
       optionsSurface: controller.optionSurface,
       conversationCommands: controller.conversationCommands,
@@ -274,6 +276,7 @@ export function useNativeChatStructuredComposerTransport(args: {
     props.agent,
     props.sessionId,
     props.target,
+    blockedByPause,
     sendBlockedReason,
     sendThroughLaunch,
     setOptionPickerRequest,

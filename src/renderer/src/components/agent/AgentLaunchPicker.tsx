@@ -1,3 +1,4 @@
+import { useAgentLaunchPickerSearchFocus } from './use-agent-launch-picker-search-focus'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { shallow } from 'zustand/shallow'
 import { sameAgentLaunchPickerModel } from './launch-menu/new-tab-agent-menu-model'
@@ -86,6 +87,7 @@ export const AgentLaunchPicker = memo(
     onSetDefault,
     launchDefaults,
     launchDefaultsContainer,
+    unavailableAgentMessage,
     onPick
   }: {
     model: NewTabAgentMenuModel
@@ -131,6 +133,8 @@ export const AgentLaunchPicker = memo(
     launchDefaults?: boolean
     /** Renders those fields here instead, e.g. full width under a narrow picker column. */
     launchDefaultsContainer?: HTMLElement | null
+    /** Shown instead of falling back to another agent when `agent` is absent from `entries`. */
+    unavailableAgentMessage?: string
     onPick: (
       agent: AgentPickerEntry['agent'],
       draft?: AgentPickerDraft,
@@ -145,14 +149,7 @@ export const AgentLaunchPicker = memo(
     const languageRevision = useUiLanguageRevision()
     const ownDraftScope = useAgentPickerDraftScope()
     const trigger = useRef<HTMLButtonElement>(null)
-    const searchInput = useRef<HTMLInputElement>(null)
-    const popupFocusReady = useRef(false)
-    const setSearchInput = useCallback((input: HTMLInputElement | null) => {
-      searchInput.current = input
-      if (popupFocusReady.current) {
-        input?.focus({ preventScroll: true })
-      }
-    }, [])
+    const { searchInput, popupFocusReady, setSearchInput } = useAgentLaunchPickerSearchFocus()
     const [open, setOpenState] = useState(false)
     const leading = choices?.filter((choice) => choice.leading).length ?? 0
     // Why: typing on the closed trigger opens the menu with that key already in the search field.
@@ -171,7 +168,7 @@ export const AgentLaunchPicker = memo(
         setOpenState(next)
         onOpenChange?.(next)
       },
-      [inline, onOpenChange, leading]
+      [inline, onOpenChange, leading, popupFocusReady]
     )
     const [selected, setSelected] = useState<AgentPickerEntry['agent']>()
     const observedEntries = useAgentLaunchPickerInventory(
@@ -300,7 +297,7 @@ export const AgentLaunchPicker = memo(
             settled={model.state === 'settled'}
             icon={triggerIcon ?? (agent ? <AgentVariantIcon agent={agent} size={14} /> : null)}
             label={shownLabel}
-            detail={triggerLabel ? triggerDetail : summary?.options.join(' · ')}
+            detail={triggerDetail ?? (triggerLabel ? undefined : summary?.options.join(' · '))}
             muted={Boolean(triggerIcon)}
             surface={surfaceAside}
             isDefault={
@@ -382,6 +379,7 @@ export const AgentLaunchPicker = memo(
                 onClose={close}
                 choices={choices?.map(closing)}
                 blankTerminal={blankTerminal ? closing(blankTerminal) : undefined}
+                unavailableAgentMessage={unavailableAgentMessage}
               />
             ) : model.state === 'settled' ? (
               <AgentLaunchPickerMenu

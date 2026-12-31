@@ -1,3 +1,4 @@
+export { changeStructuredAgentSessionThreadGoal } from './structured-agent-session-thread-goal-mutation'
 // Share mutation admission/planning/publication. Conversation writes need no child lease;
 // provider-only effects start their child before admission, sends start through delivery.
 
@@ -15,12 +16,7 @@ import type {
 } from '../../../../shared/agent-session/agent-session-wire'
 import type { AgentJournalMessageItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import { sendTellingAdmitted } from './structured-agent-session-message-admitted'
-import type {
-  AgentSessionThreadGoalChange,
-  AgentSessionThreadGoalResult
-} from '../../../../shared/agent-session/thread-goals/agent-session-thread-goal-wire'
 import type { AgentSessionPromptRequest } from './structured-agent-session-turns-prompt'
-import { refuseThreadGoalUnsupported, threadGoalPlan } from './structured-agent-session-thread-goal'
 import {
   mutateStructuredAgentSession,
   runStructuredAgentSessionMutation,
@@ -48,12 +44,7 @@ import {
 } from '../delivery/structured-agent-session-send-admission'
 import { cancelStructuredAgentSessionPrompt } from './structured-agent-session-prompt-cancel'
 import { mutateWithChatStop } from './structured-agent-session-chat-stop'
-import {
-  runWithReadyStructuredAgentSessionOperation,
-  runAfterRewindStart
-} from './structured-agent-session-ready-operation'
-
-import { openWithReadyStructuredAgentSessionChild } from './structured-agent-session-operation-child'
+import { runAfterRewindStart } from './structured-agent-session-ready-operation'
 
 import type { StructuredAgentSessionCaller } from '../host/structured-agent-session-host-types'
 import '../options/structured-agent-session-options-read'
@@ -145,7 +136,8 @@ export function cancelStructuredAgentSessionTurn(
     scope?: 'background-tasks'
     taskId?: string
     prompt?: { itemId: string; expectedRevision: number }
-  }
+  },
+  options?: { onlyRunning?: true }
 ): Promise<AgentSessionMutationResult<AgentSessionCancelResult>> {
   if (params.scope) {
     const { sessionId } = params.envelope
@@ -184,11 +176,12 @@ export function cancelStructuredAgentSessionTurn(
       : null
   // Only live-turn prompt Cancel reaches chat Stop; it shares the untargeted Stop path.
   const stopped = prompt
-    ? { envelope: params.envelope }
+    ? { envelope: params.envelope, ...(options?.onlyRunning ? { onlyRunning: true as const } : {}) }
     : {
         ...params,
         stoppedPrePrompt: stoppedPrePrompt?.reached === true,
-        stoppedSend: stoppedPrePrompt?.handedOver === true
+        stoppedSend: stoppedPrePrompt?.handedOver === true,
+        ...(options?.onlyRunning ? { onlyRunning: true as const } : {})
       }
   return mutateWithChatStop(context, caller, stopped, plan, (ctx, stop) =>
     prompt
@@ -285,32 +278,5 @@ export async function setStructuredAgentSessionOption(
         : {})
     },
     openForWrite(context, params.envelope)
-  )
-}
-
-export async function changeStructuredAgentSessionThreadGoal(
-  context: StructuredAgentSessionMutationContext,
-  caller: StructuredAgentSessionCaller,
-  params: { envelope: AgentSessionMutationEnvelope; change: AgentSessionThreadGoalChange }
-): Promise<AgentSessionMutationResult<AgentSessionThreadGoalResult>> {
-  const plan = threadGoalPlan(params)
-  return runWithReadyStructuredAgentSessionOperation(
-    context,
-    caller.callerKey,
-    params.envelope,
-    plan,
-    (selection) =>
-      runStructuredAgentSessionMutation(
-        context,
-        caller,
-        params.envelope,
-        threadGoalPlan({ ...params, signal: selection.signal }),
-        openWithReadyStructuredAgentSessionChild(context, params.envelope, selection)
-      ),
-    {
-      goal: true,
-      beforeAgent: (record) =>
-        refuseThreadGoalUnsupported(context.deps.adapter, context.deps.agents, record?.provider)
-    }
   )
 }

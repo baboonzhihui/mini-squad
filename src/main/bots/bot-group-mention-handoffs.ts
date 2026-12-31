@@ -2,7 +2,9 @@
 import type { BotGroupMessage, BotGroupTurn } from '../../shared/bots/bot-group'
 import { startsBotGroupRequest } from '../../shared/bots/bot-group-schema'
 import { runKeyedSerializedOperation } from '../../shared/concurrency/keyed-serialized-operations'
+import { mintAgentSessionOperationId } from '../runtime/orchestration/mailbox/structured-pointer/structured-pointer-operation-id'
 import { isBotGroupArchived } from './bot-group-cleanup-state'
+import { groupBotAgentDisabledError, isBotAgentEnabled } from './bot-group-agent-enabled'
 import { groupHandoffBreaker } from './bot-group-handoff-breaker'
 import { holdHandoffs } from './bot-group-handoff-hold'
 import { deliverWoken, reserveHandoff, type GroupMemberReply } from './bot-group-handoff-wake'
@@ -49,14 +51,23 @@ export async function handOffGroupMentions(
       mailed.add(requester.id)
     }
     const bots = groups.runtime.bots.list()
+    const botById = new Map(bots.map((bot) => [bot.id, bot]))
     const named = active(turn.botId, turn.sessionId)
       ? (await botGroupHandoffTargets(reply.full, room, bots, turn.botId)).filter(
           ({ id }) =>
             active(id) && !mailed.has(id) && bots.some((bot) => bot.id === id && !bot.paused)
         )
       : []
+    const enabledNamed = named.filter(({ id }) => {
+      const bot = botById.get(id)
+      return bot !== undefined && isBotAgentEnabled(groups.runtime, bot.agent)
+    })
+    const disabledNamed = named.filter(({ id }) => {
+      const bot = botById.get(id)
+      return bot !== undefined && !isBotAgentEnabled(groups.runtime, bot.agent)
+    })
     const held = { botIds: new Array<string>(), hopCount: 0, repeated: false }
-    const allowed = named.filter(({ id }) => {
+    const allowed = enabledNamed.filter(({ id }) => {
       const decision = groupHandoffBreaker.recordAndCheck(
         groupId,
         rootRequestId,
@@ -82,6 +93,54 @@ export async function handOffGroupMentions(
     // none. What the cap holds back lands with it, so a crash can't lose it.
     groups.store.transaction(() => {
       saved.woken = commit()
+      if (disabledNamed.length > 0) {
+        const disabledIds = disabledNamed.map(({ id }) => id)
+        const source = groups.store.message(message.id)
+        if (source) {
+          groups.store.update({
+            ...source,
+            turns: source.turns.map((item) =>
+              item.operationId === turn.operationId
+                ? { ...item, handedOff: [...(item.handedOff ?? []), ...disabledIds] }
+                : item
+            )
+          })
+        }
+        for (const { id } of disabledNamed) {
+          const bot = botById.get(id)
+          const member = room.members.find((candidate) => candidate.botId === id)
+          if (!bot || !member) {
+            continue
+          }
+          const refusal = groupBotAgentDisabledError(bot.agent)
+          groups.store.append({
+            groupId,
+            ...(threadId ? { threadId } : {}),
+            rootRequestId,
+            rootSequence,
+            id: `handoff:${turn.operationId}:${bot.id}`,
+            author: { kind: 'bot' as const, id: turn.botId, name: turn.botName },
+            text: `${turn.botName} asked ${bot.name}`,
+            createdAt: Date.now(),
+            requester: { id: turn.botId, name: turn.botName },
+            mentioned: true,
+            turns: [
+              {
+                operationId: mintAgentSessionOperationId(Date.now()),
+                botId: bot.id,
+                botName: bot.name,
+                avatar: bot.avatar,
+                ...(bot.avatarColor ? { avatarColor: bot.avatarColor } : {}),
+                ...(bot.avatarOutfit ? { avatarOutfit: bot.avatarOutfit } : {}),
+                agent: bot.agent,
+                sessionId: member.sessionId,
+                error: refusal.message,
+                failure: refusal.data.botFailure
+              }
+            ]
+          })
+        }
+      }
       saved.judging =
         arbitration &&
         holdHandoffs(groups, message, turn, held, arbitration.handoffManager(groups.runtime))

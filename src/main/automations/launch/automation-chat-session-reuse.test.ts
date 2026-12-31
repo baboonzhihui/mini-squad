@@ -11,7 +11,11 @@ vi.mock('../../runtime/session-tabs/chat/background-chat-tab-publication', () =>
   publishChatTabInBackground: async () => undefined
 }))
 
-function reuse(savedWorkspaceId: string, automationWorkspaceId: string) {
+function reuse(
+  savedWorkspaceId: string,
+  automationWorkspaceId: string,
+  disabledTuiAgents: string[] = []
+) {
   const store = {
     readOnly: false,
     selectWritableRecord: () => ({ kind: 'writable' }),
@@ -24,6 +28,7 @@ function reuse(savedWorkspaceId: string, automationWorkspaceId: string) {
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: reuse calls only these two.
   const runtime = {
+    requireStore: () => ({ getSettings: () => ({ disabledTuiAgents }) }),
     openAgentSessionRecordStore: async () => store,
     ensureStructuredAgentSessionHost: async () => undefined
   } as unknown as OrcaRuntimeService
@@ -60,5 +65,13 @@ describe('automation chat reuse across drive-separator spellings', () => {
 
   it('still never reuses a chat in another worktree', async () => {
     expect(await reuse('repo::C:\\other', 'repo::C:/app')).toBeNull()
+  })
+
+  it('refuses to reuse a chat when its engine is disabled', async () => {
+    send.mockClear()
+    await expect(reuse('repo::C:/app', 'repo::C:/app', ['claude'])).rejects.toMatchObject({
+      code: 'agent_unconfigured'
+    })
+    expect(send).not.toHaveBeenCalled()
   })
 })

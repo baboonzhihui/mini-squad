@@ -107,12 +107,13 @@ export function useNativeChatStructuredComposerSend({
           structuredTransport.optionSnapshot,
           structuredTransport.mcpPanel !== undefined
         )
+      const { sendBlockedReason, sendBlockedDetail } = structuredTransport
       // Blocked hosts cannot take turns/conversation commands; option commands only configure later turns.
       if (
-        structuredTransport.sendBlockedReason !== undefined &&
+        sendBlockedReason !== undefined &&
         (!hostCommand || structuredAgentSessionCommandChangesConversation(text, agent))
       ) {
-        structuredTransport.onError(structuredTransport.sendBlockedReason)
+        structuredTransport.onError(sendBlockedReason, sendBlockedDetail)
         return false
       }
       // A command picked while images await re-attaching would send them without a file.

@@ -1845,6 +1845,7 @@
       "pictureCurrent": "Current picture",
       "agent": "Agent",
       "agentModelDescription": "Used for bot conversations and automations. Model and option changes apply to existing Home Chats on their next message.",
+      "agentDisabledNotice": "{{agent}} is disabled. Its settings are kept. Re-enable it in Settings → Agents or switch to another engine.",
       "permissions": "Permissions",
       "permissionsDescription": "Applies to new chats and existing Home Chats.",
       "active": "Active",
@@ -22508,6 +22509,7 @@
         "clearAfterSending": "Your earlier message is still being sent. Run /clear once it has gone.",
         "compactAfterSending": "Your earlier message is still being sent. Run /compact once it has gone.",
         "pendingWork": "Wait for pending work and messages to finish before using this command.",
+        "botPaused": "This bot is paused.",
         "reattachFiles": "Remove them and attach them again.",
         "mailOwnerUnconfirmed": "Squad couldn't confirm this message is still meant for this chat."
       },
@@ -29219,6 +29221,7 @@
   },
   "agentPicker": {
     "refreshModels": "Refresh models",
+    "agentDisabledEmpty": "{{agent}} is disabled. Re-enable it in Settings → Agents or choose another engine.",
     "catalogUnsupportedLaunch": "{{agent}} models are unavailable on this host. Your current choices still apply.",
     "catalogLoadFailed": "Could not load {{agent}} models.",
     "catalogLoading": "Loading models…",
@@ -29391,7 +29394,8 @@
       "agentInChat": "This chat's agent",
       "agentInChatHelp": "A run in a chat continues on that chat's agent.",
       "sessionInChat": "Continues the chat",
-      "agentSameAsBot": "Same as {{name}}"
+      "agentSameAsBot": "Same as {{name}}",
+      "agentDisabled": "{{agent}} is disabled. Re-enable it in Settings or choose another engine."
     },
     "botEvents": {
       "label": "Events",
@@ -31091,11 +31095,14 @@
         "defaultModel": "Default model",
         "openBotToChangeModel": "Click to open {{name}} and change model",
         "paused": "Paused",
+        "agentDisabled": "Disabled",
         "quotaLeft": "{{percent}}% quota left"
       },
       "deliveryUnconfirmed": "Delivery unconfirmed",
       "starting": "Starting…",
       "notStarted": "Not started",
+      "switchAgent": "Switch engine",
+      "openEngineSettings": "Enable in Settings",
       "renameThreadNeedsHostUpdate": "Update Squad on {{host}} to rename threads.",
       "turnStopped": "Stopped",
       "progress": {
@@ -33141,7 +33148,9 @@
       "groupEmptyBeforeSend": "Every bot has left this group. Add a bot before sending.",
       "groupRequestUnverifiable": "The original queued group request cannot be verified.",
       "groupTurnInactive": "This group request or member is no longer active.",
+      "groupBotPaused": "Paused, stopped.",
       "groupBotUnavailable": "This bot is paused or unavailable. No other bot was substituted.",
+      "groupBotAgentDisabled": "{{agent}} is disabled. Enable it in Settings or switch this bot to another engine.",
       "groupBotTwice": "Choose each bot once.",
       "groupBotGone": "A selected bot is no longer available.",
       "groupLocalOnly": "Groups currently support bots on this local execution host only.",

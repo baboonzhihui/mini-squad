@@ -54,6 +54,8 @@ export function mutateWithChatStop<TValue>(
     turnId?: string
     stoppedPrePrompt?: boolean
     stoppedSend?: boolean
+    /** Ends what runs when the Stop's turn in the chat comes; a chat at rest is left as it is. */
+    onlyRunning?: true
   },
   plan: MutationPlan<TValue>,
   run: (
@@ -73,6 +75,7 @@ export function mutateWithChatStop<TValue>(
     | undefined
   let withdrawnCut: UsageLimitContinueIdentity | undefined
   let reached = params.stoppedPrePrompt === true
+  const endsContinue = turnId === undefined && !params.onlyRunning
   const named = turnId !== undefined ? { turnId } : {}
   const logChildEnd = (error: unknown) =>
     context.deps.logger.warn('ending the agent process on Stop failed', {
@@ -179,18 +182,27 @@ export function mutateWithChatStop<TValue>(
   }
   const stop = async (ctx: AgentSessionTurnContext): Promise<ChatStopOutcome> => {
     // Capture once on the lane; the acceptance receipt owns the exact-cut withdrawal.
-    if (turnId === undefined) {
+    if (endsContinue) {
       withdrawnCut = usageLimitStopWithdrawal(await ctx.journal.reads.usageLimitCut())
     }
     const operations = context.acquireAborts.captureOperations(sessionId)
     const flight = context.startFlights.get(sessionId)
+    let hasActionablePrompt = false
+    if (params.onlyRunning && !reached && operations.length === 0 && !flight) {
+      const work = await contextStructuredAgentSessionCurrentWork(ctx)
+      hasActionablePrompt = work.hasActionablePrompt()
+      if (!work.working() && !hasActionablePrompt) {
+        return { ok: true, value: { ...named, cancelled: false } }
+      }
+    }
     const target = await captureChatStopTarget(ctx, {
       child: context.sessions.get(ctx.sessionId)?.child ?? null,
       ...named,
       endsSession: true,
       stoppedPrePrompt: reached || operations.length > 0 || flight !== undefined,
       stoppedSend: params.stoppedSend,
-      withdrawsContinue: withdrawnCut !== undefined
+      withdrawsContinue: withdrawnCut !== undefined,
+      hasActionablePrompt
     })
     if (!target) {
       return { ok: true, value: { ...named, cancelled: false } }
@@ -261,7 +273,7 @@ export function mutateWithChatStop<TValue>(
     envelope,
     {
       ...plan,
-      acceptanceRecord: { kind: 'stop-continue', enabled: turnId === undefined },
+      acceptanceRecord: { kind: 'stop-continue', enabled: endsContinue },
       run: (ctx) =>
         run(ctx, async () => ({ outcome: await stop(ctx), endsSession: windDown !== undefined }))
     },

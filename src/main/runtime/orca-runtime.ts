@@ -1,5 +1,5 @@
+import { publishRuntimeViewEvents } from './orca-runtime-view-events'
 import { moveMembersToBotAgent } from '../bots/bot-group-member-agent'
-import { announceAgentCliUpdatesFinished } from '../agent-cli-update/agent-cli-update-events'
 import type { QueuedMessageAdmission } from '../native-chat/agent-session-wire/delivery/structured-agent-session-queued-mail'
 import type { AgentMessageSource } from '../../shared/agent-session/journal/agent-session-message-source'
 import { chatMailPlace } from '../external-conversations/external-conversation-links'
@@ -10,10 +10,6 @@ import type { SessionOptionValue } from '../../shared/native-chat/input/native-c
 import { botSessionHooks } from '../bots/bot-turn-ended'
 import type { RuntimeLinearCommandSurface } from './integrations/linear/runtime-linear-command-surface'
 import { installRuntimeLinearCommandSurface } from './integrations/linear/runtime-linear-command-surface'
-import { publishNativeChatPreferenceChanges } from './agent-session/launch/runtime-native-chat-preference-events'
-import { publishSettingsChanges } from './client/settings/runtime-settings-change-events'
-import { publishWorkspaceViewChanges } from './client/settings/runtime-workspace-view-change-events'
-import { publishBotViewChanges } from '../bots/bot-view-change-publication'
 import { syncPRAutoRefreshCadence } from '../github/pull-requests/refresh/pr-auto-refresh-cadence-sync'
 import { sidebarFactsRuntime } from './sidebar-inputs/orca-runtime-sidebar-temporal'
 import { OrcaRuntimeWithClosedTabReopen } from './session-tabs/reopen/closed-tab-reopen-runtime'
@@ -64,9 +60,9 @@ import {
 import type { scrubBotToolSecrets } from './rpc/methods/bots-tools'
 import type { PeerServerAnswerStatus } from './orchestration/federation/peer-mail/peer-mail-relay'
 import { LazyPeerMailRelay } from './orchestration/federation/peer-mail/lazy-peer-mail-relay'
+import { chatPaused } from '../bots/bot-paused-mail'
 import { runtimeBotChatTreeIndex } from '../bots/bot-chat-tree-host'
 import { watchPairedServerAskListening } from './orchestration/federation/paired-server-asks/paired-server-ask-listening'
-import { publishEveryonesActivityMarkChanges } from './client/activity-marks/teammate-activity-marks'
 
 // oxlint-disable-next-line typescript/no-unsafe-declaration-merging -- SAFETY: The existing Linear installer supplies the canonical prototype surface.
 class OrcaRuntimeService extends OrcaRuntimeWithClosedTabReopen {
@@ -74,6 +70,13 @@ class OrcaRuntimeService extends OrcaRuntimeWithClosedTabReopen {
     ...message: Parameters<QueuedMessageAdmission>
   ) {
     botGroups.assertBotGroupQueuedMessageAllowed(this, ...message)
+  }
+
+  protected override isBotChatPaused(
+    sessionId: string,
+    founding?: Parameters<typeof chatPaused>[2]
+  ) {
+    return chatPaused(this, sessionId, founding)
   }
 
   // Bot rules only for bot sessions; lazy, as the base builds its mail delivery first.
@@ -213,12 +216,7 @@ class OrcaRuntimeService extends OrcaRuntimeWithClosedTabReopen {
     registerWorktreeChangeInvalidator((repoId) => this.invalidateWorktreeCatalog(repoId))
     onWorktreeCatalogHeadsPatched(() => this.invalidateResolvedWorktreeCache())
     registerWorktreeCatalogRoutes(this.store)
-    publishWorkspaceViewChanges(this.store, (event) => this.emitClientEvent(event))
-    publishBotViewChanges(this.store, this)
-    publishNativeChatPreferenceChanges(this.store, (event) => this.emitClientEvent(event))
-    publishSettingsChanges(this.store, (event) => this.emitClientEvent(event))
-    publishEveryonesActivityMarkChanges(this.store, (event) => this.emitClientEvent(event))
-    announceAgentCliUpdatesFinished((event) => this.emitClientEvent(event))
+    publishRuntimeViewEvents(this.store, this, (event) => this.emitClientEvent(event))
     this.botSessions = botSessionHooks(this)
     this.botChatTreeIndex = runtimeBotChatTreeIndex(this)
     watchPairedServerAskListening(this, this.store?.onSettingsChanged?.bind(this.store))

@@ -1,17 +1,19 @@
+import {
+  queuedReceipt,
+  submissionFor,
+  submissionRowReceipt
+} from './structured-agent-session-queued-receipts'
 // Commit action receipts with effects so lost replies replay without ledger admission.
 // Published cards own rendered text; mutation answers carry none.
 
 import { isAgentSessionProviderSwitchReleased } from '../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch-release'
 import { contextStructuredAgentSessionCurrentWork } from '../observations/structured-agent-session-current-work'
 import { isSystemMailWithdrawalCaller } from '../../agent-session-journal/writing/mail-withdrawal-receipts'
-import type { AgentJournalSubmission } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import type {
   AgentSessionMutationEnvelope,
   AgentSessionMutationResult,
-  AgentSessionQueuedSendReceipt,
   AgentSessionSendResult
 } from '../../../../shared/agent-session/agent-session-wire'
-import type { QueuedMessageRow } from '../../agent-session-journal/queued-messages/queued-message-table'
 import type {
   AgentSessionQueuedMessageDeleteResult,
   AgentSessionQueuedMessagesResumeResult
@@ -25,8 +27,8 @@ import {
   journalRowReceiptResult,
   type MutationPlan
 } from '../operations/structured-agent-session-mutation-plans'
-import type { CommandReceiptResult } from '../../agent-session-journal/writing/command-receipt-schema'
 import { structuredQueueHold } from './structured-agent-session-queued-gate'
+import { assertChatNotPaused } from '../termination/structured-agent-session-pause-admission'
 import * as queuedPick from './structured-agent-session-queued-send-pick'
 import { refuse } from '../../../../shared/agent-session/failures/agent-session-wire-refusals'
 import { admitQueuedMessage } from './structured-agent-session-queued-mail'
@@ -40,41 +42,13 @@ import {
   openForWrite,
   structuredAgentSessionSendBlock
 } from '../operations/structured-agent-session-send-preparation'
-import type {
-  AgentSessionTurnContext,
-  TurnOutcome
-} from '../operations/structured-agent-session-turns'
+import type { TurnOutcome } from '../operations/structured-agent-session-turns'
 
 function invalid(message: string): {
   ok: false
   refusal: { code: 'agent_session_operation_invalid'; message: string }
 } {
   return { ok: false, refusal: { code: 'agent_session_operation_invalid', message } }
-}
-
-function queuedReceipt(card: QueuedMessageRow): AgentSessionQueuedSendReceipt {
-  return { messageId: card.messageId, position: card.position, state: card.state }
-}
-
-async function submissionFor(
-  ctx: AgentSessionTurnContext,
-  clientMessageId: string
-): Promise<AgentJournalSubmission | undefined> {
-  return ctx.journal.reads.submission(clientMessageId)
-}
-
-function submissionRowReceipt(
-  ctx: AgentSessionTurnContext,
-  submission: AgentJournalSubmission | undefined
-): CommandReceiptResult {
-  if (submission?.submittedSequence === undefined) {
-    throw new Error('an acknowledged hand-off requires its submission row')
-  }
-  return {
-    kind: 'journal-row',
-    epoch: ctx.journal.cursor().epoch,
-    sequence: submission.submittedSequence
-  }
 }
 
 export function mutateQueued<TValue>(
@@ -163,6 +137,7 @@ export async function sendQueuedStructuredAgentMessage(
         context.deps.isProviderSwitchReleased?.() ?? isAgentSessionProviderSwitchReleased()
       try {
         const owed = admitQueuedMessage(context.deps, ctx.sessionId, messageId, row.body)
+        assertChatNotPaused(context, ctx.sessionId)
         const effectiveOptions = queuedPick.queuedSendOptions(context, record, row, picksOtherAgent)
         await ctx.journal.appendSubmission(
           {
@@ -311,12 +286,15 @@ export function resumeStructuredAgentQueue(
       binding: { at: 'last', kinds: ['tombstone'], answer: 'journal-row' },
       unwritten: () => ({ kind: 'no-op', outcome: { kind: 'queue-resume', resumed: false } })
     },
-    run: async (ctx) => ({
-      ok: true,
-      value: {
-        resumed: await resumeStructuredQueue(ctx.journal, ctx.fence, ctx.operationReceipt)
+    run: async (ctx) => {
+      assertChatNotPaused(context, ctx.sessionId)
+      return {
+        ok: true,
+        value: {
+          resumed: await resumeStructuredQueue(ctx.journal, ctx.fence, ctx.operationReceipt)
+        }
       }
-    }),
+    },
     // Replay must not lift a newer pause.
     replay: () => ({ resumed: false })
   }

@@ -25,6 +25,7 @@ export { maybeQueueStructuredAgentSessionSend } from './structured-agent-session
 
 export type QueuedMessageDrainDeps = {
   assertQueuedMessageAllowed?: QueuedMessageAdmission
+  chatPaused?: (sessionId: string) => boolean
   getRecord: (sessionId: string) => AgentSessionRecord | null
   sessions: ReadonlyMap<string, StructuredAgentSessionHostSession>
   serialize: <T>(sessionId: string, task: () => Promise<T>) => Promise<T>
@@ -100,9 +101,17 @@ export class StructuredAgentSessionQueuedMessageDrain {
     }
   }
 
+  private knownPaused(sessionId: string): boolean {
+    try {
+      return this.deps.chatPaused?.(sessionId) === true
+    } catch {
+      return false
+    }
+  }
+
   private async step(sessionId: string): Promise<void> {
     const session = this.deps.sessions.get(sessionId)
-    if (this.disposed || !session) {
+    if (this.disposed || !session || this.knownPaused(sessionId)) {
       return
     }
     // Without its kept agent the chat looks idle, and a card claimed now would start a second turn.
@@ -116,17 +125,30 @@ export class StructuredAgentSessionQueuedMessageDrain {
     const fence = this.deps.conversationFence(sessionId)
     // A guarded host claims only the card its guard passed, asked within the claim's lane.
     let refused: { error: unknown } | undefined
-    const admit: JournalAutomaticAdmit | undefined = this.deps.assertQueuedMessageAllowed
-      ? (card) => {
-          try {
-            admitQueuedMessage(this.deps, sessionId, card.messageId, card.body)
-            return true
-          } catch (error) {
-            refused = { error }
-            return false
+    let paused = false
+    const admit: JournalAutomaticAdmit | undefined =
+      this.deps.assertQueuedMessageAllowed || this.deps.chatPaused
+        ? (card) => {
+            try {
+              if (this.deps.chatPaused?.(sessionId)) {
+                paused = true
+                return false
+              }
+              admitQueuedMessage(this.deps, sessionId, card.messageId, card.body)
+              return true
+            } catch (error) {
+              if (
+                error instanceof BotFailureError &&
+                error.data.botFailure.code === 'groupBotPaused'
+              ) {
+                paused = true
+                return false
+              }
+              refused = { error }
+              return false
+            }
           }
-        }
-      : undefined
+        : undefined
     const result = await journal.claimAutomaticSubmission(
       { clientMessageId: createStructuredAgentSessionOperationId(randomUUID), fence },
       async () => {
@@ -149,6 +171,9 @@ export class StructuredAgentSessionQueuedMessageDrain {
       }
     )
     if (result.kind === 'needs-admission') {
+      if (paused) {
+        return
+      }
       // A card whose turn ended for good returns as stopped; any other refusal is held as a failed send.
       const turnEnded =
         refused?.error instanceof BotFailureError &&

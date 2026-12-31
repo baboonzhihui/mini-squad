@@ -12,6 +12,7 @@ import { formatZodError } from '../../shared/bots/squad-reply-block'
 import type { SquadProposalApplyResult } from '../../shared/bots/squad-manager'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { runtimeBotGroups } from '../bots/bot-group-runtime'
+import { isBotAgentEnabled, squadAgentDisabledMessage } from '../bots/bot-group-agent-enabled'
 import { createSquadBot } from './squad-bot-create'
 import { defaultSquadProposalStore, type SquadProposalStore } from './squad-proposal-store'
 import { publicSquadErrorText as errorText } from './squad-public-error'
@@ -60,6 +61,7 @@ function joinRefusal(
 }
 
 function validateMembers(
+  runtime: OrcaRuntimeService,
   members: readonly SquadProposalMember[],
   projectId: string,
   projectIds: ReadonlySet<string>,
@@ -67,12 +69,19 @@ function validateMembers(
 ): void {
   for (const member of members) {
     if (member.kind === 'new') {
+      if (!isBotAgentEnabled(runtime, member.bot.agent)) {
+        throw new Error(`“${member.bot.name}”${squadAgentDisabledMessage(member.bot.agent)}`)
+      }
       continue
     }
     const bot = botById.get(member.botId)
     const refusal = joinRefusal(bot, projectId, projectIds)
     if (refusal) {
       throw new Error(`“${bot?.name ?? member.botId}”${refusal}`)
+    }
+    const targetAgent = member.agent ?? bot!.agent
+    if (!isBotAgentEnabled(runtime, targetAgent)) {
+      throw new Error(`“${bot!.name}”${squadAgentDisabledMessage(targetAgent)}`)
     }
   }
 }
@@ -197,7 +206,7 @@ async function applyInner(
     ),
     updatedAt: Date.now()
   }
-  validateMembers(members, proposal.projectId, projectIds, botById)
+  validateMembers(runtime, members, proposal.projectId, projectIds, botById)
 
   const botIdByKey = new Map<string, string>()
   let created = 0

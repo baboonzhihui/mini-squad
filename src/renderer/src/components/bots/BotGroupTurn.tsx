@@ -7,6 +7,7 @@ import { EMPTY_EXPANDED_KEYS, useBotGroupTurnTranscript } from './use-bot-group-
 import { Reply, Square } from 'lucide-react'
 import { BotGroupDetailsButton } from './BotGroupDetailsButton'
 import { BotGroupTurnProgress } from './BotGroupTurnProgress'
+import { BotGroupTurnRejection } from './BotGroupTurnRejection'
 import { botGroupTurnProgress } from '../../../../shared/bots/bot-group-turn-progress'
 import { openGroupTurnMemberChat } from './bot-group-member-chat'
 import { Button } from '@/components/ui/button'
@@ -127,10 +128,12 @@ export const BotGroupTurn = memo(function BotGroupTurn({
   const queued = session?.queuedMessages.holds(turn.operationId)
   const finished = botGroupTurnHasSavedEnd(turn)
   const working = !finished && !turn.revoked && lifecycle?.state === 'running'
+  const pausedStop = turn.failure?.code === 'groupBotPaused'
   const rejection =
     (turn.error === undefined ? null : botCodedText(turn.error, turn.failure, t)) ??
     (submission?.dispatchState === 'rejected' ? submission.reason : null)
-  const savedStatus = !settledLifecycle && !rejection ? botGroupSavedTurnStatus(turn) : null
+  const showRejection = rejection !== null && (!pausedStop || !working)
+  const savedStatus = !settledLifecycle && !showRejection ? botGroupSavedTurnStatus(turn) : null
   const savedEnded = savedStatus !== null && 'ended' in savedStatus
   const status = useMemo<NativeChatTurnStatus>(
     () =>
@@ -199,7 +202,7 @@ export const BotGroupTurn = memo(function BotGroupTurn({
     onRevealDiff: () => {},
     actionablePromptIds: session?.hostWork?.actionablePromptIds
   }
-  const waiting = !finished && !lifecycle && !rejection
+  const waiting = !finished && !lifecycle && !showRejection
   const membershipEnded = !finished && turn.revoked && lifecycle?.state !== 'completed'
   const pendingLabel = membershipEnded
     ? t('bots.groups.memberRemoved', 'Member removed')
@@ -211,13 +214,15 @@ export const BotGroupTurn = memo(function BotGroupTurn({
           : submission?.handoverRecorded && !submission.handedOverAt
             ? t('components.native-chat.queuedMessages.queued', 'Queued')
             : t('bots.groups.starting', 'Starting…')
-      : rejection
-        ? t('bots.groups.notStarted', 'Not started')
+      : showRejection
+        ? pausedStop
+          ? undefined
+          : t('bots.groups.notStarted', 'Not started')
         : savedEnded
           ? t('components.agentChildRow.ended', 'Ended')
           : undefined
   const endKind =
-    working || rejection
+    working || showRejection
       ? null
       : botGroupSavedTurnNoReplyKind(
           settledLifecycle ? { reply: null, outcome: status.verdict } : turn
@@ -240,7 +245,7 @@ export const BotGroupTurn = memo(function BotGroupTurn({
   const openMemberChat = (): void => openGroupTurnMemberChat(hostId, turn, { groupId, threadId })
   const progress = working ? botGroupTurnProgress(items) : null
   const hasVisibleBody = Boolean(
-    rejection || endLabel || rows.length > 0 || handoffPayload || progress
+    showRejection || endLabel || rows.length > 0 || handoffPayload || progress
   )
   const showPausedLine = line && botGroupPeerLine(line).kind === 'paused'
   return (
@@ -287,7 +292,7 @@ export const BotGroupTurn = memo(function BotGroupTurn({
               <span className="text-xs text-chat-foreground-faint">{pendingLabel}</span>
             ) : null}
             <div className="flex items-center gap-0.5 opacity-0 transition-opacity group-hover/turn:opacity-100 group-focus-within/turn:opacity-100">
-              {!turn.revoked && !rejection && (working || waiting) ? (
+              {!turn.revoked && !showRejection && (working || waiting) ? (
                 <Button
                   variant="ghost"
                   size="icon-xs"
@@ -323,10 +328,8 @@ export const BotGroupTurn = memo(function BotGroupTurn({
                   : 'rounded-tl-sm border-border/70 bg-muted/40'
               )}
             >
-              {rejection ? (
-                <p role="alert" className="text-sm text-chat-warning [overflow-wrap:anywhere]">
-                  {rejection}
-                </p>
+              {showRejection ? (
+                <BotGroupTurnRejection hostId={hostId} turn={turn} words={rejection} />
               ) : null}
               {rows.length > 0 ? (
                 <NativeChatBotAnswerContext value>

@@ -1180,6 +1180,7 @@
       "pictureCurrent": "当前头像",
       "agent": "智能体",
       "agentModelDescription": "用于 bot 的对话和自动化。模型和选项更改会在现有主聊天的下一条消息时生效。",
+      "agentDisabledNotice": "{{agent}} 已停用，原设置已保留。可在“设置 → 引擎”重新启用，或换用其他引擎。",
       "permissions": "权限",
       "permissionsDescription": "适用于新聊天和现有主聊天。",
       "active": "已启用",
@@ -21211,6 +21212,7 @@
         "clearAfterSending": "你之前的消息仍在发送中，发送完成后再运行 /clear",
         "compactAfterSending": "你之前的消息仍在发送中，发送完成后再运行 /compact",
         "pendingWork": "在使用此命令之前，请等待挂起的工作和消息完成",
+        "botPaused": "这个机器人已暂停",
         "mailOwnerUnconfirmed": "Squad 无法确认此消息是否仍是发给此聊天的",
         "pickDropsApprovals": "该智能体无法在操作前询问，而此聊天需要审批，因此继续使用原来的智能体",
         "pickUnavailable": "运行此聊天的电脑上没有该智能体，因此继续使用原来的智能体。请在那里安装，或选择其他智能体"
@@ -28436,6 +28438,7 @@
   },
   "agentPicker": {
     "refreshModels": "刷新模型",
+    "agentDisabledEmpty": "{{agent}} 已停用。可在“设置 → 引擎”重新启用，或在左侧改选其他引擎。",
     "catalogUnsupportedLaunch": "此主机上无法使用 {{agent}} 模型。当前选择仍会生效",
     "catalogLoadFailed": "无法加载 {{agent}} 模型",
     "catalogLoading": "正在加载模型…",
@@ -28849,6 +28852,7 @@
       "agentInChat": "此聊天的智能体",
       "agentInChatHelp": "在聊天中的运行会沿用该聊天的智能体",
       "agentSameAsBot": "与 {{name}} 相同",
+      "agentDisabled": "{{agent}} 已停用，请启用或换用其他引擎",
       "sessionInChat": "继续当前聊天"
     },
     "botEvents": {
@@ -31591,11 +31595,14 @@
         "defaultModel": "默认模型",
         "openBotToChangeModel": "点击前往 {{name}} 页面修改模型",
         "paused": "已暂停",
+        "agentDisabled": "已停用",
         "quotaLeft": "额度剩 {{percent}}%"
       },
       "deliveryUnconfirmed": "投递未确认",
       "starting": "正在启动…",
       "notStarted": "尚未启动",
+      "switchAgent": "更换引擎",
+      "openEngineSettings": "去设置启用",
       "renameThreadNeedsHostUpdate": "需要先更新 {{host}} 上的 Squad，才能重命名话题",
       "pickLocalBot": "请选择此电脑上的 bot",
       "turnStopped": "已停止",
@@ -32706,7 +32713,9 @@
       "groupEmptyBeforeSend": "所有机器人都已离开这个群组。发送前请添加一个机器人",
       "groupRequestUnverifiable": "无法验证排队中的原始群组请求",
       "groupTurnInactive": "这个群组请求或成员已不再有效",
+      "groupBotPaused": "已暂停，已停止",
       "groupBotUnavailable": "这个机器人已暂停或不可用。没有改用其他机器人",
+      "groupBotAgentDisabled": "{{agent}} 已停用，请启用或给它换一个",
       "groupBotTwice": "每个机器人只能选一次",
       "groupBotGone": "所选的一个机器人已不再可用",
       "groupLocalOnly": "群组目前只支持这台本地主机上的机器人",

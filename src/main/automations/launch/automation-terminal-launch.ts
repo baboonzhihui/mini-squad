@@ -4,6 +4,7 @@ import { getRepoExecutionHostId } from '../../../shared/execution-host/execution
 
 import type { AgentLaunchSurfaceExecution } from '../../agent-launch/agent-launch-execution'
 import { openAgentLaunch } from '../../agent-launch/agent-launch-executor'
+import { assertTuiAgentLaunchEnabled } from '../../agent-launch/disabled-agent-launch-refusal'
 import { tuiAgentDisplayName } from '../../../shared/agent-launch/catalog/tui-agent-display-names'
 import type { RuntimeTerminalCreate } from '../../../shared/terminal/runtime/runtime-terminal-create-contract'
 import type { Automation } from '../../../shared/automations/automation-definition'
@@ -42,6 +43,7 @@ export async function launchAutomationTerminalAgent(
 ): Promise<AutomationTerminalAgentLaunch> {
   const { automation, run, target, gate } = request
   const agent = automation.agentId
+  assertTuiAgentLaunchEnabled(agent, runtime.requireStore().getSettings().disabledTuiAgents)
   const selectedTarget =
     automation.workspaceMode === 'existing'
       ? await resolveLocalExistingWorkspace(runtime, automation, target)

@@ -5,6 +5,7 @@ import type { Bot } from '../../../../shared/bot-types'
 import { BotAvatar } from './BotAvatar'
 import { openBotModelSettings, useBotModelDisplay } from './bot-model-summary'
 import { useBotGroupMemberLaunch } from './bot-group-member-models-store'
+import { useBotAgentDisabled } from './use-bot-agent-choices'
 import { useLowEngineQuota } from './use-low-engine-quota'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 
@@ -19,6 +20,7 @@ function BotGroupMemberCardRow({
   const groupLaunch = useBotGroupMemberLaunch(groupId, bot.id)
   const effectiveLaunch = groupLaunch ?? bot.launch
   const model = useBotModelDisplay({ ...bot, launch: effectiveLaunch })
+  const agentDisabled = useBotAgentDisabled(bot)
   const quota = useLowEngineQuota(bot.agent, effectiveLaunch?.model)
   // The usage read here is this computer's.
   const quotaLeft = bot.hostId === LOCAL_EXECUTION_HOST_ID ? quota : null
@@ -49,6 +51,11 @@ function BotGroupMemberCardRow({
           {bot.paused ? (
             <span className="shrink-0 rounded bg-muted px-1 py-0.5 text-2xs leading-none text-muted-foreground">
               {t('bots.groups.panel.paused', 'Paused')}
+            </span>
+          ) : null}
+          {agentDisabled ? (
+            <span className="shrink-0 rounded bg-status-warning-background px-1 py-0.5 text-2xs leading-none text-status-warning-text">
+              {t('bots.groups.panel.agentDisabled', 'Disabled')}
             </span>
           ) : null}
         </span>

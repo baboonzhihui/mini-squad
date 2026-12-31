@@ -41,6 +41,8 @@ import {
   chatAsksNoApprovals,
   savedChatPermissionMode
 } from '../../../../../shared/agent-launch/permissions/agent-chat-permission-support'
+import { isTuiAgentEnabled } from '../../../../../shared/agent-launch/catalog/tui-agent-selection'
+import { Button } from '@/components/ui/button'
 import type { Bot } from '../../../../../shared/bot-types'
 import type { BotUpdateParams } from '../../../../../shared/rpc-contract/bots-params'
 import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
@@ -52,6 +54,8 @@ type Update = (updates: BotUpdateParams['updates']) => Promise<Bot | null>
 export function BotAgentSettings({ bot, update }: { bot: Bot; update: Update }): React.JSX.Element {
   const t = useTranslate()
   const menu = useBotAgentMenu(bot.hostId, true, bot.agent)
+  const agentDisabled = !isTuiAgentEnabled(bot.agent, menu.disabledAgents)
+  const openAgents = openAgentSettingsAction(botTarget(bot), t)
   const worktreeId = folderWorkspaceKey(bot.folderWorkspaceId)
   const defaultModelHint = useBotSettingsModel(bot, worktreeId)
   const confirmAgentSwitch = useConfirmBotAgentSwitch()
@@ -91,9 +95,27 @@ export function BotAgentSettings({ bot, update }: { bot: Bot; update: Update }):
           worktreeId={worktreeId}
           defaultModelHint={defaultModelHint}
           withPermission={false}
+          agentDisabled={agentDisabled}
           variant="switcher"
           onChange={(setup) => void setAgentSetup(setup)}
         />
+        {agentDisabled ? (
+          <div
+            role="status"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-status-warning-border bg-status-warning-background px-2.5 py-2 text-xs text-status-warning-text"
+          >
+            <span className="min-w-0 flex-1">
+              {t(
+                'settings.bots.agentDisabledNotice',
+                '{{agent}} is disabled. Its settings are kept. Re-enable it in Settings → Agents or switch to another engine.',
+                { agent: botAgentLabel(bot.agent) }
+              )}
+            </span>
+            <Button type="button" variant="outline" size="xs" onClick={openAgents.onClick}>
+              {t('bots.groups.openEngineSettings', 'Enable in Settings')}
+            </Button>
+          </div>
+        ) : null}
       </div>
     </SettingsInsetGroup>
   )
