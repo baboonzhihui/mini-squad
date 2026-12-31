@@ -10,7 +10,8 @@ import { createAutomationLaunchGate } from './automation-launch-gate'
 const launchAgentOnHost = vi.hoisted(() => vi.fn())
 vi.mock('../../runtime/rpc/methods/agent-launch/agent-launch', () => ({ launchAgentOnHost }))
 
-const DISABLED = 'Agent opencode is disabled. Choose an enabled agent.'
+const DISABLED =
+  'Agent opencode isn’t installed. Install it in Settings → AI providers, or choose another agent.'
 
 function launch() {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a refused launch reads only the run receipt store, which fails here.

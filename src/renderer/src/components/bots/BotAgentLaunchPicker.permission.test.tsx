@@ -145,12 +145,12 @@ describe('BotAgentLaunchPicker default permission wording', () => {
     const permTrigger = screen.getByRole('button', { name: 'Claude permissions' })
     expect(permTrigger.textContent).toContain('Default')
     expect(permTrigger.textContent).toContain('Approve for me')
-    expect(permTrigger.getAttribute('aria-description')).toBe('From Settings → Agents')
+    expect(permTrigger.getAttribute('aria-description')).toBe('From Settings → AI providers')
 
     await openPermissionDropdown('Claude')
     const defaultRadio = screen.getByRole('menuitemradio', { name: /Approve for me.*Default/ })
     expect(defaultRadio.getAttribute('aria-checked')).toBe('true')
-    expect(defaultRadio.getAttribute('aria-description')).toBe('From Settings → Agents')
+    expect(defaultRadio.getAttribute('aria-description')).toBe('From Settings → AI providers')
   })
 
   it('reads paired host settings (never desktop) and puts fallback details in the Default tooltip', async () => {
@@ -177,7 +177,7 @@ describe('BotAgentLaunchPicker default permission wording', () => {
     await openPickerDropdown()
 
     const expectedTooltip =
-      'From Settings → Agents on studio-mini. Codex has no Accept edits, so it starts in Ask for approval.'
+      'From Settings → AI providers on studio-mini. Codex has no Accept edits, so it starts in Ask for approval.'
     const permTrigger = screen.getByRole('button', { name: 'Codex permissions' })
     expect(permTrigger.textContent).toContain('Default')
     expect(permTrigger.textContent).toContain('Ask for approval')
@@ -262,7 +262,7 @@ describe('BotAgentLaunchPicker default permission wording', () => {
     await openPermissionDropdown('Claude')
     const defaultRadio = screen.getByRole('menuitemradio', { name: /Approve for me.*Default/ })
     expect(defaultRadio.getAttribute('aria-checked')).toBe('false')
-    expect(defaultRadio.getAttribute('aria-description')).toBe('From Settings → Agents')
+    expect(defaultRadio.getAttribute('aria-description')).toBe('From Settings → AI providers')
     fireEvent.click(defaultRadio)
     expect(onChange).toHaveBeenCalledWith({ agent: 'claude' }, true)
   })

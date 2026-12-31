@@ -1,3 +1,4 @@
+import { AI_PROVIDERS } from '../../../../../shared/ai-providers/ai-provider-catalog'
 import type { StatusBarItem } from '../../../../../shared/ui-chrome/ui-chrome-types'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { translate } from '@/i18n/i18n'
@@ -277,3 +278,8 @@ export const getStatusBarToggles = createLocalizedCatalog(
     getGitBlameStatusBarToggleSearchEntry()
   ]
 )
+
+/** The toggles of the app itself; a provider's own is on its page in Settings › AI providers. */
+export function getOwnStatusBarToggles(): ReturnType<typeof getStatusBarToggles> {
+  return getStatusBarToggles().filter(({ id }) => !AI_PROVIDERS.some(({ usage }) => usage === id))
+}

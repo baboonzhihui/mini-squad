@@ -75,7 +75,7 @@ function Lists({
           <div data-settings-row="" className="w-full">
             <SettingsRow
               label="Permissions for new chats"
-              control={<span>Settings → Agents</span>}
+              control={<span>Settings → AI providers</span>}
             />
             <SettingsGroupScrollRows
               rowCount={agents.length}

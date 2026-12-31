@@ -22,9 +22,8 @@ type SettingsSectionGroupId =
   | 'bots'
 
 const CAPABILITY_SECTIONS = new Set([
-  'agents',
+  'ai-providers',
   'mcp-servers',
-  'accounts',
   'orchestration',
   'linear',
   'computer-use',
@@ -69,9 +68,8 @@ const LazyCapabilityGroup = lazyWithPreload(() =>
     default: function CapabilitySettingsGroup({ context, t }: SectionGroupProps) {
       return (
         <>
-          {m.renderAgentsSettingsSection(context, t)}
+          {m.renderAiProvidersSettingsSection(context, t)}
           {m.renderMcpServersSettingsSection(context, t)}
-          {m.renderAccountsSettingsSection(context, t)}
           {m.renderOrchestrationSettingsSection(context, t)}
           {m.renderLinearSettingsSection(context, t)}
           {m.renderDesktopCapabilitySettingsSections(context, t)}

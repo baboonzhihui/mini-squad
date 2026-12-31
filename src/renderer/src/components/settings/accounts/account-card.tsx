@@ -34,7 +34,7 @@ export function AccountCardPlaceholder({
   )
 }
 
-/** One saved account in Settings → Accounts. With `onSelect` the whole card picks it; its actions
+/** One saved account in Settings → AI providers. With `onSelect` the whole card picks it; its actions
  *  sit on top and keep their own clicks. `attention` marks something the user must fix, and as a
  *  string also tags the card with it. */
 export function AccountCard({

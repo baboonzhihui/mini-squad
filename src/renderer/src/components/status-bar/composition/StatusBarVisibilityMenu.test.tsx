@@ -1,10 +1,9 @@
 // @vitest-environment happy-dom
-import { cleanup, render, renderHook, screen } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { createEmptyRateLimitState } from '../../../../../shared/agent-usage/rate-limits/rate-limit-state-factory'
 import type { RateLimitState } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import { StatusBarVisibilityMenu } from './StatusBarVisibilityMenu'
-import { useAvailableStatusBarToggles } from './use-available-status-bar-toggles'
 import { useStatusBarController } from './use-status-bar-controller'
 
 const mocks = vi.hoisted(() => {
@@ -73,16 +72,6 @@ it('hides the ZCode Usage toggle without the CLI or a saved plan key', () => {
   expect(screen.getByRole('menuitemcheckbox', { name: 'MiniMax Usage' })).toBeTruthy()
 })
 
-it('keeps the Settings ZCode Usage toggle for a GLM plan key saved without the ZCode CLI', () => {
-  const toggles = [{ id: 'zcode' as const }, { id: 'kimi' as const }]
-  mocks.state.rateLimits = createEmptyRateLimitState({ zcodePlanApiKeyConfigured: true })
-  expect(renderHook(() => useAvailableStatusBarToggles(toggles)).result.current).toEqual([
-    { id: 'zcode' }
-  ])
-  mocks.state.rateLimits = createEmptyRateLimitState({ zcodePlanApiKeyConfigured: false })
-  expect(renderHook(() => useAvailableStatusBarToggles(toggles)).result.current).toEqual([])
-})
-
 it('keeps Antigravity Usage toggle available when targeting WSL even after opt-out, and hides it on host without agy', () => {
   const antigravity = {
     provider: 'antigravity' as const,
@@ -100,11 +89,6 @@ it('keeps Antigravity Usage toggle available when targeting WSL even after opt-o
   render(<Menu />)
   expect(screen.getByRole('menuitemcheckbox', { name: 'Antigravity Usage' })).toBeTruthy()
   cleanup()
-
-  mocks.state.rateLimits = mocks.rateLimits
-  expect(
-    renderHook(() => useAvailableStatusBarToggles([{ id: 'antigravity' as const }])).result.current
-  ).toEqual([{ id: 'antigravity' }])
 
   mocks.rateLimits = createEmptyRateLimitState({ antigravity: disabled })
   render(<Menu />)

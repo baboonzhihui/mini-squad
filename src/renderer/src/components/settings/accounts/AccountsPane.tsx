@@ -5,6 +5,7 @@ import { useAppStore } from '../../../store/index'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { getProviderAccountsOwnerKey } from '@/runtime/provider-accounts/observations/runtime-provider-accounts-client'
+import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import { getAccountsClaudeSearchEntries } from './accounts-claude-search'
 import { getAccountsGeminiSearchEntries } from './accounts-gemini-search'
 import {
@@ -17,7 +18,7 @@ import {
 import { getRemoteAccountsPaneScope } from '../../provider-accounts/provider-account-scope'
 import { ProviderHostScopeControl } from '../../provider-accounts/ProviderHostScopeControl'
 import { SettingsSectionStack } from '../section-layout/SettingsSectionStack'
-import { matchesSettingsSearch } from '../search/settings-search'
+import { matchesSettingsSearch, type SettingsSearchEntry } from '../search/settings-search'
 import { providerAccountMatchesView } from '../../provider-accounts/provider-account-visibility'
 import { GrokAccountsSection } from './providers/GrokAccountsSection'
 import { RemoteCliUsageAccountsSection } from './providers/RemoteCliUsageAccountsSection'
@@ -54,6 +55,7 @@ import {
 } from './providers/AutomaticAccountSwitchingSetting'
 
 export function AccountsPane({
+  only,
   settings,
   updateSettings,
   updateSettingsOrThrow,
@@ -145,8 +147,11 @@ export function AccountsPane({
     settings,
     updateSettingsOrThrow
   })
-  const claudeSectionShown = matchesSettingsSearch(searchQuery, getAccountsClaudeSearchEntries())
-  const codexSectionShown = matchesSettingsSearch(searchQuery, getAccountsCodexSearchEntries())
+  const shows = (section: TuiAgent | 'shared'): boolean => only === undefined || only === section
+  const claudeSectionShown =
+    shows('claude') && matchesSettingsSearch(searchQuery, getAccountsClaudeSearchEntries())
+  const codexSectionShown =
+    shows('codex') && matchesSettingsSearch(searchQuery, getAccountsCodexSearchEntries())
   const { claudeAccountUsage, codexAccountUsage } = useObservedAccountUsage({
     isRemoteAccountScope,
     ownerUsage: remoteRateLimits,
@@ -302,22 +307,21 @@ export function AccountsPane({
   // A desktop reads Grok/Cursor/Copilot from its own files; the web client gets its server's meter.
   const readsOwnerLocalAccounts = !isRemoteAccountScope || isWebClientLocation()
   const managedDataShown = !searchQuery || /opencode|devin|account/i.test(searchQuery)
-  const matches = (entries: ReturnType<typeof getAccountsLocationSearchEntries>): boolean =>
-    matchesSettingsSearch(searchQuery, entries)
-  const localSection = (
-    entries: ReturnType<typeof getAccountsLocationSearchEntries>,
-    node: React.JSX.Element
-  ): React.JSX.Element | null => (readsOwnerLocalAccounts && matches(entries) ? node : null)
+  const matches = (entries: SettingsSearchEntry[]) => matchesSettingsSearch(searchQuery, entries)
+  const localSection = (entries: SettingsSearchEntry[], node: React.JSX.Element) =>
+    readsOwnerLocalAccounts && matches(entries) ? node : null
   const automaticSwitchLabel = t('accounts.automaticSwitch.title', 'Switch accounts automatically')
-  const devinKey = `devin:${accountOwnerKey}`
   const visibleSections = [
-    automaticSwitching && matchesSettingsSearch(searchQuery, { title: automaticSwitchLabel }) ? (
+    shows('shared') &&
+    automaticSwitching &&
+    matchesSettingsSearch(searchQuery, { title: automaticSwitchLabel }) ? (
       <AutomaticAccountSwitchingSetting
         key={`automatic-switch:${accountOwnerKey}`}
         label={automaticSwitchLabel}
         switching={automaticSwitching}
       />
     ) : null,
+    shows('shared') &&
     wslSupportedPlatform &&
     !isRemoteAccountScope &&
     !wslHostDistro &&
@@ -326,7 +330,7 @@ export function AccountsPane({
       : null,
     claudeSectionShown ? renderClaudeAccountsSection(model, t, intlLocale) : null,
     codexSectionShown ? renderCodexAccountsSection(model, t, intlLocale) : null,
-    matches(getAccountsAntigravitySearchEntries()) ? (
+    shows('antigravity') && matches(getAccountsAntigravitySearchEntries()) ? (
       <AntigravityAccountsSection
         key={`antigravity:${accountOwnerKey}:${accountRuntime.runtime}:${accountRuntime.wslDistro ?? ''}`}
         owner={accountOwner}
@@ -338,11 +342,10 @@ export function AccountsPane({
         ownerPlatform={accountOwnerPlatform}
       />
     ) : null,
-    // A paired web client can't change its server's setting yet.
-    !isWebClientLocation()
+    shows('gemini') && !isWebClientLocation()
       ? localSection(getAccountsGeminiSearchEntries(), renderGeminiAccountsSection(model, t))
       : null,
-    matches(getAccountsGrokSearchEntries()) ? (
+    shows('grok') && matches(getAccountsGrokSearchEntries()) ? (
       readsOwnerLocalAccounts ? (
         <GrokAccountsSection key="grok" />
       ) : scopeEnvironmentId ? (
@@ -358,14 +361,21 @@ export function AccountsPane({
         />
       ) : null
     ) : null,
-    managedDataShown ? (
+    shows('opencode') && managedDataShown ? (
       <ManagedDataAccountsSection key={accountOwnerKey} provider="opencode" target={accountOwner} />
     ) : null,
-    matches(getAccountsOpencodeSearchEntries()) ? renderOpenCodeAccountsSection(model, t) : null,
-    managedDataShown ? (
-      <ManagedDataAccountsSection key={devinKey} provider="devin" target={accountOwner} />
+    shows('opencode') && matches(getAccountsOpencodeSearchEntries())
+      ? renderOpenCodeAccountsSection(model, t)
+      : null,
+    shows('devin') && managedDataShown ? (
+      <ManagedDataAccountsSection
+        key={`devin:${accountOwnerKey}`}
+        provider="devin"
+        target={accountOwner}
+      />
     ) : null,
     ...renderAccountsUsageSections({
+      shows,
       searchQuery,
       accountOwnerKey,
       isRemoteAccountScope,
@@ -393,7 +403,8 @@ export function AccountsPane({
   ]
 
   return (
-    <div className="space-y-8">
+    // A provider without accounts here leaves no gap on its page.
+    <div className="space-y-8 empty:hidden">
       {renderAccountsRemovalDialogs(model, removeCodexTarget, removeClaudeTarget, t)}
       <CodexResetConfirmation {...resetDialogProps} />
       <SettingsSectionStack sections={visibleSections} />

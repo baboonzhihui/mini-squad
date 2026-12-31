@@ -5,9 +5,9 @@ import { translateSearchKeyword } from '../search/settings-search-keywords'
 
 export const CHAT_LAUNCH_DEFAULT_SECTION_ID = 'chat-launch-default'
 
-export function getChatLaunchEntriesByKey(t: Translate = translate) {
-  return {
-    default: {
+export function getChatLaunchSearchEntries(t: Translate = translate): [SettingsSearchEntry] {
+  return [
+    {
       targetSectionId: CHAT_LAUNCH_DEFAULT_SECTION_ID,
       title: t('settings.chat.launch.toggle', 'Use Chat UI by default'),
       keywords: [
@@ -20,29 +20,6 @@ export function getChatLaunchEntriesByKey(t: Translate = translate) {
           t
         )
       ]
-    },
-    agents: {
-      targetSectionId: 'chat-agent-launch',
-      title: t('settings.chat.launch.agents', 'Default launch mode per agent'),
-      description: t(
-        'settings.chat.launch.agentsDescription',
-        'Choose whether each agent opens in Chat UI or its CLI.'
-      ),
-      keywords: [
-        ...translateSearchKeyword('settings.appearance.chat.title', 'Chat UI', undefined, t),
-        ...translateSearchKeyword('settings.chat.providers.searchCli', 'CLI', undefined, t),
-        ...translateSearchKeyword(
-          'settings.chat.providers.searchTerminal',
-          'terminal',
-          undefined,
-          t
-        ),
-        ...translateSearchKeyword('settings.chat.providers.searchAgents', 'agents', undefined, t)
-      ]
     }
-  } satisfies Record<string, SettingsSearchEntry>
-}
-
-export function getChatLaunchSearchEntries(t?: Translate): SettingsSearchEntry[] {
-  return Object.values(getChatLaunchEntriesByKey(t))
+  ]
 }

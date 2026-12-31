@@ -1,4 +1,6 @@
 // A bot automation's agent: the bot's, or its own agent and model for runs in a new conversation.
+import { InstallAgentButton } from '@/components/settings/ai-providers/InstallAgentButton'
+import { botHostTarget } from '@/lib/bot-hosts'
 import { BotAgentLaunchPicker } from '@/components/bots/BotAgentLaunchPicker'
 import { botAgentLabel } from '@/components/bots/bot-presentation'
 import { useBotAgentMenu } from '@/components/bots/use-bot-agent-choices'
@@ -35,7 +37,7 @@ export function AutomationBotAgentField({
   const inChat = target.runsIn !== 'new'
   const botAgentDisabled = !isTuiAgentEnabled(bot.agent, menu.disabledAgents)
   const setupAgentDisabled = !inChat && !isTuiAgentEnabled(setup.agent, menu.disabledAgents)
-  const disabledTag = t('bots.groups.panel.agentDisabled', 'Disabled')
+  const disabledTag = t('bots.groups.panel.agentDisabled', 'Not installed')
   return (
     <Field
       labelClassName={AUTOMATION_EDITOR_SECTION_LABEL_CLASS}
@@ -76,13 +78,17 @@ export function AutomationBotAgentField({
         }
       />
       {setupAgentDisabled ? (
-        <p role="status" className="text-xs text-status-warning-text">
+        <div
+          role="status"
+          className="flex flex-wrap items-center gap-2 text-xs text-status-warning-text"
+        >
           {t(
             'automations.botTarget.agentDisabled',
-            '{{agent}} is disabled. Re-enable it in Settings or choose another engine.',
+            '{{agent}} isn’t installed. Install it, or switch to another engine.',
             { agent: botAgentLabel(setup.agent) }
           )}
-        </p>
+          <InstallAgentButton agent={setup.agent} target={botHostTarget(bot.hostId)} />
+        </div>
       ) : null}
       {inChat ? (
         <p className="text-xs text-muted-foreground">

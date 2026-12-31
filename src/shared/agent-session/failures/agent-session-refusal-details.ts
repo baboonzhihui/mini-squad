@@ -57,6 +57,8 @@ export const AGENT_SESSION_REFUSAL_REASONS = {
     /** The chat's queued messages hold too much text to show on every client. */
     'queueTooLarge',
     'botPaused',
+    /** Settings › AI providers no longer has the chat's agent installed. */
+    'agentNotInstalled',
     'rewindRefused',
     'rewindUnconfirmed',
     // A prompt card or an option
@@ -96,7 +98,7 @@ export const AGENT_SESSION_REFUSAL_REASONS = {
     'claudeAccountSetupFailed',
     /** Codex's System Default ~/.codex was missing when a shared server would start in it. */
     'codexSystemHomeMissing',
-    /** Settings → Agents → Command names no program this host can run. */
+    /** Settings → AI providers → Command names no program this host can run. */
     'agentCommandNotRunnable',
     /** The runtime Orca installs for the agent is not installed on this host. */
     'runtimeNotInstalled',

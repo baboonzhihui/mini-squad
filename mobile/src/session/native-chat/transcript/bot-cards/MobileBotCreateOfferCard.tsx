@@ -81,7 +81,7 @@ function offerAgentCheck(
     choices.failed || said === 'check-failed'
       ? t('chat.botCards.offer.checkFailed', 'Couldn’t check {{computer}}', { computer })
       : said === 'off'
-        ? t('chat.botCards.offer.agentOff', 'Off in Agent settings on {{computer}}', { computer })
+        ? t('chat.botCards.offer.agentOff', 'Not installed on {{computer}}', { computer })
         : said === undefined || said === 'not-installed' || said === 'not-on-host'
           ? t('chat.botCards.offer.notOnComputer', 'Not on {{computer}}', { computer })
           : t('chat.botCards.offer.cantRunOn', 'Can’t run on {{computer}}', { computer })

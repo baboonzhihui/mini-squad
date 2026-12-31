@@ -102,6 +102,7 @@ const REASON_WORDS = {
     messagesUnsettled: causeWords('messagesUnsettled', 'actFirst', 'settleEarlierMessage'),
     queueTooLarge: causeWords('queueTooLarge', 'actFirst', 'shrinkQueue'),
     botPaused: causeWords('botPaused', 'actFirst'),
+    agentNotInstalled: causeWords('agentNotInstalled', 'actFirst'),
     // The rewind control words its own refusals; anywhere else says only that it did not happen.
     rewindRefused: codeWords('hostFinding'),
     rewindUnconfirmed: codeWords('hostFinding'),

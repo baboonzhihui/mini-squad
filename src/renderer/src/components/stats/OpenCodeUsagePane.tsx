@@ -9,6 +9,7 @@ import { useAppStore } from '../../store'
 import { ClaudeUsageLoadingState } from './ClaudeUsageLoadingState'
 import { OpenCodeUsageDetails } from './OpenCodeUsageDetails'
 import { StatCard } from './StatCard'
+import { openAiProviderUsageProps } from './open-ai-provider-usage'
 import { UsageFilterRadioGroup, UsageTrackingPaneShell } from './UsageTrackingPaneShell'
 import { formatCost, formatTokens, formatUpdatedAt } from './usage-formatters'
 import { translate } from '@/i18n/i18n'
@@ -61,25 +62,13 @@ export function OpenCodeUsagePane(): React.JSX.Element {
   const scope = useAppStore((state) => state.openCodeUsageScope)
   const range = useAppStore((state) => state.openCodeUsageRange)
   const observeOpenCodeUsage = useAppStore((state) => state.observeOpenCodeUsage)
-  const setOpenCodeUsageEnabled = useAppStore((state) => state.setOpenCodeUsageEnabled)
   const refreshOpenCodeUsage = useAppStore((state) => state.refreshOpenCodeUsage)
   const setOpenCodeUsageScope = useAppStore((state) => state.setOpenCodeUsageScope)
   const setOpenCodeUsageRange = useAppStore((state) => state.setOpenCodeUsageRange)
-  const recordFeatureInteraction = useAppStore((state) => state.recordFeatureInteraction)
 
   useUsageObservation(observeOpenCodeUsage)
 
-  const handleSetEnabled = (enabled: boolean): void => {
-    recordFeatureInteraction('usage-tracking')
-    void setOpenCodeUsageEnabled(enabled)
-  }
-
   const title = t('auto.components.stats.OpenCodeUsagePane.bea80ceae0', 'OpenCode Usage Tracking')
-  const enableLabel = t(
-    'auto.components.stats.OpenCodeUsagePane.f04131b3be',
-    'Enable OpenCode usage analytics'
-  )
-
   if (!scanState?.enabled) {
     return (
       <UsageTrackingPaneShell
@@ -92,8 +81,7 @@ export function OpenCodeUsagePane(): React.JSX.Element {
           'auto.components.stats.OpenCodeUsagePane.b8b3522436',
           'Reads local OpenCode usage logs to show token, model, and session stats.'
         )}
-        enableLabel={enableLabel}
-        onEnabledChange={handleSetEnabled}
+        {...openAiProviderUsageProps('opencode', t)}
       />
     )
   }
@@ -133,7 +121,6 @@ export function OpenCodeUsagePane(): React.JSX.Element {
       }
       isRefreshing={scanState.isScanning}
       hasData={hasAnyData}
-      enableLabel={enableLabel}
       optionsLabel={t(
         'auto.components.stats.OpenCodeUsagePane.230d6de108',
         'OpenCode usage options'
@@ -169,7 +156,6 @@ export function OpenCodeUsagePane(): React.JSX.Element {
         'auto.components.stats.OpenCodeUsagePane.bb6363e08c',
         'No local OpenCode usage found yet for this scope.'
       )}
-      onEnabledChange={handleSetEnabled}
       onRefresh={() => void refreshOpenCodeUsage()}
     >
       <>

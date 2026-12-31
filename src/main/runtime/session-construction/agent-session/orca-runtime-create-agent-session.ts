@@ -159,7 +159,9 @@ export abstract class OrcaRuntimeWithCreateAgentSession extends OrcaRuntimeWithG
         .digest('base64url')
       const settings = this.store!.getSettings()
       if (!isTuiAgentEnabled(request.agent, settings.disabledTuiAgents)) {
-        throw new Error('Selected agent is disabled. Choose an enabled agent before creating.')
+        throw new Error(
+          'The selected agent isn’t installed. Install it in Settings → AI providers, or choose another agent.'
+        )
       }
       let terminal: RuntimeTerminalCreate
       const executionOperationId = createHash('sha256')

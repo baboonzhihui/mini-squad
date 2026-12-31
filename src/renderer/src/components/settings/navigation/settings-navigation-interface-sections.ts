@@ -61,7 +61,7 @@ export function buildInterfaceSettingsSections(
       icon: MessageSquare,
       searchEntries: [
         ...(showDesktopOnlySettings ? getChatLaunchSearchEntries(t) : []),
-        getChatPermissionSearchEntry(typedChatPermissions),
+        ...(typedChatPermissions ? [] : [getChatPermissionSearchEntry()]),
         ...getChatAppearanceSearchEntries(t),
         ...getChatTurnActivitySearchEntries(t),
         ...getChatBehaviorSearchEntries(t).filter(

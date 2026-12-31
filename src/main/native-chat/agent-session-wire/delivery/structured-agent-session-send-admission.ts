@@ -1,5 +1,5 @@
 import type { AgentJournalMessageItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
-import { assertChatNotPaused } from '../termination/structured-agent-session-pause-admission'
+import { assertChatMayWork } from '../termination/structured-agent-session-pause-admission'
 import type { AgentSessionSendResult } from '../../../../shared/agent-session/agent-session-wire'
 import type { StructuredAgentId } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
 import {
@@ -197,7 +197,7 @@ export async function admitStructuredAgentSessionSend(
       ? AGENT_MESSAGE_SOURCE
       : undefined
   // Refuse before recording or touching the journal; recheck inside the writer if a pause races.
-  assertChatNotPaused(context, ctx.sessionId)
+  assertChatMayWork(context, ctx.sessionId, targetSelection?.agent)
   let refused: { error: unknown } | undefined
   try {
     const commit = await ctx.journal.write(
@@ -245,7 +245,7 @@ export async function admitStructuredAgentSessionSend(
       },
       () => {
         try {
-          assertChatNotPaused(context, ctx.sessionId)
+          assertChatMayWork(context, ctx.sessionId, targetSelection?.agent)
           params.admitting?.()
         } catch (error) {
           refused = { error }

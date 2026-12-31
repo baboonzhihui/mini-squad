@@ -14,6 +14,7 @@ import {
 import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
 import {
   AgentLaunchSettingsCatalog,
+  type AgentLaunchSettingsPart,
   type AgentPermissionsRenderer
 } from './AgentLaunchSettingsCatalog'
 import { AgentLaunchSettingsLoading } from './AgentLaunchSettingsLoading'
@@ -29,16 +30,20 @@ import {
 } from '../permissions/agent-permission-override-notice'
 
 export function AgentLaunchSettingsSection({
+  part,
   settings,
   updateSettings,
   hostScope,
-  renderPermissions
+  renderPermissions,
+  surface
 }: {
+  part: AgentLaunchSettingsPart
   settings: GlobalSettings
   updateSettings: (updates: Partial<GlobalSettings>) => void | Promise<void>
   /** Host chosen in the Settings host menu; launch settings are edited in that host's store. */
   hostScope: SettingsHostScope
   renderPermissions: AgentPermissionsRenderer
+  surface?: React.ReactNode
 }): React.JSX.Element {
   const environmentId = runtimeTargetEnvironmentId(hostScope.target)
   const environment = useAppStateValue((state) =>
@@ -48,17 +53,20 @@ export function AgentLaunchSettingsSection({
     <section className="space-y-8">
       {!environmentId ? (
         <LocalAgentLaunchSettings
+          part={part}
           settings={settings}
           updateSettings={updateSettings}
           renderPermissions={renderPermissions}
+          surface={surface}
         />
       ) : environment ? (
         <HostAgentLaunchSettings
+          part={part}
           key={`${environmentId}:${environment.pairingRevision ?? environment.createdAt}`}
           environmentId={environmentId}
           pairingRevision={environment.pairingRevision ?? environment.createdAt}
-          hostName={environment.name}
           renderPermissions={renderPermissions}
+          surface={surface}
         />
       ) : !hostScope.available ? (
         <SettingsHostScopeUnavailableNotice />
@@ -70,13 +78,17 @@ export function AgentLaunchSettingsSection({
 }
 
 function LocalAgentLaunchSettings({
+  part,
   settings,
   updateSettings,
-  renderPermissions
+  renderPermissions,
+  surface
 }: {
+  part: AgentLaunchSettingsPart
   settings: GlobalSettings
   updateSettings: (updates: Partial<GlobalSettings>) => void | Promise<void>
   renderPermissions: AgentPermissionsRenderer
+  surface?: React.ReactNode
 }): React.JSX.Element {
   const t = useTranslate()
   const notify = useAgentPermissionOverrideNotice()
@@ -175,11 +187,12 @@ function LocalAgentLaunchSettings({
 
   return (
     <AgentLaunchSettingsCatalog
+      part={part}
       settings={projectAgentLaunchSettings(settings, window.api.platform.get().platform)}
       mutate={mutate}
       detectionTarget={LOCAL_DETECTION_TARGET}
-      hostName={null}
       renderPermissions={renderPermissions}
+      surface={surface}
       nativeChatPermissionsSupported
       chatOwnSupported={chatOwnSupported}
       local={{ settings, updateSettings, saveEnvironment }}

@@ -1,49 +1,47 @@
 import { useAppStore } from '@/store/index'
-import {
-  getClaudeSubagentNavigationTitle,
-  getClaudeSubagentNavigationDescription
-} from './behavior/claude-subagent-navigation-copy'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { translateLocalExecutionHostLabel } from '../../../runtime/hosts/display/execution-host-label'
-import { AgentAwakeSetting } from './behavior/AgentAwakeSetting'
-import { AgentCacheTimerSection } from './behavior/AgentCacheTimerSection'
-import { AgentRuntimeSetting } from './runtime/AgentRuntimeSetting'
-import { CodexTerminalServerIsolationSetting } from './runtime/CodexTerminalServerIsolationSetting'
-import { CodexHistorySharingSetting } from './behavior/CodexHistorySharingSetting'
-import { DeleteAgentHistoryWithWorkspaceSetting } from './behavior/DeleteAgentHistoryWithWorkspaceSetting'
+import { AgentAwakeSetting } from '../agents/behavior/AgentAwakeSetting'
+import { AgentRuntimeSetting } from '../agents/runtime/AgentRuntimeSetting'
+import { DeleteAgentHistoryWithWorkspaceSetting } from '../agents/behavior/DeleteAgentHistoryWithWorkspaceSetting'
 import {
   getAgentGeneratedTabTitlesDescription,
   getAgentGeneratedTabTitlesTitle
-} from './behavior/agent-generated-tab-title-copy'
+} from '../agents/behavior/agent-generated-tab-title-copy'
 import {
   getAgentStatusHooksDescription,
   getAgentStatusHooksTitle
-} from './behavior/agent-status-hooks-copy'
+} from '../agents/behavior/agent-status-hooks-copy'
 import {
   getAgentCliUpdateCheckDescription,
   getAgentCliUpdateCheckTitle
-} from './behavior/agent-cli-update-check-copy'
+} from '../agents/behavior/agent-cli-update-check-copy'
 import { SettingsSwitchRow } from '../form-controls/SettingsFormControls'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
-import { AgentLaunchSettingsSection } from './launch/AgentLaunchSettingsSection'
+import { AgentLaunchSettingsSection } from '../agents/launch/AgentLaunchSettingsSection'
 import {
   AgentPermissionsSetting,
   type AgentPermissionsSettingProps
-} from './permissions/AgentPermissionsSetting'
+} from '../agents/permissions/AgentPermissionsSetting'
 import type { SettingsHostScope } from '../host-scope/settings-host-scope'
+import { UsageDisplaySettings } from './UsageDisplaySettings'
+import { runtimeTargetEnvironmentId } from '@/runtime/rpc/targets/runtime-client-target'
+import { AgentDefaultSurfaceSection } from '../agents/surfaces/AgentDefaultSurfaceSection'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { useTranslate } from '@/i18n/use-translate'
-import { AgentWorkspaceTrustSetting } from './behavior/AgentWorkspaceTrustSetting'
+import { AgentWorkspaceTrustSetting } from '../agents/behavior/AgentWorkspaceTrustSetting'
 
 type AgentSettingProps = {
   settings: GlobalSettings
   updateSettings: (updates: Partial<GlobalSettings>) => void | Promise<void>
 }
 
-type AgentsPaneProps = AgentSettingProps & {
-  /** Host whose agent launch settings and detected agents the pane shows. */
+type AiProviderSharedSettingsProps = AgentSettingProps & {
+  /** Host whose defaults for new agents these are. */
   hostScope: SettingsHostScope
-  /** Settings > Agents only; the New Workspace composer's Agents dialog leaves out this destructive switch. */
+  /** Where accounts live and whether they switch on their own. */
+  accounts?: React.ReactNode
+  /** Settings only; the New Workspace composer's dialog leaves out this destructive switch. */
   showDeleteAgentHistory?: boolean
   wslSupportedPlatform?: boolean
   wslAvailable?: boolean
@@ -51,35 +49,37 @@ type AgentsPaneProps = AgentSettingProps & {
   wslCapabilitiesLoading?: boolean
 }
 
-export function AgentsPane({
+/** What every provider shares, under the lists. */
+export function AiProviderSharedSettings({
   settings,
   updateSettings,
   hostScope,
+  accounts,
   showDeleteAgentHistory = false,
   wslSupportedPlatform,
   wslAvailable,
   wslDistros,
   wslCapabilitiesLoading
-}: AgentsPaneProps): React.JSX.Element {
-  const t = useTranslate()
+}: AiProviderSharedSettingsProps): React.JSX.Element {
   return (
-    <div className="space-y-8">
+    <>
       <AgentLaunchSettingsSection
+        part="defaults"
         settings={settings}
         updateSettings={updateSettings}
         hostScope={hostScope}
         renderPermissions={renderAgentPermissions}
+        surface={
+          <AgentDefaultSurfaceSection
+            key={runtimeTargetEnvironmentId(hostScope.target) ?? 'local'}
+            presentation="row"
+            settings={settings}
+            hostScope={hostScope}
+          />
+        }
       />
-      <SettingsGroup>
-        <CodexHistorySharingSetting
-          settings={settings}
-          updateSettings={updateSettings}
-          hostScope={hostScope}
-        />
-        {showDeleteAgentHistory && !isPairedWebClientWindow() ? (
-          <DeleteAgentHistoryWithWorkspaceSetting settings={settings} hostScope={hostScope} />
-        ) : null}
-      </SettingsGroup>
+      {accounts}
+      <UsageDisplaySettings />
       <SettingsGroup title={translateLocalExecutionHostLabel()}>
         <AgentRuntimeSetting
           settings={settings}
@@ -96,33 +96,20 @@ export function AgentsPane({
         />
         <AgentStatusHooksSetting settings={settings} updateSettings={updateSettings} />
         <AgentCliUpdateCheckSetting settings={settings} updateSettings={updateSettings} />
-        <SettingsSwitchRow
-          label={getClaudeSubagentNavigationTitle(t)}
-          description={getClaudeSubagentNavigationDescription(t)}
-          checked={settings.claudeSubagentNavigationEnabled !== false}
-          onChange={() =>
-            updateSettings({
-              claudeSubagentNavigationEnabled: settings.claudeSubagentNavigationEnabled === false
-            })
-          }
-          ariaLabel={getClaudeSubagentNavigationTitle(t)}
-        />
         {!isPairedWebClientWindow() ? (
-          <>
-            <AgentWorkspaceTrustSetting settings={settings} updateSettings={updateSettings} />
-            <CodexTerminalServerIsolationSetting
-              settings={settings}
-              updateSettings={updateSettings}
-            />
-          </>
+          <AgentWorkspaceTrustSetting settings={settings} updateSettings={updateSettings} />
         ) : null}
         <AgentGeneratedTabTitlesSetting settings={settings} updateSettings={updateSettings} />
         {!isPairedWebClientWindow() ? (
           <AgentAwakeSetting settings={settings} updateSettings={updateSettings} />
         ) : null}
       </SettingsGroup>
-      <AgentCacheTimerSection settings={settings} updateSettings={updateSettings} />
-    </div>
+      {showDeleteAgentHistory && !isPairedWebClientWindow() ? (
+        <SettingsGroup>
+          <DeleteAgentHistoryWithWorkspaceSetting settings={settings} hostScope={hostScope} />
+        </SettingsGroup>
+      ) : null}
+    </>
   )
 }
 

@@ -11,7 +11,7 @@ export function useSettingsHostNavigation(target: SettingsNavigationTarget | nul
   const consumeSettingsNavigation = useCallback((next: SettingsNavigationTarget) => {
     setVisit((previous) => ({
       choice: next.hostScope ?? previous.choice,
-      nativeAccounts: next.pane === 'accounts' && next.intent === 'native-accounts'
+      nativeAccounts: next.pane === 'ai-providers' && next.intent === 'native-accounts'
     }))
   }, [])
   const releaseNativeAccounts = useCallback(() => {
@@ -25,7 +25,7 @@ export function useSettingsHostNavigation(target: SettingsNavigationTarget | nul
   return {
     settingsHostChoice: target?.hostScope ?? visit.choice,
     nativeAccounts: target
-      ? target.pane === 'accounts' && target.intent === 'native-accounts'
+      ? target.pane === 'ai-providers' && target.intent === 'native-accounts'
       : visit.nativeAccounts,
     consumeSettingsNavigation,
     releaseNativeAccounts,

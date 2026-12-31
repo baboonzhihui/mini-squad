@@ -66,7 +66,7 @@ async function ensureAgentAvailable(
     toast.error(
       translate(
         'components.agentSessionContinuation.agentDisabled',
-        '{{agent}} is disabled in Agent settings.',
+        '{{agent}} isn’t installed. Install it, or switch to another engine.',
         { agent: label }
       )
     )

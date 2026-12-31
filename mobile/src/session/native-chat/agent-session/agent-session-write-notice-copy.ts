@@ -234,6 +234,11 @@ function baseWriteNoticeSentences(
         'session.writeNotice.pickDropsApprovals',
         "That agent can't ask before it acts, and this chat asks for approval, so the chat stays on its agent."
       ),
+    agentNotInstalled: () =>
+      t(
+        'session.writeNotice.agentNotInstalled',
+        'The agent in this chat isn’t installed. Install it in Settings → AI providers, or pick another agent.'
+      ),
     pickUnavailable: () =>
       t(
         'session.writeNotice.pickUnavailable',

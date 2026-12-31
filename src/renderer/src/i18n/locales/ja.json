@@ -50,10 +50,10 @@
         "turnOff": "オフにする",
         "toggle": "デフォルトでチャット UI を使用"
       },
-      "permissionsAgentsLink": "設定 → Agent",
+      "permissionsAgentsLink": "設定 → AI プロバイダー",
       "permissionsTitle": "新しいチャットの権限",
       "permissionsAgentList": "新しいチャットの権限（Agent 別）",
-      "permissionsDescription": "新しいチャットにのみ適用されます。ターミナルで開くAgentには、設定 → Agent → Agentの権限が適用されます。",
+      "permissionsDescription": "新しいチャットにのみ適用されます。ターミナルで開くAgentには、設定 → AI プロバイダー → Agentの権限が適用されます。",
       "description": "チャットの外観と動作を選びます。",
       "names": {
         "title": "チャット名",
@@ -82,7 +82,7 @@
         "searchTerminal": "ターミナル",
         "searchCli": "CLI"
       },
-      "permissionsDescriptionOwnAgents": "新しいチャットは、設定 → Agent にある各 Agent の権限に従います。"
+      "permissionsDescriptionOwnAgents": "新しいチャットは、設定 → AI プロバイダー にある各 Agent の権限に従います。"
     },
     "terminal": {
       "optionLayoutAlt": "ABCまたはU.S. — OptionはAlt/Escシーケンスを送信します",
@@ -1011,7 +1011,7 @@
         "appImage": "Orca を終了してから、<path>{{path}}</path> を削除してください。"
       },
       "openUninstaller": "アンインストーラーを開く",
-      "agentStatusOff": "Agent ステータスはオフです。「設定 → Agent」でオンにしない限り、Orca がフックを再び追加することはありません。",
+      "agentStatusOff": "Agent ステータスはオフです。「設定 → AI プロバイダー」でオンにしない限り、Orca がフックを再び追加することはありません。",
       "loadFailed": "Orca はインストールしたものを確認できませんでした。",
       "tryAgain": "再試行",
       "keeps": "プロジェクト、ワークツリー、Orca の設定は残ります。",
@@ -1646,6 +1646,51 @@
         "loadFailed": "このホストに保存されている Gitea サーバー URL を読み込めませんでした。",
         "retryLoad": "再試行"
       }
+    },
+    "aiProviders": {
+      "title": "AI プロバイダー",
+      "description": "使うものだけをインストールします。サインイン、起動設定、使用量は各ページにあります。",
+      "loading": "AI プロバイダーを読み込み中…",
+      "readFailed": "AI プロバイダーを読み込めませんでした。ホストの接続を確認して、もう一度お試しください。",
+      "installed": "インストール済み",
+      "available": "インストール可能",
+      "moreCommandLines": "その他のコマンドライン",
+      "noneInstalled": "まだありません。使うものをインストールすると始められます。",
+      "hostTooOld": "このホストの Squad を更新すると、インストールやアンインストールができます。",
+      "runsBots": "Bot を実行できます",
+      "showsUsage": "ワークスペースとプラン使用量",
+      "workspacesOnly": "ワークスペースのみ",
+      "signedIn": "サインイン済み",
+      "signedOut": "未サインイン",
+      "signInKept": "サインイン情報は保持",
+      "botsOnIt": "使用中の Bot: {{number}}",
+      "install": "インストール",
+      "installNamed": "{{name}} をインストール",
+      "uninstall": "アンインストール",
+      "cancel": "キャンセル",
+      "close": "閉じる",
+      "installFailed": "{{name}} をインストールできませんでした。もう一度お試しください。",
+      "uninstallFailed": "{{name}} をアンインストールできませんでした。もう一度お試しください。",
+      "clearFailed": "{{name}} はアンインストールしましたが、保存済みのサインイン情報をすべては消去できませんでした: {{reason}}",
+      "inUseTitle": "{{name}} は使用中です",
+      "inUseDescription": "先にこれらの Bot を別のエンジンに切り替えてから、アンインストールしてください。",
+      "uninstallTitle": "{{name}} をアンインストールしますか?",
+      "uninstallDescription": "グループ、Bot、ワークスペース、ステータスバーに表示されなくなります。設定は残るので、再インストールすればそのまま使えます。",
+      "uninstallAutomations": "使用中のオートメーション: {{number}}。再インストールするか別のエンジンを選ぶまで停止します。",
+      "clearSignIn": "Squad に保存したアカウントとキーも消去する",
+      "clearSignInHint": "コマンドライン自体のサインインは残ります。",
+      "notInstalledDescription": "未インストール。インストールするとサインインして使えます。",
+      "launch": "起動",
+      "detectAgain": "再検出",
+      "commandMissing": "{{agent}} のコマンドラインはまだこのホストにありません。",
+      "installGuide": "インストール方法",
+      "showInMenus": "{{agent}} をメニューに表示",
+      "usage": "使用量",
+      "showInStatusBar": "ステータスバーに表示",
+      "trackTokens": "トークンを集計",
+      "trackTokensDescription": "{{name}} のセッションログを読み取り、統計と使用状況に使います。",
+      "usageDisplay": "使用量の表示",
+      "ownOptions": "その他"
     }
   },
   "menu": {
@@ -2593,8 +2638,8 @@
         "openParentConversation": "親の会話を開く",
         "parentViewFailed": "Claude は親の会話を開けませんでした。Claude ペインでもう一度お試しください。",
         "childViewFailed": "Claude はこの Agent を開けませんでした。Claude ペインでもう一度お試しください。",
-        "parentNavigationSetup": "Claude は親の会話を開けませんでした。設定 → Agent でサブ Agent ナビゲーションを有効にしてから、このペインで Claude を再起動してください。",
-        "subagentNavigationSetup": "設定 → Agent で Claude のサブ Agent ナビゲーションを有効にしてから、Orca で Claude 2.1.300 以降を起動してください。keybindings.json で Ctrl+Alt+G、H、または V が引き続き command:orca-agent-view に割り当てられていることを確認してください。",
+        "parentNavigationSetup": "Claude は親の会話を開けませんでした。設定 → AI プロバイダー でサブ Agent ナビゲーションを有効にしてから、このペインで Claude を再起動してください。",
+        "subagentNavigationSetup": "設定 → AI プロバイダー で Claude のサブ Agent ナビゲーションを有効にしてから、Orca で Claude 2.1.300 以降を起動してください。keybindings.json で Ctrl+Alt+G、H、または V が引き続き command:orca-agent-view に割り当てられていることを確認してください。",
         "permissionPrompt": "Agent を切り替える前に、Claude の権限確認に応答してください。"
       },
       "dropFailureReason": {
@@ -9255,7 +9300,7 @@
           "ffe13e36fb": "不足",
           "1e8f8d8fae": "準備完了",
           "checking": "インストールされている Agent とスキルパスを確認しています…",
-          "noAgents": "PATH 上に Agent CLI が検出されませんでした。 「設定」→「Agent」で Agent をインストールし、再確認します。",
+          "noAgents": "PATH 上に Agent CLI が検出されませんでした。 「設定」→「AI プロバイダー」で Agent をインストールし、再確認します。",
           "fullCoverage_one": "検出された 1 人の Agent 全員がスキルを持っています。",
           "fullCoverage_other": "検出されたすべての {{value0}} Agent がスキルを持っています。",
           "noCoverage": "上記スキルをインストールして再確認してください。",
@@ -20365,7 +20410,7 @@
         "sendToTryAgain": "もう一度試すには、メッセージを送信してください。",
         "sendAgainToTryOnceMore": "メッセージをもう一度送信して、再度お試しください。",
         "couldNotStart": "{{agent}} を起動できませんでした。",
-        "editSavedArguments": "設定 > Agent > 引数で編集してください。",
+        "editSavedArguments": "設定 > AI プロバイダー > 引数で編集してください。",
         "couldNotRestart": "{{agent}} を再起動できませんでした。",
         "cliTooOld": "{{host}} の {{agent}} CLI はバージョン {{installedVersion}} です。チャットには {{minimumVersion}} 以降が必要です。",
         "startTimedOut": "{{agent}} の起動に時間がかかりすぎました ({{seconds}} 秒経っても {{method}} に応答がありません)。",
@@ -20375,14 +20420,14 @@
         "claudeManagedNotSignedIn": "この Claude アカウントにサインインしていません。設定の Claude アカウントで再度サインインしてください。",
         "codexSystemNotSignedIn": "Codex にサインインしていません。`{{loginCommand}}` を実行してください。",
         "codexManagedNotSignedIn": "この Codex アカウントにサインインしていません。設定の Codex アカウントで再度サインインしてください。",
-        "antigravityNotSignedIn": "Antigravity にサインインしていません。設定 → アカウント → Antigravityでサインインしてから、メッセージをもう一度送信してください。",
+        "antigravityNotSignedIn": "Antigravity にサインインしていません。設定 → AI プロバイダー → Antigravityでサインインしてから、メッセージをもう一度送信してください。",
         "antigravitySystemNotSignedIn": "Antigravity にサインインしていません。このチャットを実行しているコンピュータで `agy` を実行してサインインしてから、もう一度メッセージを送信してください。",
         "antigravityAccountTypeUnsupported": "Antigravity は選択したアカウントの種類に対応していません。Antigravity を更新するか、設定でアカウントの種類を変更してください。",
         "antigravityCloudProjectMissing": "Google Agent Platform には Google Cloud プロジェクトが必要です。`gcloud config set project <id>` を実行するか、設定でプロジェクトを入力してください。",
-        "antigravityApiKeyUnreadable": "Antigravity 用に保存した Gemini API キーをこのコンピュータで読み取れません。設定 → アカウント → Antigravity でもう一度保存してください。",
-        "antigravityApiKeyMissing": "Antigravity 用の Gemini API キーが保存されておらず、GEMINI_API_KEY も設定されていません。設定 → アカウント → Antigravity でキーを追加してください。",
-        "cliMissing": "このチャットを実行しているコンピューターで {{agent}} が見つかりませんでした。インストールするか、[設定] → [Agent] の [コマンド] を確認してください。",
-        "cliMissingInWslDistro": "WSL ディストリビューション {{distro}} に {{agent}} がインストールされていません。{{distro}} 内にインストールするか、[設定] → [Agent] の [コマンド] を確認してください。",
+        "antigravityApiKeyUnreadable": "Antigravity 用に保存した Gemini API キーをこのコンピュータで読み取れません。設定 → AI プロバイダー → Antigravity でもう一度保存してください。",
+        "antigravityApiKeyMissing": "Antigravity 用の Gemini API キーが保存されておらず、GEMINI_API_KEY も設定されていません。設定 → AI プロバイダー → Antigravity でキーを追加してください。",
+        "cliMissing": "このチャットを実行しているコンピューターで {{agent}} が見つかりませんでした。インストールするか、[設定] → [AI プロバイダー] の [コマンド] を確認してください。",
+        "cliMissingInWslDistro": "WSL ディストリビューション {{distro}} に {{agent}} がインストールされていません。{{distro}} 内にインストールするか、[設定] → [AI プロバイダー] の [コマンド] を確認してください。",
         "signInFirst": "先にサインインしてください。",
         "signInThenRunCommand": "サインインしてから、/{{command}} をもう一度実行してください。",
         "signInThenSend": "サインインしてから、メッセージをもう一度送信してください。",
@@ -20394,11 +20439,11 @@
         "historyInOtherAccount": "このチャットの履歴は別の Claude アカウントにあります。続けるには、そのアカウントに切り替えてください。",
         "claudeAccountFolderMissing": "選択した Claude アカウントのフォルダーが見つかりません。もう一度サインインするか、別のアカウントを選択してください。",
         "claudeAccountSetupFailed": "選択した Claude アカウントを設定できませんでした。もう一度試すか、別のアカウントを選択してください。",
-        "agentCommandNotRunnable": "設定 → Agent にある {{agent}} の「コマンド」は、Orca が見つけられるプログラムで始める必要があります。変数、パイプなどのシェル構文には対応していません。変数には「環境」設定を使用してください。コマンドを変更するかリセットしてください。",
-        "agentCommandFailed": "設定 → Agent にある {{agent}} の「コマンド」で {{agent}} を起動できませんでした: {{detail}}。コマンドを変更するかリセットしてください。",
+        "agentCommandNotRunnable": "設定 → AI プロバイダー にある {{agent}} の「コマンド」は、Orca が見つけられるプログラムで始める必要があります。変数、パイプなどのシェル構文には対応していません。変数には「環境」設定を使用してください。コマンドを変更するかリセットしてください。",
+        "agentCommandFailed": "設定 → AI プロバイダー にある {{agent}} の「コマンド」で {{agent}} を起動できませんでした: {{detail}}。コマンドを変更するかリセットしてください。",
         "runtimeNotInstalled": "{{agent}} はこのチャットを実行しているコンピューターにインストールされていません。最新バージョンの Orca でチャットからインストールしてください。",
-        "fullAccessAsRoot": "{{agent}} は root として実行されている間はフルアクセスを使用しません。このチャットを実行しているコンピューターの [設定 → Agent] で {{agent}} に別の権限を選択してから、新しいチャットを開始してください。",
-        "botToolsNeedStatusHooks": "{{agent}} のボットにはAgent 状態フックが必要です。ボットのツールはこれによってボットとして動作します。[設定 → Agent] で {{agent}} のフックをオンにしてから、新しいチャットを開始してください。",
+        "fullAccessAsRoot": "{{agent}} は root として実行されている間はフルアクセスを使用しません。このチャットを実行しているコンピューターの [設定 → AI プロバイダー] で {{agent}} に別の権限を選択してから、新しいチャットを開始してください。",
+        "botToolsNeedStatusHooks": "{{agent}} のボットにはAgent 状態フックが必要です。ボットのツールはこれによってボットとして動作します。[設定 → AI プロバイダー] で {{agent}} のフックをオンにしてから、新しいチャットを開始してください。",
         "botToolsGatewayOutdated": "{{agent}} のゲートウェイがまだ古い Orca プラグインで動作しているため、このボットのツールはボットとして動作できません。`hermes gateway stop` を実行してから、新しいチャットを開始してください。",
         "launchPreparationFailed": "Orca は、このチャットを実行しているコンピューターで {{agent}} の起動を準備できませんでした。",
         "conversationOpenInTerminal": "{{agent}} は別のターミナルですでにこの会話を実行しています。そちらの {{agent}} を終了するか、そのターミナルを閉じて、ここで続けてください。",
@@ -20568,7 +20613,8 @@
         "clearAfterSending": "以前のメッセージはまだ送信中です。送信が終わったら /clear を実行してください。",
         "compactAfterSending": "以前のメッセージはまだ送信中です。送信が終わったら /compact を実行してください。",
         "pendingWork": "このコマンドを使用する前に、保留中の作業とメッセージが完了するまで待ってください。",
-        "notDoneGoalChangeIncomplete": "目標の変更を完了できませんでした。チャットを確認してください。"
+        "notDoneGoalChangeIncomplete": "目標の変更を完了できませんでした。チャットを確認してください。",
+        "agentNotInstalled": "このチャットのエージェントはインストールされていません。設定 → AI プロバイダーでインストールするか、別のエージェントを選んでください。"
       },
       "composer": {
         "planMode": "計画",
@@ -22071,7 +22117,7 @@
         "notSignedIn": "{{agent}} にサインインしていません。",
         "notSignedInOnAccount": "{{agent}} に「{{account}}」アカウントでサインインしていません。",
         "switchedAccountNotSignedIn": "Orca はこのチャットを「{{account}}」アカウントに切り替えましたが、そのアカウントにはサインインしていません。",
-        "opensAntigravitySettings": "設定 → アカウント → Antigravity を開きます",
+        "opensAntigravitySettings": "設定 → AI プロバイダー → Antigravity を開きます",
         "signIn": "サインイン",
         "signsInClaudeAccount": "この Claude アカウントにサインインします",
         "signsInCodexAccount": "この Codex アカウントにサインインします",
@@ -22751,7 +22797,7 @@
       "context": "コンテキスト",
       "starting": "開始中…",
       "noContext": "新規セッションで続けるためのコンテキストがありません。",
-      "agentDisabled": "Agent 設定で {{agent}} が無効になっています。",
+      "agentDisabled": "{{agent}} はインストールされていません。インストールするか、別のエンジンに切り替えてください。",
       "agentUnavailable": "このワークスペースホストで {{agent}} が検出されませんでした。",
       "sent": "セッションコンテキストを新規 {{agent}} セッションに送信しました。",
       "deliveryFailed": "新規 {{agent}} セッションは開始しましたが、コンテキストを送信できませんでした。",
@@ -23588,7 +23634,7 @@
       "heroBody": "{{size}} MB の一度きりのダウンロードです。このチャットを実行するコンピューター上の {{agent}} チャットで共有されます。",
       "heroBodyNoSize": "一度きりのダウンロードです。このチャットを実行するコンピューター上の {{agent}} チャットで共有されます。",
       "stripSize": "このチャットを実行するコンピューターに {{size}} MB をダウンロード",
-      "settingsHint": "設定 › Agent からも行えます",
+      "settingsHint": "設定 › AI プロバイダー からも行えます",
       "installShort": "インストール",
       "tryAgain": "再試行",
       "cancelShort": "キャンセル",
@@ -25579,7 +25625,7 @@
         },
         "settingAsk": "待機中のセッションを再起動",
         "title": "{{account}} に切り替えました",
-        "dontAskAgainHint": "これは、「設定」→「AI プロバイダーアカウント」でオフにできます。",
+        "dontAskAgainHint": "これは、「設定」→「AI プロバイダー」でオフにできます。",
         "dontAskAgain": "今後は確認しない（自動で再起動する）",
         "listLabel": "再起動する Claude セッション",
         "restartOne": "セッションを再起動",
@@ -25635,7 +25681,7 @@
     "codex": {
       "usageSignInLabel": "サインアウト済み",
       "usageSignInMessage": "使用量を表示するにはサインインしてください。",
-      "usageSignInSettingsMessage": "サインインするには、設定 → アカウントを開いてください。"
+      "usageSignInSettingsMessage": "サインインするには、設定 → AI プロバイダーを開いてください。"
     },
     "hostSignIn": {
       "copied": "コピーしました",
@@ -27271,6 +27317,9 @@
       "cacheDetails": "キャッシュの詳細",
       "cacheShareAbout": "キャッシュ読み取り率 = キャッシュ読み取り ÷ 総入力。会話が長くなるほど上がるため、これだけで比較しないでください。",
       "source": "このコンピューター上の各エンジンの記録から集計しています。キャッシュ外の入力 = 通常入力 + キャッシュ書き込み。「—」は数値がないことを示し、0 ではありません。"
+    },
+    "usage": {
+      "openProvider": "AI プロバイダーでオンにする"
     }
   },
   "github": {

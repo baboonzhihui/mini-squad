@@ -51,7 +51,7 @@ function showCodexTerminalServerIsolationNotice(): void {
           const store = useAppStore.getState()
           store.openSettingsPage()
           store.openSettingsTarget({
-            pane: 'agents',
+            pane: 'ai-providers',
             repoId: null,
             sectionId: CODEX_TERMINAL_SERVER_ISOLATION_SETTINGS_TARGET_ID
           })

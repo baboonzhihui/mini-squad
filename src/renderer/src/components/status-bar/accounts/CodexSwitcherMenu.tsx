@@ -240,7 +240,10 @@ function CodexSwitcherForOwner({
         activeSignInRequired
           ? canSignInLocally
             ? t('accounts.codex.usageSignInMessage', 'Sign in to see usage.')
-            : t('accounts.codex.usageSignInSettingsMessage', 'Open Settings → Accounts to sign in.')
+            : t(
+                'accounts.codex.usageSignInSettingsMessage',
+                'Open Settings → AI providers to sign in.'
+              )
           : undefined
       }
       accountLabel={
@@ -303,7 +306,7 @@ function CodexSwitcherForOwner({
           panelShowsActiveAccount={!(activeSignInRequired && canSignInLocally)}
           onOpenSettings={() => {
             openSettingsTarget({
-              pane: 'accounts',
+              pane: 'ai-providers',
               repoId: null,
               sectionId: 'accounts-codex',
               hostScope: owner.target

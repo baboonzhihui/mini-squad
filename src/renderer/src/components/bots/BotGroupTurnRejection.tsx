@@ -1,11 +1,11 @@
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { useHostBots } from '@/lib/bot-catalog'
-import { botHostTarget, botTarget } from '@/lib/bot-hosts'
+import { botTarget } from '@/lib/bot-hosts'
 import { readBotFailure } from '../../../../shared/bots/bot-failure-copy'
 import type { BotGroupTurn } from '../../../../shared/bots/bot-group'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import { openAgentSettingsAction } from '../settings/navigation/open-agent-settings'
+import { InstallAgentButton } from '../settings/ai-providers/InstallAgentButton'
 import { openBotModelSettings } from './bot-model-summary'
 
 /** Why a member's turn did not run; quiet when its owner paused it. */
@@ -40,16 +40,9 @@ export function BotGroupTurnRejection({
               {t('bots.groups.switchAgent', 'Switch engine')}
             </Button>
           ) : null}
-          <Button
-            type="button"
-            variant="ghost"
-            size="xs"
-            onClick={() =>
-              openAgentSettingsAction(bot ? botTarget(bot) : botHostTarget(hostId), t).onClick()
-            }
-          >
-            {t('bots.groups.openEngineSettings', 'Enable in Settings')}
-          </Button>
+          {bot ? (
+            <InstallAgentButton agent={bot.agent} target={botTarget(bot)} variant="ghost" />
+          ) : null}
         </div>
       ) : null}
     </div>

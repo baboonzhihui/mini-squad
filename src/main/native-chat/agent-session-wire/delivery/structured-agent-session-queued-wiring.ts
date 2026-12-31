@@ -1,3 +1,4 @@
+import { chatAgentUninstalled } from '../termination/structured-agent-session-pause-admission'
 import type { StructuredAgentSessionMutationContext } from '../operations/structured-agent-session-mutation-context'
 import type {
   StructuredAgentSessionCaller,
@@ -47,7 +48,9 @@ export function wireStructuredAgentSessionQueuedMessages(
     sessions,
     assertQueuedMessageAllowed: (sessionId, messageId, body) =>
       context().deps.assertQueuedMessageAllowed?.(sessionId, messageId, body),
-    chatPaused: (sessionId) => context().deps.chatPaused?.(sessionId) === true,
+    // A chat whose agent was uninstalled keeps its queue too, until it is back.
+    chatPaused: (sessionId) =>
+      context().deps.chatPaused?.(sessionId) === true || chatAgentUninstalled(context(), sessionId),
     getRecord: (sessionId) => context().deps.store.getRecord(sessionId),
     serialize: (sessionId, task) => context().serialize(sessionId, task),
     conversationFence: (sessionId) =>

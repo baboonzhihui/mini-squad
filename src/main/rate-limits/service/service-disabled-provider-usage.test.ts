@@ -364,7 +364,7 @@ describe('RateLimitService disabled and hidden provider usage gating', () => {
       expect(fetchOpenCodeGoUsage).not.toHaveBeenCalled()
       expect(fetchZcodeRateLimits).not.toHaveBeenCalled()
 
-      // Dedicated single-provider refreshes from Settings > Accounts still refresh when hidden.
+      // Dedicated single-provider refreshes from Settings > AI providers still refresh when hidden.
       const forcedOpenCode = await service.refreshOpenCodeGo()
       expect(forcedOpenCode.opencodeGo?.session?.usedPercent).toBe(33)
       expect(fetchOpenCodeGoUsage).toHaveBeenCalledTimes(1)
@@ -410,7 +410,7 @@ describe('RateLimitService disabled and hidden provider usage gating', () => {
     wirePolicy(service, policyState)
 
     try {
-      // Explicit Grok refresh from Settings > Accounts still works.
+      // Explicit Grok refresh from Settings > AI providers still works.
       const explicit = await service.refreshGrok()
       expect(explicit.grok?.session?.usedPercent).toBe(66)
       expect(fetchGrokRateLimits).toHaveBeenCalledTimes(1)

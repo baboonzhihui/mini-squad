@@ -22,8 +22,8 @@ export const AI_PROVIDER_METHODS = [
     permission: 'settings-write',
     share: 'not-shared',
     params: InstallAiProvider,
-    handler: async ({ id }, { runtime }) => {
-      await installAiProvider(runtime, id)
+    handler: async ({ id, agent }, { runtime }) => {
+      await installAiProvider(runtime, id, agent)
       return readAiProviders(runtime)
     }
   }),

@@ -1,13 +1,7 @@
-import type { SettingsSearchEntry } from '../search/settings-search'
 import { translate } from '@/i18n/i18n'
 import { translateSearchKeyword } from '../search/settings-search-keywords'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
-import { getAccountsClaudeSearchEntries } from './accounts-claude-search'
-import { getAccountsGeminiSearchEntries } from './accounts-gemini-search'
-import {
-  ACCOUNTS_COPILOT_SECTION_ID,
-  getAccountsCopilotSearchEntries
-} from './accounts-copilot-search'
+import { ACCOUNTS_COPILOT_SECTION_ID } from './accounts-copilot-search'
 import {
   ACCOUNTS_DEEPSEEK_SECTION_ID,
   getAccountsDeepSeekSearchEntries
@@ -273,19 +267,4 @@ export const getAccountsZcodePlanSearchEntries = createLocalizedCatalog(() => [
       )
     ]
   }
-])
-
-export const getAccountsPaneSearchEntries = createLocalizedCatalog((): SettingsSearchEntry[] => [
-  ...getAccountsLocationSearchEntries(),
-  ...getAccountsClaudeSearchEntries(),
-  ...getAccountsCodexSearchEntries(),
-  ...getAccountsOpencodeSearchEntries(),
-  ...getAccountsMiniMaxSearchEntries(),
-  ...getAccountsGrokSearchEntries(),
-  ...getAccountsAntigravitySearchEntries(),
-  ...getAccountsGeminiSearchEntries(),
-  ...getAccountsCursorSearchEntries(),
-  ...getAccountsCopilotSearchEntries(),
-  ...getAccountsZcodePlanSearchEntries(),
-  ...getAccountsDeepSeekSearchEntries()
 ])

@@ -265,7 +265,7 @@ export function GenerateField({
   face: GenerateFace
   /** Esc, while no run goes on. */
   onClose: () => void
-  /** Lets the host close its popover or dialog before navigating to Settings › Accounts. */
+  /** Lets the host close its popover or dialog before navigating to Settings › AI providers. */
   onOpenSignIn?: (open: () => void) => void
 }): React.JSX.Element {
   const t = useTranslate()

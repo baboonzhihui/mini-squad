@@ -1,3 +1,4 @@
+import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import type { ObservedAccountUsage } from '@/lib/provider-accounts/observed-account-plans'
 import type { Dispatch, ReactNode, SetStateAction } from 'react'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
@@ -45,6 +46,8 @@ export type AccountsPaneUsageActions = {
 }
 
 export type AccountsPaneProps = {
+  /** One provider's accounts, or what every account shares; every section when unset. */
+  only?: TuiAgent | 'shared'
   settings: GlobalSettings
   updateSettings: (updates: Partial<GlobalSettings>) => Promise<void> | void
   updateSettingsOrThrow: (updates: Partial<GlobalSettings>) => Promise<void> | void

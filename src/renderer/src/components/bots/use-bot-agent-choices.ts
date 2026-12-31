@@ -63,7 +63,7 @@ export function useBotAgentMenu(
   }
 }
 
-/** True when this computer turned off a local bot's engine in Settings → Agents. */
+/** True when a local bot's engine isn't installed on this computer. */
 export function useBotAgentDisabled(bot: { hostId: ExecutionHostId; agent: BotAgent }): boolean {
   const disabled = useAppStore((state) => state.settings?.disabledTuiAgents)
   return (

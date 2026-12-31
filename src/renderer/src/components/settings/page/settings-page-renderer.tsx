@@ -15,6 +15,8 @@ import {
   LazyActiveSettingsSections,
   preloadSettingsSectionGroup
 } from './settings-lazy-section-groups'
+import { aiProviderById } from '../../../../../shared/ai-providers/ai-provider-catalog'
+import { AI_PROVIDERS_SETTINGS_SECTION_ID } from '../ai-providers/ai-provider-sub-page'
 import { isBotsSettingsSection } from '../bots/bot-settings-section-ids'
 import {
   SettingsHostScopePicker,
@@ -82,11 +84,14 @@ export function renderSettingsPage(
               ? undefined
               : model.activeSectionId === 'general' && model.generalSubPage
                 ? getGeneralSubPageTitle(model.generalSubPage, t)
-                : model.activeSectionId === 'mcp-servers' && model.mcpServerSubPage
-                  ? model.mcpServerSubPage.title
-                  : model.activeSectionId.startsWith('repo-') && model.projectSubPage
-                    ? getProjectSubPageTitle(model.projectSubPage, t)
-                    : undefined
+                : model.activeSectionId === AI_PROVIDERS_SETTINGS_SECTION_ID &&
+                    model.aiProviderSubPage
+                  ? aiProviderById(model.aiProviderSubPage.id)?.name
+                  : model.activeSectionId === 'mcp-servers' && model.mcpServerSubPage
+                    ? model.mcpServerSubPage.title
+                    : model.activeSectionId.startsWith('repo-') && model.projectSubPage
+                      ? getProjectSubPageTitle(model.projectSubPage, t)
+                      : undefined
           }
           onRoot={
             model.activeSectionId !== 'general' || model.generalSubPage !== null
@@ -94,11 +99,13 @@ export function renderSettingsPage(
               : undefined
           }
           onParent={() =>
-            model.activeSectionId === 'mcp-servers'
-              ? model.setMcpServerSubPage(null)
-              : model.activeSectionId.startsWith('repo-')
-                ? model.setProjectSubPage(null)
-                : void actions.scrollToSection('general')
+            model.activeSectionId === AI_PROVIDERS_SETTINGS_SECTION_ID
+              ? model.setAiProviderSubPage(null)
+              : model.activeSectionId === 'mcp-servers'
+                ? model.setMcpServerSubPage(null)
+                : model.activeSectionId.startsWith('repo-')
+                  ? model.setProjectSubPage(null)
+                  : void actions.scrollToSection('general')
           }
           onClose={interactions.closeSettingsPageWithPromptGuard}
           scrollElement={interactions.contentScrollElement}

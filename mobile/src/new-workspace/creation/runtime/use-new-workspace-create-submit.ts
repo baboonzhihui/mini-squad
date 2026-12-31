@@ -150,7 +150,9 @@ export function useNewWorkspaceCreateSubmit(args: {
           pickPreferredNewWorktreeAgent(latestRuntimeSettings, args.detectedAgentIds)
         )
         args.setAgentOverridden(false)
-        args.setError('Selected agent is disabled. Choose an enabled agent before creating.')
+        args.setError(
+          'The selected agent isn’t installed. Install it in Settings → AI providers, or choose another agent.'
+        )
         return
       }
 

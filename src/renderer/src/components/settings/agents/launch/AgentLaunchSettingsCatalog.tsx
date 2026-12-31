@@ -55,7 +55,7 @@ import {
 } from '@/lib/agent-session/launch/inventory/useDetectedAgents'
 import { AgentLaunchDefaultsGroup } from '@/components/settings/agents/launch/AgentLaunchDefaultsGroup'
 import { DefaultAgentSetting } from '@/components/settings/agents/launch/DefaultAgentSetting'
-import { AgentDetectionCatalog } from '@/components/settings/agents/launch/AgentDetectionCatalog'
+import { AgentLaunchRows } from '@/components/settings/agents/launch/AgentLaunchRows'
 import type { AgentCatalogRowProps } from '@/components/settings/agents/launch/AgentCatalogRow'
 import { HostAgentEnvironmentEditor } from '@/components/settings/agents/launch/HostAgentEnvironmentEditor'
 import { buildCodexSessionSourceHomeControl } from '@/components/agent/launch-settings/codex-session-source-home-control'
@@ -75,12 +75,16 @@ import { chatProgramInstalled } from '../../../../../../shared/agent-launch/pick
 
 export type AgentPermissionsRenderer = (props: AgentPermissionsSettingProps) => React.ReactNode
 
+/** The defaults every agent shares, or the launch settings of the agents named. */
+export type AgentLaunchSettingsPart = 'defaults' | readonly TuiAgent[]
+
 export function AgentLaunchSettingsCatalog({
+  part,
   settings,
   mutate,
   detectionTarget,
-  hostName,
   renderPermissions,
+  surface,
   refreshSettings,
   autoSupported = true,
   choicesSupported = true,
@@ -88,11 +92,12 @@ export function AgentLaunchSettingsCatalog({
   chatOwnSupported = false,
   local
 }: {
+  part: AgentLaunchSettingsPart
   settings: AgentLaunchSettings
   mutate: (mutation: AgentLaunchSettingsMutation) => Promise<void>
   detectionTarget: AgentDetectionTarget
-  hostName: string | null
   renderPermissions: AgentPermissionsRenderer
+  surface?: React.ReactNode
   refreshSettings?: () => void
   autoSupported?: boolean
   choicesSupported?: boolean
@@ -147,12 +152,6 @@ export function AgentLaunchSettingsCatalog({
   const catalog = getAgentCatalog()
   const installedAgents = catalog.filter(
     (agent) => detectedIds?.has(agent.id) || chatOnly.has(agent.id)
-  )
-  const undetectedAgents = catalog.filter(
-    (agent) =>
-      !detectedIds?.has(agent.id) &&
-      !chatOnly.has(agent.id) &&
-      (detectedIds !== null || chatAgents.includes(agent.id))
   )
   const save = (mutation: AgentLaunchSettingsMutation): void => {
     const scopedMutation =
@@ -322,64 +321,76 @@ export function AgentLaunchSettingsCatalog({
         ) : undefined
     }
   }
-  return (
-    <>
-      <AgentLaunchDefaultsGroup
-        defaultAgent={
-          <DefaultAgentSetting
-            value={chosen}
-            agents={installedAgents}
-            disabledTuiAgents={settings.disabledTuiAgents}
-            catalog={catalog}
-            onChange={(agent) => save({ type: 'default', agent })}
-          />
-        }
-        permissions={
-          permissionSettings ? (
-            <AllAgentsPermissionSetting
-              chatOwnSupported={chatOwnSupported}
-              choice={permissionSettings.agentPermissionDefault ?? 'own'}
-              withoutAutoChoice={sharedChoice(
-                PERMISSION_CHOICE_AGENTS.filter(
-                  (agent) => !agentPermissionChoices(agent).includes('auto')
-                ).map((agent) => resolveAgentPermission(agent, permissionSettings).choice)
-              )}
-              onChange={(choice) => save({ type: 'permission', choice })}
-              onChangeWithoutAuto={(choice) =>
-                save({ type: 'permission', choice, withoutAuto: true })
-              }
-            />
-          ) : (
-            renderPermissions({
-              mode: permissions.globalMode,
-              nonAutoMode: settings.nonAutoPermissionMode,
-              majorityMode: permissions.majorityMode,
-              autoAgentLabels: catalog
-                .filter((agent) => agent.id in AUTO_TUI_AGENT_ARGS)
-                .map((agent) => agent.label),
-              onChange: (mode) => save({ type: 'permissions', mode }),
-              onChangeNonAuto: (mode) => save({ type: 'permissions', mode, exceptAuto: true }),
-              autoSupported
-            })
-          )
-        }
-      />
-      <AgentDetectionCatalog
-        detectedAgents={installedAgents}
-        undetectedAgents={undetectedAgents}
+  if (part !== 'defaults') {
+    const agents = catalog.filter((agent) => part.includes(agent.id))
+    return (
+      <AgentLaunchRows
+        agents={agents}
+        isInstalled={(agent) => installedAgents.some((entry) => entry.id === agent)}
         detectionPending={detectedIds === null}
         detectionFailed={detectionFailed}
         isRefreshing={isRefreshing}
-        activeServerEnvironmentId={
-          detectionTarget.kind === 'runtime' ? detectionTarget.environmentId : null
-        }
-        activeServerName={hostName}
         onRefresh={() => {
           void refresh()
           refreshSettings?.()
         }}
-        getRowProps={rowProps}
+        getRowProps={(agent, installed) => ({
+          ...rowProps(agent, installed),
+          reserveOpensAsSlot: false,
+          // One agent is the provider itself, installed or not; more can be hidden one by one.
+          ...(agents.length > 1
+            ? {
+                lastEnabled: part.every(
+                  (entry) =>
+                    (entry === agent.id) === isTuiAgentEnabled(entry, settings.disabledTuiAgents)
+                )
+              }
+            : { onSetEnabled: undefined })
+        })}
       />
-    </>
+    )
+  }
+  return (
+    <AgentLaunchDefaultsGroup
+      defaultAgent={
+        <DefaultAgentSetting
+          value={chosen}
+          agents={installedAgents}
+          disabledTuiAgents={settings.disabledTuiAgents}
+          catalog={catalog}
+          onChange={(agent) => save({ type: 'default', agent })}
+        />
+      }
+      permissions={
+        permissionSettings ? (
+          <AllAgentsPermissionSetting
+            chatOwnSupported={chatOwnSupported}
+            choice={permissionSettings.agentPermissionDefault ?? 'own'}
+            withoutAutoChoice={sharedChoice(
+              PERMISSION_CHOICE_AGENTS.filter(
+                (agent) => !agentPermissionChoices(agent).includes('auto')
+              ).map((agent) => resolveAgentPermission(agent, permissionSettings).choice)
+            )}
+            onChange={(choice) => save({ type: 'permission', choice })}
+            onChangeWithoutAuto={(choice) =>
+              save({ type: 'permission', choice, withoutAuto: true })
+            }
+          />
+        ) : (
+          renderPermissions({
+            mode: permissions.globalMode,
+            nonAutoMode: settings.nonAutoPermissionMode,
+            majorityMode: permissions.majorityMode,
+            autoAgentLabels: catalog
+              .filter((agent) => agent.id in AUTO_TUI_AGENT_ARGS)
+              .map((agent) => agent.label),
+            onChange: (mode) => save({ type: 'permissions', mode }),
+            onChangeNonAuto: (mode) => save({ type: 'permissions', mode, exceptAuto: true }),
+            autoSupported
+          })
+        )
+      }
+      surface={surface}
+    />
   )
 }

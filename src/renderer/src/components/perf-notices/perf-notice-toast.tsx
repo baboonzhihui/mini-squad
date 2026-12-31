@@ -104,7 +104,7 @@ function copyFor(notice: PerfNotice): Copy {
           onClick: () => {
             const { openSettingsTarget, openSettingsPage } = useAppStore.getState()
             openSettingsTarget({
-              pane: 'agents',
+              pane: 'ai-providers',
               repoId: null,
               hostScope: { kind: 'local' },
               sectionId: getSettingsTitleTargetId(getDeleteOrcaChatsSearchEntry().title),

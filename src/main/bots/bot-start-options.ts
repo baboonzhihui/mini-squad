@@ -14,7 +14,7 @@ type LaunchSettings = Parameters<typeof explicitStructuredLaunchSeedOptions>[0]
  * The bot's own launch comes first. A conversation the owner opens keeps the chat defaults otherwise.
  * Background work (Look around, tidy-up, an automation's new conversation) never reads the model
  * remembered from the owner's last chat pick: without the bot's own model it takes the owner's
- * explicit default for the agent (Settings > Agents), else the agent's own default. A launch that
+ * explicit default for the agent (Settings > AI providers), else the agent's own default. A launch that
  * sets only options keeps them over that default.
  */
 export function botStartOptions(

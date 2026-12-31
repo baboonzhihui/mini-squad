@@ -32,7 +32,7 @@ export function useSettingsTerminalModel(
   )
   const needsLocalWindowsRuntimeCapabilities =
     (model.isWindows || model.isWebClient) &&
-    (navigation.neededSectionIds.has('agents') ||
+    (navigation.neededSectionIds.has('ai-providers') ||
       navigation.neededSectionIds.has('general') ||
       needsRepoWindowsRuntimeCapabilities)
   // Removed servers have no capabilities to load; never probe a substitute host.
@@ -41,7 +41,7 @@ export function useSettingsTerminalModel(
     (hasActiveRuntimeEnvironment ||
       ((model.isWindows || model.isWebClient) &&
         (navigation.neededSectionIds.has('terminal') ||
-          navigation.neededSectionIds.has('accounts') ||
+          navigation.neededSectionIds.has('ai-providers') ||
           needsRepoWindowsRuntimeCapabilities ||
           (runtimeTarget.kind === 'local' && needsLocalWindowsRuntimeCapabilities))))
   // Capabilities describe the host selected in Settings.

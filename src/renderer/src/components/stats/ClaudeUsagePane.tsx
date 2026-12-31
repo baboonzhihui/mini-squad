@@ -18,6 +18,7 @@ import { ClaudeUsageDetails } from './ClaudeUsageDetails'
 import { ClaudeUsageLoadingState } from './ClaudeUsageLoadingState'
 import { ShareUsageButton } from './ShareUsageButton'
 import { StatCard } from './StatCard'
+import { openAiProviderUsageProps } from './open-ai-provider-usage'
 import { UsageFilterRadioGroup, UsageTrackingPaneShell } from './UsageTrackingPaneShell'
 import { formatCost, formatTokens, formatUpdatedAt } from './usage-formatters'
 import { unpricedCostLabel } from './unpriced-cost-label'
@@ -68,25 +69,13 @@ export function ClaudeUsagePane(): React.JSX.Element {
   const scope = useAppStore((state) => state.claudeUsageScope)
   const range = useAppStore((state) => state.claudeUsageRange)
   const observeClaudeUsage = useAppStore((state) => state.observeClaudeUsage)
-  const setClaudeUsageEnabled = useAppStore((state) => state.setClaudeUsageEnabled)
   const refreshClaudeUsage = useAppStore((state) => state.refreshClaudeUsage)
   const setClaudeUsageScope = useAppStore((state) => state.setClaudeUsageScope)
   const setClaudeUsageRange = useAppStore((state) => state.setClaudeUsageRange)
-  const recordFeatureInteraction = useAppStore((state) => state.recordFeatureInteraction)
 
   useUsageObservation(observeClaudeUsage)
 
-  const handleSetEnabled = (enabled: boolean): void => {
-    recordFeatureInteraction('usage-tracking')
-    void setClaudeUsageEnabled(enabled)
-  }
-
   const title = t('auto.components.stats.ClaudeUsagePane.6afacbee37', 'Claude Usage Tracking')
-  const enableLabel = t(
-    'auto.components.stats.ClaudeUsagePane.424cd50412',
-    'Enable Claude usage analytics'
-  )
-
   if (!scanState?.enabled) {
     return (
       <UsageTrackingPaneShell
@@ -99,8 +88,7 @@ export function ClaudeUsagePane(): React.JSX.Element {
           'auto.components.stats.ClaudeUsagePane.0cb1a36d7d',
           'Reads local Claude usage logs to show token, model, and session stats.'
         )}
-        enableLabel={enableLabel}
-        onEnabledChange={handleSetEnabled}
+        {...openAiProviderUsageProps('claude', t)}
       />
     )
   }
@@ -134,7 +122,6 @@ export function ClaudeUsagePane(): React.JSX.Element {
       }
       isRefreshing={scanState.isScanning}
       hasData={hasAnyData}
-      enableLabel={enableLabel}
       optionsLabel={t('auto.components.stats.ClaudeUsagePane.e9bf9fce0e', 'Claude usage options')}
       filtersLabel={t('auto.components.stats.ClaudeUsagePane.dd29209b21', 'Filters')}
       refreshAriaLabel={t(
@@ -167,7 +154,6 @@ export function ClaudeUsagePane(): React.JSX.Element {
         'auto.components.stats.ClaudeUsagePane.7dde9331fd',
         'No local Claude usage found yet for this scope.'
       )}
-      onEnabledChange={handleSetEnabled}
       onRefresh={() => void refreshClaudeUsage()}
       headerAction={
         summary && daily.length > 0 ? (

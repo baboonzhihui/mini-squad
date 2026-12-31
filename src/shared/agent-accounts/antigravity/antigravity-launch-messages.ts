@@ -8,6 +8,6 @@ export const ANTIGRAVITY_ACCOUNT_TYPE_UNSUPPORTED =
 export const ANTIGRAVITY_CLOUD_PROJECT_MISSING =
   'Google Agent Platform needs a Google Cloud project. Run `gcloud config set project <id>` or enter one in Settings.'
 export const ANTIGRAVITY_API_KEY_UNREADABLE =
-  "The Gemini API key saved for Antigravity can't be read on this computer. Save it again under Settings → Accounts → Antigravity."
+  "The Gemini API key saved for Antigravity can't be read on this computer. Save it again under Settings → AI providers → Antigravity."
 export const ANTIGRAVITY_API_KEY_MISSING =
-  "No Gemini API key is saved for Antigravity, and GEMINI_API_KEY isn't set. Add a key under Settings → Accounts → Antigravity."
+  "No Gemini API key is saved for Antigravity, and GEMINI_API_KEY isn't set. Add a key under Settings → AI providers → Antigravity."

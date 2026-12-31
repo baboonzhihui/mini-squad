@@ -92,7 +92,7 @@ export function nativeChatSignInNoticeView(
         label: t('accounts.antigravity.signInEllipsis', 'Sign in…'),
         description: t(
           'components.native-chat.signInNotice.opensAntigravitySettings',
-          'Opens Settings → Accounts → Antigravity'
+          'Opens Settings → AI providers → Antigravity'
         ),
         busy: false,
         onClick: () => openAntigravitySignInSettings(host)

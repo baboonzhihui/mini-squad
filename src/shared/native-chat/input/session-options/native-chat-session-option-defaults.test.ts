@@ -17,7 +17,7 @@ describe('structured launch seed defaults ignore remembered chat picks', () => {
     }
   }
 
-  it('preserves Agent default when no model is configured in Settings > Agents', () => {
+  it('preserves Agent default when no model is configured in Settings > AI providers', () => {
     const settings = {
       nativeChatPermissionMode: 'ask' as const,
       nativeChatSessionOptions: rememberedChatPick
@@ -31,7 +31,7 @@ describe('structured launch seed defaults ignore remembered chat picks', () => {
     })
   })
 
-  it('preserves Settings > Agents model and default effort without leaking remembered options', () => {
+  it('preserves Settings > AI providers model and default effort without leaking remembered options', () => {
     const settings = {
       nativeChatPermissionMode: 'full-access' as const,
       agentLaunchChoices: {
@@ -54,7 +54,7 @@ describe('structured launch seed defaults ignore remembered chat picks', () => {
     })
   })
 
-  it('preserves model-agnostic Settings > Agents effort without adopting a remembered model', () => {
+  it('preserves model-agnostic Settings > AI providers effort without adopting a remembered model', () => {
     const settings = {
       agentLaunchChoices: {
         claude: { options: { effort: 'medium' } }

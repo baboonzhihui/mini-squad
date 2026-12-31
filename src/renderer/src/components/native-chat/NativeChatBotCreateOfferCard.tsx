@@ -137,7 +137,7 @@ function OfferCard({
           kind: 'unavailable',
           reason:
             availability.reason === 'off'
-              ? t('components.native-chat.botCreateOffer.agentOff', 'Off in Agent settings')
+              ? t('components.native-chat.botCreateOffer.agentOff', 'Not installed')
               : chatUnavailableLabel(availability.reason, t)
         }
   // An agent installed or a computer back since: looking at the card again asks again.

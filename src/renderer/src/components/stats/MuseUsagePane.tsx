@@ -9,6 +9,7 @@ import { useAppStore } from '../../store'
 import { ClaudeUsageLoadingState } from './ClaudeUsageLoadingState'
 import { MuseUsageDetails } from './MuseUsageDetails'
 import { StatCard } from './StatCard'
+import { openAiProviderUsageProps } from './open-ai-provider-usage'
 import { UsageFilterRadioGroup, UsageTrackingPaneShell } from './UsageTrackingPaneShell'
 import { formatTokens, formatUpdatedAt } from './usage-formatters'
 import { translate } from '@/i18n/i18n'
@@ -59,25 +60,13 @@ export function MuseUsagePane(): React.JSX.Element {
   const scope = useAppStore((state) => state.museUsageScope)
   const range = useAppStore((state) => state.museUsageRange)
   const observeMuseUsage = useAppStore((state) => state.observeMuseUsage)
-  const setMuseUsageEnabled = useAppStore((state) => state.setMuseUsageEnabled)
   const refreshMuseUsage = useAppStore((state) => state.refreshMuseUsage)
   const setMuseUsageScope = useAppStore((state) => state.setMuseUsageScope)
   const setMuseUsageRange = useAppStore((state) => state.setMuseUsageRange)
-  const recordFeatureInteraction = useAppStore((state) => state.recordFeatureInteraction)
 
   useUsageObservation(observeMuseUsage)
 
-  const handleSetEnabled = (enabled: boolean): void => {
-    recordFeatureInteraction('usage-tracking')
-    void setMuseUsageEnabled(enabled)
-  }
-
   const title = t('auto.components.stats.MuseUsagePane.title', 'Muse Usage Tracking')
-  const enableLabel = t(
-    'auto.components.stats.MuseUsagePane.enableLabel',
-    'Enable Muse usage analytics'
-  )
-
   if (!scanState?.enabled) {
     return (
       <UsageTrackingPaneShell
@@ -90,8 +79,7 @@ export function MuseUsagePane(): React.JSX.Element {
           'auto.components.stats.MuseUsagePane.disabledDescription',
           'Reads local Muse session logs to show token, model, and session stats.'
         )}
-        enableLabel={enableLabel}
-        onEnabledChange={handleSetEnabled}
+        {...openAiProviderUsageProps('muse', t)}
       />
     )
   }
@@ -131,7 +119,6 @@ export function MuseUsagePane(): React.JSX.Element {
       }
       isRefreshing={scanState.isScanning}
       hasData={hasAnyData}
-      enableLabel={enableLabel}
       optionsLabel={t('auto.components.stats.MuseUsagePane.optionsLabel', 'Muse usage options')}
       filtersLabel={t('auto.components.stats.OpenCodeUsagePane.01583b30aa', 'Filters')}
       refreshAriaLabel={t(
@@ -164,7 +151,6 @@ export function MuseUsagePane(): React.JSX.Element {
         'auto.components.stats.MuseUsagePane.emptyMessage',
         'No local Muse usage found yet for this scope.'
       )}
-      onEnabledChange={handleSetEnabled}
       onRefresh={() => void refreshMuseUsage()}
     >
       <>

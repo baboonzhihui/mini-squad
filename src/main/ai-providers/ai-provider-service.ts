@@ -1,5 +1,6 @@
 // Installing and uninstalling AI providers on this host, and sorting an existing profile's once.
 import {
+  enableAgentUpdate,
   installAiProviderUpdate,
   isAiProviderInstalled,
   reviewAiProvidersUpdate,
@@ -68,9 +69,15 @@ export async function readAiProviders(runtime: OrcaRuntimeService): Promise<AiPr
   }
 }
 
-export async function installAiProvider(runtime: OrcaRuntimeService, id: string): Promise<void> {
-  requireProvider(id)
-  await runtime.updateClientAiProviders((settings) => installAiProviderUpdate(settings, id))
+export async function installAiProvider(
+  runtime: OrcaRuntimeService,
+  id: string,
+  agent?: string
+): Promise<void> {
+  const wanted = requireProvider(id).agents.find((entry) => entry === agent)
+  await runtime.updateClientAiProviders((settings) =>
+    wanted ? enableAgentUpdate(settings, wanted) : installAiProviderUpdate(settings, id)
+  )
 }
 
 export async function uninstallAiProvider(

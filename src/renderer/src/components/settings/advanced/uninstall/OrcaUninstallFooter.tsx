@@ -135,7 +135,7 @@ function NextStep({
       <p className={HINT_CLASS}>
         {t(
           'settings.uninstall.agentStatusOff',
-          "Agent status is off. Orca won't add hooks again unless you turn it on in Settings → Agents."
+          "Agent status is off. Orca won't add hooks again unless you turn it on in Settings → AI providers."
         )}
       </p>
     </div>

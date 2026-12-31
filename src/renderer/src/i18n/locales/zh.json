@@ -40,10 +40,10 @@
   },
   "settings": {
     "chat": {
-      "permissionsAgentsLink": "设置 → 智能体",
+      "permissionsAgentsLink": "设置 → AI 提供商",
       "permissionsTitle": "新聊天的权限",
       "permissionsAgentList": "新聊天的权限（按智能体）",
-      "permissionsDescription": "仅适用于新聊天。各智能体的默认设置位于设置 → 智能体",
+      "permissionsDescription": "仅适用于新聊天。各智能体的默认设置位于设置 → AI 提供商",
       "description": "选择聊天的外观和行为方式",
       "names": {
         "title": "聊天名称",
@@ -73,7 +73,7 @@
         "searchTerminal": "终端",
         "searchCli": "CLI"
       },
-      "permissionsDescriptionOwnAgents": "新聊天遵循设置 → 智能体中各智能体的权限",
+      "permissionsDescriptionOwnAgents": "新聊天遵循设置 → AI 提供商中各智能体的权限",
       "launch": {
         "on": "聊天界面已开启",
         "off": "聊天界面已关闭",
@@ -859,7 +859,7 @@
         "appImage": "退出 Squad，然后删除 <path>{{path}}</path>"
       },
       "openUninstaller": "打开卸载程序",
-      "agentStatusOff": "智能体状态已关闭，除非你在“设置 → 智能体”中重新开启，否则 Squad 不会再添加钩子",
+      "agentStatusOff": "智能体状态已关闭，除非你在“设置 → AI 提供商”中重新开启，否则 Squad 不会再添加钩子",
       "loadFailed": "Squad 无法检查它安装了哪些内容",
       "tryAgain": "重试",
       "keeps": "项目、工作树和 Squad 设置会保留",
@@ -1180,7 +1180,7 @@
       "pictureCurrent": "当前头像",
       "agent": "智能体",
       "agentModelDescription": "用于 bot 的对话和自动化。模型和选项更改会在现有主聊天的下一条消息时生效。",
-      "agentDisabledNotice": "{{agent}} 已停用，原设置已保留。可在“设置 → 引擎”重新启用，或换用其他引擎。",
+      "agentDisabledNotice": "{{agent}} 未安装，请安装它，或换个引擎。",
       "permissions": "权限",
       "permissionsDescription": "适用于新聊天和现有主聊天。",
       "active": "已启用",
@@ -1418,10 +1418,10 @@
       "askRemoveAccess": "移除访问权限前询问",
       "askRemoveAccessDescription": "在与你共享 bot 的人失去访问权限之前进行确认",
       "permissionDefaultShort": "默认",
-      "permissionDefaultTooltip": "来自 设置 → 智能体",
-      "permissionDefaultTooltipOnHost": "来自 {{host}} 的 设置 → 智能体",
-      "permissionDefaultTooltipFallback": "来自 设置 → 智能体。{{agent}} 没有 {{configured}}，因此以 {{mode}} 启动",
-      "permissionDefaultTooltipFallbackOnHost": "来自 {{host}} 的 设置 → 智能体。{{agent}} 没有 {{configured}}，因此以 {{mode}} 启动",
+      "permissionDefaultTooltip": "来自 设置 → AI 提供商",
+      "permissionDefaultTooltipOnHost": "来自 {{host}} 的 设置 → AI 提供商",
+      "permissionDefaultTooltipFallback": "来自 设置 → AI 提供商。{{agent}} 没有 {{configured}}，因此以 {{mode}} 启动",
+      "permissionDefaultTooltipFallbackOnHost": "来自 {{host}} 的 设置 → AI 提供商。{{agent}} 没有 {{configured}}，因此以 {{mode}} 启动",
       "permissionOwnDescription": "使用 {{agent}} 自己的权限设置",
       "permissionPinned": "{{name}} 始终以 {{mode}} 启动",
       "permissionReset": "恢复默认",
@@ -2083,6 +2083,51 @@
           "startup": "启动"
         }
       }
+    },
+    "aiProviders": {
+      "title": "AI 提供商",
+      "description": "用哪家就安装哪家。登录、启动和用量都在各家的页面里。",
+      "loading": "正在读取 AI 提供商…",
+      "readFailed": "没能读取 AI 提供商。请检查主机连接后重试。",
+      "installed": "已安装",
+      "available": "可安装",
+      "moreCommandLines": "更多命令行工具",
+      "noneInstalled": "还没有安装。安装你要用的那家就能开始。",
+      "hostTooOld": "这台主机上的 Squad 版本较旧，更新后才能在那里安装或卸载。",
+      "runsBots": "能运行 Bot",
+      "showsUsage": "工作区里用，可看套餐用量",
+      "workspacesOnly": "只在工作区里用",
+      "signedIn": "已登录",
+      "signedOut": "未登录",
+      "signInKept": "登录信息还在",
+      "botsOnIt": "{{number}} 个 Bot 在用",
+      "install": "安装",
+      "installNamed": "安装 {{name}}",
+      "uninstall": "卸载",
+      "cancel": "取消",
+      "close": "关闭",
+      "installFailed": "没能安装 {{name}}，请重试。",
+      "uninstallFailed": "没能卸载 {{name}}，请重试。",
+      "clearFailed": "{{name}} 已卸载，但保存的登录信息没能全部清除：{{reason}}",
+      "inUseTitle": "{{name}} 还有 Bot 在用",
+      "inUseDescription": "先给这些 Bot 换个引擎，再来卸载。",
+      "uninstallTitle": "卸载 {{name}}？",
+      "uninstallDescription": "群组、Bot、工作区和状态栏里都不再出现它。原来的设置会保留，重新安装就能接着用。",
+      "uninstallAutomations": "有 {{number}} 个自动化在用它。卸载后它们会停下，重新安装或换引擎后才继续。",
+      "clearSignIn": "同时清除 Squad 里保存的账户和密钥",
+      "clearSignInHint": "它自己的命令行登录不受影响。",
+      "notInstalledDescription": "未安装。安装后就能登录和使用。",
+      "launch": "启动",
+      "detectAgain": "重新检测",
+      "commandMissing": "这台主机上还没有 {{agent}} 的命令行工具。",
+      "installGuide": "安装说明",
+      "showInMenus": "在菜单里显示 {{agent}}",
+      "usage": "用量",
+      "showInStatusBar": "在状态栏显示",
+      "trackTokens": "统计 Token",
+      "trackTokensDescription": "读取 {{name}} 的会话记录，用在“统计和使用情况”里。",
+      "usageDisplay": "用量显示",
+      "ownOptions": "其他选项"
     }
   },
   "menu": {
@@ -3061,12 +3106,12 @@
         }
       },
       "claudeAgentRowView": {
-        "subagentNavigationSetup": "请在“设置 → 智能体”中启用 Claude 子智能体导航，然后在 Squad 中启动 Claude 2.1.300+。检查 keybindings.json 是否仍将 Ctrl+Alt+G、H 或 V 绑定到 command:orca-agent-view",
+        "subagentNavigationSetup": "请在“设置 → AI 提供商”中启用 Claude 子智能体导航，然后在 Squad 中启动 Claude 2.1.300+。检查 keybindings.json 是否仍将 Ctrl+Alt+G、H 或 V 绑定到 command:orca-agent-view",
         "permissionPrompt": "请先回应 Claude 的权限提示，再切换智能体",
         "openParentConversation": "打开父级对话",
         "parentViewFailed": "Claude 无法打开父级对话，请在 Claude 窗格中重试",
         "childViewFailed": "Claude 无法打开此智能体，请在 Claude 窗格中重试",
-        "parentNavigationSetup": "Claude 无法打开父级对话，请在“设置 → 智能体”中启用子智能体导航，然后在此窗格中重启 Claude"
+        "parentNavigationSetup": "Claude 无法打开父级对话，请在“设置 → AI 提供商”中启用子智能体导航，然后在此窗格中重启 Claude"
       },
       "wslHostWindowsDriveRefusal": {
         "addOnThisComputer": "在此计算机上添加",
@@ -9810,7 +9855,7 @@
           "ffe13e36fb": "缺失",
           "1e8f8d8fae": "就绪",
           "checking": "正在检查已安装的代理和技能路径…",
-          "noAgents": "PATH 上未检测到代理 CLI，请在 设置 → 代理 中安装，然后重新检查",
+          "noAgents": "PATH 上未检测到代理 CLI，请在 设置 → AI 提供商 中安装，然后重新检查",
           "fullCoverage_one": "检测到的 1 个代理已具备该技能",
           "fullCoverage_other": "检测到的 {{value0}} 个代理均已具备该技能",
           "noCoverage": "请先安装上方技能，然后重新检查",
@@ -20993,7 +21038,7 @@
         "sendToTryAgain": "请发送你的消息以重试",
         "sendAgainToTryOnceMore": "请重新发送你的消息，再试一次",
         "couldNotStart": "{{agent}} 无法启动",
-        "editSavedArguments": "请在设置 > 代理 > 参数中编辑",
+        "editSavedArguments": "请在设置 > AI 提供商 > 参数中编辑",
         "couldNotRestart": "{{agent}} 无法重新启动",
         "cliTooOld": "{{host}} 上的 {{agent}} CLI 版本为 {{installedVersion}}。聊天需要 {{minimumVersion}} 或更高版本",
         "startTimedOut": "{{agent}} 启动时间过长（{{seconds}} 秒后 {{method}} 仍无响应）",
@@ -21003,13 +21048,13 @@
         "claudeManagedNotSignedIn": "此 Claude 账户尚未登录，请在 Claude 账户设置中重新登录",
         "codexSystemNotSignedIn": "Codex 尚未登录，请运行 `{{loginCommand}}`",
         "codexManagedNotSignedIn": "此 Codex 账户尚未登录，请在 Codex 账户设置中重新登录",
-        "antigravityNotSignedIn": "尚未登录 Antigravity，请在设置 → 账户 → Antigravity 中登录，然后重新发送消息",
+        "antigravityNotSignedIn": "尚未登录 Antigravity，请在设置 → AI 提供商 → Antigravity 中登录，然后重新发送消息",
         "antigravityAccountTypeUnsupported": "Antigravity 不支持所选的账户类型。请更新 Antigravity，或在设置中更改账户类型。",
         "antigravityCloudProjectMissing": "Google Agent Platform 需要一个 Google Cloud 项目。请运行 `gcloud config set project <id>`，或在设置中输入项目。",
-        "antigravityApiKeyUnreadable": "无法在此计算机上读取为 Antigravity 保存的 Gemini API 密钥。请在设置 → 账户 → Antigravity 中重新保存。",
-        "antigravityApiKeyMissing": "尚未为 Antigravity 保存 Gemini API 密钥，也未设置 GEMINI_API_KEY。请在设置 → 账户 → Antigravity 中添加密钥。",
-        "cliMissing": "在运行此聊天的计算机上找不到 {{agent}}，请安装它，或检查设置 → 代理中的命令",
-        "cliMissingInWslDistro": "WSL 发行版 {{distro}} 中未安装 {{agent}}。请在 {{distro}} 中安装它，或检查设置 → 智能体中的命令",
+        "antigravityApiKeyUnreadable": "无法在此计算机上读取为 Antigravity 保存的 Gemini API 密钥。请在设置 → AI 提供商 → Antigravity 中重新保存。",
+        "antigravityApiKeyMissing": "尚未为 Antigravity 保存 Gemini API 密钥，也未设置 GEMINI_API_KEY。请在设置 → AI 提供商 → Antigravity 中添加密钥。",
+        "cliMissing": "在运行此聊天的计算机上找不到 {{agent}}，请安装它，或检查设置 → AI 提供商中的命令",
+        "cliMissingInWslDistro": "WSL 发行版 {{distro}} 中未安装 {{agent}}。请在 {{distro}} 中安装它，或检查设置 → AI 提供商中的命令",
         "signInFirst": "请先登录",
         "signInThenRunCommand": "请登录，然后重新运行 /{{command}}",
         "signInThenSend": "请登录，然后重新发送你的消息",
@@ -21021,11 +21066,11 @@
         "historyInOtherAccount": "此聊天的历史记录位于另一个 Claude 账户中，请切换回该账户以继续此聊天",
         "claudeAccountFolderMissing": "所选 Claude 账户的文件夹不存在，请重新登录该账户或选择其他账户",
         "claudeAccountSetupFailed": "无法设置所选 Claude 账户，请重试或选择其他账户",
-        "agentCommandNotRunnable": "设置 → 智能体中{{agent}}的“命令”必须以 Squad 能找到的程序开头。不支持变量、管道或其他 shell 语法；请在“环境”设置中配置变量。请修改或重置命令",
-        "agentCommandFailed": "设置 → 智能体中{{agent}}的“命令”未能启动 {{agent}}：{{detail}}。请修改或重置命令",
+        "agentCommandNotRunnable": "设置 → AI 提供商中{{agent}}的“命令”必须以 Squad 能找到的程序开头。不支持变量、管道或其他 shell 语法；请在“环境”设置中配置变量。请修改或重置命令",
+        "agentCommandFailed": "设置 → AI 提供商中{{agent}}的“命令”未能启动 {{agent}}：{{detail}}。请修改或重置命令",
         "runtimeNotInstalled": "运行此聊天的计算机上未安装 {{agent}}，请在最新版本的 Squad 中从聊天里安装",
-        "fullAccessAsRoot": "{{agent}} 以 root 身份运行时不会使用完全访问。请在运行此聊天的计算机的“设置”→“智能体”中为 {{agent}} 选择其他权限，然后开始新的聊天",
-        "botToolsNeedStatusHooks": "{{agent}} 机器人需要代理状态钩子：机器人的工具正是通过它们以机器人身份运行。请在“设置”→“智能体”中为 {{agent}} 开启，然后开始新的聊天",
+        "fullAccessAsRoot": "{{agent}} 以 root 身份运行时不会使用完全访问。请在运行此聊天的计算机的“设置”→“AI 提供商”中为 {{agent}} 选择其他权限，然后开始新的聊天",
+        "botToolsNeedStatusHooks": "{{agent}} 机器人需要代理状态钩子：机器人的工具正是通过它们以机器人身份运行。请在“设置”→“AI 提供商”中为 {{agent}} 开启，然后开始新的聊天",
         "botToolsGatewayOutdated": "{{agent}} 的网关仍在运行旧版 Squad 插件，因此此机器人的工具无法以机器人身份运行。请运行 `hermes gateway stop`，然后开始新的聊天",
         "launchPreparationFailed": "Squad 无法在运行此聊天的计算机上准备启动 {{agent}}",
         "conversationOpenInTerminal": "{{agent}} 已在另一个终端中运行此对话。请退出那里的 {{agent}} 或关闭该终端，然后在这里继续",
@@ -21217,7 +21262,8 @@
         "botPaused": "这个机器人已暂停",
         "mailOwnerUnconfirmed": "Squad 无法确认此消息是否仍是发给此聊天的",
         "pickDropsApprovals": "该智能体无法在操作前询问，而此聊天需要审批，因此继续使用原来的智能体",
-        "pickUnavailable": "运行此聊天的电脑上没有该智能体，因此继续使用原来的智能体。请在那里安装，或选择其他智能体"
+        "pickUnavailable": "运行此聊天的电脑上没有该智能体，因此继续使用原来的智能体。请在那里安装，或选择其他智能体",
+        "agentNotInstalled": "这个聊天的引擎没有安装。请在“设置 → AI 提供商”里安装，或换个引擎。"
       },
       "composer": {
         "planMode": "规划",
@@ -22415,7 +22461,7 @@
         "runsOnLike": "使用 {{agent}} 运行，与 {{bot}} 相同",
         "asksFor": "要求使用 {{agent}}",
         "agentUnavailable": "要求使用 {{agent}} · {{reason}}。编辑以选择智能体",
-        "agentOff": "已在智能体设置中关闭"
+        "agentOff": "未安装"
       },
       "cardKindHidden": {
         "description": "你可以随时在此处更改",
@@ -22859,7 +22905,7 @@
         "notSignedIn": "{{agent}} 尚未登录",
         "notSignedInOnAccount": "{{agent}} 尚未使用“{{account}}”账户登录。",
         "switchedAccountNotSignedIn": "Squad 已将此聊天切换至“{{account}}”账户，但该账户尚未登录。",
-        "opensAntigravitySettings": "打开设置 → 账户 → Antigravity",
+        "opensAntigravitySettings": "打开设置 → AI 提供商 → Antigravity",
         "signIn": "登录",
         "signsInClaudeAccount": "登录此 Claude 账户",
         "signsInCodexAccount": "登录此 Codex 账户",
@@ -23554,7 +23600,7 @@
       "context": "上下文",
       "starting": "正在启动…",
       "noContext": "没有可用于在新会话中继续的上下文",
-      "agentDisabled": "{{agent}} 已在代理设置中停用",
+      "agentDisabled": "{{agent}} 未安装，请安装它，或换个引擎。",
       "agentUnavailable": "未在此工作区主机上检测到 {{agent}}",
       "sent": "已将会话上下文发送到新的 {{agent}} 会话",
       "deliveryFailed": "新的 {{agent}} 会话已启动，但无法发送上下文",
@@ -24614,7 +24660,7 @@
       "heroBody": "一次性下载 {{size}} MB，由运行此聊天的电脑上的 {{agent}} 聊天共用",
       "heroBodyNoSize": "一次性下载，由运行此聊天的电脑上的 {{agent}} 聊天共用",
       "stripSize": "在运行此聊天的电脑上下载 {{size}} MB",
-      "settingsHint": "也可在 设置 › 智能体 中安装",
+      "settingsHint": "也可在 设置 › AI 提供商 中安装",
       "installShort": "安装",
       "tryAgain": "重试",
       "cancelShort": "取消",
@@ -26763,7 +26809,7 @@
         "keep": "保持不变",
         "restartOne": "重启会话",
         "title": "已切换到 {{account}}",
-        "dontAskAgainHint": "可在设置 → AI 服务商账户中关闭此选项",
+        "dontAskAgainHint": "可在设置 → AI 提供商中关闭此选项",
         "listLabel": "待重启的 Claude 会话",
         "settingTitle": "Claude 在终端中运行期间切换账户时",
         "settingDescription": "空闲会话会自动在新账号上恢复。忙碌中的会话会继续运行并提供重启选项。",
@@ -26817,7 +26863,7 @@
     "codex": {
       "usageSignInLabel": "已退出登录",
       "usageSignInMessage": "登录后即可查看使用量",
-      "usageSignInSettingsMessage": "打开“设置 → 账户”登录",
+      "usageSignInSettingsMessage": "打开“设置 → AI 提供商”登录",
       "signInAgain": "重新登录"
     },
     "hostSignIn": {
@@ -28456,6 +28502,9 @@
       "cacheDetails": "缓存明细",
       "cacheShareAbout": "缓存读取占比 = 缓存读取 ÷ 总输入。对话越长它越高，不适合单独用来比较。",
       "source": "数据来自各引擎在这台电脑上的记录。没命中的输入 = 普通输入 + 缓存写入。“—”表示没有这个数字，不是 0。"
+    },
+    "usage": {
+      "openProvider": "去 AI 提供商里打开"
     }
   },
   "github": {
@@ -28470,7 +28519,7 @@
   },
   "agentPicker": {
     "refreshModels": "刷新模型",
-    "agentDisabledEmpty": "{{agent}} 已停用。可在“设置 → 引擎”重新启用，或在左侧改选其他引擎。",
+    "agentDisabledEmpty": "{{agent}} 未安装，请安装它，或换个引擎。",
     "catalogUnsupportedLaunch": "此主机上无法使用 {{agent}} 模型。当前选择仍会生效",
     "catalogLoadFailed": "无法加载 {{agent}} 模型",
     "catalogLoading": "正在加载模型…",
@@ -28884,7 +28933,7 @@
       "agentInChat": "此聊天的智能体",
       "agentInChatHelp": "在聊天中的运行会沿用该聊天的智能体",
       "agentSameAsBot": "与 {{name}} 相同",
-      "agentDisabled": "{{agent}} 已停用，请启用或换用其他引擎",
+      "agentDisabled": "{{agent}} 未安装，请安装它，或换个引擎。",
       "sessionInChat": "继续当前聊天"
     },
     "botEvents": {
@@ -31647,7 +31696,7 @@
         "defaultModel": "默认模型",
         "openBotToChangeModel": "点击前往 {{name}} 页面修改模型",
         "paused": "已暂停",
-        "agentDisabled": "已停用",
+        "agentDisabled": "未安装",
         "quotaLeft": "额度剩 {{percent}}%"
       },
       "deliveryUnconfirmed": "投递未确认",
@@ -32767,7 +32816,7 @@
       "groupTurnInactive": "这个群组请求或成员已不再有效",
       "groupBotPaused": "已暂停，已停止",
       "groupBotUnavailable": "这个机器人已暂停或不可用。没有改用其他机器人",
-      "groupBotAgentDisabled": "{{agent}} 已停用，请启用或给它换一个",
+      "groupBotAgentDisabled": "{{agent}} 未安装，请安装它，或换个引擎。",
       "groupBotTwice": "每个机器人只能选一次",
       "groupBotGone": "所选的一个机器人已不再可用",
       "groupLocalOnly": "群组目前只支持这台本地主机上的机器人",
@@ -33009,7 +33058,7 @@
         "yourDefaultHere": "你在此服务器中的默认",
         "serverDefaultLabel": "你在 {{server}} 中的默认",
         "linkFromApp": "请在与 {{host}} 配对的电脑上，通过 Squad 关联 Discord",
-        "unlinked": "请从连接器或 设置 › 账号 › 已关联的账号 中添加 Discord，以关联你的账号"
+        "unlinked": "请从连接器或 设置 › AI 提供商 › 已关联的账号 中添加 Discord，以关联你的账号"
       },
       "signOut": {
         "title": "要退出 Discord 账号 @{{username}} 吗？",

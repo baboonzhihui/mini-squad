@@ -1,3 +1,4 @@
+import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import type { RateLimitState } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import type { FeatureInteractionId } from '../../../../../shared/feature-education/interactions/feature-interaction-catalog'
 import { matchesSettingsSearch } from '../search/settings-search'
@@ -19,6 +20,7 @@ import type { UsageCredentialHost } from './usage/usage-credential-host'
 import type { UsageHostSettingsModel } from './usage/use-usage-host-settings'
 
 export function renderAccountsUsageSections(options: {
+  shows: (section: TuiAgent) => boolean
   searchQuery: string
   accountOwnerKey: string
   isRemoteAccountScope: boolean
@@ -39,6 +41,7 @@ export function renderAccountsUsageSections(options: {
   recordFeatureInteraction: (feature: FeatureInteractionId) => void
 }): (React.JSX.Element | null)[] {
   const {
+    shows,
     searchQuery,
     accountOwnerKey,
     isRemoteAccountScope,
@@ -53,6 +56,7 @@ export function renderAccountsUsageSections(options: {
   } = options
 
   return [
+    shows('minimax-code') &&
     matchesSettingsSearch(searchQuery, getAccountsMiniMaxSearchEntries()) ? (
       <MiniMaxAccountsSection
         key={`minimax:${accountOwnerKey}`}
@@ -62,7 +66,7 @@ export function renderAccountsUsageSections(options: {
         recordFeatureInteraction={recordFeatureInteraction}
       />
     ) : null,
-    matchesSettingsSearch(searchQuery, getAccountsCursorSearchEntries()) ? (
+    shows('cursor') && matchesSettingsSearch(searchQuery, getAccountsCursorSearchEntries()) ? (
       readsOwnerGrokCursor ? (
         <CursorAccountsSection key="cursor" />
       ) : remoteCliUsage ? (
@@ -78,7 +82,7 @@ export function renderAccountsUsageSections(options: {
         />
       ) : null
     ) : null,
-    matchesSettingsSearch(searchQuery, getAccountsCopilotSearchEntries()) ? (
+    shows('copilot') && matchesSettingsSearch(searchQuery, getAccountsCopilotSearchEntries()) ? (
       readsOwnerGrokCursor ? (
         <CopilotAccountsSection key="copilot" />
       ) : remoteCliUsage ? (
@@ -94,13 +98,14 @@ export function renderAccountsUsageSections(options: {
         />
       ) : null
     ) : null,
-    matchesSettingsSearch(searchQuery, getAccountsZcodePlanSearchEntries()) ? (
+    shows('zcode') && matchesSettingsSearch(searchQuery, getAccountsZcodePlanSearchEntries()) ? (
       <ZcodePlanAccountsSection
         key={`zcode:${accountOwnerKey}`}
         host={usageCredentialHost}
         usageSettings={usageHostSettings}
       />
     ) : null,
+    shows('dsh') &&
     matchesSettingsSearch(searchQuery, [
       ...getAccountsDeepSeekSearchEntries(),
       getAccountsDeepSeekBalanceRowSearchEntry()

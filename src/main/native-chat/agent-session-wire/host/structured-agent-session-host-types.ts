@@ -267,6 +267,8 @@ export type StructuredAgentSessionHostDeps = {
   assertQueuedMessageAllowed?: QueuedMessageAdmission
   /** The chat is a paused bot's own chat or group seat: it starts no turn, and its queue waits. */
   chatPaused?: (sessionId: string, founding?: AgentSessionConversationView) => boolean
+  /** Whether Settings › AI providers has this agent installed here. */
+  agentInstalled?: (agent: string) => boolean
   startupLimits?: Partial<StructuredAgentSessionStartupLimits>
   /** Absent means no dispatch ownership. */
   hasOpenDispatch?: (

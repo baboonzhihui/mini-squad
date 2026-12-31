@@ -31,7 +31,7 @@ export function openAvatarAgentSignInSettings(agent: AvatarImageAgent): void {
   const sectionId = getUsageProviderAccountsSectionId(agent)
   const { openSettingsTarget, openSettingsPage } = useAppStore.getState()
   openSettingsTarget({
-    pane: 'accounts',
+    pane: 'ai-providers',
     repoId: null,
     hostScope: host,
     intent: 'native-accounts',

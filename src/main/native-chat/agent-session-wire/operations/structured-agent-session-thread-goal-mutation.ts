@@ -7,7 +7,7 @@ import type {
   AgentSessionThreadGoalResult
 } from '../../../../shared/agent-session/thread-goals/agent-session-thread-goal-wire'
 import { refuseThreadGoalUnsupported, threadGoalPlan } from './structured-agent-session-thread-goal'
-import { assertChatNotPaused } from '../termination/structured-agent-session-pause-admission'
+import { assertChatMayWork } from '../termination/structured-agent-session-pause-admission'
 import {
   runStructuredAgentSessionMutation,
   type StructuredAgentSessionMutationContext
@@ -39,7 +39,7 @@ export async function changeStructuredAgentSessionThreadGoal(
               params.change.kind === 'set' ||
               (params.change.kind === 'status' && params.change.status === 'active')
             ) {
-              assertChatNotPaused(context, params.envelope.sessionId)
+              assertChatMayWork(context, params.envelope.sessionId)
             }
             return threadGoalPlan({ ...params, signal: selection.signal }).run(ctx)
           }
@@ -53,7 +53,7 @@ export async function changeStructuredAgentSessionThreadGoal(
           params.change.kind === 'set' ||
           (params.change.kind === 'status' && params.change.status === 'active')
         ) {
-          assertChatNotPaused(context, params.envelope.sessionId)
+          assertChatMayWork(context, params.envelope.sessionId)
         }
         return refuseThreadGoalUnsupported(
           context.deps.adapter,

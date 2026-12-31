@@ -10,7 +10,7 @@ function openUsagePercentageSettings(): void {
   // Clear search and deep-link to the stable Appearance row so Window expands without stale filtering.
   store.openSettingsPage()
   store.openSettingsTarget({
-    pane: 'appearance',
+    pane: 'ai-providers',
     repoId: null,
     sectionId: USAGE_PERCENTAGE_DISPLAY_SETTING_ID
   })

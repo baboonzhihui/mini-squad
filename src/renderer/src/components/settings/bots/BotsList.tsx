@@ -23,7 +23,7 @@ function BotListRow({ bot }: { bot: Bot }): React.JSX.Element {
       title={bot.name}
       detail={[
         agentDisabled
-          ? `${botAgentLabel(bot.agent)} (${t('bots.groups.panel.agentDisabled', 'Disabled')})`
+          ? `${botAgentLabel(bot.agent)} (${t('bots.groups.panel.agentDisabled', 'Not installed')})`
           : botAgentLabel(bot.agent),
         bot.paused
           ? t('bots.settingsPage.paused', 'Paused')

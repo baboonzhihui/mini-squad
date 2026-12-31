@@ -196,7 +196,9 @@ export async function buildWorktreeStartupForAgent(
 }> {
   const { agent, repo, settings } = environment
   if (!isTuiAgentEnabled(agent, settings.disabledTuiAgents)) {
-    throw new Error('Selected agent is disabled. Choose an enabled agent before creating.')
+    throw new Error(
+      'The selected agent isn’t installed. Install it in Settings → AI providers, or choose another agent.'
+    )
   }
   const { platform, shell, launchRuntime } = environment.getLaunchRuntime(agent)
   const resolvedInputs = resolveAgentStartupPlanInputs({

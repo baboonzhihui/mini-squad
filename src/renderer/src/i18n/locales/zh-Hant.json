@@ -802,10 +802,10 @@
   },
   "settings": {
     "chat": {
-      "permissionsAgentsLink": "設定 → 代理程式",
+      "permissionsAgentsLink": "設定 → AI 提供商",
       "permissionsTitle": "新聊天的權限",
       "permissionsAgentList": "新聊天的權限（依代理程式）",
-      "permissionsDescription": "僅適用於新聊天。各代理程式的預設設定位於「設定 → 代理程式」。",
+      "permissionsDescription": "僅適用於新聊天。各代理程式的預設設定位於「設定 → AI 提供商」。",
       "description": "選擇聊天的外觀和行為方式。",
       "names": {
         "title": "聊天名稱",
@@ -834,7 +834,7 @@
         "searchCli": "CLI",
         "searchTerminal": "終端機"
       },
-      "permissionsDescriptionOwnAgents": "新聊天會採用「設定 → 代理程式」中各代理程式的權限設定。",
+      "permissionsDescriptionOwnAgents": "新聊天會採用「設定 → AI 提供商」中各代理程式的權限設定。",
       "launch": {
         "on": "聊天介面已開啟",
         "off": "聊天介面已關閉",
@@ -1916,7 +1916,7 @@
         "appImage": "結束 Orca，然後刪除 <path>{{path}}</path>。"
       },
       "openUninstaller": "開啟解除安裝程式",
-      "agentStatusOff": "「代理程式狀態鉤子」已關閉。除非你到「設定 → 代理程式」重新開啟，否則 Orca 不會再加入鉤子。",
+      "agentStatusOff": "「代理程式狀態鉤子」已關閉。除非你到「設定 → AI 提供商」重新開啟，否則 Orca 不會再加入鉤子。",
       "loadFailed": "Orca 無法檢查它安裝了哪些項目。",
       "tryAgain": "再試一次",
       "keeps": "專案、工作樹和 Orca 設定會保留。",
@@ -2473,6 +2473,51 @@
         "loadFailed": "無法載入此主機儲存的 Gitea 伺服器 URL。",
         "retryLoad": "重試"
       }
+    },
+    "aiProviders": {
+      "title": "AI 提供商",
+      "description": "用哪家就安裝哪家。登入、啟動和用量都在各家的頁面裡。",
+      "loading": "正在讀取 AI 提供商…",
+      "readFailed": "無法讀取 AI 提供商。請檢查主機連線後重試。",
+      "installed": "已安裝",
+      "available": "可安裝",
+      "moreCommandLines": "更多命令列工具",
+      "noneInstalled": "還沒有安裝。安裝你要用的那家就能開始。",
+      "hostTooOld": "這台主機上的 Squad 版本較舊，更新後才能在那裡安裝或解除安裝。",
+      "runsBots": "能執行 Bot",
+      "showsUsage": "工作區裡用，可看方案用量",
+      "workspacesOnly": "只在工作區裡用",
+      "signedIn": "已登入",
+      "signedOut": "未登入",
+      "signInKept": "登入資訊還在",
+      "botsOnIt": "{{number}} 個 Bot 在用",
+      "install": "安裝",
+      "installNamed": "安裝 {{name}}",
+      "uninstall": "解除安裝",
+      "cancel": "取消",
+      "close": "關閉",
+      "installFailed": "無法安裝 {{name}}，請重試。",
+      "uninstallFailed": "無法解除安裝 {{name}}，請重試。",
+      "clearFailed": "{{name}} 已解除安裝，但儲存的登入資訊沒能全部清除：{{reason}}",
+      "inUseTitle": "{{name}} 還有 Bot 在用",
+      "inUseDescription": "先替這些 Bot 換個引擎，再來解除安裝。",
+      "uninstallTitle": "解除安裝 {{name}}？",
+      "uninstallDescription": "群組、Bot、工作區和狀態列裡都不再出現它。原來的設定會保留，重新安裝就能接著用。",
+      "uninstallAutomations": "有 {{number}} 個自動化在用它。解除安裝後它們會停下，重新安裝或換引擎後才繼續。",
+      "clearSignIn": "同時清除 Squad 裡儲存的帳戶和金鑰",
+      "clearSignInHint": "它自己的命令列登入不受影響。",
+      "notInstalledDescription": "未安裝。安裝後就能登入和使用。",
+      "launch": "啟動",
+      "detectAgain": "重新偵測",
+      "commandMissing": "這台主機上還沒有 {{agent}} 的命令列工具。",
+      "installGuide": "安裝說明",
+      "showInMenus": "在選單裡顯示 {{agent}}",
+      "usage": "用量",
+      "showInStatusBar": "在狀態列顯示",
+      "trackTokens": "統計 Token",
+      "trackTokensDescription": "讀取 {{name}} 的工作階段記錄，用在「統計和使用情況」裡。",
+      "usageDisplay": "用量顯示",
+      "ownOptions": "其他選項"
     }
   },
   "menu": {
@@ -3429,8 +3474,8 @@
         "openParentConversation": "開啟上層對話",
         "parentViewFailed": "Claude 無法開啟上層對話。請在 Claude 窗格中再試一次。",
         "childViewFailed": "Claude 無法開啟此代理程式。請在 Claude 窗格中再試一次。",
-        "parentNavigationSetup": "Claude 無法開啟上層對話。請在「設定 → 代理程式」中啟用子代理程式導覽，然後在此窗格中重新啟動 Claude。",
-        "subagentNavigationSetup": "請先在「設定 → 代理程式」啟用 Claude 子代理程式導覽，再於 Orca 中啟動 Claude 2.1.300+。請確認 keybindings.json 仍將 Ctrl+Alt+G、H 或 V 繫結至 command:orca-agent-view。",
+        "parentNavigationSetup": "Claude 無法開啟上層對話。請在「設定 → AI 提供商」中啟用子代理程式導覽，然後在此窗格中重新啟動 Claude。",
+        "subagentNavigationSetup": "請先在「設定 → AI 提供商」啟用 Claude 子代理程式導覽，再於 Orca 中啟動 Claude 2.1.300+。請確認 keybindings.json 仍將 Ctrl+Alt+G、H 或 V 繫結至 command:orca-agent-view。",
         "permissionPrompt": "切換代理程式前，請先回應 Claude 的權限提示。"
       },
       "wslHostWindowsDriveRefusal": {
@@ -10096,7 +10141,7 @@
           "ffe13e36fb": "缺失",
           "1e8f8d8fae": "就緒",
           "checking": "檢查已安裝的代理程式和技能路徑…",
-          "noAgents": "在 PATH 上未偵測到代理程式 CLI。在「設定 → 代理程式」中安裝代理程式，然後重新檢查。",
+          "noAgents": "在 PATH 上未偵測到代理程式 CLI。在「設定 → AI 提供商」中安裝代理程式，然後重新檢查。",
           "fullCoverage_one": "偵測到的 1 個代理程式已具備此技能。",
           "fullCoverage_other": "偵測到的 {{value0}} 個代理程式均具備此技能。",
           "noCoverage": "安裝上面的技能，然後重新檢查。",
@@ -21165,14 +21210,14 @@
         "claudeManagedNotSignedIn": "此 Claude 帳戶尚未登入。請在 Claude 帳戶設定中重新登入。",
         "codexSystemNotSignedIn": "Codex 尚未登入。請執行 `{{loginCommand}}`。",
         "codexManagedNotSignedIn": "此 Codex 帳戶尚未登入。請在 Codex 帳戶設定中重新登入。",
-        "antigravityNotSignedIn": "Antigravity 尚未登入。請前往「設定 → 帳戶 → Antigravity」登入，再重新傳送訊息。",
+        "antigravityNotSignedIn": "Antigravity 尚未登入。請前往「設定 → AI 提供商 → Antigravity」登入，再重新傳送訊息。",
         "antigravitySystemNotSignedIn": "Antigravity 尚未登入。請在執行此聊天的電腦上執行 `agy` 登入，然後再次傳送訊息。",
         "antigravityAccountTypeUnsupported": "Antigravity 不支援所選的帳戶類型。請更新 Antigravity，或在「設定」中變更帳戶類型。",
         "antigravityCloudProjectMissing": "Google Agent Platform 需要 Google Cloud 專案。請執行 `gcloud config set project <id>`，或在「設定」中輸入專案。",
-        "antigravityApiKeyUnreadable": "無法在這台電腦上讀取為 Antigravity 儲存的 Gemini API 金鑰。請在「設定 → 帳戶 → Antigravity」中重新儲存。",
-        "antigravityApiKeyMissing": "尚未為 Antigravity 儲存 Gemini API 金鑰，也未設定 GEMINI_API_KEY。請在「設定 → 帳戶 → Antigravity」中新增金鑰。",
-        "cliMissing": "在執行此聊天的電腦上找不到 {{agent}}。請安裝它，或檢查「設定 → 代理程式」中的命令。",
-        "cliMissingInWslDistro": "WSL 發行版 {{distro}} 中未安裝 {{agent}}。請在 {{distro}} 中安裝它，或檢查「設定 → 代理程式」中的命令。",
+        "antigravityApiKeyUnreadable": "無法在這台電腦上讀取為 Antigravity 儲存的 Gemini API 金鑰。請在「設定 → AI 提供商 → Antigravity」中重新儲存。",
+        "antigravityApiKeyMissing": "尚未為 Antigravity 儲存 Gemini API 金鑰，也未設定 GEMINI_API_KEY。請在「設定 → AI 提供商 → Antigravity」中新增金鑰。",
+        "cliMissing": "在執行此聊天的電腦上找不到 {{agent}}。請安裝它，或檢查「設定 → AI 提供商」中的命令。",
+        "cliMissingInWslDistro": "WSL 發行版 {{distro}} 中未安裝 {{agent}}。請在 {{distro}} 中安裝它，或檢查「設定 → AI 提供商」中的命令。",
         "signInFirst": "請先登入。",
         "signInThenRunCommand": "請登入，然後重新執行 /{{command}}。",
         "signInThenSend": "請登入，然後重新傳送你的訊息。",
@@ -21184,11 +21229,11 @@
         "historyInOtherAccount": "此聊天的歷史記錄位於另一個 Claude 帳戶中。請切換回該帳戶以繼續此聊天。",
         "claudeAccountFolderMissing": "所選 Claude 帳戶的資料夾不存在。請重新登入該帳戶或選擇其他帳戶。",
         "claudeAccountSetupFailed": "無法設定所選 Claude 帳戶。請重試或選擇其他帳戶。",
-        "agentCommandNotRunnable": "{{agent}} 在「設定 → 代理程式」中的命令必須以 Orca 能找到的程式開頭。不支援變數、管線和其他 shell 語法；變數請使用「環境」設定。請修改或重設。",
-        "agentCommandFailed": "{{agent}} 在「設定 → 代理程式」中的命令未能啟動 {{agent}}：{{detail}}。請修改或重設。",
+        "agentCommandNotRunnable": "{{agent}} 在「設定 → AI 提供商」中的命令必須以 Orca 能找到的程式開頭。不支援變數、管線和其他 shell 語法；變數請使用「環境」設定。請修改或重設。",
+        "agentCommandFailed": "{{agent}} 在「設定 → AI 提供商」中的命令未能啟動 {{agent}}：{{detail}}。請修改或重設。",
         "runtimeNotInstalled": "執行此聊天的電腦上未安裝 {{agent}}。請在新版 Orca 中從聊天裡安裝。",
-        "fullAccessAsRoot": "{{agent}} 以 root 身分執行時不會使用「完整存取權」。請在執行此聊天的電腦上，前往「設定 → 代理程式」為 {{agent}} 選擇其他權限，然後開始新的聊天。",
-        "botToolsNeedStatusHooks": "{{agent}} 機器人需要代理程式狀態鉤子：機器人的工具正是透過它們以機器人身分運作。請在「設定 → 代理程式」中為 {{agent}} 開啟，然後開始新的聊天。",
+        "fullAccessAsRoot": "{{agent}} 以 root 身分執行時不會使用「完整存取權」。請在執行此聊天的電腦上，前往「設定 → AI 提供商」為 {{agent}} 選擇其他權限，然後開始新的聊天。",
+        "botToolsNeedStatusHooks": "{{agent}} 機器人需要代理程式狀態鉤子：機器人的工具正是透過它們以機器人身分運作。請在「設定 → AI 提供商」中為 {{agent}} 開啟，然後開始新的聊天。",
         "botToolsGatewayOutdated": "{{agent}} 的閘道仍在執行舊版 Orca 外掛，因此此機器人的工具無法以機器人身分運作。請執行 `hermes gateway stop`，然後開始新的聊天。",
         "launchPreparationFailed": "Orca 無法在執行此聊天的電腦上準備啟動 {{agent}}。",
         "conversationOpenInTerminal": "{{agent}} 已在另一個終端機中執行此對話。請在該處結束 {{agent}} 或關閉該終端機，以便在此繼續。",
@@ -21269,7 +21314,7 @@
         "argumentsMissingValue": "已儲存的引數需要為 {{option}} 指定一個值。",
         "argumentsMultipleValues": "已儲存的引數為 {{option}} 指定了多個值。",
         "argumentsPositionalPrompt": "已儲存的引數中包含提示詞。",
-        "editSavedArguments": "請在設定 > 代理程式 > 引數中編輯。",
+        "editSavedArguments": "請在設定 > AI 提供商 > 引數中編輯。",
         "agentCommandNotSignedIn": "請在執行此聊天的電腦上使用 `{{loginCommand}}` 登入 {{agent}}。",
         "interactiveAgentNotSignedIn": "請在執行此聊天的電腦上啟動 `{{loginCommand}}` 並使用 `{{slashCommand}}` 登入 {{agent}}。",
         "agentNotSignedIn": "請登入 {{agent}}。",
@@ -21359,7 +21404,8 @@
         "compactAfterRetry": "請先重試你之前的訊息，然後再執行 /compact。",
         "clearAfterSending": "你之前的訊息仍在傳送中。傳送完成後再執行 /clear。",
         "compactAfterSending": "你之前的訊息仍在傳送中。傳送完成後再執行 /compact。",
-        "pendingWork": "請等候待處理的工作和訊息處理完畢，再使用此命令。"
+        "pendingWork": "請等候待處理的工作和訊息處理完畢，再使用此命令。",
+        "agentNotInstalled": "這個聊天的引擎沒有安裝。請在「設定 → AI 提供商」裡安裝，或換個引擎。"
       },
       "taskList": {
         "title": "任務",
@@ -22730,7 +22776,7 @@
         "notSignedIn": "{{agent}} 尚未登入。",
         "notSignedInOnAccount": "{{agent}} 尚未使用「{{account}}」帳戶登入。",
         "switchedAccountNotSignedIn": "Orca 已將此聊天切換至「{{account}}」帳戶，但該帳戶尚未登入。",
-        "opensAntigravitySettings": "開啟「設定 → 帳戶 → Antigravity」",
+        "opensAntigravitySettings": "開啟「設定 → AI 提供商 → Antigravity」",
         "signIn": "登入",
         "signsInClaudeAccount": "登入此 Claude 帳戶",
         "signsInCodexAccount": "登入此 Codex 帳戶",
@@ -23554,7 +23600,7 @@
       "context": "上下文",
       "starting": "正在啟動…",
       "noContext": "沒有可用於在新工作階段中繼續的上下文。",
-      "agentDisabled": "{{agent}} 已在代理程式設定中停用。",
+      "agentDisabled": "{{agent}} 未安裝，請安裝它，或換個引擎。",
       "agentUnavailable": "未在此工作區主機上偵測到 {{agent}}。",
       "sent": "已將工作階段上下文傳送到新的 {{agent}} 工作階段。",
       "deliveryFailed": "新的 {{agent}} 工作階段已啟動，但無法傳送上下文。",
@@ -24382,7 +24428,7 @@
       "heroBody": "只需下載一次，共 {{size}} MB。執行此聊天的電腦上，所有 {{agent}} 聊天皆可共用。",
       "heroBodyNoSize": "只需下載一次。執行此聊天的電腦上，所有 {{agent}} 聊天皆可共用。",
       "stripSize": "在執行此聊天的電腦上下載 {{size}} MB",
-      "settingsHint": "也可在「設定 › 代理程式」中找到",
+      "settingsHint": "也可在「設定 › AI 提供商」中找到",
       "installShort": "安裝",
       "tryAgain": "再試一次",
       "cancelShort": "取消",
@@ -25785,7 +25831,7 @@
       "switchSessions": {
         "title": "已切換至 {{account}}",
         "dontAskAgain": "不再詢問（自動重新啟動）",
-        "dontAskAgainHint": "可在「設定 → AI 供應商帳戶」中關閉此功能。",
+        "dontAskAgainHint": "可在「設定 → AI 提供商」中關閉此功能。",
         "keep": "維持現狀",
         "restartOne": "重新啟動工作階段",
         "listLabel": "要重新啟動的 Claude 工作階段",
@@ -25847,7 +25893,7 @@
     "codex": {
       "usageSignInLabel": "已登出",
       "usageSignInMessage": "登入即可查看用量。",
-      "usageSignInSettingsMessage": "開啟「設定 → 帳戶」進行登入。"
+      "usageSignInSettingsMessage": "開啟「設定 → AI 提供商」進行登入。"
     },
     "managedData": {
       "description": "在 Orca 主機的終端機中執行此命令以新增帳戶。此選擇適用於該主機上明確發起的新代理程式啟動操作；直接 SSH 轉送和在 Windows 主機上啟動的 WSL 使用各自的憑證。",
@@ -27315,6 +27361,9 @@
       "cacheDetails": "快取明細",
       "cacheShareAbout": "快取讀取占比 = 快取讀取 ÷ 總輸入。對話越長它越高，不適合單獨用來比較。",
       "source": "資料來自各引擎在這台電腦上的記錄。未命中的輸入 = 一般輸入 + 快取寫入。「—」表示沒有這個數字，不是 0。"
+    },
+    "usage": {
+      "openProvider": "去 AI 提供商裡開啟"
     }
   },
   "github": {
@@ -31043,7 +31092,7 @@
       "groupRequestUnverifiable": "無法驗證排隊中的原始群組請求。",
       "groupTurnInactive": "這個群組請求或成員已不再有效。",
       "groupBotPaused": "已暫停，已停止",
-      "groupBotAgentDisabled": "{{agent}} 已停用，請在設定中啟用，或為這個機器人更換引擎",
+      "groupBotAgentDisabled": "{{agent}} 未安裝，請安裝它，或換個引擎。",
       "groupBusyCannotArchive": "請先停止群組裡的成員，再封存",
       "groupArchived": "請先還原這個群組，再傳送訊息或執行任務",
       "groupBotUnavailable": "這個機器人已暫停或無法使用。沒有改用其他機器人。",

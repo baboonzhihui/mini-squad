@@ -107,6 +107,7 @@ export async function installOnJournal(
       ? { assertQueuedMessageAllowed: deps.assertQueuedMessageAllowed }
       : {}),
     ...(deps.chatPaused ? { chatPaused: deps.chatPaused } : {}),
+    ...(deps.agentInstalled ? { agentInstalled: deps.agentInstalled } : {}),
     ...(deps.idleSweep ? { idleSweep: deps.idleSweep } : {}),
     ...(deps.idleCompaction ? { idleCompaction: deps.idleCompaction } : {}),
     probeOwner: createStructuredAgentSessionOwnerProbe(deps.hostId),

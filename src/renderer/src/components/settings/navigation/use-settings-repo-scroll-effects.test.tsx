@@ -29,7 +29,7 @@ function renderAgentsDeepLink(options?: {
   const setHighlightedSettingsTarget = vi.fn()
   const setActiveSectionId = vi.fn()
   const setPendingNavRequestTick = vi.fn()
-  const pendingNavSectionRef: { current: string | null } = { current: 'agents' }
+  const pendingNavSectionRef: { current: string | null } = { current: 'ai-providers' }
   const pendingScrollTargetRef: { current: string | null } = {
     current: options?.targetId ?? TARGET_ID
   }
@@ -62,7 +62,7 @@ function renderAgentsDeepLink(options?: {
       | 'setSettingsSearchQuery'
       | 'settingsSearchQuery'
     > = {
-      activeSectionId: 'agents',
+      activeSectionId: 'ai-providers',
       generalSubPage: null,
       setGeneralSubPage: vi.fn(),
       setHighlightedSettingsTarget,
@@ -101,7 +101,7 @@ function renderAgentsDeepLink(options?: {
       'visibleNavSections' | 'visibleSectionIds'
     > = {
       visibleNavSections: [],
-      visibleSectionIds: new Set(['agents'])
+      visibleSectionIds: new Set(['ai-providers'])
     }
 
     const partialTerminal: Pick<SettingsTerminalModel, 'neededRepos'> = { neededRepos: [] }

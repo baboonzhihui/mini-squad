@@ -118,7 +118,9 @@ export function useMobileTasksWorkspaceCreateActions(model: WorkspaceSshStateMod
         ) {
           setWorkspaceAgent(selectedAgent)
           setWorkspaceAgentOverridden(false)
-          throw new Error('Selected agent is disabled. Choose an enabled agent before creating.')
+          throw new Error(
+            'The selected agent isn’t installed. Install it in Settings → AI providers, or choose another agent.'
+          )
         }
         const setupResolution = await resolveCreateSetupDecision(targetRepo, setupOverride)
         const comment = noteOverride?.trim()

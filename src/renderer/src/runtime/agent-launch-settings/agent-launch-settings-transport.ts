@@ -16,27 +16,15 @@ import {
   AGENT_LAUNCH_SETTINGS_CAPABILITY,
   AGENT_LAUNCH_CHOICES_CAPABILITY
 } from '../../../../shared/agent-launch/contracts/agent-launch-runtime-capability'
+import {
+  publishHostAgentLaunchSettingsChange,
+  type AgentLaunchSettingsOwner
+} from './agent-launch-settings-changes'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { runtimeEnvironmentSupportsCapability } from '@/runtime/rpc/compatibility/runtime-capability-proof'
 
-export type AgentLaunchSettingsOwner = {
-  environmentId: string
-  pairingRevision?: number
-  runtimeId?: string
-}
-
-type SettingsListener = (
-  owner: AgentLaunchSettingsOwner,
-  mutation?: AgentLaunchSettingsMutation
-) => void
-const settingsListeners = new Set<SettingsListener>()
-
-export function subscribeHostAgentLaunchSettings(listener: SettingsListener): () => void {
-  settingsListeners.add(listener)
-  return () => {
-    settingsListeners.delete(listener)
-  }
-}
+export type { AgentLaunchSettingsOwner }
+export { subscribeHostAgentLaunchSettings } from './agent-launch-settings-changes'
 
 type InFlightLaunchSettingsRead = {
   environmentId: string
@@ -282,7 +270,7 @@ export async function mutateHostAgentLaunchSettings(
         inFlightLaunchSettingsReads.delete(key)
       }
     }
-    settingsListeners.forEach((listener) => listener(owner, mutation))
+    publishHostAgentLaunchSettingsChange(owner, mutation)
   }
   return result.settings
 }

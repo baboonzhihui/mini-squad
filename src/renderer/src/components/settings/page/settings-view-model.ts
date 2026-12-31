@@ -12,6 +12,10 @@ import {
   getSettingsNavRowId
 } from '../navigation/settings-navigation-foundations'
 import { cancelPendingSettingsTargetFocus } from '../navigation/settings-target-focus'
+import {
+  AI_PROVIDERS_SETTINGS_SECTION_ID,
+  aiProviderSubPageFor
+} from '../ai-providers/ai-provider-sub-page'
 import type { SettingsSearchResult } from '../navigation/settings-search-results'
 import {
   getSettingsEntryHostSelection,
@@ -26,6 +30,8 @@ export function useSettingsNavigationActions(
     | 'generalSubPage'
     | 'setGeneralSubPage'
     | 'setMcpServerSubPage'
+    | 'setAiProviderSubPage'
+    | 'settingsHostScope'
     | 'setProjectSubPage'
     | 'activeSectionId'
     | 'setActiveSectionId'
@@ -44,6 +50,8 @@ export function useSettingsNavigationActions(
     setHighlightedSettingsTarget,
     setGeneralSubPage,
     setMcpServerSubPage,
+    setAiProviderSubPage,
+    settingsHostScope,
     setProjectSubPage,
     setActiveSectionId,
     settingsNavigationTarget,
@@ -107,6 +115,7 @@ export function useSettingsNavigationActions(
       setHighlightedSettingsTarget(null)
       setGeneralSubPage(null)
       setMcpServerSubPage(null)
+      setAiProviderSubPage(null)
       setProjectSubPage(null)
       releaseNativeAccounts()
       if (checkout) {
@@ -128,6 +137,7 @@ export function useSettingsNavigationActions(
       setSettingsProjectHostSelection,
       setGeneralSubPage,
       setMcpServerSubPage,
+      setAiProviderSubPage,
       setProjectSubPage,
       setHighlightedSettingsTarget,
       setSettingsSearchQuery,
@@ -147,6 +157,9 @@ export function useSettingsNavigationActions(
       cancelSettingsListReveal()
       setHighlightedSettingsTarget(null)
       cancelPendingSettingsTargetFocus({ pendingFocusTargetRef, pendingFocusWatchRef })
+      if (sectionId === AI_PROVIDERS_SETTINGS_SECTION_ID) {
+        setAiProviderSubPage(aiProviderSubPageFor(result.targetId, settingsHostScope.target))
+      }
       pendingNavSectionRef.current = sectionId
       pendingScrollTargetRef.current = result.targetId
       // Pending refs cannot schedule the jump effect; trigger a render.
@@ -160,6 +173,8 @@ export function useSettingsNavigationActions(
       pendingFocusTargetRef,
       pendingFocusWatchRef,
       releaseNativeAccounts,
+      setAiProviderSubPage,
+      settingsHostScope.target,
       setHighlightedSettingsTarget,
       setPendingNavRequestTick
     ]

@@ -44,7 +44,7 @@ export function ProviderAccountChatButton({
         onClick: add
           ? () => {
               openSettingsTarget({
-                pane: 'accounts',
+                pane: 'ai-providers',
                 repoId: null,
                 sectionId: `accounts-${provider}`,
                 hostScope: target,

@@ -1,5 +1,6 @@
 // Keep shapes aligned with shared types/rate-limit-types without pulling Electron-coupled desktop graph into mobile.
 import { formatResetCountdown } from '../../../../src/shared/agent-usage/rate-limits/rate-limit-reset-format'
+import { isUsageReadingOff } from '../../../../src/shared/agent-usage/display/usage-reading-off'
 import { hasUsageData } from '../../../../src/shared/agent-usage/display/usage-provider-windows'
 import { hostSystemDefaultUsageId } from '../../../../src/shared/agent-accounts/host-system-default-usage'
 import {
@@ -199,6 +200,10 @@ export function getOtherUsageProviders(snapshot: AccountsSnapshot): ProviderRate
 
 // Show provider with managed accounts or active system-default quota; management is not required for usage UI.
 export function hasRenderableUsage(snapshot: AccountsSnapshot, provider: ProviderKey): boolean {
+  // A provider that isn't installed on the computer keeps its accounts there, unseen.
+  if (isUsageReadingOff(getActiveProviderRateLimits(snapshot, provider))) {
+    return false
+  }
   const accounts = provider === 'claude' ? snapshot.claude.accounts : snapshot.codex.accounts
   if (accounts.length > 0) {
     return true

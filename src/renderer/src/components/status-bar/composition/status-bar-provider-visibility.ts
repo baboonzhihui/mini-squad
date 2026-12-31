@@ -6,6 +6,7 @@ import type {
   RateLimitState
 } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
+import { isUsageReadingOff } from '../../../../../shared/agent-usage/display/usage-reading-off'
 import { hasUsageData } from '../../../../../shared/agent-usage/display/usage-provider-windows'
 
 export type UsageProviderSettings = Pick<
@@ -163,13 +164,7 @@ export function isAntigravityUsageConfigured(options: {
 }): boolean {
   const hasAccounts = (options.antigravityAccounts?.length ?? 0) > 0
   if (options.remoteOwned && !options.isWslOwner) {
-    // Remote hosts publish providerDisabledUsageSnapshot (unavailable, updatedAt 0, no error/metadata) when disabled.
-    const remoteDisabled =
-      options.antigravity?.status === 'unavailable' &&
-      options.antigravity.updatedAt === 0 &&
-      options.antigravity.error === null &&
-      options.antigravity.usageMetadata === undefined
-    if (remoteDisabled) {
+    if (isUsageReadingOff(options.antigravity)) {
       return false
     }
     return hasAccounts || options.antigravity?.usageMetadata?.failureKind === 'missing-credentials'
@@ -222,6 +217,9 @@ export function getVisibleUsageProvider(
   provider: ProviderRateLimits | null | undefined,
   settings: Partial<UsageProviderSettings> | null | undefined
 ): ProviderRateLimits | null {
+  if (isUsageReadingOff(provider)) {
+    return null
+  }
   if (isProviderConfigured(provider)) {
     return provider
   }

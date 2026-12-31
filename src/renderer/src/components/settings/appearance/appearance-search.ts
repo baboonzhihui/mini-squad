@@ -7,9 +7,7 @@ import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import { translateSearchKeyword } from '../search/settings-search-keywords'
 import { SHOW_UI_LANGUAGE_SETTING } from '@/i18n/supported-languages'
-import { getStatusBarToggles } from './appearance-status-bar-search'
-import { getUsagePercentageDisplayEntry } from './appearance-usage-percentage-search'
-import { getStatusBarUsageFormatEntry } from './appearance-status-bar-usage-format-search'
+import { getOwnStatusBarToggles } from './appearance-status-bar-search'
 import { getMenuBarIconEntries, getSystemTrayEntries } from './appearance-system-presence-search'
 import { getReduceVisualEffectsEntries } from './appearance-reduce-visual-effects-search'
 import { getAppIconEntries } from './appearance-app-icon-search'
@@ -256,16 +254,14 @@ export function getTilingWindowModeEntry(t: Translate = translate): SettingsSear
   }
 }
 
-/** Search entries for every Status Bar control, including the per-provider toggles. */
-export const getStatusBarEntries = createLocalizedCatalog((): SettingsSearchEntry[] => [
-  getUsagePercentageDisplayEntry(),
-  getStatusBarUsageFormatEntry(),
-  ...getStatusBarToggles().map(({ title, description, keywords }) => ({
+/** Search entries for the Status Bar controls that aren't one AI provider's. */
+export const getStatusBarEntries = createLocalizedCatalog((): SettingsSearchEntry[] =>
+  getOwnStatusBarToggles().map(({ title, description, keywords }) => ({
     title,
     description,
     keywords
   }))
-])
+)
 
 const getAppearanceSectionEntries = createLocalizedCatalog((): SettingsSearchEntry[] => [
   {

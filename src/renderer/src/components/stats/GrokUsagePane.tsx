@@ -29,7 +29,7 @@ export function GrokUsagePane(): React.JSX.Element {
   }
 
   const openGrokAccounts = (): void => {
-    openSettingsTarget({ pane: 'accounts', repoId: null, sectionId: 'accounts-grok' })
+    openSettingsTarget({ pane: 'ai-providers', repoId: null, sectionId: 'accounts-grok' })
     openSettingsPage()
   }
 

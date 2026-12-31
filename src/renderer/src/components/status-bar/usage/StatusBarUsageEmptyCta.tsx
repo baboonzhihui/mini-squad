@@ -29,7 +29,7 @@ export function StatusBarUsageEmptyCta({
       return
     }
     openSettingsTarget({
-      pane: 'accounts',
+      pane: 'ai-providers',
       repoId: null,
       hostScope
     })

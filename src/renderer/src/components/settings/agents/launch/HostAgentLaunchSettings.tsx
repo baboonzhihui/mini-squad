@@ -4,6 +4,7 @@ import type {
   AgentLaunchSettingsMutation
 } from '../../../../../../shared/agent-launch/choices/agent-launch-settings'
 import {
+  type AgentLaunchSettingsPart,
   type AgentPermissionsRenderer,
   AgentLaunchSettingsCatalog
 } from './AgentLaunchSettingsCatalog'
@@ -37,13 +38,15 @@ type ReadState =
     }
 
 export function HostAgentLaunchSettings({
+  part,
   environmentId,
   pairingRevision,
-  hostName,
-  renderPermissions
+  renderPermissions,
+  surface
 }: AgentLaunchSettingsOwner & {
-  hostName: string
+  part: AgentLaunchSettingsPart
   renderPermissions: AgentPermissionsRenderer
+  surface?: React.ReactNode
 }): React.JSX.Element {
   const t = useTranslate()
   const owner = useMemo(
@@ -185,11 +188,12 @@ export function HostAgentLaunchSettings({
     <div className="space-y-3">
       <fieldset className="min-w-0 space-y-8">
         <AgentLaunchSettingsCatalog
+          part={part}
           settings={read.settings}
           mutate={mutate}
           detectionTarget={detectionTarget}
-          hostName={hostName}
           renderPermissions={renderPermissions}
+          surface={surface}
           autoSupported={read.autoSupported}
           choicesSupported={read.choicesSupported}
           nativeChatPermissionsSupported={read.nativeChatPermissionsSupported}
