@@ -22,7 +22,7 @@ const BOT_SCRATCH_FOLDER =
 const BOT_GUIDE = `\`${BOT_ORCA_CLI} skills get orca-cli --reference <topic>\``
 
 const BOT_TOOLS = [
-  'When available use `squad` tools instead of shell commands. Batch operations in order. Use `team` to find bots, `send` for questions and handoffs, `reply` for agent mail, `todos` to read Items, `update_todos` to change them, `ask_owner` for decisions and `memory` for notes. Same rules either way. Fresh command output outranks earlier listings and notes.',
+  'When available use `squad` tools instead of shell commands, which may stop to ask your owner for permission. If your tools are called from a code tool such as `execute`, they are in it as `tools.squad.<name>`. Batch operations in order. Use `team` to find bots, `send` for questions and handoffs, `reply` for agent mail, `todos` to read Items, `update_todos` to change them, `ask_owner` for decisions and `memory` for notes. Same rules either way. Fresh command output outranks earlier listings and notes.',
   ...(process.platform === 'win32'
     ? [windowsSandboxCliEscalationRule(BOT_ORCA_CLI, `\`${BOT_ORCA_CLI} bot reply\``)]
     : []),

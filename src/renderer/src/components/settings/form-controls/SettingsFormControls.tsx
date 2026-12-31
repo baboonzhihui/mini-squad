@@ -298,8 +298,15 @@ export function NumberField({
           <>
             {description}
             {defaultValue !== undefined ? (
-              <span className="ml-1 text-muted-foreground/70">
-                {t('auto.components.settings.SettingsFormControls.b661b034ec', '· Default:')}{' '}
+              <span className={cn(description && 'ml-1', 'text-muted-foreground/70')}>
+                {t(
+                  'auto.components.settings.SettingsFormControls.b661b034ec',
+                  '· Default:'
+                ).replace(
+                  // The dot parts it from the description before it.
+                  description ? '' : /^·\s*/,
+                  ''
+                )}{' '}
                 {defaultValue}
               </span>
             ) : null}
