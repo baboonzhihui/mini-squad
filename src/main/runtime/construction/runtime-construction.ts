@@ -185,6 +185,7 @@ export abstract class OrcaRuntimeWithStateFields extends OrcaRuntimeWithBotSessi
       gitHubProjects: this.gitHubProjectCommands
     })
     installRuntimeServiceCommandSurface(this, {
+      clientSettings: () => this.clientSettings,
       aiVault: this.aiVault,
       sessionSearchSettings: new RuntimeSessionSearchSettingsController(
         store,
@@ -218,9 +219,7 @@ export abstract class OrcaRuntimeWithStateFields extends OrcaRuntimeWithBotSessi
         this.resolveProjectRuntimeForWorktree(worktreeId),
       getClaudeConfigDirectory: (target) => this.accounts.getClaudeConfigDirectory(target),
       skillTransactionRecovery: (deps?.skillTransactionRecovery ?? Promise.resolve()).catch(
-        (error) => {
-          console.warn('[skills] startup transaction recovery failed:', error)
-        }
+        (error) => console.warn('[skills] startup transaction recovery failed:', error)
       )
     })
     installRuntimeSkillCommandSurface(this, this.skillCommands)

@@ -110,26 +110,24 @@ type PolicyHarnessState = {
   disabledTuiAgents: TuiAgent[]
   statusBarVisible?: boolean
   statusBarItems?: StatusBarItem[]
-  claudeManagedAccounts?: { id: string }[]
-  codexManagedAccounts?: { id: string }[]
+  configuredOnly?: string[]
 }
 
 function wirePolicy(service: RateLimitService, state: PolicyHarnessState) {
-  service.setProviderUsagePolicyResolver((provider, context) =>
-    resolveProviderUsagePolicy(
-      provider,
-      {
-        disabledTuiAgents: state.disabledTuiAgents,
-        claudeManagedAccounts: state.claudeManagedAccounts ?? [],
-        codexManagedAccounts: state.codexManagedAccounts ?? []
-      },
-      {
-        statusBarVisible: state.statusBarVisible ?? true,
-        statusBarItems: state.statusBarItems ?? DEFAULT_STATUS_BAR_ITEMS
-      },
-      context
-    )
-  )
+  service.setProviderUsagePolicyResolver((provider, context) => {
+    const ui = {
+      statusBarVisible: state.statusBarVisible ?? true,
+      statusBarItems: state.statusBarItems ?? DEFAULT_STATUS_BAR_ITEMS
+    }
+    const settings = { disabledTuiAgents: state.disabledTuiAgents }
+    const policy = resolveProviderUsagePolicy(provider, settings, ui, context)
+    // The service still honors this policy, which no installed provider resolves to.
+    return policy === 'disabled' &&
+      (context.hasPairedViewer || ui.statusBarVisible) &&
+      state.configuredOnly?.includes(provider)
+      ? 'configured-only'
+      : policy
+  })
 }
 
 describe('RateLimitService disabled and hidden provider usage gating', () => {
@@ -313,6 +311,7 @@ describe('RateLimitService disabled and hidden provider usage gating', () => {
   it('preserves separately configured ZCode and OpenCode Go usage while visible and skips unconfigured CLI fallback', async () => {
     const service = new RateLimitService()
     const policyState: PolicyHarnessState = {
+      configuredOnly: ['opencode-go', 'zcode'],
       disabledTuiAgents: ['opencode', 'opencode2', 'zcode'],
       statusBarVisible: true,
       statusBarItems: [...DEFAULT_STATUS_BAR_ITEMS]
@@ -377,65 +376,26 @@ describe('RateLimitService disabled and hidden provider usage gating', () => {
     }
   })
 
-  it('preserves MiniMax and managed Claude/Codex accounts for paired viewers and stops on disconnect', async () => {
+  it('never reads an uninstalled provider, whoever watches and whatever accounts it keeps', async () => {
     const service = new RateLimitService()
-    const policyState: PolicyHarnessState = {
-      disabledTuiAgents: ['claude', 'claude-agent-teams', 'codex'],
-      statusBarVisible: false,
-      claudeManagedAccounts: [{ id: 'claude-1' }],
-      codexManagedAccounts: [{ id: 'codex-1' }]
-    }
-    wirePolicy(service, policyState)
-
+    wirePolicy(service, {
+      disabledTuiAgents: ['claude', 'claude-agent-teams', 'codex', 'minimax-code', 'dsh', 'cursor'],
+      statusBarVisible: true
+    })
+    const releaseViewer = service.addUsageViewer()
     try {
-      // No desktop status bar and no paired viewer: none of the three fetch.
-      const unwatched = await service.refresh()
-      expect(unwatched.claude?.status).toBe('unavailable')
-      expect(unwatched.codex?.status).toBe('unavailable')
-      expect(unwatched.minimax?.status).toBe('unavailable')
+      const watched = await service.refresh()
+      expect(watched.claude?.status).toBe('unavailable')
+      expect(watched.codex?.status).toBe('unavailable')
+      expect(watched.minimax?.status).toBe('unavailable')
+      expect(watched.cursor?.status).toBe('unavailable')
+      expect(watched.kimi?.session?.usedPercent).toBe(44)
       expect(fetchActiveClaudeRateLimits).not.toHaveBeenCalled()
       expect(fetchCodexRateLimits).not.toHaveBeenCalled()
       expect(fetchMiniMaxRateLimits).not.toHaveBeenCalled()
-
-      // A paired viewer shows separately configured accounts and MiniMax.
-      const releaseViewer = service.addUsageViewer()
-      try {
-        const watched = await service.refreshIfStale()
-        expect(watched.claude?.session?.usedPercent).toBe(11)
-        expect(watched.codex?.session?.usedPercent).toBe(22)
-        expect(watched.minimax?.session?.usedPercent).toBe(55)
-      } finally {
-        releaseViewer()
-      }
-
-      // Quick paired reconnect within MIN_REFETCH_MS restores fresh readings with zero fetches.
-      vi.mocked(fetchActiveClaudeRateLimits).mockClear()
-      vi.mocked(fetchCodexRateLimits).mockClear()
-      vi.mocked(fetchMiniMaxRateLimits).mockClear()
-      vi.mocked(fetchKimiRateLimits).mockClear()
-      const releaseReconnect = service.addUsageViewer()
-      try {
-        const reconnected = await service.refreshIfStale()
-        expect(reconnected.claude?.session?.usedPercent).toBe(11)
-        expect(reconnected.codex?.session?.usedPercent).toBe(22)
-        expect(reconnected.minimax?.session?.usedPercent).toBe(55)
-        expect(fetchActiveClaudeRateLimits).not.toHaveBeenCalled()
-        expect(fetchCodexRateLimits).not.toHaveBeenCalled()
-        expect(fetchMiniMaxRateLimits).not.toHaveBeenCalled()
-        expect(fetchKimiRateLimits).not.toHaveBeenCalled()
-      } finally {
-        releaseReconnect()
-      }
-
-      // Disconnecting the paired viewer settles them back to unavailable and stops further fetches.
-      const afterDisconnect = await service.refresh()
-      expect(afterDisconnect.claude?.status).toBe('unavailable')
-      expect(afterDisconnect.codex?.status).toBe('unavailable')
-      expect(afterDisconnect.minimax?.status).toBe('unavailable')
-      expect(fetchActiveClaudeRateLimits).not.toHaveBeenCalled()
-      expect(fetchCodexRateLimits).not.toHaveBeenCalled()
-      expect(fetchMiniMaxRateLimits).not.toHaveBeenCalled()
+      expect(fetchCursorRateLimits).not.toHaveBeenCalled()
     } finally {
+      releaseViewer()
       service.stop()
     }
   })
@@ -525,14 +485,12 @@ describe('RateLimitService disabled and hidden provider usage gating', () => {
     }
   })
 
-  it('queues a follow-up refresh when a provider is re-enabled mid-cycle and preserves visible desktop Cursor/managed accounts', async () => {
+  it('queues a follow-up refresh when a provider is re-enabled mid-cycle', async () => {
     const service = new RateLimitService()
     const policyState: PolicyHarnessState = {
-      disabledTuiAgents: ['claude', 'claude-agent-teams', 'cursor'],
+      disabledTuiAgents: ['claude', 'claude-agent-teams'],
       statusBarVisible: true,
-      statusBarItems: [...DEFAULT_STATUS_BAR_ITEMS],
-      claudeManagedAccounts: [],
-      codexManagedAccounts: [{ id: 'codex-1' }]
+      statusBarItems: [...DEFAULT_STATUS_BAR_ITEMS]
     }
     const win = createMockWindow(true)
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test stub implements the BrowserWindow surface attach() uses.
@@ -540,21 +498,19 @@ describe('RateLimitService disabled and hidden provider usage gating', () => {
     wirePolicy(service, policyState)
 
     try {
-      // Visible desktop Cursor IDE usage still fetches when cursor CLI is disabled.
       const kimiGate = Promise.withResolvers<ProviderRateLimits>()
       vi.mocked(fetchKimiRateLimits).mockImplementationOnce(() => kimiGate.promise)
       const inFlight = service.refresh()
       await vi.advanceTimersByTimeAsync(0)
 
       // Re-enabling Claude while the full cycle is in flight queues a follow-up cycle and keeps it enabled.
-      policyState.disabledTuiAgents = ['cursor']
+      policyState.disabledTuiAgents = []
       service.reconcileProviderUsage()
       kimiGate.resolve(okReading('kimi', 44))
       await inFlight
       await vi.advanceTimersByTimeAsync(0)
 
       const settled = await service.getState()
-      expect(settled.cursor?.session?.usedPercent).toBe(77)
       expect(settled.claude?.session?.usedPercent).toBe(11)
       expect(fetchActiveClaudeRateLimits).toHaveBeenCalledTimes(1)
     } finally {
@@ -565,6 +521,7 @@ describe('RateLimitService disabled and hidden provider usage gating', () => {
   it('keeps configured-only negative skips across paired reconnects and preserves Retry-After and Codex switch attribution', async () => {
     const service = new RateLimitService()
     const policyState: PolicyHarnessState = {
+      configuredOnly: ['opencode-go', 'zcode'],
       disabledTuiAgents: ['opencode', 'opencode2', 'zcode'],
       statusBarVisible: false
     }
@@ -706,6 +663,7 @@ describe('RateLimitService disabled and hidden provider usage gating', () => {
   it('handles mid-preparation hide without poisoning configured-only skip and blocks enabled-to-configured-only downgrades', async () => {
     const service = new RateLimitService()
     const policyState: PolicyHarnessState = {
+      configuredOnly: ['opencode-go', 'zcode'],
       disabledTuiAgents: ['zcode'],
       statusBarVisible: true,
       statusBarItems: [...DEFAULT_STATUS_BAR_ITEMS]

@@ -336,7 +336,8 @@ export type GlobalSettings = GlobalSettingsBase & {
   defaultTuiAgent: TuiAgent | 'blank' | null
   /** @deprecated Retained for older peers; setup-only is now a per-create choice. */
   newWorkspaceSetupOnly?: boolean
-  /** Agents hidden from picker/auto-launch; detection stays a raw PATH snapshot. */
+  /** Agents of AI providers that aren't installed in Settings, plus any the user hid on their own;
+   *  detection stays a raw PATH snapshot. */
   disabledTuiAgents: TuiAgent[]
   /** One-shot guard: start Claude Agent Teams hidden for existing profiles without overriding later opt-ins. */
   claudeAgentTeamsDefaultDisabledMigrated?: boolean

@@ -222,12 +222,7 @@ it('triggers Antigravity on its own lane when re-enabled or joined by a paired v
     statusBarItems: DEFAULT_STATUS_BAR_ITEMS.filter((item) => item !== 'antigravity')
   }
   service.setProviderUsagePolicyResolver((provider, context) =>
-    resolveProviderUsagePolicy(
-      provider,
-      { disabledTuiAgents: [], claudeManagedAccounts: [], codexManagedAccounts: [] },
-      policyState,
-      context
-    )
+    resolveProviderUsagePolicy(provider, { disabledTuiAgents: [] }, policyState, context)
   )
   vi.mocked(fetchAntigravityRateLimits).mockImplementation(async () => antigravityOk(15, 'host'))
 

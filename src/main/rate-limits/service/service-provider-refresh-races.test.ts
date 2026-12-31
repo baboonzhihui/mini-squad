@@ -98,26 +98,24 @@ type PolicyHarnessState = {
   disabledTuiAgents: TuiAgent[]
   statusBarVisible?: boolean
   statusBarItems?: StatusBarItem[]
-  claudeManagedAccounts?: { id: string }[]
-  codexManagedAccounts?: { id: string }[]
+  configuredOnly?: string[]
 }
 
 function wirePolicy(service: RateLimitService, state: PolicyHarnessState) {
-  service.setProviderUsagePolicyResolver((provider, context) =>
-    resolveProviderUsagePolicy(
-      provider,
-      {
-        disabledTuiAgents: state.disabledTuiAgents,
-        claudeManagedAccounts: state.claudeManagedAccounts ?? [],
-        codexManagedAccounts: state.codexManagedAccounts ?? []
-      },
-      {
-        statusBarVisible: state.statusBarVisible ?? true,
-        statusBarItems: state.statusBarItems ?? DEFAULT_STATUS_BAR_ITEMS
-      },
-      context
-    )
-  )
+  service.setProviderUsagePolicyResolver((provider, context) => {
+    const ui = {
+      statusBarVisible: state.statusBarVisible ?? true,
+      statusBarItems: state.statusBarItems ?? DEFAULT_STATUS_BAR_ITEMS
+    }
+    const settings = { disabledTuiAgents: state.disabledTuiAgents }
+    const policy = resolveProviderUsagePolicy(provider, settings, ui, context)
+    // The service still honors this policy, which no installed provider resolves to.
+    return policy === 'disabled' &&
+      (context.hasPairedViewer || ui.statusBarVisible) &&
+      state.configuredOnly?.includes(provider)
+      ? 'configured-only'
+      : policy
+  })
 }
 
 describe('RateLimitService provider refresh races', () => {
@@ -353,7 +351,10 @@ describe('RateLimitService provider refresh races', () => {
 
   it('settles configured-only credential probes against the policy that is current at completion', async () => {
     const service = new RateLimitService()
-    const settings: PolicyHarnessState = { disabledTuiAgents: ['opencode', 'opencode2', 'zcode'] }
+    const settings: PolicyHarnessState = {
+      configuredOnly: ['opencode-go', 'zcode'],
+      disabledTuiAgents: ['opencode', 'opencode2', 'zcode']
+    }
     wirePolicy(service, settings)
     const entered = Promise.withResolvers<void>()
     const key = Promise.withResolvers<string>()
@@ -375,7 +376,10 @@ describe('RateLimitService provider refresh races', () => {
 
   it('preserves settled readings when a pending cycle loses its provider signals', async () => {
     const service = new RateLimitService()
-    const settings: PolicyHarnessState = { disabledTuiAgents: ['cursor'] }
+    const settings: PolicyHarnessState = {
+      configuredOnly: ['opencode-go', 'zcode'],
+      disabledTuiAgents: []
+    }
     wirePolicy(service, settings)
     service.setOpenCodeGoConfigResolver(
       () => ({ sessionCookie: 'session=demo', workspaceIdOverride: '' }),
@@ -394,7 +398,7 @@ describe('RateLimitService provider refresh races', () => {
     settings.statusBarVisible = false
     service.reconcileProviderUsage()
     settings.statusBarVisible = true
-    settings.disabledTuiAgents = ['cursor', 'opencode', 'opencode2', 'zcode']
+    settings.disabledTuiAgents = ['opencode', 'opencode2', 'zcode']
     service.reconcileProviderUsage()
     auth.resolve({ envPatch: {}, provenance: 'system', configDir: '/claude' })
     expect(await pending).toMatchObject({
@@ -406,7 +410,10 @@ describe('RateLimitService provider refresh races', () => {
 
   it('settles a loading OpenCode Go slot when its policy becomes configured-only', async () => {
     const service = new RateLimitService()
-    const policy: PolicyHarnessState = { disabledTuiAgents: [] }
+    const policy: PolicyHarnessState = {
+      configuredOnly: ['opencode-go', 'zcode'],
+      disabledTuiAgents: []
+    }
     wirePolicy(service, policy)
     const started = Promise.withResolvers<void>()
     const reading = Promise.withResolvers<ProviderRateLimits>()
@@ -425,7 +432,10 @@ describe('RateLimitService provider refresh races', () => {
 
   it('invalidates a credential probe when its unavailable slot is hidden and re-enabled', async () => {
     const service = new RateLimitService()
-    const policy: PolicyHarnessState = { disabledTuiAgents: ['opencode', 'opencode2'] }
+    const policy: PolicyHarnessState = {
+      configuredOnly: ['opencode-go', 'zcode'],
+      disabledTuiAgents: ['opencode', 'opencode2']
+    }
     wirePolicy(service, policy)
     const entered = Promise.withResolvers<void>()
     const key = Promise.withResolvers<string>()

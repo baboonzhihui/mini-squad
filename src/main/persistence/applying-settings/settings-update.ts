@@ -1,9 +1,9 @@
+import { agentAvailabilityUpdate } from '../../../shared/ai-providers/ai-provider-installation'
 import { publishSettingsUpdate } from './settings-update-effects'
 import { legacyChatPermissionWrite } from './legacy-chat-permission-write'
 import { stampDefaultOnMigrationGuards } from './default-on-migration-guards'
 import { normalizeNativeChatAppearanceSettings } from '../../../shared/native-chat/settings/native-chat-appearance-settings'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
-import { normalizeDisabledTuiAgents } from '../../../shared/agent-launch/catalog/tui-agent-selection'
 import {
   normalizeAgentDefaultSurface,
   normalizeNativeChatProviderChoices
@@ -125,9 +125,7 @@ export function updateSettings(
       updates.nativeChatAppearance
     )
   }
-  if ('disabledTuiAgents' in updates) {
-    sanitizedUpdates.disabledTuiAgents = normalizeDisabledTuiAgents(updates.disabledTuiAgents)
-  }
+  Object.assign(sanitizedUpdates, agentAvailabilityUpdate(operations.state.settings, updates))
   if ('agentDefaultSurface' in updates) {
     sanitizedUpdates.agentDefaultSurface = normalizeAgentDefaultSurface(updates.agentDefaultSurface)
   }

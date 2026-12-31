@@ -88,9 +88,7 @@ it('routes accounts.list refreshProvider to single-provider explicit refreshes w
           'opencode2',
           'zcode',
           'muse'
-        ],
-        claudeManagedAccounts: [],
-        codexManagedAccounts: []
+        ]
       },
       { statusBarVisible: false, statusBarItems: [] },
       context

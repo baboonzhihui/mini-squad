@@ -1,3 +1,4 @@
+import type { TuiAgent } from '../agent-launch/catalog/tui-agent'
 import type { ProviderAccountOrder } from '../agent-accounts/provider-account-order'
 import type { PausedAccounts } from './paused-accounts'
 import type { WorkspaceChatHistorySettings } from './workspace-chat-history-settings'
@@ -140,4 +141,8 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
     pausedAccounts?: PausedAccounts
     /** Why: a Claude rate-limit reset spends a saved reset grant on the live account; applies only when one kind fits. */
     skipClaudeRateLimitResetConfirm: boolean
+    /** Agents that were hidden when their AI provider was uninstalled, so installing it again keeps them so. */
+    aiProviderHiddenAgents?: TuiAgent[]
+    /** AI providers already sorted into installed and available on this host, each sorted once. */
+    aiProvidersReviewed?: string[]
   }

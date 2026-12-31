@@ -1,3 +1,4 @@
+import { reviewAiProvidersInBackground } from '../../ai-providers/ai-provider-service'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import type { BackendServiceCleanup } from '../../backend/service-composition'
 import type { Store } from '../../persistence/loading-store/store'
@@ -47,6 +48,7 @@ export async function attachOrcadRuntimeServices(args: {
   registerCleanup(installAgentTurnWorktreeActivity())
 
   args.attachAccounts()
+  reviewAiProvidersInBackground(runtime)
   const { wireGitHubIssueLinkTitleFill } =
     await import('../../github/workspace-links/github-issue-link-title-wiring')
   registerCleanup(wireGitHubIssueLinkTitleFill(store, runtime))

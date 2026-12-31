@@ -1,4 +1,5 @@
 import type { RuntimeAccountController } from '../agent-session/environment/runtime-account-controller'
+import type { RuntimeClientSettingsController } from '../client/settings/runtime-client-settings'
 import type { RuntimeAiVaultCommands } from '../integrations/ai-vault/runtime-ai-vault-commands'
 import type { RuntimeBrowserDriverController } from '../browser/driver/runtime-browser-driver-controller'
 import type { RuntimeClientEventBus } from '../client/events/runtime-client-event-bus'
@@ -15,6 +16,7 @@ import { ownsHostReadMarks } from '../../bots/team-share/teammate-rules'
 import type { RpcCallerScope } from '../rpc/callers/rpc-caller-scope'
 
 export type RuntimeServiceCommandSurface = {
+  updateClientAiProviders: RuntimeClientSettingsController['commitAgentLaunch']
   listAiVaultSessions: RuntimeAiVaultCommands['list']
   resolveAiVaultSessionTitles: RuntimeAiVaultCommands['resolveTitles']
   prepareAiVaultSessionResume: RuntimeAiVaultCommands['prepare']
@@ -104,6 +106,8 @@ export type RuntimeServiceCommandSurface = {
 }
 
 type RuntimeServiceCommandOwners = {
+  /** Read per call: it is made after this surface. */
+  clientSettings: () => RuntimeClientSettingsController
   aiVault: Pick<RuntimeAiVaultCommands, keyof RuntimeAiVaultCommands>
   sessionSearchSettings: RuntimeSessionSearchSettingsController
   clientEvents: RuntimeClientEventBus
@@ -130,7 +134,11 @@ export function installRuntimeServiceCommandSurface(
   const speechOwners = owners.mobileSpeechOwners
   const browsers = owners.browserDrivers
   const waiters = owners.messageWaiters
+  const updateClientAiProviders: RuntimeServiceCommandSurface['updateClientAiProviders'] = (
+    compute
+  ) => owners.clientSettings().commitAgentLaunch(compute)
   Object.assign(target, {
+    updateClientAiProviders,
     listAiVaultSessions: vault.list.bind(vault),
     resolveAiVaultSessionTitles: vault.resolveTitles.bind(vault),
     prepareAiVaultSessionResume: vault.prepare.bind(vault),

@@ -164,6 +164,7 @@ import {
   AiAccessUsage,
   AiAccessWait
 } from './ai-access-params'
+import { InstallAiProvider, UninstallAiProvider } from './ai-provider-params'
 import {
   AiVaultDeleteSessionParams,
   AiVaultListSessionsParams,
@@ -1435,6 +1436,9 @@ export const RPC_PARAMS_BY_METHOD = {
   'aiAccess.stopChat': AiAccessStopChat,
   'aiAccess.usage': AiAccessUsage,
   'aiAccess.waitForText': AiAccessWait,
+  'aiProviders.install': InstallAiProvider,
+  'aiProviders.list': null,
+  'aiProviders.uninstall': UninstallAiProvider,
   'aiVault.deleteSession': AiVaultDeleteSessionParams,
   'aiVault.listSessions': AiVaultListSessionsParams,
   'aiVault.prepareSessionHandoff': AiVaultPrepareSessionHandoffParams,
