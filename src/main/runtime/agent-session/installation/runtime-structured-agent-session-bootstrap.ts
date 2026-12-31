@@ -27,6 +27,7 @@ import {
 import { resolveStructuredWorkerIdentityForRoot } from '../../orchestration/terminal-authority/structured-sessions/structured-worker-authority'
 import { structuredAgentSettingGates } from '../launch/structured-agent-setting-gates'
 import { claudeCliFlagSupport } from '../../../claude/cli-capabilities/claude-cli-flag-support'
+import { keepOpenClaudeConversations } from '../../../claude/transcripts/claude-open-chat-retention'
 import { nativeChatIdleStopMs } from '../../../../shared/native-chat/settings/native-chat-idle-stop'
 import { prWatchWorkspaceSources } from '../lifecycle/pr-watch-workspace-sources'
 import { startPRWatchRuntime } from '../lifecycle/pr-watch-runtime'
@@ -249,12 +250,12 @@ export async function ensureRuntimeStructuredAgentSessionHost(
         null,
       autoVersionFallback: acpAutoVersionFallbackAllowed
     }
-  }, request).then(async () => {
-    if (installs) {
-      context.redriveRestoredStructuredMail()
-    }
+  }, request).then(async (host) => {
     await context.backfillBotBackgroundChats()
     if (installs) {
+      // Restored mail can start Claude's cleanup before the first scheduled sweep.
+      await keepOpenClaudeConversations(host.deps.store).catch(() => {})
+      context.redriveRestoredStructuredMail()
       context.closeFinishedBotChatsOnStart?.()
     }
   })

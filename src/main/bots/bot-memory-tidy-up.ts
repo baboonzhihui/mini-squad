@@ -1,6 +1,7 @@
 // Tidy-up: once a night, a bot tidies its own memory from its new chats. Its run has no tools and
 // replies with a draft (see bot-memory-tidy-up-draft.ts), which Orca checks and writes itself.
 import { createHash } from 'node:crypto'
+import { botGroupOwnerWords } from '../../shared/bots/bot-group-room-prompt'
 import { botFailure, botFailureEnglishTable } from '../../shared/bots/bot-failure-copy'
 import type { AgentJournalRenderItem } from '../../shared/agent-session/journal/agent-session-journal-types'
 import type { AgentSessionRecord } from '../../shared/agent-session/lifecycle/agent-session-record'
@@ -273,11 +274,10 @@ export function ownerChatLines(
     const { body } = item
     const turn = turnOf(item)
     if (body.kind === 'message' && body.role === 'user' && turn !== null) {
-      const owner = !body.from && !body.origin && !body.memorySource
-      ;(owner ? ownerTurns : otherTurns).add(turn)
+      ;(body.from || body.origin || body.memorySource ? otherTurns : ownerTurns).add(turn)
     }
   }
-  return items.flatMap((item) => {
+  return items.flatMap((item): TidyUpChat['lines'] => {
     const { body } = item
     if (body.kind !== 'message' || item.observedAt < since) {
       return []
@@ -287,9 +287,10 @@ export function ownerChatLines(
     const reply =
       body.role === 'assistant' && turn !== null && ownerTurns.has(turn) && !otherTurns.has(turn)
     const text = nativeChatProseToMarkdown(body.blocks).trim()
-    return text && (owner || reply)
-      ? [{ by: owner ? ('owner' as const) : ('bot' as const), text }]
-      : []
+    if (owner && text) {
+      return [{ by: 'owner', text: botGroupOwnerWords(text) }]
+    }
+    return reply && text ? [{ by: 'bot', text }] : []
   })
 }
 

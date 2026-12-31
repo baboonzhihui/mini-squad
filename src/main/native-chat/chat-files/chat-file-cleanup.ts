@@ -36,6 +36,7 @@ export type ChatFileCleanupDeps = {
   hasLiveChild: (sessionId: string) => boolean
   serialize: <T>(sessionId: string, task: () => Promise<T>) => Promise<T>
   reconcileRestartLeases?: () => Promise<void>
+  keepOpenConversations?: () => Promise<void>
   deleteSessionCheckpoints: (sessionId: string) => Promise<unknown>
   logger: StructuredAgentSessionLogger
   now?: () => number
@@ -302,10 +303,13 @@ export function createChatFileCleanup(deps: ChatFileCleanupDeps): ChatFileCleanu
 
   const start = (): (() => void) => {
     let stopped = false
-    let timer: ReturnType<typeof setTimeout> | null = null
+    let timer: ReturnType<typeof setTimeout> | undefined
     const run = async (): Promise<void> => {
       try {
         await sweep(() => stopped)
+        if (!stopped) {
+          await deps.keepOpenConversations?.()
+        }
       } catch (error) {
         deps.logger.warn('chat file sweep failed', { scope: 'chatFiles.sweep', error })
       }
@@ -320,9 +324,7 @@ export function createChatFileCleanup(deps: ChatFileCleanupDeps): ChatFileCleanu
     arm(FIRST_SWEEP_DELAY_MS)
     return () => {
       stopped = true
-      if (timer) {
-        clearTimeout(timer)
-      }
+      clearTimeout(timer)
     }
   }
 
