@@ -7,27 +7,44 @@ import { closeStructuredAgentSessionChild } from '../runtime/agent-session/lifec
 import { createCanonicalOrcaSessionResolver } from '../runtime/orchestration/addressing/session-lineage/canonical-orca-session-id'
 import { readAgentSessionRecordStore } from '../runtime/orchestration/addressing/session-lineage/structured-session-lineage'
 import { sharedTempWorktreeManager } from '../squad/temp-worktree-manager'
-import { findGroupCopy } from './bot-group-copy'
+import { projectLeftoverRemoval } from '../squad/project-leftover-removal'
+import { BotFailureError } from '../../shared/bots/bot-failure-copy'
+import { losesMoreThanSeen, type CleanupSeen } from '../../shared/squad/cleanup-overview'
+import { seenOfGroup } from './bot-group-cleanup-overview'
+import { findGroupCopy, readGroupCode } from './bot-group-copy'
 import type { BotGroupRuntime } from './bot-group-runtime'
 import { publishMembershipRevocation } from './bot-group-membership-revocation'
 import { removeBotGroupHome } from './bot-home-workspace'
 
 /** Removes the room's rows first, so no queued turn is admitted while its sessions and items are purged. */
-export function deleteBotGroup(groups: BotGroupRuntime, groupId: string): Promise<void> {
+export function deleteBotGroup(
+  groups: BotGroupRuntime,
+  groupId: string,
+  discardCode?: CleanupSeen
+): Promise<{ codeKept: boolean }> {
   return runKeyedSerializedOperation(groups.queues, groupId, () =>
-    deleteBotGroupUnlocked(groups, groupId)
+    deleteBotGroupUnlocked(groups, groupId, discardCode)
   )
 }
 
-/** Caller must already hold `groups.queues` for `groupId`. */
+/** Caller must already hold `groups.queues` for `groupId`. `discardCode`: its owner agreed to lose the
+ *  code this describes; without it, code found nowhere else stays where it is. */
 export async function deleteBotGroupUnlocked(
   groups: BotGroupRuntime,
-  groupId: string
-): Promise<void> {
+  groupId: string,
+  discardCode?: CleanupSeen
+): Promise<{ codeKept: boolean }> {
   const group = groups.store.get(groupId)
   // Found before its row goes; one that can't be read stays where it is.
   const copy = await findGroupCopy(groups, group).catch(() => null)
   const { copy: savedCopy } = groups.code.shown(groupId)
+  if (discardCode) {
+    // Asked before anything is deleted, so an owner who saw less loses neither.
+    const now = seenOfGroup(await readGroupCode(groups, groupId))
+    if (!copy || !now || losesMoreThanSeen(discardCode, now)) {
+      throw new BotFailureError('groupCodeChanged')
+    }
+  }
   const members = botGroupRoomMembers(group).flat()
   const rawSessionIds = [...new Set(botGroupSessionIds([group, ...(group.threads ?? [])]))]
   const memberBotIds = [...new Set(members.map((member) => member.botId))]
@@ -77,11 +94,15 @@ export async function deleteBotGroupUnlocked(
     groups.runtime.notifyBotsChanged?.({ botIds: memberBotIds, kinds: ['items', 'chats'] })
   }
   await removeBotGroupHome(groups.runtime, group)
-  if (copy) {
-    // Work found nowhere else keeps the copy and its branch; the owner was told so before deleting.
-    await sharedTempWorktreeManager.removeIfSaved(copy)
-    if (savedCopy) {
-      groups.runtime.notifyWorktreesChanged(savedCopy.repoId)
-    }
+  if (!copy) {
+    return { codeKept: false }
   }
+  // Work found nowhere else keeps the copy and its branch, unless its owner agreed to lose it.
+  const { removed } = discardCode
+    ? await projectLeftoverRemoval.copy(copy, discardCode)
+    : await sharedTempWorktreeManager.removeIfSaved(copy)
+  if (savedCopy) {
+    groups.runtime.notifyWorktreesChanged(savedCopy.repoId)
+  }
+  return { codeKept: !removed }
 }

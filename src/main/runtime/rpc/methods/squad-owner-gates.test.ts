@@ -32,6 +32,17 @@ const OWNER_CALLS: [string, unknown][] = [
   ['squad.manager.send', { text: '组队' }]
 ]
 
+const OWNER_ONLY_CALLS: [string, unknown][] = [
+  ...OWNER_CALLS,
+  ['squad.cleanup.groups', {}],
+  ['squad.cleanup.project', { repoId: 'repo-1' }],
+  ['squad.cleanup.mergeGroup', { groupId: 'group-1', head: 'a' }],
+  ['squad.cleanup.mergeCopy', { repoId: 'repo-1', path: '/copy', head: 'a' }],
+  ['squad.cleanup.removeCopy', { repoId: 'repo-1', path: '/copy' }],
+  ['squad.cleanup.removeWorktree', { repoId: 'repo-1', path: '/copy' }],
+  ['squad.cleanup.removeBranch', { repoId: 'repo-1', name: 'work' }]
+]
+
 const methodByName = new Map<string, (typeof SQUAD_METHODS)[number]>(
   SQUAD_METHODS.map((method) => [method.name, method])
 )
@@ -54,7 +65,7 @@ beforeEach(() => {
 
 describe('squad owner-only RPC boundaries', () => {
   it('shares none of them with a teammate', () => {
-    for (const [name] of OWNER_CALLS) {
+    for (const [name] of OWNER_ONLY_CALLS) {
       expect(methodByName.get(name), name).toMatchObject({ share: 'not-shared' })
     }
   })
@@ -71,7 +82,7 @@ describe('squad owner-only RPC boundaries', () => {
       ]
     ]
     for (const [caller, scope] of strangers) {
-      for (const [name, params] of OWNER_CALLS) {
+      for (const [name, params] of OWNER_ONLY_CALLS) {
         await expect(Promise.resolve(invoke(name, params, caller, scope)), name).rejects.toThrow(
           'Only the owner'
         )

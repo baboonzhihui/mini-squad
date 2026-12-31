@@ -30,7 +30,11 @@ export type GroupMergeOutcome =
   | { kind: 'nothing'; why: 'in-place' | 'no-copy' }
   | { kind: 'asked' | 'waiting'; question: MergeQuestionKind }
   | { kind: 'declined'; said: string }
-  | { kind: 'refused'; reason: MergeRefusal; message: string }
+  | GroupMergeEnd
+
+/** `changed`: there are commits its owner was not shown. */
+export type GroupMergeEnd =
+  | { kind: 'refused'; reason: MergeRefusal | 'changed'; message: string }
   | { kind: 'merged'; target: string }
 
 export function mergeGroupChanges(
@@ -75,6 +79,34 @@ export function mergeGroupChanges(
       }
     }
     return { kind: 'refused', reason: result.reason, message: result.message }
+  })
+}
+
+/** The owner merges a group's work from the cleanup page or its archive question: pressing it is their
+ *  yes, for the commit they were shown. Also gives the question of its bots this answers. */
+export function mergeGroupForOwner(
+  groups: BotGroupRuntime,
+  groupId: string,
+  head: string
+): Promise<{ outcome: GroupMergeEnd; answered: MergeAsk | undefined }> {
+  return withGroupCode(groups, groupId, async () => {
+    const answered = groups.code.get(groupId).merge?.ask
+    const handle = await findGroupCopy(groups, groups.store.get(groupId))
+    const refused = (reason: MergeRefusal | 'changed', message: string) => ({
+      outcome: { kind: 'refused' as const, reason, message },
+      answered: undefined
+    })
+    if (!handle || (await headOf(handle)) !== head) {
+      return refused('changed', '这份代码刚刚有变化')
+    }
+    const refusal = await copies.checkMerge(handle)
+    if (refusal) {
+      return refused(refusal.reason, refusal.message)
+    }
+    const result = await copies.mergeBack(handle)
+    return result.merged
+      ? { outcome: recordMerged(groups, groupId, handle), answered }
+      : refused(result.reason, result.message)
   })
 }
 
@@ -159,7 +191,7 @@ function recordMerged(
   groups: BotGroupRuntime,
   groupId: string,
   handle: TempWorktreeHandle
-): GroupMergeOutcome {
+): GroupMergeEnd {
   const { copy } = groups.code.update(groupId, ({ merge: _done, ...code }) => ({
     ...code,
     // What the project folder held back when the copy was made is no news after a merge.

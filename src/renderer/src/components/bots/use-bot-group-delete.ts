@@ -2,29 +2,15 @@ import { botErrorText } from './bot-presentation'
 import { toast } from 'sonner'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { useConfirmationDialog } from '@/components/dismiss/confirmation/confirmation-dialog-context'
-import { deleteBotGroup, readBotGroupCodeLeft } from '@/lib/bot-group-catalog'
+import { deleteBotGroup, readBotGroupCleanup } from '@/lib/bot-group-catalog'
+import type { CleanupSeen } from '../../../../shared/squad/cleanup-overview'
 import type { BotGroupCodeLeft } from '../../../../shared/bots/bot-group-code'
 import type { BotGroup } from '../../../../shared/bots/bot-group'
 
-/** What becomes of the group's code: gone with it when merged, else left where it is. */
-function codeLeftText(left: BotGroupCodeLeft, t: Translate): string | null {
-  if (left.state === 'none') {
-    return null
-  }
-  if (left.state === 'saved') {
-    return t(
-      'bots.groups.deleteCodeSaved',
-      'Its code is all merged, so its own copy of the project and its branch are deleted too.'
-    )
-  }
-  const where = { branch: left.copy.branch, path: left.copy.path }
-  if (left.state === 'unknown') {
-    return t(
-      'bots.groups.deleteCodeUnknown',
-      'Squad can’t tell whether its code is all merged, so nothing of it is deleted. It stays on branch {{branch}}, in {{path}}.',
-      where
-    )
-  }
+function codeLeftParts(
+  left: Extract<BotGroupCodeLeft, { state: 'unsaved' }>,
+  t: Translate
+): string {
   const parts = [
     left.uncommitted > 0
       ? t('bots.groups.deleteCodeUncommitted', '{{count}} files not committed', {
@@ -45,10 +31,32 @@ function codeLeftText(left: BotGroupCodeLeft, t: Translate): string | null {
         })
       : null
   ].filter((part) => part !== null)
+  return parts.join(' · ')
+}
+
+/** What becomes of the group's code: gone with it when merged, else left where it is. */
+function codeLeftText(left: BotGroupCodeLeft, t: Translate): string | null {
+  if (left.state === 'none') {
+    return null
+  }
+  if (left.state === 'saved') {
+    return t(
+      'bots.groups.deleteCodeSaved',
+      'Its code is all merged, so its own copy of the project and its branch are deleted too.'
+    )
+  }
+  const where = { branch: left.copy.branch, path: left.copy.path }
+  if (left.state === 'unknown') {
+    return t(
+      'bots.groups.deleteCodeUnknown',
+      'Squad can’t tell whether its code is all merged, so nothing of it is deleted. It stays on branch {{branch}}, in {{path}}.',
+      where
+    )
+  }
   return t(
     'bots.groups.deleteCodeUnsaved',
     'Its code is not all merged ({{what}}). It is not deleted: it stays on branch {{branch}}, in {{path}}.',
-    { what: parts.join(' · ') || left.copy.branch, ...where }
+    { what: codeLeftParts(left, t), ...where }
   )
 }
 
@@ -57,7 +65,14 @@ export function useBotGroupDelete(): (group: BotGroup) => Promise<boolean> {
   const t = useTranslate()
   const confirm = useConfirmationDialog()
   return async (group) => {
-    const code = codeLeftText(await readBotGroupCodeLeft(group), t)
+    const cleanup = await readBotGroupCleanup(group)
+    const copy = group.code?.copy
+    const left: BotGroupCodeLeft =
+      cleanup?.code ?? (copy ? { state: 'unknown', copy } : { state: 'none' })
+    const code = codeLeftText(left, t)
+    const head = cleanup?.head
+    const canDiscard = head && (left.state === 'unsaved' || left.state === 'unknown')
+    let withCode = false
     const confirmed = await confirm({
       title: t('bots.groups.deleteTitle', 'Delete {{name}}?', { name: group.name }),
       description: [
@@ -68,13 +83,62 @@ export function useBotGroupDelete(): (group: BotGroup) => Promise<boolean> {
         ...(code ? [code] : [])
       ].join('\n\n'),
       confirmLabel: t('bots.groups.deleteConfirm', 'Delete group'),
-      confirmVariant: 'destructive'
+      confirmVariant: 'destructive',
+      ...(canDiscard
+        ? {
+            // The dialog's one checkbox: it reports only when confirmed with it on.
+            dontAskAgain: {
+              label: t('bots.groups.deleteWithCode', 'Delete its code too'),
+              onConfirmed: () => {
+                withCode = true
+              }
+            }
+          }
+        : {})
     })
     if (!confirmed) {
       return false
     }
+    let discardCode: CleanupSeen | undefined
+    if (withCode && head && (left.state === 'unsaved' || left.state === 'unknown')) {
+      const agreed = await confirm({
+        title: t('bots.groups.discardCodeTitle', 'Delete code that is not merged?'),
+        description:
+          left.state === 'unsaved'
+            ? t(
+                'bots.groups.discardCodeLoses',
+                'You lose: {{what}}. Branch {{branch}} is deleted with it. This can’t be undone.',
+                { what: codeLeftParts(left, t), branch: left.copy.branch }
+              )
+            : t(
+                'bots.groups.discardCodeUnknown',
+                'Squad can’t tell what is in it. Everything on branch {{branch}} and in {{path}} is deleted. This can’t be undone.',
+                { branch: left.copy.branch, path: left.copy.path }
+              ),
+        confirmLabel: t('bots.groups.discardCodeConfirm', 'Delete group and code'),
+        confirmVariant: 'destructive'
+      })
+      if (!agreed) {
+        return false
+      }
+      discardCode = {
+        head,
+        checkout:
+          left.state === 'unsaved'
+            ? { state: 'read', uncommitted: left.uncommitted, localFiles: left.localFiles }
+            : { state: 'unknown' }
+      }
+    }
     try {
-      await deleteBotGroup(group)
+      const { codeKept } = await deleteBotGroup(group, discardCode)
+      if (discardCode && codeKept) {
+        toast.error(
+          t(
+            'bots.groups.discardCodeKept',
+            'The group is deleted, but its code changed or is in use, so it was kept.'
+          )
+        )
+      }
       return true
     } catch (error) {
       toast.error(botErrorText(error))

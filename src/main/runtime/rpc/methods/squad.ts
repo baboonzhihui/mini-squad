@@ -41,28 +41,20 @@ import {
   readSquadManagerHistory,
   sendSquadManagerMessage
 } from '../../../squad/squad-manager-runtime'
-import { defineMethod, defineStreamingMethod, InvalidArgumentError, type RpcContext } from '../core'
+import { defineMethod, defineStreamingMethod } from '../core'
 import { groupHandoffBreaker } from '../../../bots/bot-group-handoff-breaker'
 import { openHandoffHold } from '../../../bots/bot-group-handoff-hold'
 import { resumeGroupHandoffs } from '../../../bots/bot-group-handoff-settle'
 import { runtimeBotGroups } from '../../../bots/bot-group-runtime'
 import { SQUAD_ROOM_METHODS } from './squad-room'
+import { SQUAD_CLEANUP_METHODS } from './squad-cleanup'
+import { assertSquadOwner } from './squad-owner'
 import { sharedRepoWriteLockQueue } from '../../../squad/write-lock-queue'
 import { sharedTempWorktreeManager } from '../../../squad/temp-worktree-manager'
 
-/** Only the owner's desktop or a human paired device; agents, CLI and mobile/teammate views are refused. */
-function assertSquadOwner(context: Pick<RpcContext, 'caller' | 'callerScope'>): void {
-  const caller = context.caller
-  const humanOwner =
-    caller?.kind === 'desktop' || (caller?.kind === 'paired-device' && caller.agent !== true)
-  const scope = context.callerScope?.kind
-  if (!humanOwner || scope === 'bot-share' || scope === 'mobile') {
-    throw new InvalidArgumentError('Only the owner can use the squad manager.')
-  }
-}
-
 export const SQUAD_METHODS = [
   ...SQUAD_ROOM_METHODS,
+  ...SQUAD_CLEANUP_METHODS,
   defineMethod({
     name: 'squad.writeLock.status',
     permission: 'workspace',

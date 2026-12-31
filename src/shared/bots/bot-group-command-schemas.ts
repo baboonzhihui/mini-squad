@@ -7,6 +7,7 @@ import {
   BotGroupReplyMode
 } from './bot-group-schema'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
+import { CleanupSeenSchema } from '../squad/cleanup-seen-schema'
 
 const GroupId = lazyZodSchema(() => z.object({ groupId: z.string().min(1) }))
 /** A room in the group: one of its threads, or the original room when absent. */
@@ -92,10 +93,14 @@ export const BotGroupRenameThread = lazyZodSchema(() =>
   Room.required({ threadId: true }).extend({ title: ThreadName })
 )
 
-export const BotGroupDelete = GroupId
+export const BotGroupDelete = lazyZodSchema(() =>
+  GroupId.extend({
+    /** Deletes the group's own code too, merged or not: what its owner was shown of it. */
+    discardCode: CleanupSeenSchema.optional()
+  })
+)
 export const BotGroupArchive = GroupId
 export const BotGroupRestore = GroupId
 export const BotGroupSetKeep = lazyZodSchema(() => GroupId.extend({ keep: z.boolean() }))
 export const BotGroupSetDirectEdit = lazyZodSchema(() => GroupId.extend({ on: z.boolean() }))
-export const BotGroupCodeLeftRead = GroupId
 export const BotGroupDeletedRecords = null

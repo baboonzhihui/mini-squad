@@ -1,5 +1,5 @@
 import { findBotGroupRoom, type BotGroup } from '../../../shared/bots/bot-group'
-import type { BotGroupCodeLeft } from '../../../shared/bots/bot-group-code'
+import type { CleanupGroup, CleanupSeen } from '../../../shared/squad/cleanup-overview'
 import { botGroupBoundProjectId } from '../../../shared/bots/bot-group-project'
 import { waitForPromiseWithSignal } from '../../../shared/concurrency/abort-signal-reason'
 import { refreshBotHostGroups } from './bot-group-list'
@@ -201,11 +201,19 @@ function closeBotGroupTabs(group: BotGroup): void {
   }
 }
 
-/** Deletes the group on its host, then closes its room tab. */
-export async function deleteBotGroup(group: BotGroup): Promise<void> {
-  await callBotRpc(group, 'bots.groups.delete', { groupId: group.id })
+/** Deletes the group on its host, then closes its room tab. `discardCode`: its code goes too, as its
+ *  owner was shown it. True when code stayed on that computer. */
+export async function deleteBotGroup(
+  group: BotGroup,
+  discardCode?: CleanupSeen
+): Promise<{ codeKept?: boolean }> {
+  const { codeKept } = await callBotRpc<{ codeKept?: boolean }>(group, 'bots.groups.delete', {
+    groupId: group.id,
+    ...(discardCode ? { discardCode } : {})
+  })
   closeBotGroupTabs(group)
   await refreshBotHostGroups(group.hostId)
+  return { codeKept }
 }
 
 /** Archives the group on its host, then closes its room tab and refreshes the host list. */
@@ -233,16 +241,15 @@ export async function setBotGroupDirectEdit(group: BotGroup, on: boolean): Promi
   await refreshBotHostGroups(group.hostId)
 }
 
-/** What only the group's own copy of its project holds; `unknown` when its host can't say. */
-export async function readBotGroupCodeLeft(group: BotGroup): Promise<BotGroupCodeLeft> {
-  const copy = group.code?.copy
+/** A group's code, to-dos and questions as its host reads them now; null when it can't say. */
+export async function readBotGroupCleanup(group: BotGroup): Promise<CleanupGroup | null> {
   try {
-    const { left } = await callBotRpc<{ left: BotGroupCodeLeft }>(group, 'bots.groups.codeLeft', {
-      groupId: group.id
+    const { groups } = await callBotRpc<{ groups: CleanupGroup[] }>(group, 'squad.cleanup.groups', {
+      groupIds: [group.id]
     })
-    return left
+    return groups[0] ?? null
   } catch {
-    return copy ? { state: 'unknown', copy } : { state: 'none' }
+    return null
   }
 }
 
