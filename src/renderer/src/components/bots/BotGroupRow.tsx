@@ -8,12 +8,7 @@ import { useNow } from '@/lib/window-activity/use-now'
 import { useAppStore } from '@/store'
 import type { AppState } from '@/store/types'
 import { useTranslate } from '@/i18n/use-translate'
-import {
-  archiveBotGroup,
-  openBotGroup,
-  restoreBotGroup,
-  setBotGroupKeep
-} from '@/lib/bot-group-catalog'
+import { openBotGroup, restoreBotGroup, setBotGroupKeep } from '@/lib/bot-group-catalog'
 import {
   DEFAULT_BOT_GROUP_CLEANUP_POLICY,
   getBotGroupArchiveDaysRemaining,
@@ -34,6 +29,7 @@ import { BotSidebarRow } from './BotSidebarRow'
 import { botErrorMessage, botErrorText } from './bot-presentation'
 import { botGroupFaces } from '../../../../shared/bots/bot-group-face-layout'
 import { BotGroupFaces } from './BotGroupFaces'
+import { useBotGroupArchive } from './use-bot-group-archive'
 
 const createBotGroupStatusSelector = () =>
   createAgentStatusEpochSelector((state: AppState, group: Pick<BotGroup, 'members' | 'threads'>) =>
@@ -62,6 +58,7 @@ export function BotGroupRow({
   dragHandle?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
+  const archiveGroup = useBotGroupArchive()
   const workspaceId = folderWorkspaceKey(home.id)
   const now = useNow(60_000)
   // Recompute only when agentStatusEpoch or group changes (turn/state updates and freshness ticks).
@@ -150,9 +147,9 @@ export function BotGroupRow({
               {t('bots.groups.restoreMenu', 'Restore group')}
             </ContextMenuItem>
           ) : (
-            <ContextMenuItem onSelect={() => runAction(() => archiveBotGroup(group))}>
+            <ContextMenuItem onSelect={() => runAction(() => archiveGroup(group))}>
               <Archive className="size-3.5" />
-              {t('bots.groups.archiveMenu', 'Archive group')}
+              {t('bots.groups.archiveGroupMenu', 'Archive group…')}
             </ContextMenuItem>
           )}
           <ContextMenuItem onSelect={() => runAction(() => setBotGroupKeep(group, !kept))}>

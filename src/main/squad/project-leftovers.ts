@@ -24,6 +24,7 @@ import { branchOf, git, gitOrNull, readHandles } from './temp-worktree-records'
 /** Each costs git a few reads, so a project with hundreds shows the oldest. */
 export const MAX_LISTED_BRANCHES = 80
 const READS_AT_ONCE = 3
+const MAX_SUBJECTS = 10
 
 export type ProjectBase = {
   /** Its short name, as shown. */
@@ -181,6 +182,11 @@ async function readWorktree(
   }
 }
 
+async function newestSubjects(root: string, tip: string, refs: string[]): Promise<string[]> {
+  const args = ['log', '--format=%s', `--max-count=${MAX_SUBJECTS}`, tip, '--not', ...refs]
+  return (await gitOrNull(root, args))?.split(/\r?\n/).filter(Boolean) ?? []
+}
+
 async function readBranches(
   root: string,
   base: ProjectBase | null,
@@ -190,13 +196,13 @@ async function readBranches(
   const text = await git(root, [
     'for-each-ref',
     '--sort=committerdate',
-    '--format=%(refname:lstrip=2)%09%(objectname)%09%(committerdate:unix)',
+    '--format=%(refname:lstrip=2)%09%(objectname)%09%(committerdate:unix)%09%(contents:subject)',
     'refs/heads/'
   ])
   const loose = text.split(/\r?\n/).flatMap((line) => {
-    const [name, head, at] = line.split('\t')
+    const [name, head, at, ...subject] = line.split('\t')
     return name && head && !inUse.has(name)
-      ? [{ name, head, committedAt: Number(at) * 1000 || 0 }]
+      ? [{ name, head, committedAt: Number(at) * 1000 || 0, subject: subject.join('\t') }]
       : []
   })
   const isLongLived = (name: string): boolean =>
@@ -206,11 +212,18 @@ async function readBranches(
   const branches = await mapWithConcurrency(
     [...deletable.slice(0, MAX_LISTED_BRANCHES), ...kept],
     READS_AT_ONCE,
-    async (branch): Promise<CleanupBranch> => ({
-      ...branch,
-      longLived: isLongLived(branch.name),
-      ...(await commitsOrUnknown(root, branch.head, branch.name, base?.refs ?? null))
-    })
+    async ({ subject, ...branch }): Promise<CleanupBranch> => {
+      const refs = base?.refs ?? null
+      const commits = await commitsOrUnknown(root, branch.head, branch.name, refs)
+      return {
+        ...branch,
+        ...commits,
+        longLived: isLongLived(branch.name),
+        subjects: (commits.unmerged && refs && (await newestSubjects(root, branch.head, refs))) || [
+          subject
+        ]
+      }
+    }
   )
   return { branches, moreBranches: Math.max(0, deletable.length - MAX_LISTED_BRANCHES) }
 }

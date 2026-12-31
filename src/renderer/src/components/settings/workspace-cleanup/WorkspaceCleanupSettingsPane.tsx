@@ -15,7 +15,11 @@ import { useWorkspaceCleanupHostActivity } from './use-workspace-cleanup-host-ac
 import { WorkspaceCleanupAutomaticSection } from './workspace-cleanup-automatic-section'
 import { WorkspaceCleanupManualSection } from './workspace-cleanup-manual-section'
 import { WorkspaceCleanupActivitySection } from './workspace-cleanup-activity-section'
+import { WorkspaceCleanupDeletedGroups } from './workspace-cleanup-deleted-groups'
 import { WorkspaceCleanupGroupSection } from './workspace-cleanup-group-section'
+import { CleanupFold } from './overview/cleanup-fold'
+import { CleanupOverviewSections } from './overview/cleanup-overview-sections'
+import { useGroupCleanupPolicy } from './use-group-cleanup-policy'
 import { WorkspaceCleanupProtectionSection } from './workspace-cleanup-protection-section'
 import { summarizeMatches } from './workspace-cleanup-preview-matches'
 import { WorkspaceCleanupRuleRows } from './workspace-cleanup-rule-rows'
@@ -28,17 +32,52 @@ import { getWorkspaceCleanupSettingsSearchParts } from './workspace-cleanup-sett
 import { useWorkspaceCleanupChangeFlow } from './use-workspace-cleanup-change-flow'
 import { useWorkspaceCleanupRulePreviews } from './use-workspace-cleanup-rule-previews'
 
-export function WorkspaceCleanupSettingsPane({
-  hostScope,
-  settings,
-  updateSettings,
-  botRuleOnly = false
-}: {
+type WorkspaceCleanupPaneProps = {
   hostScope: SettingsHostScope
   settings: GlobalSettings | null
   updateSettings: (updates: Partial<GlobalSettings>) => Promise<void> | void
-  botRuleOnly?: boolean
-}): React.JSX.Element | null {
+}
+
+/** The archive and cleanup page: its days, what waits for its owner, what is open, archived or left
+ *  behind, then the workspace rules and past cleanups, folded. */
+export function WorkspaceCleanupSettingsPane({
+  botRuleOnly = false,
+  ...props
+}: WorkspaceCleanupPaneProps & { botRuleOnly?: boolean }): React.JSX.Element {
+  return botRuleOnly || !props.hostScope.available ? (
+    <WorkspaceRulesSections {...props} botRuleOnly={botRuleOnly} />
+  ) : (
+    <>
+      <GroupCleanupSections {...props} />
+      <WorkspaceRulesSections {...props} botRuleOnly={false} />
+    </>
+  )
+}
+
+function GroupCleanupSections({
+  hostScope,
+  settings,
+  updateSettings
+}: WorkspaceCleanupPaneProps): React.JSX.Element {
+  const query = useAppStateValue((state) => state.settingsSearchQuery)
+  const search = getWorkspaceCleanupSettingsSearchParts()
+  const policyState = useGroupCleanupPolicy(hostScope.target, settings, updateSettings)
+  return (
+    <>
+      {matchesSettingsSearch(query, [search.groupAutoArchive, search.groupAutoDelete]) ? (
+        <WorkspaceCleanupGroupSection {...policyState} />
+      ) : null}
+      <CleanupOverviewSections owner={hostScope.target} policy={policyState.policy} query={query} />
+    </>
+  )
+}
+
+function WorkspaceRulesSections({
+  hostScope,
+  settings,
+  updateSettings,
+  botRuleOnly
+}: WorkspaceCleanupPaneProps & { botRuleOnly: boolean }): React.JSX.Element | null {
   const t = useTranslate()
   const owner = hostScope.target
   const query = useAppStateValue((state) => state.settingsSearchQuery)
@@ -136,10 +175,7 @@ export function WorkspaceCleanupSettingsPane({
     search.orchestrationWorkers
   ])
   const showProtection = matchesSettingsSearch(query, [search.keepIgnoredFiles])
-  const showGroupPolicy = matchesSettingsSearch(query, [
-    search.groupAutoArchive,
-    search.groupAutoDelete
-  ])
+  const showStatus = matchesSettingsSearch(query, [search.status])
   const showDeletedGroups = matchesSettingsSearch(query, [search.deletedGroups])
   const showActivity = matchesSettingsSearch(query, [search.activity])
 
@@ -172,47 +208,65 @@ export function WorkspaceCleanupSettingsPane({
       </>
     )
   }
+  const searching = query.trim() !== ''
+  const showAutomatic = !searching || showManual || showRuleRows || showProtection || showStatus
   return (
     <>
-      {showManual ? <WorkspaceCleanupManualSection /> : null}
-      <WorkspaceCleanupAutomaticSection
-        anyRuleOn={anyRuleOn}
-        report={report}
-        readAt={hostReport.state === 'ready' ? hostReport.readAt : 0}
-        cleaningUp={cleaningUp}
-        onCleanUpNow={() => void cleanUpNow()}
-        showRules={showRuleRows}
-      >
-        {ruleRows}
-      </WorkspaceCleanupAutomaticSection>
-      {showProtection ? (
-        <WorkspaceCleanupProtectionSection
-          keepIgnoredFiles={currentRules.keepWhen === 'any-local-files'}
-          disabled={flow.busy}
-          onToggleKeepIgnoredFiles={() => {
-            const keepIgnored = currentRules.keepWhen !== 'any-local-files'
-            void flow.applyChange({
-              buildNext: (latest) => ({
-                ...latest,
-                keepWhen: keepIgnored ? 'any-local-files' : 'uncommitted'
-              }),
-              // Keeping more can only delete less; letting ignored files go asks first.
-              request: () =>
-                keepIgnored
-                  ? null
-                  : { kind: 'disable-ignored-files', ruleTitle: search.keepIgnoredFiles.title }
-            })
-          }}
-        />
+      {showAutomatic ? (
+        <CleanupFold
+          title={t('cleanupPage.workspaces.title', 'Workspace cleanup')}
+          description={t(
+            'cleanupPage.workspaces.description',
+            'Delete workspaces by hand, or by rules that check for unsaved work first.'
+          )}
+          forceOpen={searching}
+        >
+          {showManual ? <WorkspaceCleanupManualSection /> : null}
+          <WorkspaceCleanupAutomaticSection
+            anyRuleOn={anyRuleOn}
+            report={report}
+            readAt={hostReport.state === 'ready' ? hostReport.readAt : 0}
+            cleaningUp={cleaningUp}
+            onCleanUpNow={() => void cleanUpNow()}
+            showRules={showRuleRows}
+          >
+            {ruleRows}
+          </WorkspaceCleanupAutomaticSection>
+          {showProtection ? (
+            <WorkspaceCleanupProtectionSection
+              keepIgnoredFiles={currentRules.keepWhen === 'any-local-files'}
+              disabled={flow.busy}
+              onToggleKeepIgnoredFiles={() => {
+                const keepIgnored = currentRules.keepWhen !== 'any-local-files'
+                void flow.applyChange({
+                  buildNext: (latest) => ({
+                    ...latest,
+                    keepWhen: keepIgnored ? 'any-local-files' : 'uncommitted'
+                  }),
+                  // Keeping more can only delete less; letting ignored files go asks first.
+                  request: () =>
+                    keepIgnored
+                      ? null
+                      : { kind: 'disable-ignored-files', ruleTitle: search.keepIgnoredFiles.title }
+                })
+              }}
+            />
+          ) : null}
+        </CleanupFold>
       ) : null}
-      {showActivity ? <WorkspaceCleanupActivitySection hostReport={hostReport} /> : null}
-      <WorkspaceCleanupGroupSection
-        owner={owner}
-        localSettings={settings}
-        updateLocalSettings={updateSettings}
-        showRules={showGroupPolicy}
-        showRecords={showDeletedGroups}
-      />
+      {showActivity || showDeletedGroups ? (
+        <CleanupFold
+          title={t('cleanupPage.records.title', 'Cleanup history')}
+          description={t(
+            'cleanupPage.records.description',
+            'What was cleaned up, what was kept, and why.'
+          )}
+          forceOpen={searching}
+        >
+          {showActivity ? <WorkspaceCleanupActivitySection hostReport={hostReport} /> : null}
+          {showDeletedGroups ? <WorkspaceCleanupDeletedGroups owner={owner} /> : null}
+        </CleanupFold>
+      ) : null}
       {changeDialog}
     </>
   )

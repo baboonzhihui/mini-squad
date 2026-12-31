@@ -16,6 +16,7 @@ import {
   LOCAL_EXECUTION_HOST_ID
 } from '../../../../shared/execution-host/execution-host'
 import { isFolderRepo } from '../../../../shared/repository/repo-kind'
+import type { CleanupMergeOutcome } from '../../../../shared/squad/cleanup-overview'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { areRuntimePathsEqual } from '../../../../shared/worktree/visibility/ownership'
 import { readCleanupGroups } from '../../../bots/bot-group-cleanup-overview'
@@ -98,7 +99,10 @@ export const SQUAD_CLEANUP_METHODS = [
     name: 'squad.cleanup.mergeGroup',
     ...OWNER_ONLY,
     params: SquadCleanupMergeGroupParams,
-    handler: async ({ groupId, head, thenArchive }, context) => {
+    handler: async (
+      { groupId, head, thenArchive },
+      context
+    ): Promise<{ outcome: CleanupMergeOutcome }> => {
       assertSquadOwner(context)
       const groups = runtimeBotGroups(context.runtime)
       if (thenArchive && (await hasActiveBotGroupMembers(groups, groups.store.get(groupId)))) {
@@ -124,14 +128,19 @@ export const SQUAD_CLEANUP_METHODS = [
     name: 'squad.cleanup.mergeCopy',
     ...OWNER_ONLY,
     params: SquadCleanupMergeCopyParams,
-    handler: async ({ repoId, path, head }, context) => {
+    handler: async ({ repoId, path, head }, context): Promise<{ outcome: CleanupMergeOutcome }> => {
       assertSquadOwner(context)
       const handle = await looseCopy(context, projectOf(context, repoId), path)
       const now = await git(handle.repoPath, ['rev-parse', `refs/heads/${handle.tempBranch}`])
       if (now !== head) {
-        return { result: { merged: false as const, reason: 'changed' as const, message: '' } }
+        return { outcome: { kind: 'refused', reason: 'changed', message: '' } }
       }
-      return { result: await sharedTempWorktreeManager.mergeBack(handle) }
+      const result = await sharedTempWorktreeManager.mergeBack(handle)
+      return {
+        outcome: result.merged
+          ? { kind: 'merged' }
+          : { kind: 'refused', reason: result.reason, message: result.message }
+      }
     }
   }),
   defineMethod({

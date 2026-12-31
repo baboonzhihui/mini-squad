@@ -57,6 +57,8 @@ export type CleanupBranch = CleanupCommits & {
   name: string
   head: string
   committedAt: number
+  /** The first lines of its newest commits not merged, or of its last commit when all are. */
+  subjects: string[]
   /** `main`, `test` and the like: shown, never deleted here. */
   longLived: boolean
 }
@@ -82,6 +84,15 @@ export type CleanupRemovalRefusal =
   | 'locked'
   | 'failed'
 
+/** `changed`: there are commits its owner was not shown. */
+export type CleanupMergeOutcome =
+  | { kind: 'merged' }
+  | {
+      kind: 'refused'
+      reason: 'uncommitted' | 'empty' | 'conflict' | 'blocked' | 'branch' | 'changed'
+      message: string
+    }
+
 export type CleanupRemoval =
   | {
       removed: true
@@ -96,17 +107,22 @@ const LONG_LIVED =
 /** Branches a team keeps, by name. */
 export const isLongLivedBranchName = (name: string): boolean => LONG_LIVED.test(name)
 
-const TOOL_FOLDERS: readonly [RegExp, CleanupTool][] = [
-  [/\/\.claude\/worktrees\//, 'claude'],
-  [/\/\.codex\/worktrees\//, 'codex'],
-  [/\/\.cursor\/worktrees\//, 'cursor'],
-  [/\/\.gsd-workspaces\//, 'gsd']
+const TOOL_FOLDERS: readonly [string, CleanupTool][] = [
+  ['/.claude/worktrees/', 'claude'],
+  ['/.codex/worktrees/', 'codex'],
+  ['/.cursor/worktrees/', 'cursor'],
+  ['/.gsd-workspaces/', 'gsd']
 ]
 
 /** Which tool made a worktree, by the folder each keeps them in. */
 export function cleanupToolOfPath(path: string): CleanupTool {
   const normalized = `${path.replaceAll('\\', '/')}/`
-  return TOOL_FOLDERS.find(([folder]) => folder.test(normalized))?.[1] ?? 'other'
+  // The innermost folder names it: a project may itself be another tool's worktree.
+  const found = TOOL_FOLDERS.map(([folder, tool]) => ({
+    tool,
+    at: normalized.lastIndexOf(folder)
+  })).reduce((inner, next) => (next.at > inner.at ? next : inner))
+  return found.at < 0 ? 'other' : found.tool
 }
 
 /** Whether more would be lost now than was shown: another commit, or more files. */

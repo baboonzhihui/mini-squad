@@ -2,6 +2,7 @@
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { translate } from '@/i18n/i18n'
 import { WORKSPACE_ARCHIVE_SUPPORTED } from '../../../../../shared/workspace-cleanup/workspace-cleanup-policy'
+import { cleanupOverviewSearchParts } from './overview/cleanup-overview-search'
 import type { SettingsSearchEntry } from '../search/settings-search'
 import { translateSearchKeyword } from '../search/settings-search-keywords'
 
@@ -17,6 +18,7 @@ function cleanupKeywords(): string[] {
 export const getWorkspaceCleanupSettingsSearchParts = createLocalizedCatalog(
   () =>
     ({
+      ...cleanupOverviewSearchParts(cleanupKeywords()),
       review: {
         title: translate('components.settings.workspaceCleanup.manual.review', 'Review workspaces'),
         description: translate(

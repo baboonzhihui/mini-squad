@@ -3,36 +3,10 @@ import { toast } from 'sonner'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { useConfirmationDialog } from '@/components/dismiss/confirmation/confirmation-dialog-context'
 import { deleteBotGroup, readBotGroupCleanup } from '@/lib/bot-group-catalog'
+import { codeLeftParts } from './code/code-left-text'
 import type { CleanupSeen } from '../../../../shared/squad/cleanup-overview'
 import type { BotGroupCodeLeft } from '../../../../shared/bots/bot-group-code'
 import type { BotGroup } from '../../../../shared/bots/bot-group'
-
-function codeLeftParts(
-  left: Extract<BotGroupCodeLeft, { state: 'unsaved' }>,
-  t: Translate
-): string {
-  const parts = [
-    left.uncommitted > 0
-      ? t('bots.groups.deleteCodeUncommitted', '{{count}} files not committed', {
-          count: left.uncommitted,
-          defaultValue_one: '{{count}} file not committed'
-        })
-      : null,
-    left.unmerged > 0
-      ? t('bots.groups.deleteCodeUnmerged', '{{count}} commits not merged', {
-          count: left.unmerged,
-          defaultValue_one: '{{count}} commit not merged'
-        })
-      : null,
-    left.localFiles > 0
-      ? t('bots.groups.deleteCodeLocal', '{{count}} local files that are only there', {
-          count: left.localFiles,
-          defaultValue_one: '{{count}} local file that is only there'
-        })
-      : null
-  ].filter((part) => part !== null)
-  return parts.join(' · ')
-}
 
 /** What becomes of the group's code: gone with it when merged, else left where it is. */
 function codeLeftText(left: BotGroupCodeLeft, t: Translate): string | null {

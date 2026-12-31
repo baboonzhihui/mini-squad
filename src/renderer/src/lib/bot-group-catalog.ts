@@ -1,5 +1,9 @@
 import { findBotGroupRoom, type BotGroup } from '../../../shared/bots/bot-group'
-import type { CleanupGroup, CleanupSeen } from '../../../shared/squad/cleanup-overview'
+import type {
+  CleanupGroup,
+  CleanupMergeOutcome,
+  CleanupSeen
+} from '../../../shared/squad/cleanup-overview'
 import { botGroupBoundProjectId } from '../../../shared/bots/bot-group-project'
 import { waitForPromiseWithSignal } from '../../../shared/concurrency/abort-signal-reason'
 import { refreshBotHostGroups } from './bot-group-list'
@@ -21,6 +25,9 @@ import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-reco
 import { readBots } from '@/lib/bot-catalog'
 import type { Worktree } from '../../../shared/worktree/types'
 import type { Tab } from '../../../shared/workspace-layout/tab-groups/tab-types'
+
+/** It waits its turn behind the project's other merges. */
+const MERGE_TIMEOUT_MS = 5 * 60_000
 
 /** The real Project worktree a group's room runs in: its bound Project's main worktree, else null. */
 export function resolveBotGroupProjectWorktree(
@@ -224,6 +231,25 @@ export async function archiveBotGroup(group: BotGroup): Promise<BotGroup> {
   closeBotGroupTabs(group)
   await refreshBotHostGroups(group.hostId)
   return archived
+}
+
+/** Merges the group's code up to the commit its owner was shown; `thenArchive` archives it once merged. */
+export async function mergeBotGroup(
+  group: BotGroup,
+  head: string,
+  thenArchive = false
+): Promise<CleanupMergeOutcome> {
+  const { outcome } = await callBotRpc<{ outcome: CleanupMergeOutcome }>(
+    group,
+    'squad.cleanup.mergeGroup',
+    { groupId: group.id, head, thenArchive },
+    { timeoutMs: MERGE_TIMEOUT_MS }
+  )
+  if (thenArchive && outcome.kind === 'merged') {
+    closeBotGroupTabs(group)
+  }
+  await refreshBotHostGroups(group.hostId)
+  return outcome
 }
 
 /** Restores an archived group on its host and refreshes the host list. */
