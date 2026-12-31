@@ -20,20 +20,19 @@ import { cmdEscapedLength, runMobileTests } from './check-changed-mobile-tests.m
 import { planChangedChecks } from './check-changed-selection.mjs'
 import { resolveOxcCliInvocation } from '../../tool-invocation/oxc-cli-invocation.mjs'
 import { resolvePnpmCliInvocation } from '../../tool-invocation/pnpm-cli-invocation.mjs'
+import { branchStart, inCheckQueue, testWorkers } from './check-changed-local.mjs'
 
-const OUTPUT_TAIL_LINES = 200
 const HEARTBEAT_MS = 60_000
 const DEFAULT_STEP_TIMEOUT_MINUTES = 30
 // Windows caps a command line near 32K characters; past this, lint the whole tree instead.
 const MAX_PATH_ARGUMENT_CHARS = 24_000
 // Leave room under cmd.exe's 8,191-character limit for the executable, flags, and report path.
 const MAX_MOBILE_SHELL_PATH_CHARS = 6_000
-// Concurrent agents each run this gate; automatic Vitest sizing per run overloaded shared hosts.
-const DEFAULT_VITEST_MAX_WORKERS = '2'
 const LINTABLE = /\.[cm]?[jt]sx?$/
 
 function parseArgs(argv) {
   const options = {
+    full: false,
     force: false,
     related: false,
     base: null,
@@ -43,11 +42,13 @@ function parseArgs(argv) {
   for (const argument of argv) {
     if (argument === '--') {
       continue
+    } else if (argument === '--full') {
+      options.full = true
     } else if (argument === '--force') {
       options.force = true
     } else if (argument === '--related') {
       options.related = true
-    } else if (argument.startsWith('--base=')) {
+    } else if (argument.startsWith('--base=') && argument !== '--base=') {
       options.base = argument.slice('--base='.length)
     } else if (/^--max-?workers=\d+$/i.test(argument)) {
       options.maxWorkers = argument.split('=')[1]
@@ -55,9 +56,15 @@ function parseArgs(argv) {
       options.stepTimeoutMs = Number(argument.split('=')[1]) * 60_000
     } else {
       throw new Error(
-        `Unknown option ${argument}. Use --force, --related, --base=<ref>, --maxWorkers=<n>, --timeout=<minutes>.`
+        `Unknown option ${argument}. Use --full, --force, --related, --base=<ref>, --maxWorkers=<n>, --timeout=<minutes>.`
       )
     }
+  }
+  if (options.full && options.base) {
+    throw new Error('Choose --full or --base, not both.')
+  }
+  if (options.maxWorkers && !(Number(options.maxWorkers) > 0)) {
+    throw new Error('Workers must be positive.')
   }
   return options
 }
@@ -76,11 +83,13 @@ function gitShow(root, spec) {
   return result.status === 0 ? result.stdout : null
 }
 
-function resolveMergeBase(root, requested) {
-  for (const candidate of [requested, process.env.ORCA_CODE_QUALITY_BASE, 'origin/main', 'main']) {
-    if (!candidate) {
-      continue
-    }
+export function resolveMergeBase(root, { base, full }) {
+  const requested = full ? null : base || process.env.ORCA_CODE_QUALITY_BASE
+  const start = !requested && !full && !process.env.CI ? branchStart(root) : null
+  if (start) {
+    return { ref: 'branch creation', mergeBase: start }
+  }
+  for (const candidate of requested ? [requested] : ['origin/main', 'main']) {
     const verified = spawnSync(
       'git',
       ['rev-parse', '--verify', '--quiet', `${candidate}^{commit}`],
@@ -93,22 +102,14 @@ function resolveMergeBase(root, requested) {
       return { ref: candidate, mergeBase: git(root, ['merge-base', candidate, 'HEAD']) }
     }
   }
+  if (requested) {
+    throw new Error(`Unknown base: ${requested}`)
+  }
   throw new Error('No base: fetch origin/main or pass --base=<ref>.')
 }
 
 function seconds(startedAt) {
   return `${((performance.now() - startedAt) / 1000).toFixed(1)}s`
-}
-
-function tail(text) {
-  const lines = text.trimEnd().split(/\r?\n/)
-  if (lines.length <= OUTPUT_TAIL_LINES) {
-    return lines.join('\n')
-  }
-  return [
-    `… ${lines.length - OUTPUT_TAIL_LINES} earlier lines omitted`,
-    ...lines.slice(-OUTPUT_TAIL_LINES)
-  ].join('\n')
 }
 
 function fitsCommandLine(files) {
@@ -203,10 +204,11 @@ function buildWorkspacePackages(root, env) {
     env,
     encoding: 'utf8',
     shell: pnpm.shell,
+    maxBuffer: Infinity,
     windowsHide: true
   })
   if (result.status !== 0) {
-    console.error(tail(`${result.stdout ?? ''}${result.stderr ?? result.error?.message ?? ''}`))
+    console.error(result.stdout, result.stderr || result.error?.message)
     throw new Error('pnpm run build:packages failed.')
   }
 }
@@ -221,6 +223,7 @@ export function buildTasks(root, plan, { files, mergeBase, maxWorkers, bun, tran
 
   if (plan.typecheckProjects.length > 0) {
     tasks.push({
+      heavy: true,
       name: `typecheck (${plan.typecheckProjects.map((config) => path.basename(config, '.json')).join(', ')})`,
       steps: [
         step(node, [
@@ -243,28 +246,57 @@ export function buildTasks(root, plan, { files, mergeBase, maxWorkers, bun, tran
     ...new Set([...(selection.files ?? related.filter(isUnitTestFile)), ...colocated])
   ].sort()
   const rootFiles = (useRelated ? colocated : explicit).filter((file) => !isMobile(file))
-  const mobileFiles = explicit.filter(isMobile).map((file) => file.slice('mobile/'.length))
+  const selectedMobile = explicit.filter(isMobile)
+  const skipMobile = !process.env.CI && !files.some(isMobile) && !mobileInstalled(root)
+  if (skipMobile && selectedMobile.length) {
+    console.log(
+      `Skipping ${selectedMobile.length} mobile importer test(s) without mobile dependencies.`
+    )
+  }
+  const mobileFiles = skipMobile ? [] : selectedMobile
   if (useRelated || rootFiles.length > 0 || mobileFiles.length > 0) {
-    const workers = `--maxWorkers=${maxWorkers ?? DEFAULT_VITEST_MAX_WORKERS}`
+    const workers = async (timeoutMs) =>
+      `--maxWorkers=${maxWorkers ?? (process.env.CI ? '2' : await testWorkers(timeoutMs))}`
+    const changed = new Set(process.env.CI ? [] : files)
     const vitest = (selection) => ({
-      ...step(node, [
-        'config/scripts/test-runtime/execution-policy/run-vitest.mjs',
-        ...selection,
-        '--config',
-        'config/vitest.config.ts',
-        '--passWithNoTests',
-        workers
-      ]),
+      run: async ({ runProcess, env, timeoutMs }) =>
+        runProcess({
+          program: node,
+          cwd: root,
+          env,
+          timeoutMs,
+          args: [
+            'config/scripts/test-runtime/execution-policy/run-vitest.mjs',
+            ...selection,
+            '--config',
+            'config/vitest.config.ts',
+            '--passWithNoTests',
+            await workers(timeoutMs)
+          ]
+        }),
       label: `root Vitest (${selection[0]})`,
       independent: true
     })
     const groups = []
+    const mobileSteps = (paths) =>
+      chunkMobileTestFiles(paths.map((file) => file.slice('mobile/'.length))).map((chunk) => ({
+        label: 'mobile Vitest',
+        independent: true,
+        run: async (context) => runMobileTests(context, chunk, await workers(context.timeoutMs))
+      }))
+    const changedMobile = mobileSteps(mobileFiles.filter((file) => changed.has(file)))
+    if (changedMobile.length) {
+      groups.push(changedMobile)
+    }
     if (useRelated || rootFiles.length > 0) {
       groups.push([
         step(node, [
           'config/scripts/native-build/node-addons/ensure-native-runtime.mjs',
           '--runtime=node'
         ]),
+        ...chunkForCommandLine(rootFiles.filter((file) => changed.has(file))).map((chunk) =>
+          vitest(['run', ...chunk])
+        ),
         ...(useRelated
           ? [
               vitest(
@@ -274,18 +306,14 @@ export function buildTasks(root, plan, { files, mergeBase, maxWorkers, bun, tran
               )
             ]
           : []),
-        ...chunkForCommandLine(rootFiles).map((chunk) => vitest(['run', ...chunk]))
+        ...chunkForCommandLine(rootFiles.filter((file) => !changed.has(file))).map((chunk) =>
+          vitest(['run', ...chunk])
+        )
       ])
     }
-    // Keep root and mobile Vitest runs serial so the worker cap applies across both.
-    if (mobileFiles.length > 0) {
-      groups.push(
-        chunkMobileTestFiles(mobileFiles).map((chunk) => ({
-          label: 'mobile Vitest',
-          independent: true,
-          run: (context) => runMobileTests(context, chunk, workers)
-        }))
-      )
+    const importedMobile = mobileSteps(mobileFiles.filter((file) => !changed.has(file)))
+    if (importedMobile.length) {
+      groups.push(importedMobile)
     }
     if (selection.error) {
       groups.push([
@@ -300,12 +328,14 @@ export function buildTasks(root, plan, { files, mergeBase, maxWorkers, bun, tran
       ])
     }
     tasks.push({
+      heavy: true,
       name: useRelated ? 'unit tests (related)' : 'unit tests',
       groups
     })
   }
   if (plan.staticAnalysis) {
     tasks.push({
+      heavy: true,
       name: 'changed-code quality',
       steps: [
         step(node, [
@@ -345,6 +375,7 @@ export function buildTasks(root, plan, { files, mergeBase, maxWorkers, bun, tran
   }
   for (const check of plan.checks) {
     tasks.push({
+      heavy: check.name === 'e2e-typecheck-ratchet',
       name: check.name,
       steps: [
         check.oxlint
@@ -356,8 +387,13 @@ export function buildTasks(root, plan, { files, mergeBase, maxWorkers, bun, tran
   return tasks
 }
 
-export async function runTask(task, { root, env, runProcess, stepTimeoutMs }) {
+function mobileInstalled(root) {
+  return existsSync(path.join(root, 'mobile/node_modules/vitest/vitest.mjs'))
+}
+
+export async function runTask(task, { root, env, runProcess: execute, stepTimeoutMs, onFailure }) {
   const startedAt = performance.now()
+  const runProcess = (spec) => execute({ ...spec, maxOutputBytes: Infinity })
   const failures = []
   const timeoutMs = stepTimeoutMs || null
   for (const steps of task.groups ?? [task.steps]) {
@@ -366,7 +402,7 @@ export async function runTask(task, { root, env, runProcess, stepTimeoutMs }) {
       try {
         const result = await (run
           ? run({ root, env, runProcess, timeoutMs })
-          : runProcess({ program, args, cwd: root, env, timeoutMs }, 'tail'))
+          : runProcess({ program, args, cwd: root, env, timeoutMs }))
         if (result.code === 0 && !result.timedOut) {
           continue
         }
@@ -378,7 +414,9 @@ export async function runTask(task, { root, env, runProcess, stepTimeoutMs }) {
       } catch (error) {
         output = error.message ?? String(error)
       }
-      failures.push([label, tail(output)].filter(Boolean).join('\n'))
+      const failure = [label, output].filter(Boolean).join('\n')
+      failures.push(failure)
+      onFailure?.(failure)
       if (!independent) {
         break
       }
@@ -408,13 +446,22 @@ async function runPool(tasks, concurrency, run) {
 export async function main(root, argv) {
   const startedAt = performance.now()
   const options = parseArgs(argv)
-  const { ref, mergeBase } = resolveMergeBase(root, options.base)
+  const { ref, mergeBase } = resolveMergeBase(root, options)
   const files = collectChangedFiles(root, mergeBase)
   if (files.length === 0) {
     console.log(`check:changed: no changes against ${ref}.`)
     return 0
   }
-  const hash = computePassHash(root, mergeBase)
+  if (
+    !process.env.CI &&
+    files.some((file) => file.startsWith('mobile/')) &&
+    !mobileInstalled(root)
+  ) {
+    throw new Error(
+      'Mobile changed. Run pnpm --dir mobile install --frozen-lockfile --prefer-offline --ignore-scripts and rerun.'
+    )
+  }
+  const hash = computePassHash(root, mergeBase, files)
   if (!options.force && !options.related && readPassHash(root) === hash) {
     console.log('Nothing changed since last passing run.')
     return 0
@@ -468,31 +515,51 @@ export async function main(root, argv) {
     `check:changed: ${files.length} changed file(s) since ${ref} (${mergeBase.slice(0, 10)}); running ${tasks.length} check(s).`
   )
 
-  // Typecheck and tests lead the queue: they take longest, so the short checks fill in around them.
+  // Keep lightweight checks moving even while another worktree holds the lock.
   const concurrency = Math.max(3, Math.floor(availableParallelism() / 3))
   const running = new Map()
   // Why: output is buffered until a task ends, so long test runs would otherwise look hung.
   const heartbeat = setInterval(() => {
     const active = [...running].map(([name, taskStartedAt]) => `${name} ${seconds(taskStartedAt)}`)
-    console.log(`… ${seconds(startedAt)} elapsed; running: ${active.join(', ')}`)
+    console.log(
+      `… ${seconds(startedAt)} elapsed; running: ${active.join(', ') || 'waiting for check slot'}`
+    )
   }, HEARTBEAT_MS)
   heartbeat.unref()
-  const results = await runPool(tasks, concurrency, async (task) => {
+  const run = async (task) => {
     running.set(task.name, performance.now())
     const result = await runTask(task, {
       root,
       env,
       runProcess,
+      onFailure: (output) => console.error(`✗ ${task.name}\n${output}`),
       stepTimeoutMs: options.stepTimeoutMs
     })
     running.delete(task.name)
     if (result.ok) {
       console.log(`✓ ${task.name} (${result.elapsed})`)
-    } else {
-      console.error(`\n✗ ${task.name} (${result.elapsed})\n${result.output}`)
     }
     return result
-  }).finally(() => clearInterval(heartbeat))
+  }
+  let results
+  try {
+    const heavy = tasks.filter((task) => task.heavy)
+    results =
+      process.env.CI || !heavy.length
+        ? await runPool(tasks, concurrency, run)
+        : (
+            await Promise.all([
+              inCheckQueue(root, () => runPool(heavy, 1, run)),
+              runPool(
+                tasks.filter((task) => !task.heavy),
+                concurrency - 1,
+                run
+              )
+            ])
+          ).flat()
+  } finally {
+    clearInterval(heartbeat)
+  }
   const failed = results.filter((result) => !result.ok)
   if (failed.length > 0) {
     console.error(

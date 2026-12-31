@@ -2,6 +2,7 @@
 // Use @electron/rebuild API to skip optional ssh2 cpu-features: missing buildcheck.gypi/unsupported Electron V8 APIs can block install; ssh2 falls back to JS.
 // electron-builder install-app-deps lacks ignoreModules (26.x); this script also serves beforeBuild.
 
+import { readCliOptions } from './native-rebuild-options.mjs'
 import { rebuild } from '@electron/rebuild'
 import {
   hasAdoptedSharedElectronDist,
@@ -80,6 +81,13 @@ const isCrossHostRebuild = rebuildPlatform !== osPlatform() || rebuildArch !== p
 const forceRebuild =
   process.env.ORCA_FORCE_NATIVE_REBUILD === '1' || cliOptions.force || isCrossHostRebuild
 let modulesToRebuild = onlyModules
+const workspaceCache =
+  rebuildPlatform === 'win32' && !forceRebuild && !process.env.CI
+    ? (await import('./windows-workspace-cache.mjs')).windowsWorkspaceCache(
+        projectDir,
+        electronVersion
+      )
+    : new Map()
 
 warnAboutNodeModulesAboveSharedStore(projectDir)
 ensureElectronPackageInstalled()
@@ -91,10 +99,19 @@ if (patchedNodePtyRebuildReason) {
   console.log(`[rebuild] ${patchedNodePtyRebuildReason}`)
 } else if (!forceRebuild) {
   // Why: independent probes avoid rebuilding healthy Windows DLLs that may already be loaded and locked.
-  const probes = onlyModules.map((moduleName) => ({
-    moduleName,
-    result: probeElectronNativeModules([moduleName])
-  }))
+  const probes = onlyModules.map((moduleName) => {
+    const addon = workspaceCache.get(moduleName)
+    if (addon) {
+      try {
+        if (!addon.restore()) {
+          return { moduleName, result: { ok: false, stderr: '' } }
+        }
+      } catch (error) {
+        return { moduleName, result: { ok: false, stderr: error.message } }
+      }
+    }
+    return { moduleName, result: probeElectronNativeModules([moduleName]) }
+  })
   modulesToRebuild = probes.filter(({ result }) => !result.ok).map(({ moduleName }) => moduleName)
   if (modulesToRebuild.length === 0) {
     console.log('[rebuild] Native modules already load in Electron; skipping rebuild.')
@@ -169,6 +186,21 @@ try {
   assertWindowsProcessTreeAddonIsPatched()
   assertNodePtyConptyDeniesMsysBreakaway()
   assertRebuiltWindowsRegistryAddon(projectDir, rebuildPlatform, rebuildArch, modulesToRebuild)
+  for (const name of modulesToRebuild) {
+    const addon = workspaceCache.get(name)
+    if (!addon) {
+      continue
+    }
+    const probe = probeElectronNativeModules([name])
+    if (!probe.ok) {
+      throw new Error(probe.stderr)
+    }
+    try {
+      addon.save()
+    } catch (error) {
+      console.warn('[rebuild] Could not cache', name, error.message)
+    }
+  }
 } catch (/** @type {any} */ err) {
   console.error('[rebuild] Native module rebuild failed:', err?.message ?? err)
   if (isWindowsNativeLockError(err)) {
@@ -446,51 +478,6 @@ function getElectronPlatformPath() {
     default:
       throw new Error(`Electron builds are not available on platform: ${electronInstallPlatform}`)
   }
-}
-
-function readCliOptions(args) {
-  const options = { force: false }
-  for (let index = 0; index < args.length; index += 1) {
-    const arg = args[index]
-    if (arg === '--force') {
-      options.force = true
-      continue
-    }
-    if (arg === '--platform') {
-      options.platform = readRequiredArgValue(args, (index += 1), '--platform')
-      continue
-    }
-    if (arg.startsWith('--platform=')) {
-      options.platform = readInlineArgValue(arg, '--platform')
-      continue
-    }
-    if (arg === '--arch') {
-      options.arch = readRequiredArgValue(args, (index += 1), '--arch')
-      continue
-    }
-    if (arg.startsWith('--arch=')) {
-      options.arch = readInlineArgValue(arg, '--arch')
-      continue
-    }
-    throw new Error(`Unknown argument: ${arg}`)
-  }
-  return options
-}
-
-function readRequiredArgValue(args, index, flag) {
-  const value = args[index]
-  if (!value || value.startsWith('--')) {
-    throw new Error(`Missing value for ${flag}`)
-  }
-  return value
-}
-
-function readInlineArgValue(arg, flag) {
-  const value = arg.slice(`${flag}=`.length)
-  if (!value) {
-    throw new Error(`Missing value for ${flag}`)
-  }
-  return value
 }
 
 function getElectronExecutablePath() {
