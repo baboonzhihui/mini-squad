@@ -23,6 +23,7 @@ import {
 export { recordBotGroupActivityForItems }
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import { BotGroupStore } from './bot-group-store'
+import { BotGroupCodeStore } from './bot-group-code-store'
 import { migrateBotGroupHomes } from './bot-group-home-migration'
 import { settleStoredRoomMail } from './bot-group-remote-answers'
 import { settleInterruptedArbitrations } from './bot-group-handoff-hold'
@@ -207,6 +208,9 @@ export function startBotGroupsSoon(runtime: OrcaRuntimeService, isCurrent: () =>
         groups.store.migrateCleanupActivityTimers(Date.now())
         settleStoredRoomMail(groups)
         settleInterruptedArbitrations(groups)
+        void import('./bot-group-copy')
+          .then(({ resumeGroupCode }) => resumeGroupCode(groups))
+          .catch(warn)
         void import('./bot-group-latest')
           .then(({ resumeBotGroupReplies }) => resumeBotGroupReplies(groups, isCurrent))
           .catch(warn)
@@ -227,6 +231,7 @@ export function startBotGroupsSoon(runtime: OrcaRuntimeService, isCurrent: () =>
 /** One host's group rooms: the store plus the per-room queue and in-flight deliveries. */
 export class BotGroupRuntime {
   readonly store: BotGroupStore
+  readonly code: BotGroupCodeStore
   private readonly homeFolderIdSet = new Set<string>()
   private homeFolderIdSnapshot: readonly string[] = []
   /** Serializes membership, send and stop per room. */
@@ -240,7 +245,14 @@ export class BotGroupRuntime {
   >()
 
   constructor(readonly runtime: OrcaRuntimeService) {
-    this.store = new BotGroupStore(runtime.getOrchestrationDb())
+    const orchestration = runtime.getOrchestrationDb()
+    this.store = new BotGroupStore(orchestration)
+    this.code = new BotGroupCodeStore(orchestration.db)
+  }
+
+  /** The groups as the sidebar lists them, each with the code it works in. */
+  listing(): BotGroup[] {
+    return this.store.listing().map((group) => ({ ...group, code: this.code.shown(group.id) }))
   }
 
   /** Readers re-read; open rooms of `groupId` only, when it is given (a change inside one room). */

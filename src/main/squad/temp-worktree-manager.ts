@@ -73,6 +73,15 @@ async function hideCopies(repoPath: string): Promise<void> {
   await writeFile(file, `${text}${text && !text.endsWith('\n') ? '\n' : ''}${EXCLUDE_LINE}\n`)
 }
 
+/** A group's copy is merged only with its owner's yes, and never thrown away. */
+function assertNotGroupCopy({ groupId }: TempWorktreeHandle): void {
+  if (groupId) {
+    throw new Error(
+      '这是群自己的那份代码，不能用这个命令合并或删除。请在群里用 merge_changes（或 orca squad room merge）合并'
+    )
+  }
+}
+
 export class TempWorktreeManager {
   constructor(private readonly lockQueue: RepoWriteLockQueue = sharedRepoWriteLockQueue) {}
 
@@ -173,6 +182,7 @@ export class TempWorktreeManager {
   }
 
   async mergeBackAndCleanup(handle: TempWorktreeHandle): Promise<MergeAndCleanupResult> {
+    assertNotGroupCopy(handle)
     return this.locked(handle, async () => {
       const result = await mergeCopy(handle)
       if (!result.merged) {
@@ -252,6 +262,7 @@ export class TempWorktreeManager {
 
   /** Throws the copy and its commits away; for work its owner gave up. */
   async cleanup(handle: TempWorktreeHandle): Promise<void> {
+    assertNotGroupCopy(handle)
     const { repoPath, worktreePath, botId, taskId } = handle
     await this.lockQueue.withWriteLock(repoPath, { botId, taskId }, async () => {
       await removeWorktree(repoPath, worktreePath, true, { deleteBranch: false }).catch(

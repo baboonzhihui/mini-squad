@@ -2,6 +2,7 @@ import { resolve } from 'node:path'
 import type { CommandHandler } from '../dispatch/dispatch'
 import { getOptionalStringFlag, getRequiredStringFlag } from '../arguments/flags'
 import { printResult } from '../output/command-result-output'
+import { callerChat } from '../automations/automation-caller-chat'
 
 type TempWorktreeHandle = {
   repoPath: string
@@ -24,7 +25,21 @@ type MergeAndCleanupResult =
       tempBranch: string
     }
 
+/** Making a copy or merging one writes as many files as a new worktree does. */
+const ROOM_TIMEOUT_MS = 10 * 60_000
+
+const roomCommand =
+  (method: 'squad.room.start' | 'squad.room.merge'): CommandHandler =>
+  async ({ client, json }) => {
+    const response = await client.call<{ text: string }>(method, callerChat(), {
+      timeoutMs: ROOM_TIMEOUT_MS
+    })
+    printResult(response, json, ({ text }) => text)
+  }
+
 export const SQUAD_HANDLERS: Record<string, CommandHandler> = {
+  'squad room start': roomCommand('squad.room.start'),
+  'squad room merge': roomCommand('squad.room.merge'),
   'squad worktree create': async ({ flags, client, cwd, json }) => {
     const repoPath = resolve(getOptionalStringFlag(flags, 'repo') ?? cwd)
     const botId = getRequiredStringFlag(flags, 'bot')

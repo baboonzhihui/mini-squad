@@ -3,6 +3,28 @@ import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-
 
 export const SQUAD_COMMAND_SPECS: CommandSpec[] = [
   {
+    path: ['squad', 'room', 'start'],
+    summary: "Get the folder your group changes its project's code in, made now if it has none",
+    usage: 'orca squad room start [--json]',
+    allowedFlags: [...GLOBAL_FLAGS],
+    notes: [
+      "Run it from a group member's chat before the group's first code change; discussion needs none.",
+      'Prints the folder, its branch, and whether the project’s setup script has finished there.'
+    ],
+    examples: ['orca squad room start']
+  },
+  {
+    path: ['squad', 'room', 'merge'],
+    summary: "Merge your group's committed work into the branch its copy was made from",
+    usage: 'orca squad room merge [--json]',
+    allowedFlags: [...GLOBAL_FLAGS],
+    notes: [
+      'The first run asks the owner; run it again once they agreed.',
+      "A conflict changes neither side: settle it in the group's copy, commit, and run it again."
+    ],
+    examples: ['orca squad room merge']
+  },
+  {
     path: ['squad', 'worktree', 'create'],
     summary: 'Create a temporary isolated git worktree for parallel squad work',
     usage:

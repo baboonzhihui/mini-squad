@@ -18,6 +18,8 @@ import { closeMemberChat } from './bot-mail-chat'
 import { squadGroupReplier } from '../../shared/bots/squad-group-roles'
 import { publishMembershipRevocation } from './bot-group-membership-revocation'
 import { removeBotGroupHome } from './bot-home-workspace'
+import { dropSavedGroupCopy } from './bot-group-copy'
+import { resolveBotGroupRepo } from './bot-group-project-scope'
 import { patchBotGroupProjectId } from './bot-group-project-patch'
 import { requireGroupBots } from './bot-group-require-bots'
 
@@ -123,6 +125,14 @@ export async function updateBotGroup(
         replyMode
       }
       patchBotGroupProjectId(next, previous.projectId, input.projectId)
+      const repoId = (group: BotGroup) => resolveBotGroupRepo(groups.runtime, group)?.repo.id
+      if (
+        groups.code.get(previous.id).copy &&
+        repoId(next) !== repoId(previous) &&
+        !(await dropSavedGroupCopy(groups, previous.id))
+      ) {
+        throw new BotFailureError('groupCopyNotMerged')
+      }
       return await retireMembers(groups, next)
     } catch (error) {
       await closeSessions(groups, joining.flat())

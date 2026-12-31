@@ -37,6 +37,11 @@ export const SquadTempWorktreeHandleParams = lazyZodSchema(() =>
   })
 )
 
+/** Sent from a group member's own chat, which says which group it is for. */
+export const SquadRoomParams = lazyZodSchema(() =>
+  z.object({ callerSessionId: z.string().min(1).optional() })
+)
+
 export const SquadHandoffValidateParams = lazyZodSchema(() =>
   z.object({
     text: z.string()

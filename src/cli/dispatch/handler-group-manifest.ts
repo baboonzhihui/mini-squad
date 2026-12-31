@@ -274,6 +274,8 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
   {
     name: 'squad',
     keys: [
+      'squad room start',
+      'squad room merge',
       'squad worktree create',
       'squad worktree list',
       'squad worktree merge',

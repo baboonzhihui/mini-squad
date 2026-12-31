@@ -6,6 +6,8 @@ import { deleteBotGroupMemberSession } from '../native-chat/chat-deletion/orca-c
 import { closeStructuredAgentSessionChild } from '../runtime/agent-session/lifecycle/structured-agent-session-close'
 import { createCanonicalOrcaSessionResolver } from '../runtime/orchestration/addressing/session-lineage/canonical-orca-session-id'
 import { readAgentSessionRecordStore } from '../runtime/orchestration/addressing/session-lineage/structured-session-lineage'
+import { sharedTempWorktreeManager } from '../squad/temp-worktree-manager'
+import { findGroupCopy } from './bot-group-copy'
 import type { BotGroupRuntime } from './bot-group-runtime'
 import { publishMembershipRevocation } from './bot-group-membership-revocation'
 import { removeBotGroupHome } from './bot-home-workspace'
@@ -23,6 +25,9 @@ export async function deleteBotGroupUnlocked(
   groupId: string
 ): Promise<void> {
   const group = groups.store.get(groupId)
+  // Found before its row goes; one that can't be read stays where it is.
+  const copy = await findGroupCopy(groups, group).catch(() => null)
+  const { copy: savedCopy } = groups.code.shown(groupId)
   const members = botGroupRoomMembers(group).flat()
   const rawSessionIds = [...new Set(botGroupSessionIds([group, ...(group.threads ?? [])]))]
   const memberBotIds = [...new Set(members.map((member) => member.botId))]
@@ -72,4 +77,11 @@ export async function deleteBotGroupUnlocked(
     groups.runtime.notifyBotsChanged?.({ botIds: memberBotIds, kinds: ['items', 'chats'] })
   }
   await removeBotGroupHome(groups.runtime, group)
+  if (copy) {
+    // Work found nowhere else keeps the copy and its branch; the owner was told so before deleting.
+    await sharedTempWorktreeManager.removeIfSaved(copy)
+    if (savedCopy) {
+      groups.runtime.notifyWorktreesChanged(savedCopy.repoId)
+    }
+  }
 }

@@ -235,6 +235,17 @@ describe('a group’s copy', () => {
     expect(readFileSync(join(path, 'work.txt'), 'utf8')).toBe('done')
   })
 
+  it('is out of reach of the commands for a bot’s own copy', async () => {
+    const path = repo()
+    const { worktreePath } = await roomOf(path, 'aaaaaaaa-1')
+    commit(worktreePath, 'work.txt', 'done')
+    const found = await squad().find(worktreePath)
+    await expect(squad().mergeBackAndCleanup(found)).rejects.toThrow()
+    await expect(squad().cleanup(found)).rejects.toThrow()
+    expect(existsSync(join(worktreePath, 'work.txt'))).toBe(true)
+    expect(existsSync(join(path, 'work.txt'))).toBe(false)
+  })
+
   const hide = (copy: string, how: string) => {
     git(copy, 'update-index', how, 'shared.txt')
     writeFileSync(join(copy, 'shared.txt'), 'hidden\n')

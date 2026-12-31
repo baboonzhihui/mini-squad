@@ -12,8 +12,10 @@ import {
   extractBotGroupConclusion,
   type DeletedBotGroupRecord
 } from './bot-group-deleted-records'
+import { git } from '../squad/temp-worktree-records'
+import { dropSavedGroupCopy, findGroupCopy, settleFinishingGroup } from './bot-group-copy'
 import { deleteBotGroupUnlocked } from './bot-group-deletion'
-import { runtimeBotGroups } from './bot-group-runtime'
+import { runtimeBotGroups, type BotGroupRuntime } from './bot-group-runtime'
 
 export function isBotGroupCleanupEnabled(store: RuntimeStore): boolean {
   const policy = store.getSettings().groupCleanupPolicy ?? getDefaultBotGroupCleanupPolicy()
@@ -37,6 +39,21 @@ export async function runBotGroupCleanupPassSafe(args: {
   } catch (cause) {
     return errorMessage(cause)
   }
+}
+
+/** The last commit of the group's branch, for its deleted record; undefined when it has no copy. */
+async function readCopyRecord(
+  groups: BotGroupRuntime,
+  group: Parameters<typeof findGroupCopy>[1]
+): Promise<DeletedBotGroupRecord['code']> {
+  const handle = await findGroupCopy(groups, group)
+  return handle
+    ? {
+        branch: handle.tempBranch,
+        target: handle.targetBranch,
+        commit: await git(handle.repoPath, ['rev-parse', `refs/heads/${handle.tempBranch}`])
+      }
+    : undefined
 }
 
 export type BotGroupCleanupPassResult = {
@@ -72,6 +89,7 @@ export async function runBotGroupCleanupPass(args: {
     if (args.signal?.aborted) {
       break
     }
+    await settleFinishingGroup(groups, candidate.id).catch(() => undefined)
     const [hasActiveMembers, hasUnansweredQuestions] = await Promise.all([
       hasActiveBotGroupMembers(groups, candidate),
       hasUnansweredBotGroupQuestions(groups, candidate)
@@ -123,11 +141,22 @@ export async function runBotGroupCleanupPass(args: {
           if (recheck.action !== 'delete') {
             return null
           }
+          let code: DeletedBotGroupRecord['code']
+          try {
+            code = await readCopyRecord(groups, fresh)
+          } catch {
+            return null
+          }
+          // Code that is not merged, not committed or not readable keeps the whole group.
+          if (!(await dropSavedGroupCopy(groups, fresh.id))) {
+            return null
+          }
           const deletedRecord: DeletedBotGroupRecord = {
             id: fresh.id,
             name: fresh.name,
             deletedAt: args.now,
-            conclusion: extractBotGroupConclusion(groups.store, fresh)
+            conclusion: extractBotGroupConclusion(groups.store, fresh),
+            ...(code ? { code } : {})
           }
           await deleteBotGroupUnlocked(groups, fresh.id)
           return deletedRecord
