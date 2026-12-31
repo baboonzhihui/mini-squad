@@ -45,7 +45,7 @@ export function CleanupRow({
           ) : null}
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-1">
-          {busy ? <LoadingSpinner className="mr-1 size-3.5 text-muted-foreground" /> : null}
+          {busy ? <LoadingSpinner className="mr-1 size-3.5" /> : null}
           {details ? (
             <Button
               type="button"
