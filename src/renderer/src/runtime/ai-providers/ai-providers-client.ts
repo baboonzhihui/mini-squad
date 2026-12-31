@@ -42,6 +42,8 @@ async function publishChange(target: RuntimeClientTarget): Promise<void> {
     })
   } else {
     await useAppStore.getState().fetchSettings({ deferOwnerWorktreeVisibilityDefaults: true })
+    // Detection skips agents that weren't installed here, so a new one is looked for now.
+    void useAppStore.getState().refreshDetectedAgents()
   }
   listeners.forEach((listener) => listener())
 }
