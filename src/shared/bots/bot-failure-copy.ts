@@ -75,6 +75,8 @@ export const BOT_FAILURE_COPY = {
   groupChanged: 'The group changed. Reopen this dialog and try again.',
   groupReplierGone: 'Choose a current member in Room replies.',
   groupThreadsEnded: 'Groups have one chat now. Continue in the group chat.',
+  groupBusyCannotArchive: 'Stop the group before archiving it.',
+  groupArchived: 'Restore this group before sending messages or running work.',
   groupNeedsLocalBot: 'This group needs at least one bot on this computer.',
   groupNameTaken:
     '{{name}} is already in this group. Members need different names so mentions stay unambiguous.',

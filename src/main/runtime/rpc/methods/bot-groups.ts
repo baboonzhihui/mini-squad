@@ -6,12 +6,17 @@ import {
   BotGroupUpdate,
   BotGroupStop,
   BotGroupDelete,
+  BotGroupArchive,
+  BotGroupRestore,
+  BotGroupSetKeep,
+  BotGroupDeletedRecords,
   BotGroupNewThread,
   BotGroupRenameThread,
   BotGroupReorder
 } from '../../../../shared/bots/bot-group'
 import { BotFailureError } from '../../../../shared/bots/bot-failure-copy'
 import { BotGroupUsageQuerySchema } from '../../../../shared/bots/bot-group-usage'
+import { readDeletedBotGroupRecords } from '../../../bots/bot-group-deleted-records'
 import { runtimeBotGroups } from '../../../bots/bot-group-runtime'
 import { readBotGroupUsage } from '../../../bots/bot-group-usage'
 import { defineMethod, type RpcContext } from '../core'
@@ -183,6 +188,55 @@ export const BOT_GROUP_METHODS = [
       assertBotGroupOwner(context)
       await runtimeBotGroups(context.runtime).delete(params.groupId)
       return { deleted: true }
+    }
+  }),
+  defineMethod({
+    name: 'bots.groups.archive',
+    permission: 'workspace',
+    share: 'not-shared',
+    params: BotGroupArchive,
+    handler: async (params, context) => {
+      assertBotGroupOwner(context)
+      context.runtime.bots.assertEnabled()
+      return { group: await runtimeBotGroups(context.runtime).archive(params.groupId) }
+    }
+  }),
+  defineMethod({
+    name: 'bots.groups.restore',
+    permission: 'workspace',
+    share: 'not-shared',
+    params: BotGroupRestore,
+    handler: async (params, context) => {
+      assertBotGroupOwner(context)
+      context.runtime.bots.assertEnabled()
+      return { group: await runtimeBotGroups(context.runtime).restore(params.groupId) }
+    }
+  }),
+  defineMethod({
+    name: 'bots.groups.setKeep',
+    permission: 'workspace',
+    share: 'not-shared',
+    params: BotGroupSetKeep,
+    handler: async (params, context) => {
+      assertBotGroupOwner(context)
+      context.runtime.bots.assertEnabled()
+      return {
+        group: await runtimeBotGroups(context.runtime).setKeep(params.groupId, params.keep)
+      }
+    }
+  }),
+  defineMethod({
+    name: 'bots.groups.deletedRecords',
+    permission: 'workspace',
+    share: 'not-shared',
+    params: BotGroupDeletedRecords,
+    handler: async (_params, context) => {
+      assertBotGroupOwner(context)
+      context.runtime.bots.assertEnabled()
+      const historyDirectory = context.runtime.requireStore().getProfileStorageDirectory?.()
+      return {
+        records: historyDirectory ? await readDeletedBotGroupRecords(historyDirectory) : []
+      }
     }
   })
 ]

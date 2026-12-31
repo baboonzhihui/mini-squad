@@ -12,56 +12,64 @@ import { removeBotGroupHome } from './bot-home-workspace'
 
 /** Removes the room's rows first, so no queued turn is admitted while its sessions and items are purged. */
 export function deleteBotGroup(groups: BotGroupRuntime, groupId: string): Promise<void> {
-  return runKeyedSerializedOperation(groups.queues, groupId, async () => {
-    const group = groups.store.get(groupId)
-    const members = botGroupRoomMembers(group).flat()
-    const rawSessionIds = [...new Set(botGroupSessionIds([group, ...(group.threads ?? [])]))]
-    const memberBotIds = [...new Set(members.map((member) => member.botId))]
-    const chatIdsToForget = new Set<string>(rawSessionIds)
-    const recordStore = getStructuredAgentSessionHost()?.deps?.store
-      ? readAgentSessionRecordStore()
-      : null
-    if (recordStore) {
-      const resolveRoot = createCanonicalOrcaSessionResolver(recordStore)
-      for (const sessionId of rawSessionIds) {
-        if (isOrcaSessionId(sessionId)) {
-          chatIdsToForget.add(resolveRoot(sessionId))
-        }
+  return runKeyedSerializedOperation(groups.queues, groupId, () =>
+    deleteBotGroupUnlocked(groups, groupId)
+  )
+}
+
+/** Caller must already hold `groups.queues` for `groupId`. */
+export async function deleteBotGroupUnlocked(
+  groups: BotGroupRuntime,
+  groupId: string
+): Promise<void> {
+  const group = groups.store.get(groupId)
+  const members = botGroupRoomMembers(group).flat()
+  const rawSessionIds = [...new Set(botGroupSessionIds([group, ...(group.threads ?? [])]))]
+  const memberBotIds = [...new Set(members.map((member) => member.botId))]
+  const chatIdsToForget = new Set<string>(rawSessionIds)
+  const recordStore = getStructuredAgentSessionHost()?.deps?.store
+    ? readAgentSessionRecordStore()
+    : null
+  if (recordStore) {
+    const resolveRoot = createCanonicalOrcaSessionResolver(recordStore)
+    for (const sessionId of rawSessionIds) {
+      if (isOrcaSessionId(sessionId)) {
+        chatIdsToForget.add(resolveRoot(sessionId))
       }
     }
-    groups.store.deleteGroup(groupId)
-    groups.untrackHomeFolderId?.(group.folderWorkspaceId)
-    publishMembershipRevocation(members)
-    groups.changed()
-    const hasHost = typeof groups.runtime.ensureStructuredAgentSessionHost === 'function'
-    await Promise.allSettled(
-      rawSessionIds.map(async (sessionId) => {
-        if (!hasHost) {
-          return
+  }
+  groups.store.deleteGroup(groupId)
+  groups.untrackHomeFolderId?.(group.folderWorkspaceId)
+  publishMembershipRevocation(members)
+  groups.changed()
+  const hasHost = typeof groups.runtime.ensureStructuredAgentSessionHost === 'function'
+  await Promise.allSettled(
+    rawSessionIds.map(async (sessionId) => {
+      if (!hasHost) {
+        return
+      }
+      const result = await deleteBotGroupMemberSession(groups.runtime, sessionId)
+      if (result.deleted) {
+        for (const deletedId of result.sessionIds) {
+          chatIdsToForget.add(deletedId)
         }
-        const result = await deleteBotGroupMemberSession(groups.runtime, sessionId)
-        if (result.deleted) {
-          for (const deletedId of result.sessionIds) {
-            chatIdsToForget.add(deletedId)
-          }
-          if (result.chatId) {
-            chatIdsToForget.add(result.chatId)
-          }
-          return
+        if (result.chatId) {
+          chatIdsToForget.add(result.chatId)
         }
-        await closeStructuredAgentSessionChild(sessionId, {
-          runtime: groups.runtime,
-          chatGone: true,
-          skipBotHandover: true
-        }).catch(() => undefined)
-      })
-    )
-    await groups.runtime.botItems
-      ?.forgetChats([...chatIdsToForget])
-      .catch((error: unknown) => console.warn('[bots] failed to forget deleted group items', error))
-    if (memberBotIds.length > 0) {
-      groups.runtime.notifyBotsChanged?.({ botIds: memberBotIds, kinds: ['items', 'chats'] })
-    }
-    await removeBotGroupHome(groups.runtime, group)
-  })
+        return
+      }
+      await closeStructuredAgentSessionChild(sessionId, {
+        runtime: groups.runtime,
+        chatGone: true,
+        skipBotHandover: true
+      }).catch(() => undefined)
+    })
+  )
+  await groups.runtime.botItems
+    ?.forgetChats([...chatIdsToForget])
+    .catch((error: unknown) => console.warn('[bots] failed to forget deleted group items', error))
+  if (memberBotIds.length > 0) {
+    groups.runtime.notifyBotsChanged?.({ botIds: memberBotIds, kinds: ['items', 'chats'] })
+  }
+  await removeBotGroupHome(groups.runtime, group)
 }

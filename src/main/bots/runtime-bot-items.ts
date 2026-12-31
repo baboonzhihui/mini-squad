@@ -27,6 +27,7 @@ export function runtimeBotItems(runtime: {
   bots: () => readonly Bot[]
   store: () => RuntimeStore | null
   notify: (scope: BotChangeScope) => void
+  onItemsActivity?: BotItemsHostDeps['onItemsActivity']
   sendMail: BotItemsHostDeps['sendMail']
 }): BotItemsHost & {
   numbers: BotItemNumbers
@@ -65,6 +66,7 @@ export function runtimeBotItems(runtime: {
         run.chatSessionId ? [run.chatSessionId] : []
       ),
     notify: runtime.notify,
+    onItemsActivity: runtime.onItemsActivity,
     sendMail: runtime.sendMail
   })
   // Which item numbers an agent's link may name; a profile without an items file has none.

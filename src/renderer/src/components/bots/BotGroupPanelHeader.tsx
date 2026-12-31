@@ -2,19 +2,33 @@
 // faces) opening its member list, its name, a counts-only line, then the filter, gear and more.
 import { Suspense, useState } from 'react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
-import { MoreHorizontal, Settings, Trash2, Users } from 'lucide-react'
+import {
+  Archive,
+  ArchiveRestore,
+  MoreHorizontal,
+  Pin,
+  PinOff,
+  Settings,
+  Trash2,
+  Users
+} from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { useTranslate } from '@/i18n/use-translate'
 import { useBotHostOffline } from '@/lib/bot-host-views'
+import { archiveBotGroup, restoreBotGroup, setBotGroupKeep } from '@/lib/bot-group-catalog'
+import { isBotGroupArchived } from '@/lib/bot-group-cleanup'
+import { botErrorText } from './bot-presentation'
 import type { Bot } from '../../../../shared/bot-types'
 import type { BotGroup } from '../../../../shared/bots/bot-group'
 import { BOT_GROUP_FACE_SLOT, botGroupFaces } from '../../../../shared/bots/bot-group-face-layout'
@@ -83,6 +97,11 @@ export function BotGroupPanelHeader({
   const offline = useBotHostOffline(group.hostId)
   const [managing, setManaging] = useState(false)
   const deleteGroup = useBotGroupDelete()
+  const archived = isBotGroupArchived(group)
+  const kept = Boolean(group.keepFromCleanup)
+  const runAction = (action: () => Promise<unknown>): void => {
+    void action().catch((error: unknown) => toast.error(botErrorText(error)))
+  }
   const names = members.slice(0, NAMED).map((bot) => bot.name)
   const membersLabel =
     members.length > NAMED
@@ -218,6 +237,34 @@ export function BotGroupPanelHeader({
               <Users />
               {t('bots.groups.manageMembersMenu', 'Manage members…')}
             </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            {archived ? (
+              <DropdownMenuItem
+                disabled={offline}
+                onSelect={() => runAction(() => restoreBotGroup(group))}
+              >
+                <ArchiveRestore />
+                {t('bots.groups.restoreMenu', 'Restore group')}
+              </DropdownMenuItem>
+            ) : (
+              <DropdownMenuItem
+                disabled={offline}
+                onSelect={() => runAction(() => archiveBotGroup(group))}
+              >
+                <Archive />
+                {t('bots.groups.archiveMenu', 'Archive group')}
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuItem
+              disabled={offline}
+              onSelect={() => runAction(() => setBotGroupKeep(group, !kept))}
+            >
+              {kept ? <PinOff /> : <Pin />}
+              {kept
+                ? t('bots.groups.unkeepMenu', 'Stop keeping')
+                : t('bots.groups.keepMenu', 'Keep (skip auto-cleanup)')}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
             <DropdownMenuItem variant="destructive" onSelect={() => void deleteGroup(group)}>
               <Trash2 />
               {t('bots.groups.deleteGroupMenu', 'Delete group…')}

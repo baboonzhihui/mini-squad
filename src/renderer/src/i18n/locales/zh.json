@@ -24230,7 +24230,29 @@
           "runRulesNow": "立即运行规则",
           "cleanUpNow": "立即清理",
           "schedule": "计划",
-          "bots": "bots"
+          "bots": "bots",
+          "groups": "群组",
+          "archive": "归档"
+        },
+        "groupPolicy": {
+          "title": "群组自动归档与清理",
+          "autoArchiveTitle": "自动归档不活跃群组",
+          "autoArchiveSearchDescription": "连续一段时间没有新消息、机器人工作或待办变化时自动归档群组",
+          "autoArchiveDescription": "连续 {{count}} 天没有活动时自动归档，只点开看不算",
+          "autoArchiveDays": "不活跃天数",
+          "autoDeleteTitle": "自动删除已归档群组",
+          "autoDeleteSearchDescription": "归档后连续一段时间无活动时永久删除聊天记录和待办",
+          "autoDeleteDescription": "归档后连续 {{count}} 天无活动时自动删除。会永久删除聊天记录和待办，不会删除机器人",
+          "autoDeleteDays": "归档后天数",
+          "updateFailed": "无法保存群组清理设置"
+        },
+        "deletedGroups": {
+          "title": "自动删除记录",
+          "searchDescription": "被自动清理删除的群组记录，包含删除时间和最后结论",
+          "loading": "正在加载记录…",
+          "loadFailed": "无法加载自动删除记录：{{error}}",
+          "empty": "还没有自动删除的群组记录",
+          "noConclusion": "无最后结论"
         },
         "status": {
           "lastRunFailed": "上次运行（{{when}}）未能完成：{{error}}",
@@ -25660,6 +25682,10 @@
       "restoreFailed": "无法恢复 {{name}}",
       "sectionTitle": "已归档 ({{count}})",
       "listLabel": "已归档的工作区",
+      "groupKept": "已保留",
+      "groupDeleteSoon": "即将删除",
+      "groupDeletesInDays": "还有 {{count}} 天删除",
+      "deleteGroupAriaLabel": "删除 {{name}}",
       "undo": "撤销"
     },
     "hiddenProjects": {
@@ -31502,10 +31528,15 @@
       "handoffProgressWaiting": "等你决定",
       "peerReplyRead": "{{reader}} 已读 {{peer}} 的回复",
       "deleteTitle": "要删除 {{name}} 吗？",
-      "deleteDescription": "其中的 bots 不会被删除",
+      "deleteDescription": "这会永久删除该群的聊天记录和待办，其中的机器人不会被删除",
       "deleteConfirm": "删除群组",
       "deleteGroupMenu": "删除群组…",
       "deleteGroup": "删除群组",
+      "archiveMenu": "归档群组",
+      "restoreMenu": "恢复群组",
+      "keepMenu": "保留（不参与自动清理）",
+      "unkeepMenu": "取消保留",
+      "archivesInOneDay": "1 天后归档",
       "create": "创建",
       "dialogDescription": "群组中的 bots 共用一个聊天室",
       "members": "成员",
@@ -32682,6 +32713,8 @@
       "groupChanged": "群组已更改。请重新打开此对话框后重试",
       "groupReplierGone": "请在“房间回复”中选择一位当前成员",
       "groupThreadsEnded": "群组现在只有一个聊天，请到群聊里继续",
+      "groupBusyCannotArchive": "请先停止群组里的成员，再归档",
+      "groupArchived": "请先恢复这个群组，再发消息或运行任务",
       "groupNeedsLocalBot": "这个群组至少需要一个在这台电脑上的机器人",
       "groupNameTaken": "{{name}} 已在这个群组中。成员需要不同的名称，提及才不会混淆",
       "groupPostFromHost": "要在包含其他电脑上机器人的群组中发帖，请使用 {{host}}",

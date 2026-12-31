@@ -28,7 +28,11 @@ export {
   BotGroupStop,
   BotGroupNewThread,
   BotGroupRenameThread,
-  BotGroupDelete
+  BotGroupDelete,
+  BotGroupArchive,
+  BotGroupRestore,
+  BotGroupSetKeep,
+  BotGroupDeletedRecords
 } from './bot-group-command-schemas'
 
 export {

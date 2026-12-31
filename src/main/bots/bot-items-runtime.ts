@@ -53,6 +53,8 @@ export type BotItemsHostDeps = {
   /** Automation runs' chats. */
   automationRunChats: () => readonly string[]
   notify: (scope: BotChangeScope) => void
+  /** Called with changed items so linked group rooms can update lastActivityAt. */
+  onItemsActivity?: (items: readonly { chatId?: string; lastActivityAt?: number }[]) => void
   /** Stores a write's mail for its items' chat; true once nothing is owed. */
   sendMail: (mail: BotItemMail) => Promise<boolean>
 }
@@ -77,7 +79,8 @@ export class BotItemsHost {
       starterBotId: (dispatchId) => dispatchStarterBotId(db(), dispatchId, deps.bots()),
       linksOf: async (item) => (await this.views([item]))[0]?.links,
       sendOwedMail: () => this.sendOwedMail(),
-      changed: (store, uids) => this.changedItems(store, uids),
+      changed: async (store, uids) =>
+        uids.length ? this.changed((await store.viewRows([...new Set(uids)])).items) : undefined,
       warn
     })
     this.usageLimitWaits = new BotItemUsageLimitWaits({
@@ -88,7 +91,12 @@ export class BotItemsHost {
         return session ? deps.chatRoot(session) : null
       },
       root: deps.chatRoot,
-      changed: (items) => this.notifyChanged(items)
+      changed: (items) => {
+        const scope = botItemsChangeScope(items)
+        if (scope) {
+          this.deps.notify(scope)
+        }
+      }
     })
     this.waitingCheckBacks = new BotItemWaitingCheckBacks({
       bots: deps.bots,
@@ -225,18 +233,18 @@ export class BotItemsHost {
 
   /** These items changed: their bots' lists re-read just them, and one that is now In progress with
    *  a worker already stopped on its usage limit waits. */
-  changed(items: readonly Pick<BotItemRecord, 'uid' | 'ownerBotId'>[]): void {
-    this.notifyChanged(items)
-    if (items.length > 0) {
-      this.usageLimitWaits.recheck()
-      this.waitingCheckBacks.noteChanged()
-    }
-  }
-
-  private notifyChanged(items: readonly Pick<BotItemRecord, 'uid' | 'ownerBotId'>[]): void {
+  changed(
+    items: readonly (Pick<BotItemRecord, 'uid' | 'ownerBotId'> &
+      Partial<Pick<BotItemRecord, 'chatId' | 'lastActivityAt'>>)[]
+  ): void {
     const scope = botItemsChangeScope(items)
     if (scope) {
       this.deps.notify(scope)
+    }
+    if (items.length > 0) {
+      this.deps.onItemsActivity?.(items)
+      this.usageLimitWaits.recheck()
+      this.waitingCheckBacks.noteChanged()
     }
   }
 
@@ -349,12 +357,6 @@ export class BotItemsHost {
       this.workerLinks.dispatchChanged(dispatchId)
       // A worker that finished can leave only stopped ones on its item.
       this.usageLimitWaits.recheck()
-    }
-  }
-
-  private async changedItems(store: BotItemsRemote, uids: readonly string[]): Promise<void> {
-    if (uids.length > 0) {
-      this.changed((await store.viewRows([...new Set(uids)])).items)
     }
   }
 }

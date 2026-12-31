@@ -251,6 +251,7 @@ export type RuntimeStore = {
     worktreeVisibilityDefaults?: GlobalSettings['worktreeVisibilityDefaults']
     allowedUncHosts?: GlobalSettings['allowedUncHosts']
     workspaceCleanupPolicy?: GlobalSettings['workspaceCleanupPolicy']
+    groupCleanupPolicy?: GlobalSettings['groupCleanupPolicy']
     hostSettingOverrides?: GlobalSettings['hostSettingOverrides']
     activeRuntimeEnvironmentId?: GlobalSettings['activeRuntimeEnvironmentId']
     showPinnedWorktreesInGroups?: GlobalSettings['showPinnedWorktreesInGroups']

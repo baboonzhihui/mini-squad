@@ -13,7 +13,10 @@ import { MACHINE_NAME_MAX_LENGTH } from '../../remote-runtime/host-metadata/mach
 import { normalizePRBotAuthorOverrides } from '../../source-control/review-comments/pr-bot-author-overrides'
 import { normalizeNewTabMenuLayout } from '../../new-tab-menu/new-tab-menu-layout'
 import { WorktreeVisibilityDefaultsUpdate } from '../workspaces/worktree-visibility-defaults-params'
-import { WorkspaceCleanupRulesParam } from '../workspace-cleanup/workspace-cleanup-policy-params'
+import {
+  BotGroupCleanupPolicyParam,
+  WorkspaceCleanupRulesParam
+} from '../workspace-cleanup/workspace-cleanup-policy-params'
 import { AGENT_CHAT_PERMISSION_MODES } from '../../agent-launch/permissions/agent-chat-permission-mode'
 import { PR_AUTO_REFRESH_CADENCES } from '../../source-control/hosted-review/review-refresh-policy'
 import { HOST_OWNED_SETTING_UPDATE_SHAPE } from '../../settings/host-owned-settings'
@@ -169,6 +172,7 @@ export const SettingsUpdate = lazyZodSchema(() =>
       /** This host's own notification switches; see HOST_NOTIFICATION_SETTINGS_RUNTIME_CAPABILITY. */
       hostNotifications: HostNotificationSettingsUpdate.optional(),
       workspaceCleanupPolicy: WorkspaceCleanupRulesParam.optional(),
+      groupCleanupPolicy: BotGroupCleanupPolicyParam.optional(),
       prAutoRefresh: z.enum(PR_AUTO_REFRESH_CADENCES).optional(),
       newTabMenuLayout: z.unknown().transform(normalizeNewTabMenuLayout).optional(),
       floatingTerminalNewTabMenuLayout: z.unknown().transform(normalizeNewTabMenuLayout).optional()

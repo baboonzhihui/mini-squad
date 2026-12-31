@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { useAppStore } from '@/store'
 import { useBots, useBotHomeWorkspaces } from '@/lib/bot-catalog'
 import { useBotGroups } from '@/lib/bot-group-list'
+import { isBotGroupArchived } from '@/lib/bot-group-cleanup'
 import {
   botGroupBoundProjectId,
   currentProjectId
@@ -48,6 +49,9 @@ export function useProjectBotGroupRepoIds(repos: readonly Repo[]): ReadonlySet<s
     const homeIds = new Set(homes.map((home) => home.id))
     const boundProjectIds = new Set<string>()
     for (const group of groups) {
+      if (isBotGroupArchived(group)) {
+        continue
+      }
       const projectId = botGroupBoundProjectId(group, bots)
       if (projectId && homeIds.has(group.folderWorkspaceId)) {
         boundProjectIds.add(currentProjectId(projectId, projectIdByRepoId) ?? projectId)

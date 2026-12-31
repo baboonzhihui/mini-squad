@@ -2,6 +2,7 @@
 import type { BotGroupMessage, BotGroupTurn } from '../../shared/bots/bot-group'
 import { startsBotGroupRequest } from '../../shared/bots/bot-group-schema'
 import { runKeyedSerializedOperation } from '../../shared/concurrency/keyed-serialized-operations'
+import { isBotGroupArchived } from './bot-group-cleanup-state'
 import { groupHandoffBreaker } from './bot-group-handoff-breaker'
 import { holdHandoffs } from './bot-group-handoff-hold'
 import { deliverWoken, reserveHandoff, type GroupMemberReply } from './bot-group-handoff-wake'
@@ -29,6 +30,9 @@ export async function handOffGroupMentions(
       return null
     }
     const room = groups.store.room(groupId, threadId)
+    if (isBotGroupArchived(room)) {
+      return null
+    }
     // A person's Stop after the post holds every member; the speaker must be the same member session.
     const active = (botId: string, sessionId?: string) =>
       room.members.some(

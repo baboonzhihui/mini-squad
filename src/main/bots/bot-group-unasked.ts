@@ -3,6 +3,7 @@
 import type { BotGroupMessage, BotGroupTurn } from '../../shared/bots/bot-group'
 import { runKeyedSerializedOperation } from '../../shared/concurrency/keyed-serialized-operations'
 import { splitSquadHandoff } from '../../shared/squad/handoff-protocol'
+import { isBotGroupArchived } from './bot-group-cleanup-state'
 import { deliverWoken, reserveHandoffTurns } from './bot-group-handoff-wake'
 import { withoutMarkdownCode } from './bot-group-reply-prose'
 import type { BotGroupRuntime } from './bot-group-runtime'
@@ -42,9 +43,11 @@ export async function askWhatWasOnlyWritten(
   const rootSequence = message.rootSequence ?? message.sequence
   const line = await runKeyedSerializedOperation(groups.queues, groupId, async () => {
     const id = `asking:${turn.operationId}`
-    const member = groups.store
-      .room(groupId, undefined)
-      .members.find(({ sessionId }) => sessionId === turn.sessionId)
+    const room = groups.store.room(groupId, undefined)
+    if (isBotGroupArchived(room)) {
+      return null
+    }
+    const member = room.members.find(({ sessionId }) => sessionId === turn.sessionId)
     const bot = groups.runtime.bots.list().find((candidate) => candidate.id === turn.botId)
     const ownerSpoke = groups.store
       .roomMessages(groupId, undefined)

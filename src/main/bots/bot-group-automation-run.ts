@@ -4,6 +4,8 @@ import { randomUUID } from 'node:crypto'
 import type { Bot } from '../../shared/bot-types'
 import type { BotGroupMessage } from '../../shared/bots/bot-group'
 import { runKeyedSerializedOperation } from '../../shared/concurrency/keyed-serialized-operations'
+import { BotFailureError } from '../../shared/bots/bot-failure-copy'
+import { isBotGroupArchived } from './bot-group-cleanup-state'
 import { botGroupMessageSummary } from './bot-group-attachments'
 import { botGroupRoomTitle } from './bot-group-member-chat-names'
 import { assertBotRunWanted, type BotRunFields } from './bot-run-message-body'
@@ -46,6 +48,9 @@ export async function sendBotGroupAutomationRun(
       if (found?.member.botId !== bot.id) {
         throw new Error(botLeftGroupRoom(bot.name))
       }
+      if (isBotGroupArchived(found.group)) {
+        throw new BotFailureError('groupArchived')
+      }
       if (bot.paused) {
         throw new Error(
           `${bot.name} is paused, so the automation didn't run. Resume it to run again.`
@@ -82,6 +87,7 @@ export async function sendBotGroupAutomationRun(
         { authorName: null, text: botGroupMessageSummary(stored), at: stored.createdAt },
         { post: stored.sequence }
       )
+      groups.store.recordActivity(room.id, stored.createdAt)
       return stored
     }
   )

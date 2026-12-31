@@ -251,6 +251,7 @@ async function settleReply(
       changed =
         groups.store.setLatest(groupId, latest, place ?? { after, reply }) || !!place || changed
     }
+    groups.store.recordActivity(groupId, at)
   })
   if (changed) {
     groups.changed(groupId)

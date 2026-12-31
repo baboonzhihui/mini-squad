@@ -29,6 +29,7 @@ import { normalizeWorktreeVisibilityDefaults } from '../../../shared/worktree/vi
 import { normalizePRBotAuthorOverrides } from '../../../shared/source-control/review-comments/pr-bot-author-overrides'
 import { normalizeMachineName } from '../../../shared/remote-runtime/host-metadata/machine-name'
 import { mergeWorkspaceCleanupRulesInput } from '../../../shared/workspace-cleanup/workspace-cleanup-policy'
+import { mergeBotGroupCleanupPolicyInput } from '../../../shared/bots/bot-group-cleanup-policy'
 import type { PersistedState } from '../../../shared/orca-profiles/persisted-state-types'
 import {
   addMobilePairingCustomAddress,
@@ -147,6 +148,12 @@ export function updateSettings(
     sanitizedUpdates.workspaceCleanupPolicy = mergeWorkspaceCleanupRulesInput(
       operations.state.settings.workspaceCleanupPolicy,
       updates.workspaceCleanupPolicy
+    )
+  }
+  if ('groupCleanupPolicy' in updates) {
+    sanitizedUpdates.groupCleanupPolicy = mergeBotGroupCleanupPolicyInput(
+      operations.state.settings.groupCleanupPolicy,
+      updates.groupCleanupPolicy
     )
   }
   sanitizeAgentLaunchProfileUpdates(sanitizedUpdates, updates)

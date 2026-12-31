@@ -92,3 +92,7 @@ export const BotGroupRenameThread = lazyZodSchema(() =>
 )
 
 export const BotGroupDelete = GroupId
+export const BotGroupArchive = GroupId
+export const BotGroupRestore = GroupId
+export const BotGroupSetKeep = lazyZodSchema(() => GroupId.extend({ keep: z.boolean() }))
+export const BotGroupDeletedRecords = null

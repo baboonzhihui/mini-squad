@@ -12,6 +12,10 @@ import {
   type WorkspaceCleanupRules,
   type WorkspaceCleanupRulesInput
 } from '../../../../shared/workspace-cleanup/workspace-cleanup-policy'
+import {
+  mergeBotGroupCleanupPolicyInput,
+  type BotGroupCleanupPolicy
+} from '../../../../shared/bots/bot-group-cleanup-policy'
 import { legacyLaunchTextUpdates } from '../../../../shared/agent-launch/choices/agent-launch-permission-updates'
 import { getDefaultNotificationSettings } from '../../../../shared/notifications/notification-settings-defaults'
 import type {
@@ -68,6 +72,7 @@ export type RuntimeClientSettings = Pick<
   artifactSharingBlockedByTeam?: boolean
   /** Always set; older hosts omit it, so clients must not write it to them (settings.update is strict). */
   workspaceCleanupPolicy: WorkspaceCleanupRules
+  groupCleanupPolicy: BotGroupCleanupPolicy
   hostSettingOverrides: RuntimeHostDisplayLabelOverrides
   sourceControlAi: RuntimeClientSourceControlAi
   /** This host's Chat or CLI choice for new agents; null on a headless host nobody set one on. Absent on older hosts. */
@@ -165,6 +170,7 @@ export type RuntimeClientSettingsUpdate = Pick<
   | 'floatingTerminalNewTabMenuLayout'
 > & {
   workspaceCleanupPolicy?: WorkspaceCleanupRulesInput
+  groupCleanupPolicy?: Partial<BotGroupCleanupPolicy>
   hostNotifications?: Partial<HostNotificationSettings>
 } & Partial<HostOwnedSettings>
 
@@ -177,7 +183,10 @@ export function projectHostNotificationSettings(
 
 export function buildRuntimeClientSettingsPatch(
   beforeSettings: Parameters<typeof legacyLaunchTextUpdates>[0] &
-    Pick<Partial<GlobalSettings>, 'workspaceCleanupPolicy' | 'notifications'>,
+    Pick<
+      Partial<GlobalSettings>,
+      'workspaceCleanupPolicy' | 'groupCleanupPolicy' | 'notifications'
+    >,
   updates: RuntimeClientSettingsUpdate,
   platform: NodeJS.Platform
 ): Partial<GlobalSettings> {
@@ -186,6 +195,7 @@ export function buildRuntimeClientSettingsPatch(
     agentDefaultEnv,
     hostNotifications,
     workspaceCleanupPolicy,
+    groupCleanupPolicy,
     ...otherUpdates
   } = updates
   return {
@@ -195,6 +205,14 @@ export function buildRuntimeClientSettingsPatch(
           workspaceCleanupPolicy: mergeWorkspaceCleanupRulesInput(
             beforeSettings.workspaceCleanupPolicy,
             workspaceCleanupPolicy
+          )
+        }
+      : {}),
+    ...(groupCleanupPolicy !== undefined
+      ? {
+          groupCleanupPolicy: mergeBotGroupCleanupPolicyInput(
+            beforeSettings.groupCleanupPolicy,
+            groupCleanupPolicy
           )
         }
       : {}),

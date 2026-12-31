@@ -8,10 +8,18 @@ export type BotSidebarEntry<B, G, W> =
   | { kind: 'bot'; id: string; bot: B; home: W }
   | { kind: 'group'; id: string; group: G; home: W }
 
-/** The Bots section's one list: bots and groups mixed in one saved order, as desktop and phone draw it. */
+function isArchivedGroup(group: { archivedAt?: number }): boolean {
+  return (
+    typeof group.archivedAt === 'number' &&
+    Number.isFinite(group.archivedAt) &&
+    group.archivedAt > 0
+  )
+}
+
+/** The Bots section's one list: bots and active groups mixed in one saved order, as desktop and phone draw it. */
 export function getBotSidebarEntries<
   B extends BotHomeOwner & { id: string },
-  G extends BotHomeOwner & { id: string },
+  G extends BotHomeOwner & { id: string; archivedAt?: number },
   W extends BotHomeWorkspace
 >(
   bots: readonly B[],
@@ -21,7 +29,9 @@ export function getBotSidebarEntries<
 ): BotSidebarEntry<B, G, W>[] {
   const owners = [
     ...bots.map((bot) => ({ ...bot, entry: { kind: 'bot' as const, bot } })),
-    ...groups.map((group) => ({ ...group, entry: { kind: 'group' as const, group } }))
+    ...groups
+      .filter((group) => !isArchivedGroup(group))
+      .map((group) => ({ ...group, entry: { kind: 'group' as const, group } }))
   ]
   return getBotHomes(owners, workspaces, placedAt).map(({ bot: { entry }, home }) =>
     entry.kind === 'bot'

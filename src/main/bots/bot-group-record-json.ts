@@ -1,10 +1,12 @@
 import type { BotGroup } from '../../shared/bots/bot-group'
 
-/** Stored group JSON: an unbind writes the empty-string marker so the rollback trigger keeps it cleared. */
+/** Stored group JSON: cleared markers keep rollback triggers from restoring removed values. */
 export function botGroupRecordJson(group: BotGroup): string {
   return JSON.stringify({
     ...group,
     remoteMembers: group.remoteMembers ?? [],
-    projectId: group.projectId ?? ''
+    projectId: group.projectId ?? '',
+    archivedAt: group.archivedAt ?? null,
+    keepFromCleanup: group.keepFromCleanup ?? false
   })
 }

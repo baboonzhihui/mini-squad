@@ -39,6 +39,7 @@ export async function createBotGroup(
   let home: Awaited<ReturnType<typeof groups.runtime.bots.createGroupHome>> | null = null
   try {
     home = await groups.runtime.bots.createGroupHome(input.name, bots[0].agent)
+    const now = Date.now()
     const group: BotGroup = {
       id,
       name: input.name,
@@ -50,7 +51,8 @@ export async function createBotGroup(
       ...(input.projectId ? { projectId: input.projectId } : {}),
       ...(remoteMembers.length > 0 ? { remoteMembers } : {}),
       replyMode: { kind: 'bot', botId: replier.id },
-      createdAt: Date.now()
+      createdAt: now,
+      lastActivityAt: now
     }
     groups.store.put(group)
     groups.trackHomeFolderId?.(group.folderWorkspaceId)

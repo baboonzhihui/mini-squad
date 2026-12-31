@@ -50,11 +50,13 @@ import {
   storedBotGroupReplyOrder
 } from '../runtime/orchestration/db/bot-groups/bot-group-reply-intents-db'
 import { botGroupReplyDbMethods } from '../runtime/orchestration/db/bot-groups/bot-group-posted-replies-db'
+import { botGroupCleanupDbMethods } from '../runtime/orchestration/db/bot-groups/bot-group-cleanup-db'
 
 export type { BotGroupLatestOrder, PendingGroupTurn }
 
 type BotGroupStoreBackendKeys =
   | keyof typeof botGroupReplyDbMethods
+  | keyof typeof botGroupCleanupDbMethods
   | 'ensureBotGroupTables'
   | 'listBotGroups'
   | 'listBotGroupListing'
@@ -97,7 +99,7 @@ function isBotGroupStoreBackend(
 }
 
 function createRawDatabaseBackend(db: Database): BotGroupStoreBackend {
-  const conn = { db, ...botGroupReplyDbMethods }
+  const conn = { db, ...botGroupReplyDbMethods, ...botGroupCleanupDbMethods }
   return {
     ...conn,
     ensureBotGroupTables: () => ensureBotGroupTables.call(conn),
@@ -232,6 +234,26 @@ export class BotGroupStore {
 
   put(group: BotGroup): void {
     this.backend.putBotGroup(group)
+  }
+
+  archive(groupId: string, archivedAt = Date.now()): BotGroup {
+    return this.backend.archiveBotGroupRecord(groupId, archivedAt)
+  }
+
+  restore(groupId: string, now = Date.now()): BotGroup {
+    return this.backend.restoreBotGroupRecord(groupId, now)
+  }
+
+  setKeepFromCleanup(groupId: string, keep: boolean, now = Date.now()): BotGroup {
+    return this.backend.setBotGroupKeepFromCleanup(groupId, keep, now)
+  }
+
+  recordActivity(groupId: string, at = Date.now()): boolean {
+    return this.backend.recordBotGroupActivity(groupId, at)
+  }
+
+  migrateCleanupActivityTimers(now = Date.now()): boolean {
+    return this.backend.migrateBotGroupCleanupActivityTimers(now)
   }
 
   /** The group and everything kept for it: messages, pending sends, operation and worker links. */

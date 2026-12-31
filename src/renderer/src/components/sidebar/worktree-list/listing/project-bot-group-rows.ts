@@ -1,5 +1,6 @@
 import type { Bot } from '../../../../../../shared/bot-types'
 import type { BotGroup } from '../../../../../../shared/bots/bot-group'
+import { isBotGroupArchived } from '@/lib/bot-group-cleanup'
 import {
   botGroupBoundProjectId,
   currentProjectId
@@ -35,6 +36,9 @@ export function insertProjectBotGroupRows(
   const homeById = new Map(homes.map((home) => [home.id, home]))
   const rowsByProjectId = new Map<string, ProjectBotGroupRow[]>()
   for (const group of groups) {
+    if (isBotGroupArchived(group)) {
+      continue
+    }
     const bound = botGroupBoundProjectId(group, bots)
     const projectId = bound && (currentProjectId(bound, projectIdOfRepoId) ?? bound)
     const home = homeById.get(group.folderWorkspaceId)

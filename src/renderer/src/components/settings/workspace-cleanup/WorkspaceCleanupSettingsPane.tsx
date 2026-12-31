@@ -15,6 +15,7 @@ import { useWorkspaceCleanupHostActivity } from './use-workspace-cleanup-host-ac
 import { WorkspaceCleanupAutomaticSection } from './workspace-cleanup-automatic-section'
 import { WorkspaceCleanupManualSection } from './workspace-cleanup-manual-section'
 import { WorkspaceCleanupActivitySection } from './workspace-cleanup-activity-section'
+import { WorkspaceCleanupGroupSection } from './workspace-cleanup-group-section'
 import { WorkspaceCleanupProtectionSection } from './workspace-cleanup-protection-section'
 import { summarizeMatches } from './workspace-cleanup-preview-matches'
 import { WorkspaceCleanupRuleRows } from './workspace-cleanup-rule-rows'
@@ -135,6 +136,11 @@ export function WorkspaceCleanupSettingsPane({
     search.orchestrationWorkers
   ])
   const showProtection = matchesSettingsSearch(query, [search.keepIgnoredFiles])
+  const showGroupPolicy = matchesSettingsSearch(query, [
+    search.groupAutoArchive,
+    search.groupAutoDelete
+  ])
+  const showDeletedGroups = matchesSettingsSearch(query, [search.deletedGroups])
   const showActivity = matchesSettingsSearch(query, [search.activity])
 
   const ruleRows = (
@@ -200,6 +206,13 @@ export function WorkspaceCleanupSettingsPane({
         />
       ) : null}
       {showActivity ? <WorkspaceCleanupActivitySection hostReport={hostReport} /> : null}
+      <WorkspaceCleanupGroupSection
+        owner={owner}
+        localSettings={settings}
+        updateLocalSettings={updateSettings}
+        showRules={showGroupPolicy}
+        showRecords={showDeletedGroups}
+      />
       {changeDialog}
     </>
   )

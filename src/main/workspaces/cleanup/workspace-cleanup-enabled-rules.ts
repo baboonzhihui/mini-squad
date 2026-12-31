@@ -120,6 +120,7 @@ export async function evaluateWorkspaceCleanupPass(args: {
 
 const CLEANUP_SETTINGS_KEYS = new Set([
   'workspaceCleanupPolicy',
+  'groupCleanupPolicy',
   'deleteAgentTranscriptsWithWorkspace',
   'deleteOrcaChatsWithWorkspace'
 ])

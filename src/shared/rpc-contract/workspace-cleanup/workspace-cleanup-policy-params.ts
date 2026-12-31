@@ -6,9 +6,31 @@ import {
   WORKSPACE_CLEANUP_POLICY_MAX_DAYS,
   WORKSPACE_CLEANUP_POLICY_MIN_DAYS
 } from '../../workspace-cleanup/workspace-cleanup-policy'
+import {
+  BOT_GROUP_CLEANUP_MAX_DAYS,
+  BOT_GROUP_CLEANUP_MIN_DAYS
+} from '../../bots/bot-group-cleanup-policy'
 
 const CleanupDays = lazyZodSchema(() =>
   z.number().int().min(WORKSPACE_CLEANUP_POLICY_MIN_DAYS).max(WORKSPACE_CLEANUP_POLICY_MAX_DAYS)
+)
+
+const GroupCleanupRuleParam = lazyZodSchema(() =>
+  z
+    .object({
+      enabled: z.boolean(),
+      afterDays: z.number().int().min(BOT_GROUP_CLEANUP_MIN_DAYS).max(BOT_GROUP_CLEANUP_MAX_DAYS)
+    })
+    .strict()
+)
+
+export const BotGroupCleanupPolicyParam = lazyZodSchema(() =>
+  z
+    .object({
+      autoArchive: GroupCleanupRuleParam.optional(),
+      autoDelete: GroupCleanupRuleParam.optional()
+    })
+    .strict()
 )
 
 // Whole rule sets only: a client writes back every rule it read. `botWorkspaces` stays optional so
