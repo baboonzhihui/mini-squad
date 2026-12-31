@@ -2,6 +2,8 @@ import { usageFailureMessage } from './usage-failure-message'
 import { useUsageObservation } from '../../store/slices/usage/use-usage-observation'
 import { useMemo } from 'react'
 import { Activity, CalendarDays, Coins, DatabaseZap, RefreshCw, Sparkles } from 'lucide-react'
+import { aiProviderById } from '../../../../shared/ai-providers/ai-provider-catalog'
+import { isAiProviderInstalled } from '../../../../shared/ai-providers/ai-provider-installation'
 import { useAppStore } from '../../store'
 import { Badge } from '../ui/badge'
 import { Button } from '../ui/button'
@@ -38,6 +40,9 @@ function formatUpdatedAt(
 export function UsageOverviewPane(): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
+  const disabledTuiAgents = useAppStore((state) =>
+    state.statsHost.kind === 'local' ? state.settings?.disabledTuiAgents : undefined
+  )
   const claudeFailure = useAppStore((state) => state.claudeUsageFailure)
   const claudeScanState = useAppStore((state) => state.claudeUsageScanState)
   const claudeSummary = useAppStore((state) => state.claudeUsageSummary)
@@ -159,6 +164,11 @@ export function UsageOverviewPane(): React.JSX.Element {
     ])
   }
 
+  // An uninstalled provider stays only while the numbers above still count it.
+  const listedProviders = overview.providers.filter((provider) => {
+    const known = aiProviderById(provider.id)
+    return provider.hasData || !known || isAiProviderInstalled(known, disabledTuiAgents)
+  })
   return (
     <div className="space-y-4" data-testid="usage-overview-pane">
       <section className="@container rounded-lg border border-border/60 bg-card/30 p-4">
@@ -332,7 +342,7 @@ export function UsageOverviewPane(): React.JSX.Element {
           </Badge>
         </div>
         <div className="grid gap-3 xl:grid-cols-2">
-          {overview.providers.map((provider) => (
+          {listedProviders.map((provider) => (
             <ProviderUsageRow
               key={provider.id}
               provider={provider}

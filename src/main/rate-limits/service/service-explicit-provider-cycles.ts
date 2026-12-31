@@ -19,7 +19,7 @@ function hasKnownProvenanceChange(
   )
 }
 
-/** Dedicated single-provider explicit refreshes (used by Settings > Accounts) that bypass hidden-surface gating when forced. */
+/** Dedicated single-provider explicit refreshes (used by Settings > AI providers) that bypass hidden-surface gating when forced. */
 export abstract class RateLimitServiceExplicitProviderCycles extends RateLimitServiceProviderCycles {
   protected async runFetchCursorOnlyCycle(
     signal: AbortSignal,

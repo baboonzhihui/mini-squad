@@ -120,7 +120,7 @@ export function BotPicturePicker({
   generate?: GenerateFace
   /** A picture starts being taken in by this picker's own intake; see useBotAvatarIntakeState's onTake. */
   onIntakeStart?: () => () => void
-  /** Closes the host popover or dialog before navigating to Settings › Accounts for sign-in. */
+  /** Closes the host popover or dialog before navigating to Settings › AI providers for sign-in. */
   onOpenSignIn?: (open: () => void) => void
 }): React.JSX.Element {
   const t = useTranslate()

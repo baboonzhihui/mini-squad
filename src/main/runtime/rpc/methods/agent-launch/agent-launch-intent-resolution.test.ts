@@ -29,7 +29,8 @@ describe('resolveUnlaunchedIntent', () => {
       })
       await expect(resolved).rejects.toMatchObject({
         code: 'agent_unconfigured',
-        message: 'Agent opencode is disabled. Choose an enabled agent.'
+        message:
+          'Agent opencode isn’t installed. Install it in Settings → AI providers, or choose another agent.'
       })
       expect(showTerminalWorkspaceLaunchScope).not.toHaveBeenCalled()
     }

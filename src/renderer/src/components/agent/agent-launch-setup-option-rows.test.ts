@@ -16,7 +16,7 @@ const REFUSED: AgentPickerEntry = {
 
 it('only a chat is told its Command is not a runnable program, with no Retry', () => {
   const chat = agentLaunchSetupCatalogState(REFUSED, [], undefined, 'chat')
-  expect(chat.catalogMessage).toMatch(/^Codex's Command in Settings → Agents must start/)
+  expect(chat.catalogMessage).toMatch(/^Codex's Command in Settings → AI providers must start/)
   expect(chat.catalogRetryable).toBe(false)
   const terminal = agentLaunchSetupCatalogState(REFUSED, [], undefined, 'terminal')
   expect(terminal.catalogMessage).toBe('Codex models have not loaded.')

@@ -30,14 +30,18 @@ export async function resolveManagedWorktreeCreateStartup(
   const requestedAgentEnabled =
     requestedAgent !== undefined ? isTuiAgentEnabled(requestedAgent, disabledTuiAgents) : false
   if ((args.startup || args.startupAgent) && requestedAgent && !requestedAgentEnabled) {
-    throw new Error('Selected agent is disabled. Choose an enabled agent before creating.')
+    throw new Error(
+      'The selected agent isn’t installed. Install it in Settings → AI providers, or choose another agent.'
+    )
   }
   if (
     args.startup &&
     args.startupDraftPaste &&
     !isTuiAgentEnabled(args.startupDraftPaste.agent, disabledTuiAgents)
   ) {
-    throw new Error('Selected agent is disabled. Choose an enabled agent before creating.')
+    throw new Error(
+      'The selected agent isn’t installed. Install it in Settings → AI providers, or choose another agent.'
+    )
   }
   const agentStartup = args.startupDraft
     ? null

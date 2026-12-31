@@ -23,7 +23,7 @@ export function isAgentsPaneDeepLinkTarget(
   return (
     Boolean(scrollTargetId) &&
     (isAgentSettingsRowId(scrollTargetId!) ||
-      (pendingNavSectionId === 'agents' && scrollTargetId !== pendingNavSectionId))
+      (pendingNavSectionId === 'ai-providers' && scrollTargetId !== pendingNavSectionId))
   )
 }
 

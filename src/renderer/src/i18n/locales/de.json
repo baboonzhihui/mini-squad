@@ -830,10 +830,10 @@
   },
   "settings": {
     "chat": {
-      "permissionsAgentsLink": "Einstellungen → Agenten",
+      "permissionsAgentsLink": "Einstellungen → KI-Anbieter",
       "permissionsTitle": "Berechtigungen für neue Chats",
       "permissionsAgentList": "Berechtigungen für neue Chats, nach Agent",
-      "permissionsDescription": "Nur für neue Chats. Agentenspezifische Standardwerte befinden sich unter Einstellungen → Agenten.",
+      "permissionsDescription": "Nur für neue Chats. Agentenspezifische Standardwerte befinden sich unter Einstellungen → KI-Anbieter.",
       "description": "Aussehen und Verhalten von Chats auswählen.",
       "names": {
         "title": "Chat-Namen",
@@ -862,7 +862,7 @@
         "searchCli": "CLI",
         "searchTerminal": "Terminal"
       },
-      "permissionsDescriptionOwnAgents": "Neue Chats verwenden die jeweilige Agentenberechtigung unter Einstellungen → Agenten.",
+      "permissionsDescriptionOwnAgents": "Neue Chats verwenden die jeweilige Agentenberechtigung unter Einstellungen → KI-Anbieter.",
       "launch": {
         "on": "Die Chat-Oberfläche ist aktiviert",
         "off": "Die Chat-Oberfläche ist deaktiviert",
@@ -1789,7 +1789,7 @@
         "appImage": "Beende Orca und lösche dann <path>{{path}}</path>."
       },
       "openUninstaller": "Deinstallationsprogramm öffnen",
-      "agentStatusOff": "Der Agentenstatus ist aus. Orca fügt keine Hooks mehr hinzu, es sei denn, du aktivierst ihn unter Einstellungen → Agenten.",
+      "agentStatusOff": "Der Agentenstatus ist aus. Orca fügt keine Hooks mehr hinzu, es sei denn, du aktivierst ihn unter Einstellungen → KI-Anbieter.",
       "loadFailed": "Orca konnte nicht prüfen, was es installiert hat.",
       "tryAgain": "Erneut versuchen",
       "keeps": "Projekte, Worktrees und Orca-Einstellungen bleiben erhalten.",
@@ -2458,6 +2458,51 @@
         "loadFailed": "Die gespeicherte Gitea-Server-URL für diesen Host konnte nicht geladen werden.",
         "retryLoad": "Erneut versuchen"
       }
+    },
+    "aiProviders": {
+      "title": "KI-Anbieter",
+      "description": "Installiere, was du nutzt. Anmeldung, Startoptionen und Nutzung stehen auf der jeweiligen Seite.",
+      "loading": "KI-Anbieter werden gelesen…",
+      "readFailed": "KI-Anbieter konnten nicht gelesen werden. Prüfe die Host-Verbindung und versuche es erneut.",
+      "installed": "Installiert",
+      "available": "Installierbar",
+      "moreCommandLines": "Weitere Befehlszeilen",
+      "noneInstalled": "Noch keiner. Installiere den, den du nutzt, um loszulegen.",
+      "hostTooOld": "Aktualisiere Squad auf diesem Host, um Anbieter dort zu installieren oder zu deinstallieren.",
+      "runsBots": "Führt Bots aus",
+      "showsUsage": "Arbeitsbereiche und Tarifnutzung",
+      "workspacesOnly": "Nur Arbeitsbereiche",
+      "signedIn": "Angemeldet",
+      "signedOut": "Nicht angemeldet",
+      "signInKept": "Anmeldung behalten",
+      "botsOnIt": "Bots damit: {{number}}",
+      "install": "Installieren",
+      "installNamed": "{{name}} installieren",
+      "uninstall": "Deinstallieren",
+      "cancel": "Abbrechen",
+      "close": "Schließen",
+      "installFailed": "{{name}} konnte nicht installiert werden. Versuche es erneut.",
+      "uninstallFailed": "{{name}} konnte nicht deinstalliert werden. Versuche es erneut.",
+      "clearFailed": "{{name}} ist deinstalliert, aber die gespeicherte Anmeldung ließ sich nicht ganz löschen: {{reason}}",
+      "inUseTitle": "{{name}} wird verwendet",
+      "inUseDescription": "Stelle diese Bots zuerst auf eine andere Engine um und deinstalliere dann.",
+      "uninstallTitle": "{{name}} deinstallieren?",
+      "uninstallDescription": "Er erscheint nicht mehr in Gruppen, Bots, Arbeitsbereichen oder der Statusleiste. Die Einstellungen bleiben für eine erneute Installation erhalten.",
+      "uninstallAutomations": "Automatisierungen damit: {{number}}. Sie pausieren, bis du ihn wieder installierst oder eine andere Engine wählst.",
+      "clearSignIn": "Auch die in Squad gespeicherten Konten und Schlüssel löschen",
+      "clearSignInHint": "Die Anmeldung der eigenen Befehlszeile bleibt.",
+      "notInstalledDescription": "Nicht installiert. Installiere ihn, um dich anzumelden und ihn zu nutzen.",
+      "launch": "Start",
+      "detectAgain": "Erneut suchen",
+      "commandMissing": "Die Befehlszeile von {{agent}} ist noch nicht auf diesem Host.",
+      "installGuide": "So wird sie installiert",
+      "showInMenus": "{{agent}} in Menüs anzeigen",
+      "usage": "Nutzung",
+      "showInStatusBar": "In der Statusleiste anzeigen",
+      "trackTokens": "Tokens zählen",
+      "trackTokensDescription": "Liest die Sitzungsprotokolle von {{name}} für Statistik & Nutzung.",
+      "usageDisplay": "Nutzungsanzeige",
+      "ownOptions": "Weiteres"
     }
   },
   "menu": {
@@ -3413,12 +3458,12 @@
         }
       },
       "claudeAgentRowView": {
-        "subagentNavigationSetup": "Die Navigation zwischen Claude-Subagenten unter Einstellungen → Agenten aktivieren, dann Claude 2.1.300+ in Orca starten. Prüfen, ob keybindings.json Ctrl+Alt+G, H oder V weiterhin command:orca-agent-view zuweist.",
+        "subagentNavigationSetup": "Die Navigation zwischen Claude-Subagenten unter Einstellungen → KI-Anbieter aktivieren, dann Claude 2.1.300+ in Orca starten. Prüfen, ob keybindings.json Ctrl+Alt+G, H oder V weiterhin command:orca-agent-view zuweist.",
         "permissionPrompt": "Vor dem Wechseln zwischen Agenten Claudes Berechtigungsabfrage beantworten.",
         "openParentConversation": "Übergeordnete Unterhaltung öffnen",
         "parentViewFailed": "Claude konnte die übergeordnete Unterhaltung nicht öffnen. Versuche es im Claude-Bereich erneut.",
         "childViewFailed": "Claude konnte diesen Agenten nicht öffnen. Versuche es im Claude-Bereich erneut.",
-        "parentNavigationSetup": "Claude konnte die übergeordnete Unterhaltung nicht öffnen. Aktiviere die Subagenten-Navigation unter Einstellungen → Agenten und starte Claude in diesem Bereich dann neu."
+        "parentNavigationSetup": "Claude konnte die übergeordnete Unterhaltung nicht öffnen. Aktiviere die Subagenten-Navigation unter Einstellungen → KI-Anbieter und starte Claude in diesem Bereich dann neu."
       },
       "wslHostWindowsDriveRefusal": {
         "addOnThisComputer": "Auf diesem Computer hinzufügen",
@@ -10206,7 +10251,7 @@
           "ffe13e36fb": "Fehlt",
           "1e8f8d8fae": "Bereit",
           "checking": "Installierte Agenten und Skill-Pfade werden geprüft…",
-          "noAgents": "Keine Agenten-CLIs in PATH erkannt. Agenten unter Einstellungen → Agenten installieren und anschließend erneut prüfen.",
+          "noAgents": "Keine Agenten-CLIs in PATH erkannt. Agenten unter Einstellungen → KI-Anbieter installieren und anschließend erneut prüfen.",
           "fullCoverage_one": "Der einzige erkannte Agent verfügt über den Skill.",
           "fullCoverage_other": "Alle {{value0}} erkannten Agenten verfügen über den Skill.",
           "noCoverage": "Den Skill oben installieren und anschließend erneut prüfen.",
@@ -21399,14 +21444,14 @@
         "claudeManagedNotSignedIn": "Dieses Claude-Konto ist nicht angemeldet. In den Einstellungen unter Claude-Konten erneut anmelden.",
         "codexSystemNotSignedIn": "Codex ist nicht angemeldet. `{{loginCommand}}` ausführen.",
         "codexManagedNotSignedIn": "Dieses Codex-Konto ist nicht angemeldet. In den Einstellungen unter Codex-Konten erneut anmelden.",
-        "antigravityNotSignedIn": "Antigravity ist nicht angemeldet. Unter Einstellungen → Konten → Antigravity anmelden. Anschließend die Nachricht erneut senden.",
+        "antigravityNotSignedIn": "Antigravity ist nicht angemeldet. Unter Einstellungen → KI-Anbieter → Antigravity anmelden. Anschließend die Nachricht erneut senden.",
         "antigravitySystemNotSignedIn": "Antigravity ist nicht angemeldet. Zum Anmelden `agy` auf dem Computer ausführen, auf dem dieser Chat läuft, und die Nachricht dann erneut senden.",
         "antigravityAccountTypeUnsupported": "Antigravity unterstützt den ausgewählten Kontotyp nicht. Antigravity aktualisieren oder den Kontotyp in den Einstellungen ändern.",
         "antigravityCloudProjectMissing": "Google Agent Platform benötigt ein Google Cloud-Projekt. `gcloud config set project <id>` ausführen oder ein Projekt in den Einstellungen eingeben.",
-        "antigravityApiKeyUnreadable": "Der für Antigravity gespeicherte Gemini-API-Schlüssel kann auf diesem Computer nicht gelesen werden. Unter Einstellungen → Konten → Antigravity erneut speichern.",
-        "antigravityApiKeyMissing": "Für Antigravity ist kein Gemini-API-Schlüssel gespeichert und GEMINI_API_KEY ist nicht gesetzt. Unter Einstellungen → Konten → Antigravity einen Schlüssel hinzufügen.",
-        "cliMissing": "{{agent}} wurde auf dem Computer, auf dem dieser Chat läuft, nicht gefunden. Installieren oder den Befehl unter Einstellungen → Agenten prüfen.",
-        "cliMissingInWslDistro": "{{agent}} ist in der WSL-Distribution {{distro}} nicht installiert. In {{distro}} installieren oder den Befehl unter Einstellungen → Agenten prüfen.",
+        "antigravityApiKeyUnreadable": "Der für Antigravity gespeicherte Gemini-API-Schlüssel kann auf diesem Computer nicht gelesen werden. Unter Einstellungen → KI-Anbieter → Antigravity erneut speichern.",
+        "antigravityApiKeyMissing": "Für Antigravity ist kein Gemini-API-Schlüssel gespeichert und GEMINI_API_KEY ist nicht gesetzt. Unter Einstellungen → KI-Anbieter → Antigravity einen Schlüssel hinzufügen.",
+        "cliMissing": "{{agent}} wurde auf dem Computer, auf dem dieser Chat läuft, nicht gefunden. Installieren oder den Befehl unter Einstellungen → KI-Anbieter prüfen.",
+        "cliMissingInWslDistro": "{{agent}} ist in der WSL-Distribution {{distro}} nicht installiert. In {{distro}} installieren oder den Befehl unter Einstellungen → KI-Anbieter prüfen.",
         "signInFirst": "Zuerst anmelden.",
         "signInThenRunCommand": "Anmelden und anschließend /{{command}} erneut ausführen.",
         "signInThenSend": "Anmelden und anschließend die Nachricht erneut senden.",
@@ -21418,11 +21463,11 @@
         "historyInOtherAccount": "Der Verlauf dieses Chats befindet sich in einem anderen Claude-Konto. Zu diesem Konto zurückwechseln, um den Chat fortzusetzen.",
         "claudeAccountFolderMissing": "Der Ordner des ausgewählten Claude-Kontos fehlt. Erneut bei diesem Konto anmelden oder ein anderes Konto auswählen.",
         "claudeAccountSetupFailed": "Das ausgewählte Claude-Konto konnte nicht eingerichtet werden. Erneut versuchen oder ein anderes Konto auswählen.",
-        "agentCommandNotRunnable": "Der Befehl für {{agent}} unter Einstellungen → Agenten muss ein Programmpfad oder -name sein, den Orca finden kann, ohne Argumente oder Variablen. Den Befehl ändern oder zurücksetzen.",
-        "agentCommandFailed": "Der Befehl für {{agent}} unter Einstellungen → Agenten hat {{agent}} nicht gestartet: {{detail}}. Den Befehl ändern oder zurücksetzen.",
+        "agentCommandNotRunnable": "Der Befehl für {{agent}} unter Einstellungen → KI-Anbieter muss ein Programmpfad oder -name sein, den Orca finden kann, ohne Argumente oder Variablen. Den Befehl ändern oder zurücksetzen.",
+        "agentCommandFailed": "Der Befehl für {{agent}} unter Einstellungen → KI-Anbieter hat {{agent}} nicht gestartet: {{detail}}. Den Befehl ändern oder zurücksetzen.",
         "runtimeNotInstalled": "{{agent}} ist auf dem Computer, auf dem dieser Chat läuft, nicht installiert. Die Installation über den Chat in einer aktuellen Orca-Version durchführen.",
-        "fullAccessAsRoot": "{{agent}} verwendet keinen Vollzugriff, solange die Ausführung als root erfolgt. Unter Einstellungen → Agenten für den Computer, auf dem dieser Chat läuft, eine andere Berechtigung für {{agent}} auswählen und anschließend einen neuen Chat starten.",
-        "botToolsNeedStatusHooks": "{{agent}}-Bots brauchen Agentenstatus-Hooks: Über sie handeln die Werkzeuge eines Bots als dieser Bot. Aktiviere sie für {{agent}} unter Einstellungen → Agenten und starte dann einen neuen Chat.",
+        "fullAccessAsRoot": "{{agent}} verwendet keinen Vollzugriff, solange die Ausführung als root erfolgt. Unter Einstellungen → KI-Anbieter für den Computer, auf dem dieser Chat läuft, eine andere Berechtigung für {{agent}} auswählen und anschließend einen neuen Chat starten.",
+        "botToolsNeedStatusHooks": "{{agent}}-Bots brauchen Agentenstatus-Hooks: Über sie handeln die Werkzeuge eines Bots als dieser Bot. Aktiviere sie für {{agent}} unter Einstellungen → KI-Anbieter und starte dann einen neuen Chat.",
         "botToolsGatewayOutdated": "Das Gateway von {{agent}} läuft noch mit einer älteren Version des Orca-Plugins, daher können die Werkzeuge dieses Bots nicht als der Bot handeln. Führe `hermes gateway stop` aus und starte dann einen neuen Chat.",
         "launchPreparationFailed": "Orca konnte den Start von {{agent}} auf dem Computer, auf dem dieser Chat läuft, nicht vorbereiten.",
         "conversationOpenInTerminal": "{{agent}} führt diese Unterhaltung bereits in einem anderen Terminal aus. Dort {{agent}} beenden oder das Terminal schließen, um hier fortzufahren.",
@@ -21501,7 +21546,7 @@
         "argumentsMissingValue": "In den gespeicherten Argumenten fehlt ein Wert für {{option}}.",
         "argumentsMultipleValues": "Die gespeicherten Argumente weisen {{option}} mehr als einen Wert zu.",
         "argumentsPositionalPrompt": "Die gespeicherten Argumente enthalten einen Prompt.",
-        "editSavedArguments": "Unter Einstellungen > Agenten > Argumente bearbeiten.",
+        "editSavedArguments": "Unter Einstellungen > KI-Anbieter > Argumente bearbeiten.",
         "agentCommandNotSignedIn": "Auf dem Computer, auf dem dieser Chat läuft, mit `{{loginCommand}}` bei {{agent}} anmelden.",
         "interactiveAgentNotSignedIn": "Auf dem Computer, auf dem dieser Chat läuft, `{{loginCommand}}` ausführen und mit `{{slashCommand}}` bei {{agent}} anmelden.",
         "agentNotSignedIn": "Bei {{agent}} anmelden.",
@@ -21593,7 +21638,8 @@
         "compactAfterRetry": "Die vorherige Nachricht erneut senden und anschließend /compact ausführen.",
         "clearAfterSending": "Die vorherige Nachricht wird noch gesendet. Nach dem Senden /clear ausführen.",
         "compactAfterSending": "Die vorherige Nachricht wird noch gesendet. Nach dem Senden /compact ausführen.",
-        "pendingWork": "Vor der Verwendung dieses Befehls warten, bis ausstehende Arbeiten und Nachrichten abgeschlossen sind."
+        "pendingWork": "Vor der Verwendung dieses Befehls warten, bis ausstehende Arbeiten und Nachrichten abgeschlossen sind.",
+        "agentNotInstalled": "Der Agent dieses Chats ist nicht installiert. Installiere ihn unter Einstellungen → KI-Anbieter oder wähle einen anderen."
       },
       "taskList": {
         "title": "Aufgaben",
@@ -23016,7 +23062,7 @@
         "notSignedIn": "{{agent}} ist nicht angemeldet.",
         "notSignedInOnAccount": "{{agent}} ist nicht mit dem Konto „{{account}}“ angemeldet.",
         "switchedAccountNotSignedIn": "Orca hat diesen Chat auf das Konto „{{account}}“ umgestellt. Das Konto ist nicht angemeldet.",
-        "opensAntigravitySettings": "Öffnet Einstellungen → Konten → Antigravity",
+        "opensAntigravitySettings": "Öffnet Einstellungen → KI-Anbieter → Antigravity",
         "signIn": "Anmelden",
         "signsInClaudeAccount": "Meldet dieses Claude-Konto an",
         "signsInCodexAccount": "Meldet dieses Codex-Konto an",
@@ -23861,7 +23907,7 @@
       "context": "Kontext",
       "starting": "Wird gestartet…",
       "noContext": "Es ist kein Sitzungskontext verfügbar, um in einer neuen Sitzung fortzufahren.",
-      "agentDisabled": "{{agent}} ist in den Agenten-Einstellungen deaktiviert.",
+      "agentDisabled": "{{agent}} ist nicht installiert. Installiere es oder wechsle zu einer anderen Engine.",
       "agentUnavailable": "{{agent}} wurde auf dem Host dieses Arbeitsbereichs nicht erkannt.",
       "sent": "Der Sitzungskontext wurde in einer neuen Sitzung an {{agent}} gesendet.",
       "deliveryFailed": "Die neue Sitzung mit {{agent}} wurde gestartet, aber ihr Kontext konnte nicht gesendet werden.",
@@ -24702,7 +24748,7 @@
       "heroBody": "Einmaliger Download von {{size}} MB. Alle Chats mit {{agent}} auf dem Computer, auf dem dieser Chat läuft, verwenden ihn gemeinsam.",
       "heroBodyNoSize": "Einmaliger Download. Alle Chats mit {{agent}} auf dem Computer, auf dem dieser Chat läuft, verwenden ihn gemeinsam.",
       "stripSize": "Download von {{size}} MB auf dem Computer, auf dem dieser Chat läuft",
-      "settingsHint": "Auch unter Einstellungen › Agenten",
+      "settingsHint": "Auch unter Einstellungen › KI-Anbieter",
       "installShort": "Installieren",
       "tryAgain": "Erneut versuchen",
       "cancelShort": "Abbrechen",
@@ -26129,7 +26175,7 @@
       "switchSessions": {
         "title": "Zu {{account}} gewechselt",
         "dontAskAgain": "Nicht erneut fragen (automatisch neu starten)",
-        "dontAskAgainHint": "Dies lässt sich unter Einstellungen → Konten für KI-Anbieter deaktivieren.",
+        "dontAskAgainHint": "Dies lässt sich unter Einstellungen → KI-Anbieter deaktivieren.",
         "keep": "Beibehalten",
         "restartOne": "Sitzung neu starten",
         "listLabel": "Neu zu startende Claude-Sitzungen",
@@ -26194,7 +26240,7 @@
     "codex": {
       "usageSignInLabel": "Abgemeldet",
       "usageSignInMessage": "Anmelden, um die Nutzung zu sehen.",
-      "usageSignInSettingsMessage": "Zum Anmelden Einstellungen → Konten öffnen."
+      "usageSignInSettingsMessage": "Zum Anmelden Einstellungen → KI-Anbieter öffnen."
     },
     "managedData": {
       "description": "Zum Hinzufügen von Konten diesen Befehl in einem Terminal auf dem Orca-Host ausführen. Die Auswahl gilt für neue explizite Agentenstarts auf diesem Host; direkte SSH-Weiterleitungen und WSL-Starts auf Windows-Hosts verwenden eigene Anmeldedaten.",
@@ -27890,6 +27936,9 @@
       "cacheDetails": "Cache-Details",
       "cacheShareAbout": "Der Cache-Anteil ist Cache-Lesen geteilt durch die gesamte Eingabe. Er steigt mit der Länge einer Unterhaltung, vergleiche also nicht nur danach.",
       "source": "Aus den eigenen Aufzeichnungen der Engines auf diesem Computer. Eingabe ohne Cache ist neue Eingabe plus Cache-Schreiben. „—“ heißt, dass es keine Zahl gibt, nicht null."
+    },
+    "usage": {
+      "openProvider": "In KI-Anbieter einschalten"
     }
   },
   "github": {

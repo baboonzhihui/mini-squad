@@ -33,7 +33,7 @@ export function useComposerNavigationActions(input: ComposerNavigationActionsInp
   } = input
 
   const handleOpenAgentSettings = useCallback((): void => {
-    openSettingsTarget({ pane: 'agents', repoId: null })
+    openSettingsTarget({ pane: 'ai-providers', repoId: null })
     openSettingsPage()
     closeModal()
   }, [closeModal, openSettingsPage, openSettingsTarget])

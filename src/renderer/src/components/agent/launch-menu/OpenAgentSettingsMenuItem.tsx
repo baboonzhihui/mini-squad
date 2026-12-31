@@ -1,7 +1,7 @@
 import { AgentSettingsMenuItem } from '@/components/agent/AgentSettingsMenuItem'
 import { useAppStore } from '@/store'
 
-/** Opens Settings › Agents; ends every agent list in the + menu. */
+/** Opens Settings › AI providers; ends every agent list in the + menu. */
 export function OpenAgentSettingsMenuItem({
   variant
 }: {
@@ -13,7 +13,7 @@ export function OpenAgentSettingsMenuItem({
     <AgentSettingsMenuItem
       variant={variant}
       onSelect={() => {
-        openSettingsTarget({ pane: 'agents', repoId: null })
+        openSettingsTarget({ pane: 'ai-providers', repoId: null })
         openSettingsPage()
       }}
     />

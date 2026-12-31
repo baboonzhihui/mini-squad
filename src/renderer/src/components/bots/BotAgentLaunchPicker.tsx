@@ -187,7 +187,7 @@ type BotAgentLaunchPickerProps = {
   /** Offered first in the menu, in place of the Use chat defaults link. */
   chatDefault?: BotAgentChatDefault
   disabled?: boolean
-  /** True when the bot's saved engine is turned off in Settings → Agents. */
+  /** True when the bot's saved engine isn't installed in Settings → AI providers. */
   agentDisabled?: boolean
   /** Offered under the card; while chosen, the field shows it instead of `value`. */
   inherit?: BotAgentLaunchInherit
@@ -339,11 +339,11 @@ function BotAgentLaunchPickerInner({
   })
   const currentAgentDisabled = agentDisabled ?? localDisabled
   const showDisabledAgent = currentAgentDisabled && !inherit?.chosen && !chatDefaultChosen
-  const disabledAgentLabel = t('bots.groups.panel.agentDisabled', 'Disabled')
+  const disabledAgentLabel = t('bots.groups.panel.agentDisabled', 'Not installed')
   const disabledAgentMessage = showDisabledAgent
     ? t(
         'agentPicker.agentDisabledEmpty',
-        '{{agent}} is disabled. Re-enable it in Settings → Agents or choose another engine.',
+        '{{agent}} isn’t installed. Install it, or switch to another engine.',
         { agent: botAgentLabel(value.agent) }
       )
     : undefined

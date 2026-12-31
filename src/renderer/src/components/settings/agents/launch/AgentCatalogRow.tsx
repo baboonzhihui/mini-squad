@@ -53,7 +53,10 @@ export type AgentCatalogRowProps = {
   cmdOverride: string | undefined
   argsOverride: string
   envOverride: Record<string, string>
-  onSetEnabled: (enabled: boolean) => void
+  /** Hides one agent of a provider that has several; absent when the provider has just this one. */
+  onSetEnabled?: (enabled: boolean) => void
+  /** The provider's last agent in the menus: taking it out is uninstalling, which has its own button. */
+  lastEnabled?: boolean
   onSaveOverride: (value: string) => void | Promise<void>
   onSaveArgs: (value: string) => void | Promise<void>
   onSaveEnv: (value: Record<string, string>) => void | Promise<void>
@@ -95,6 +98,7 @@ export function AgentCatalogRow({
   argsOverride,
   envOverride,
   onSetEnabled,
+  lastEnabled = false,
   onSaveOverride,
   onSaveArgs,
   onSaveEnv,
@@ -232,17 +236,16 @@ export function AgentCatalogRow({
             )
           )}
           {cliUpdate}
-          <Switch
-            checked={isEnabled}
-            onCheckedChange={onSetEnabled}
-            aria-label={t(
-              'auto.components.settings.AgentsPane.1c9a9679ec',
-              '{{value0}} availability',
-              {
-                value0: label
-              }
-            )}
-          />
+          {onSetEnabled ? (
+            <Switch
+              checked={isEnabled}
+              disabled={lastEnabled}
+              onCheckedChange={onSetEnabled}
+              aria-label={t('settings.aiProviders.showInMenus', 'Show {{agent}} in menus', {
+                agent: label
+              })}
+            />
+          ) : null}
           <DropdownMenu modal={false}>
             <DropdownMenuTrigger asChild>
               <Button

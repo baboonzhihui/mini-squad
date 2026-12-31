@@ -23,6 +23,8 @@ import {
   isStatusBarItemAvailable,
   isZcodeStatusBarItemAvailable
 } from './status-bar-agent-gating'
+import type { AiProviderUsage } from '../../../../../shared/ai-providers/ai-provider-catalog'
+import { isUsageProviderInstalled } from '../../../../../shared/ai-providers/ai-provider-installation'
 import type { StatusBarController } from './use-status-bar-controller'
 
 export function StatusBarVisibilityMenu({
@@ -41,6 +43,12 @@ export function StatusBarVisibilityMenu({
     statusBarItems,
     toggleStatusBarItem
   } = controller
+  const disabledTuiAgents = useAppStore((s) => s.settings?.disabledTuiAgents)
+  // Another host's meters follow what is installed there, which its readings already say.
+  const installed = (id: AiProviderUsage): boolean =>
+    ownerUsage.remoteOwner !== null || isUsageProviderInstalled(id, disabledTuiAgents)
+  const offered = (id: AiProviderUsage): boolean =>
+    installed(id) && isStatusBarItemAvailable(id, detectedAgentIds)
   // Plugins moved here from its status bar icon; with the app rail on it lives on the rail instead.
   const showPlugins =
     useAppStore((s) => shouldShowPluginsStatusSegment(s.settings)) && !isPairedWebClientWindow()
@@ -57,7 +65,7 @@ export function StatusBarVisibilityMenu({
         />
       </DropdownMenuTrigger>
       <DropdownMenuContent className="min-w-0 w-fit" sideOffset={0} align="start">
-        {isStatusBarItemAvailable('claude', detectedAgentIds) && (
+        {offered('claude') && (
           <DropdownMenuCheckboxItem
             checked={statusBarItems.includes('claude')}
             onCheckedChange={() => {
@@ -69,7 +77,7 @@ export function StatusBarVisibilityMenu({
             {t('auto.components.status.bar.StatusBar.3885eb74d8', 'Claude Usage')}
           </DropdownMenuCheckboxItem>
         )}
-        {isStatusBarItemAvailable('codex', detectedAgentIds) && (
+        {offered('codex') && (
           <DropdownMenuCheckboxItem
             checked={statusBarItems.includes('codex')}
             onCheckedChange={() => {
@@ -81,7 +89,7 @@ export function StatusBarVisibilityMenu({
             {t('auto.components.status.bar.StatusBar.c0909c686e', 'Codex Usage')}
           </DropdownMenuCheckboxItem>
         )}
-        {isStatusBarItemAvailable('gemini', detectedAgentIds) && (
+        {offered('gemini') && (
           <DropdownMenuCheckboxItem
             checked={statusBarItems.includes('gemini')}
             onCheckedChange={() => {
@@ -93,34 +101,37 @@ export function StatusBarVisibilityMenu({
             {t('auto.components.status.bar.StatusBar.c1df0d67ec', 'Gemini Usage')}
           </DropdownMenuCheckboxItem>
         )}
-        {isAntigravityStatusBarItemAvailable(
-          detectedAgentIds,
-          ownerUsage.rateLimits.antigravity,
-          ownerUsage.rateLimits.antigravityTarget,
-          (ownerUsage.rateLimits.antigravityAccounts?.length ?? 0) > 0
-        ) && (
+        {installed('antigravity') &&
+          isAntigravityStatusBarItemAvailable(
+            detectedAgentIds,
+            ownerUsage.rateLimits.antigravity,
+            ownerUsage.rateLimits.antigravityTarget,
+            (ownerUsage.rateLimits.antigravityAccounts?.length ?? 0) > 0
+          ) && (
+            <DropdownMenuCheckboxItem
+              checked={statusBarItems.includes('antigravity')}
+              onCheckedChange={() => {
+                recordFeatureInteraction('usage-tracking')
+                toggleStatusBarItem('antigravity')
+              }}
+            >
+              <AgentIcon agent="antigravity" size={14} />
+              {t('auto.components.status.bar.StatusBar.antigravityUsageMenu', 'Antigravity Usage')}
+            </DropdownMenuCheckboxItem>
+          )}
+        {installed('opencode-go') ? (
           <DropdownMenuCheckboxItem
-            checked={statusBarItems.includes('antigravity')}
+            checked={statusBarItems.includes('opencode-go')}
             onCheckedChange={() => {
               recordFeatureInteraction('usage-tracking')
-              toggleStatusBarItem('antigravity')
+              toggleStatusBarItem('opencode-go')
             }}
           >
-            <AgentIcon agent="antigravity" size={14} />
-            {t('auto.components.status.bar.StatusBar.antigravityUsageMenu', 'Antigravity Usage')}
+            <OpenCodeGoIcon size={14} />
+            {t('auto.components.status.bar.StatusBar.8c86cd77b0', 'OpenCode Go Usage')}
           </DropdownMenuCheckboxItem>
-        )}
-        <DropdownMenuCheckboxItem
-          checked={statusBarItems.includes('opencode-go')}
-          onCheckedChange={() => {
-            recordFeatureInteraction('usage-tracking')
-            toggleStatusBarItem('opencode-go')
-          }}
-        >
-          <OpenCodeGoIcon size={14} />
-          {t('auto.components.status.bar.StatusBar.8c86cd77b0', 'OpenCode Go Usage')}
-        </DropdownMenuCheckboxItem>
-        {isStatusBarItemAvailable('kimi', detectedAgentIds) && (
+        ) : null}
+        {offered('kimi') && (
           <DropdownMenuCheckboxItem
             checked={statusBarItems.includes('kimi')}
             onCheckedChange={() => {
@@ -132,17 +143,19 @@ export function StatusBarVisibilityMenu({
             {t('auto.components.status.bar.StatusBar.5e59007df4', 'Kimi Usage')}
           </DropdownMenuCheckboxItem>
         )}
-        <DropdownMenuCheckboxItem
-          checked={statusBarItems.includes('minimax')}
-          onCheckedChange={() => {
-            recordFeatureInteraction('usage-tracking')
-            toggleStatusBarItem('minimax')
-          }}
-        >
-          <MiniMaxIcon size={14} />
-          {t('auto.components.status.bar.StatusBar.3bbf140864', 'MiniMax Usage')}
-        </DropdownMenuCheckboxItem>
-        {isStatusBarItemAvailable('grok', detectedAgentIds) && (
+        {installed('minimax') ? (
+          <DropdownMenuCheckboxItem
+            checked={statusBarItems.includes('minimax')}
+            onCheckedChange={() => {
+              recordFeatureInteraction('usage-tracking')
+              toggleStatusBarItem('minimax')
+            }}
+          >
+            <MiniMaxIcon size={14} />
+            {t('auto.components.status.bar.StatusBar.3bbf140864', 'MiniMax Usage')}
+          </DropdownMenuCheckboxItem>
+        ) : null}
+        {offered('grok') && (
           <DropdownMenuCheckboxItem
             checked={statusBarItems.includes('grok')}
             onCheckedChange={() => {
@@ -154,22 +167,23 @@ export function StatusBarVisibilityMenu({
             {t('auto.components.status.bar.StatusBar.grokUsageMenu', 'Grok Usage')}
           </DropdownMenuCheckboxItem>
         )}
-        {isZcodeStatusBarItemAvailable(
-          detectedAgentIds,
-          ownerUsage.rateLimits.zcodePlanApiKeyConfigured
-        ) && (
-          <DropdownMenuCheckboxItem
-            checked={statusBarItems.includes('zcode')}
-            onCheckedChange={() => {
-              recordFeatureInteraction('usage-tracking')
-              toggleStatusBarItem('zcode')
-            }}
-          >
-            <AgentIcon agent="zcode" size={14} />
-            {t('auto.components.status.bar.StatusBar.zcodeUsageMenu', 'ZCode Usage')}
-          </DropdownMenuCheckboxItem>
-        )}
-        {isStatusBarItemAvailable('muse', detectedAgentIds) && (
+        {installed('zcode') &&
+          isZcodeStatusBarItemAvailable(
+            detectedAgentIds,
+            ownerUsage.rateLimits.zcodePlanApiKeyConfigured
+          ) && (
+            <DropdownMenuCheckboxItem
+              checked={statusBarItems.includes('zcode')}
+              onCheckedChange={() => {
+                recordFeatureInteraction('usage-tracking')
+                toggleStatusBarItem('zcode')
+              }}
+            >
+              <AgentIcon agent="zcode" size={14} />
+              {t('auto.components.status.bar.StatusBar.zcodeUsageMenu', 'ZCode Usage')}
+            </DropdownMenuCheckboxItem>
+          )}
+        {offered('muse') && (
           <DropdownMenuCheckboxItem
             checked={statusBarItems.includes('muse')}
             onCheckedChange={() => {
@@ -181,36 +195,42 @@ export function StatusBarVisibilityMenu({
             {t('auto.components.status.bar.StatusBar.museUsageMenu', 'Muse Usage')}
           </DropdownMenuCheckboxItem>
         )}
-        <DropdownMenuCheckboxItem
-          checked={statusBarItems.includes('cursor')}
-          onCheckedChange={() => {
-            recordFeatureInteraction('usage-tracking')
-            toggleStatusBarItem('cursor')
-          }}
-        >
-          <AgentIcon agent="cursor" size={14} />
-          {t('auto.components.status.bar.StatusBar.cursorUsageMenu', 'Cursor Usage')}
-        </DropdownMenuCheckboxItem>
-        <DropdownMenuCheckboxItem
-          checked={statusBarItems.includes('copilot')}
-          onCheckedChange={() => {
-            recordFeatureInteraction('usage-tracking')
-            toggleStatusBarItem('copilot')
-          }}
-        >
-          <AgentIcon agent="copilot" size={14} />
-          {t('auto.components.status.bar.StatusBar.copilotUsageMenu', 'Copilot Usage')}
-        </DropdownMenuCheckboxItem>
-        <DropdownMenuCheckboxItem
-          checked={statusBarItems.includes('deepseek')}
-          onCheckedChange={() => {
-            recordFeatureInteraction('usage-tracking')
-            toggleStatusBarItem('deepseek')
-          }}
-        >
-          <AgentIcon agent="dsh" size={14} />
-          {t('auto.components.status.bar.StatusBar.deepseekUsageMenu', 'DeepSeek Balance')}
-        </DropdownMenuCheckboxItem>
+        {installed('cursor') ? (
+          <DropdownMenuCheckboxItem
+            checked={statusBarItems.includes('cursor')}
+            onCheckedChange={() => {
+              recordFeatureInteraction('usage-tracking')
+              toggleStatusBarItem('cursor')
+            }}
+          >
+            <AgentIcon agent="cursor" size={14} />
+            {t('auto.components.status.bar.StatusBar.cursorUsageMenu', 'Cursor Usage')}
+          </DropdownMenuCheckboxItem>
+        ) : null}
+        {installed('copilot') ? (
+          <DropdownMenuCheckboxItem
+            checked={statusBarItems.includes('copilot')}
+            onCheckedChange={() => {
+              recordFeatureInteraction('usage-tracking')
+              toggleStatusBarItem('copilot')
+            }}
+          >
+            <AgentIcon agent="copilot" size={14} />
+            {t('auto.components.status.bar.StatusBar.copilotUsageMenu', 'Copilot Usage')}
+          </DropdownMenuCheckboxItem>
+        ) : null}
+        {installed('deepseek') ? (
+          <DropdownMenuCheckboxItem
+            checked={statusBarItems.includes('deepseek')}
+            onCheckedChange={() => {
+              recordFeatureInteraction('usage-tracking')
+              toggleStatusBarItem('deepseek')
+            }}
+          >
+            <AgentIcon agent="dsh" size={14} />
+            {t('auto.components.status.bar.StatusBar.deepseekUsageMenu', 'DeepSeek Balance')}
+          </DropdownMenuCheckboxItem>
+        ) : null}
         <DropdownMenuCheckboxItem
           checked={statusBarItems.includes('ssh')}
           onCheckedChange={() => {

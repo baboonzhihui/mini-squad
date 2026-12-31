@@ -80,7 +80,7 @@ export function startFailureCopy(t: Translate) {
     editSavedArguments: (values) =>
       t(
         'session.failure.editSavedArguments',
-        'Edit them in Settings > Agents > Arguments.',
+        'Edit them in Settings > AI providers > Arguments.',
         values
       ),
     terminalAgentHoldsChat: (values) =>
@@ -122,7 +122,7 @@ export function startFailureCopy(t: Translate) {
     antigravityNotSignedIn: (values) =>
       t(
         'session.failure.antigravityNotSignedIn',
-        "Antigravity isn't signed in. Sign in under Settings → Accounts → Antigravity. Then send your message again.",
+        "Antigravity isn't signed in. Sign in under Settings → AI providers → Antigravity. Then send your message again.",
         values
       ),
     antigravitySystemNotSignedIn: (values) =>
@@ -148,13 +148,13 @@ export function startFailureCopy(t: Translate) {
     cliMissing: (values) =>
       t(
         'session.failure.cliMissing',
-        "{{agent}} wasn't found on the computer running this chat. Install it, or check its Command in Settings → Agents.",
+        "{{agent}} wasn't found on the computer running this chat. Install it, or check its Command in Settings → AI providers.",
         values
       ),
     cliMissingInWslDistro: (values) =>
       t(
         'session.failure.cliMissingInWslDistro',
-        "{{agent}} isn't installed in the WSL distro {{distro}}. Install it inside {{distro}}, or check its Command in Settings → Agents.",
+        "{{agent}} isn't installed in the WSL distro {{distro}}. Install it inside {{distro}}, or check its Command in Settings → AI providers.",
         values
       ),
     signInFirst: (values) => t('session.failure.signInFirst', 'Sign in first.', values),
@@ -220,13 +220,13 @@ export function startFailureCopy(t: Translate) {
     agentCommandNotRunnable: (values) =>
       t(
         'session.failure.agentCommandNotRunnable',
-        "{{agent}}'s Command in Settings → Agents must be a program path or name Orca can find, with no arguments or variables. Change it or reset it.",
+        "{{agent}}'s Command in Settings → AI providers must be a program path or name Orca can find, with no arguments or variables. Change it or reset it.",
         values
       ),
     agentCommandFailed: (values) =>
       t(
         'session.failure.agentCommandFailed',
-        "{{agent}}'s Command in Settings → Agents didn't start {{agent}}: {{detail}}. Change it or reset it.",
+        "{{agent}}'s Command in Settings → AI providers didn't start {{agent}}: {{detail}}. Change it or reset it.",
         values
       ),
     runtimeNotInstalled: (values) =>
@@ -244,7 +244,7 @@ export function startFailureCopy(t: Translate) {
     fullAccessAsRoot: (values) =>
       t(
         'session.failure.fullAccessAsRoot',
-        "{{agent}} won't use Full access while it runs as root. Choose another permission for {{agent}} in Settings → Agents for the computer running this chat, then start a new chat.",
+        "{{agent}} won't use Full access while it runs as root. Choose another permission for {{agent}} in Settings → AI providers for the computer running this chat, then start a new chat.",
         values
       ),
     botToolsNeedStatusHooks: (values) =>

@@ -5,6 +5,7 @@ export function SettingsSectionStack({
   sections
 }: {
   sections: readonly (ReactElement | null)[]
-}): ReactElement {
-  return <div className="space-y-8">{sections.filter((section) => section !== null)}</div>
+}): ReactElement | null {
+  const shown = sections.filter((section) => section !== null)
+  return shown.length > 0 ? <div className="space-y-8">{shown}</div> : null
 }

@@ -125,7 +125,7 @@ export function resolveStructuredLaunchSeedOptions(
   return narrowStructuredLaunchSeedOptions(resolveNativeChatSessionOptionDefaults(persisted, agent))
 }
 
-/** A new chat's seed: the Settings > Agents default plus the permission default narrowed to the agent. */
+/** A new chat's seed: the Settings > AI providers default plus the permission default narrowed to the agent. */
 export function structuredLaunchSeedOptions(
   settings:
     | (Pick<
@@ -153,7 +153,7 @@ export function structuredLaunchSeedOptions(
     : selection
 }
 
-/** What a new chat seeds when picked onto `requested.model`: any Settings > Agents defaults that
+/** What a new chat seeds when picked onto `requested.model`: any Settings > AI providers defaults that
  *  apply to it, with explicit overrides on top. */
 export function structuredLaunchModelSeedOptions(
   settings: Parameters<typeof structuredLaunchSeedOptions>[0],
@@ -185,7 +185,7 @@ export function structuredLaunchModelSeedOptions(
   return selection ?? { ...requested }
 }
 
-/** The owner's explicit new-chat choice for `agent` (Settings > Agents), without the permission default. */
+/** The owner's explicit new-chat choice for `agent` (Settings > AI providers), without the permission default. */
 export function explicitStructuredLaunchSeedOptions(
   settings: Parameters<typeof structuredLaunchSeedOptions>[0],
   agent: AgentType

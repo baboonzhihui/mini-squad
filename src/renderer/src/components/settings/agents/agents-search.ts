@@ -1,3 +1,8 @@
+import {
+  CLAUDE_OPTIONS_SETTING_ID,
+  CODEX_HISTORY_SHARING_SETTING_ID
+} from '../ai-providers/ai-provider-sub-page'
+import { CODEX_TERMINAL_SERVER_ISOLATION_SETTINGS_TARGET_ID } from '../navigation/settings-navigation-types'
 import { getAgentSettingsRowId } from './agent-settings-navigation'
 import {
   getClaudeSubagentNavigationTitle,
@@ -30,7 +35,6 @@ import {
   getAgentWorkspaceTrustSearchKeywords,
   getAgentWorkspaceTrustTitle
 } from './behavior/agent-workspace-trust-copy'
-import { getAgentCacheTimerSearchEntries } from './behavior/agent-cache-timer-search'
 import {
   getCodexTerminalServerIsolationDescription,
   getCodexTerminalServerIsolationSearchKeywords,
@@ -111,10 +115,7 @@ const AGENT_AWAKE_SEARCH_ENTRY_ID = 'agent-awake'
 const DELETE_AGENT_HISTORY_SEARCH_ENTRY_ID = 'delete-agent-history'
 const DELETE_ORCA_CHATS_SEARCH_ENTRY_ID = 'delete-orca-chats'
 const AGENT_CHAT_CHOICE_SEARCH_ENTRY_ID = 'agent-chat-choice'
-/** The Installed list, where each chat agent's row holds its Chat | CLI choice. */
-export const AGENTS_INSTALLED_SECTION_ID = 'agents-installed'
-
-/** The top Chat or Terminal tiles that set this computer's default. */
+/** The Chat or Terminal choice that sets the host's default. */
 export const AGENT_DEFAULT_SURFACE_SECTION_ID = 'agents-default-surface'
 export const AGENT_PERMISSIONS_SECTION_ID = 'agents-permissions'
 const AGENT_WORKSPACE_TRUST_SEARCH_ENTRY_ID = 'agent-workspace-trust'
@@ -123,7 +124,9 @@ const CODEX_TERMINAL_SERVER_ISOLATION_SEARCH_ENTRY_ID = 'codex-terminal-server-i
 
 const getAllAgentsPaneSearchEntries = createLocalizedCatalog(() => [
   {
-    title: translate('auto.components.settings.agents.search.bb9ad95777', 'Agents'),
+    // The page this one replaced: its name and words lead here.
+    targetSectionId: 'ai-providers',
+    title: translate('auto.hooks.useSettingsNavigationMetadata.b49abbd2f7', 'Agents'),
     description: translate(
       'auto.components.settings.agents.search.01926b9d8c',
       'Configure AI coding agents, default agent, and command overrides.'
@@ -178,7 +181,7 @@ const getAllAgentsPaneSearchEntries = createLocalizedCatalog(() => [
   },
   {
     id: AGENT_CHAT_CHOICE_SEARCH_ENTRY_ID,
-    targetSectionId: AGENTS_INSTALLED_SECTION_ID,
+    targetSectionId: 'ai-providers',
     title: translate('settings.agents.chatChoiceTitle', 'Open as chat or CLI'),
     description: translate(
       'settings.agents.chatChoiceDescription',
@@ -206,6 +209,7 @@ const getAllAgentsPaneSearchEntries = createLocalizedCatalog(() => [
   },
   {
     id: 'claude-subagent-navigation',
+    targetSectionId: CLAUDE_OPTIONS_SETTING_ID,
     title: getClaudeSubagentNavigationTitle(),
     description: getClaudeSubagentNavigationDescription(),
     keywords: getClaudeSubagentNavigationSearchKeywords()
@@ -217,6 +221,7 @@ const getAllAgentsPaneSearchEntries = createLocalizedCatalog(() => [
     keywords: getAgentWorkspaceTrustSearchKeywords()
   },
   {
+    targetSectionId: CODEX_HISTORY_SHARING_SETTING_ID,
     title: getCodexHistorySharingTitle(),
     description: getCodexHistorySharingDescription(),
     keywords: getCodexHistorySharingSearchKeywords()
@@ -224,6 +229,7 @@ const getAllAgentsPaneSearchEntries = createLocalizedCatalog(() => [
   { ...getDeleteOrcaChatsSearchEntry(), id: DELETE_ORCA_CHATS_SEARCH_ENTRY_ID },
   { ...getDeleteAgentHistorySearchEntry(), id: DELETE_AGENT_HISTORY_SEARCH_ENTRY_ID },
   {
+    targetSectionId: CODEX_TERMINAL_SERVER_ISOLATION_SETTINGS_TARGET_ID,
     title: getCodexTerminalServerIsolationTitle(),
     id: CODEX_TERMINAL_SERVER_ISOLATION_SEARCH_ENTRY_ID,
     description: getCodexTerminalServerIsolationDescription(),
@@ -265,8 +271,7 @@ const getAllAgentsPaneSearchEntries = createLocalizedCatalog(() => [
       ...translateSearchKeyword('auto.components.settings.agents.search.skip', 'skip'),
       ...translateSearchKeyword('auto.components.settings.agents.search.checks', 'checks')
     ]
-  },
-  ...getAgentCacheTimerSearchEntries()
+  }
 ])
 
 export function getAgentsPaneSearchEntries({

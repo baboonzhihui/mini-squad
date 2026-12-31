@@ -136,6 +136,8 @@ export type RuntimeStore = {
   setMobileClientTabSelections?: Store['setMobileClientTabSelections']
   getSettings(): {
     telemetry?: GlobalSettings['telemetry']
+    geminiCliOAuthEnabled?: GlobalSettings['geminiCliOAuthEnabled']
+    opencodeSessionCookie?: GlobalSettings['opencodeSessionCookie']
     uiLanguage?: GlobalSettings['uiLanguage']
     browserClientHostedRemoteEnabled?: GlobalSettings['browserClientHostedRemoteEnabled']
     autoRenameBranchFromWork?: GlobalSettings['autoRenameBranchFromWork']

@@ -47,6 +47,8 @@ export type AgentLaunchSettingsSource = Partial<
     | 'defaultTuiAgent'
     | 'newWorkspaceSetupOnly'
     | 'disabledTuiAgents'
+    | 'aiProviderHiddenAgents'
+    | 'aiProvidersReviewed'
     | 'agentCmdOverrides'
     | 'agentLaunchChoices'
     | 'agentDefaultArgs'

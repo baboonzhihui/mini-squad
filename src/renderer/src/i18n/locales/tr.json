@@ -830,10 +830,10 @@
   },
   "settings": {
     "chat": {
-      "permissionsAgentsLink": "Ayarlar → Ajanlar",
+      "permissionsAgentsLink": "Ayarlar → Yapay zekâ sağlayıcıları",
       "permissionsTitle": "Yeni sohbetlerin izinleri",
       "permissionsAgentList": "Yeni sohbetlerin izinleri, ajana göre",
-      "permissionsDescription": "Yalnızca yeni sohbetler için geçerlidir. Ajana özel varsayılanlar Ayarlar → Ajanlar bölümündedir.",
+      "permissionsDescription": "Yalnızca yeni sohbetler için geçerlidir. Ajana özel varsayılanlar Ayarlar → Yapay zekâ sağlayıcıları bölümündedir.",
       "description": "Sohbetlerin görünümünü ve davranışını seçin.",
       "names": {
         "title": "Sohbet adları",
@@ -862,7 +862,7 @@
         "searchCli": "CLI",
         "searchTerminal": "terminal"
       },
-      "permissionsDescriptionOwnAgents": "Yeni sohbetlerde her ajanın Ayarlar → Ajanlar bölümündeki izni geçerlidir.",
+      "permissionsDescriptionOwnAgents": "Yeni sohbetlerde her ajanın Ayarlar → Yapay zekâ sağlayıcıları bölümündeki izni geçerlidir.",
       "launch": {
         "on": "Chat UI açık",
         "off": "Chat UI kapalı",
@@ -1615,7 +1615,7 @@
         "appImage": "Orca’dan çıkın, ardından <path>{{path}}</path> dosyasını silin."
       },
       "openUninstaller": "Kaldırma programını aç",
-      "agentStatusOff": "Ajan durumu kapalı. Ayarlar → Ajanlar bölümünden açmadığınız sürece Orca kancaları yeniden eklemez.",
+      "agentStatusOff": "Ajan durumu kapalı. Ayarlar → Yapay zekâ sağlayıcıları bölümünden açmadığınız sürece Orca kancaları yeniden eklemez.",
       "loadFailed": "Orca kendi kurduğu bileşenleri denetleyemedi.",
       "tryAgain": "Yeniden deneyin",
       "keeps": "Projeler, worktree'ler ve Orca ayarları korunur.",
@@ -2460,6 +2460,51 @@
         "loadFailed": "Bu ana bilgisayar için kayıtlı Gitea sunucu URL’si yüklenemedi.",
         "retryLoad": "Yeniden dene"
       }
+    },
+    "aiProviders": {
+      "title": "Yapay zekâ sağlayıcıları",
+      "description": "Kullandıklarınızı yükleyin. Oturum açma, başlatma ve kullanım her birinin sayfasındadır.",
+      "loading": "Yapay zekâ sağlayıcıları okunuyor…",
+      "readFailed": "Yapay zekâ sağlayıcıları okunamadı. Ana bilgisayar bağlantısını kontrol edip yeniden deneyin.",
+      "installed": "Yüklü",
+      "available": "Yüklenebilir",
+      "moreCommandLines": "Diğer komut satırları",
+      "noneInstalled": "Henüz yok. Başlamak için kullandığınızı yükleyin.",
+      "hostTooOld": "Orada sağlayıcı yüklemek veya kaldırmak için bu ana bilgisayardaki Squad’ı güncelleyin.",
+      "runsBots": "Bot çalıştırır",
+      "showsUsage": "Çalışma alanları ve plan kullanımı",
+      "workspacesOnly": "Yalnızca çalışma alanları",
+      "signedIn": "Oturum açık",
+      "signedOut": "Oturum açılmamış",
+      "signInKept": "Oturum bilgisi duruyor",
+      "botsOnIt": "Kullanan botlar: {{number}}",
+      "install": "Yükle",
+      "installNamed": "{{name}} yükle",
+      "uninstall": "Kaldır",
+      "cancel": "İptal",
+      "close": "Kapat",
+      "installFailed": "{{name}} yüklenemedi. Yeniden deneyin.",
+      "uninstallFailed": "{{name}} kaldırılamadı. Yeniden deneyin.",
+      "clearFailed": "{{name}} kaldırıldı ama kayıtlı oturum bilgisinin tamamı silinemedi: {{reason}}",
+      "inUseTitle": "{{name}} kullanılıyor",
+      "inUseDescription": "Önce bu botları başka bir motora geçirin, sonra kaldırın.",
+      "uninstallTitle": "{{name}} kaldırılsın mı?",
+      "uninstallDescription": "Artık gruplarda, botlarda, çalışma alanlarında veya durum çubuğunda görünmez. Ayarları yeniden yüklemeniz için saklanır.",
+      "uninstallAutomations": "Kullanan otomasyonlar: {{number}}. Yeniden yükleyene veya başka motor seçene dek dururlar.",
+      "clearSignIn": "Squad’da kayıtlı hesapları ve anahtarları da sil",
+      "clearSignInHint": "Kendi komut satırındaki oturum kalır.",
+      "notInstalledDescription": "Yüklü değil. Oturum açıp kullanmak için yükleyin.",
+      "launch": "Başlatma",
+      "detectAgain": "Yeniden algıla",
+      "commandMissing": "{{agent}} komut satırı henüz bu ana bilgisayarda değil.",
+      "installGuide": "Nasıl yüklenir",
+      "showInMenus": "{{agent}} menülerde gösterilsin",
+      "usage": "Kullanım",
+      "showInStatusBar": "Durum çubuğunda göster",
+      "trackTokens": "Token say",
+      "trackTokensDescription": "İstatistik ve Kullanım için {{name}} oturum günlüklerini okur.",
+      "usageDisplay": "Kullanım gösterimi",
+      "ownOptions": "Diğer"
     }
   },
   "menu": {
@@ -3415,12 +3460,12 @@
         }
       },
       "claudeAgentRowView": {
-        "subagentNavigationSetup": "Ayarlar → Ajanlar bölümünde Claude alt ajanları arasında gezinmeyi etkinleştirin, ardından Orca'da Claude 2.1.300+ sürümünü başlatın. keybindings.json dosyasında Ctrl+Alt+G, H veya V tuşlarının hâlâ command:orca-agent-view komutuna atandığını kontrol edin.",
+        "subagentNavigationSetup": "Ayarlar → Yapay zekâ sağlayıcıları bölümünde Claude alt ajanları arasında gezinmeyi etkinleştirin, ardından Orca'da Claude 2.1.300+ sürümünü başlatın. keybindings.json dosyasında Ctrl+Alt+G, H veya V tuşlarının hâlâ command:orca-agent-view komutuna atandığını kontrol edin.",
         "permissionPrompt": "Ajanlar arasında geçiş yapmadan önce Claude'un izin istemini yanıtlayın.",
         "openParentConversation": "Üst konuşmayı aç",
         "parentViewFailed": "Claude, üst konuşmayı açamadı. Claude bölmesinde yeniden deneyin.",
         "childViewFailed": "Claude bu ajanı açamadı. Claude bölmesinde yeniden deneyin.",
-        "parentNavigationSetup": "Claude, üst konuşmayı açamadı. Ayarlar → Ajanlar bölümünden alt ajanlar arasında gezinmeyi etkinleştirin, ardından bu bölmede Claude’u yeniden başlatın."
+        "parentNavigationSetup": "Claude, üst konuşmayı açamadı. Ayarlar → Yapay zekâ sağlayıcıları bölümünden alt ajanlar arasında gezinmeyi etkinleştirin, ardından bu bölmede Claude’u yeniden başlatın."
       },
       "wslHostWindowsDriveRefusal": {
         "addOnThisComputer": "Bu bilgisayarda ekle",
@@ -10218,7 +10263,7 @@
           "ffe13e36fb": "Eksik",
           "1e8f8d8fae": "Hazır",
           "checking": "Yüklü ajanlar ve beceri yolları kontrol ediliyor…",
-          "noAgents": "PATH üzerinde hiçbir ajan CLI'si algılanmadı. Ayarlar → Ajanlar bölümünden ajanları yükleyin, ardından yeniden kontrol edin.",
+          "noAgents": "PATH üzerinde hiçbir ajan CLI'si algılanmadı. Ayarlar → Yapay zekâ sağlayıcıları bölümünden ajanları yükleyin, ardından yeniden kontrol edin.",
           "fullCoverage_one": "Algılanan 1 ajanda bu beceri var.",
           "fullCoverage_other": "Algılanan {{value0}} ajanın tamamında bu beceri var.",
           "noCoverage": "Yukarıdaki beceriyi yükleyin, ardından yeniden kontrol edin.",
@@ -21402,13 +21447,13 @@
         "claudeManagedNotSignedIn": "Bu Claude hesabında oturum açık değil. Claude Hesapları ayarlarından yeniden oturum açın.",
         "codexSystemNotSignedIn": "Codex oturumu açık değil. `{{loginCommand}}` komutunu çalıştırın.",
         "codexManagedNotSignedIn": "Bu Codex hesabında oturum açık değil. Codex Hesapları ayarlarından yeniden oturum açın.",
-        "antigravityNotSignedIn": "Antigravity oturumu açık değil. Ayarlar → Hesaplar → Antigravity bölümünden oturum açın. Ardından mesajınızı yeniden gönderin.",
+        "antigravityNotSignedIn": "Antigravity oturumu açık değil. Ayarlar → Yapay zekâ sağlayıcıları → Antigravity bölümünden oturum açın. Ardından mesajınızı yeniden gönderin.",
         "antigravityAccountTypeUnsupported": "Antigravity seçilen hesap türünü desteklemiyor. Antigravity'yi güncelleyin veya Ayarlar bölümünde hesap türünü değiştirin.",
         "antigravityCloudProjectMissing": "Google Agent Platform için bir Google Cloud projesi gerekir. `gcloud config set project <id>` komutunu çalıştırın veya Ayarlar bölümünde bir proje girin.",
-        "antigravityApiKeyUnreadable": "Antigravity için kaydedilen Gemini API anahtarı bu bilgisayarda okunamıyor. Ayarlar → Hesaplar → Antigravity bölümünde anahtarı yeniden kaydedin.",
-        "antigravityApiKeyMissing": "Antigravity için kaydedilmiş bir Gemini API anahtarı yok ve GEMINI_API_KEY ayarlanmamış. Ayarlar → Hesaplar → Antigravity bölümünde bir anahtar ekleyin.",
-        "cliMissing": "Bu sohbetin çalıştığı bilgisayarda {{agent}} bulunamadı. Yükleyin veya Ayarlar → Ajanlar bölümündeki Komut ayarını kontrol edin.",
-        "cliMissingInWslDistro": "{{agent}}, {{distro}} WSL dağıtımında yüklü değil. {{distro}} içine yükleyin veya Ayarlar → Ajanlar bölümündeki Komut ayarını kontrol edin.",
+        "antigravityApiKeyUnreadable": "Antigravity için kaydedilen Gemini API anahtarı bu bilgisayarda okunamıyor. Ayarlar → Yapay zekâ sağlayıcıları → Antigravity bölümünde anahtarı yeniden kaydedin.",
+        "antigravityApiKeyMissing": "Antigravity için kaydedilmiş bir Gemini API anahtarı yok ve GEMINI_API_KEY ayarlanmamış. Ayarlar → Yapay zekâ sağlayıcıları → Antigravity bölümünde bir anahtar ekleyin.",
+        "cliMissing": "Bu sohbetin çalıştığı bilgisayarda {{agent}} bulunamadı. Yükleyin veya Ayarlar → Yapay zekâ sağlayıcıları bölümündeki Komut ayarını kontrol edin.",
+        "cliMissingInWslDistro": "{{agent}}, {{distro}} WSL dağıtımında yüklü değil. {{distro}} içine yükleyin veya Ayarlar → Yapay zekâ sağlayıcıları bölümündeki Komut ayarını kontrol edin.",
         "signInFirst": "Önce oturum açın.",
         "signInThenRunCommand": "Oturum açıp /{{command}} komutunu yeniden çalıştırın.",
         "signInThenSend": "Oturum açıp mesajınızı yeniden gönderin.",
@@ -21420,11 +21465,11 @@
         "historyInOtherAccount": "Bu sohbetin geçmişi başka bir Claude hesabında. Devam etmek için o hesaba geri dönün.",
         "claudeAccountFolderMissing": "Seçilen Claude hesabının klasörü bulunamıyor. O hesapta yeniden oturum açın veya başka bir hesap seçin.",
         "claudeAccountSetupFailed": "Seçilen Claude hesabı ayarlanamadı. Yeniden deneyin veya başka bir hesap seçin.",
-        "agentCommandNotRunnable": "Ayarlar → Ajanlar bölümündeki {{agent}} Komut ayarı, Orca'nın bulabileceği bir program yolu veya adı olmalı; argüman ya da değişken içermemelidir. Değiştirin veya sıfırlayın.",
-        "agentCommandFailed": "Ayarlar → Ajanlar bölümündeki {{agent}} Komut ayarı {{agent}} uygulamasını başlatmadı: {{detail}}. Değiştirin veya sıfırlayın.",
+        "agentCommandNotRunnable": "Ayarlar → Yapay zekâ sağlayıcıları bölümündeki {{agent}} Komut ayarı, Orca'nın bulabileceği bir program yolu veya adı olmalı; argüman ya da değişken içermemelidir. Değiştirin veya sıfırlayın.",
+        "agentCommandFailed": "Ayarlar → Yapay zekâ sağlayıcıları bölümündeki {{agent}} Komut ayarı {{agent}} uygulamasını başlatmadı: {{detail}}. Değiştirin veya sıfırlayın.",
         "runtimeNotInstalled": "Bu sohbetin çalıştığı bilgisayarda {{agent}} yüklü değil. Orca'nın güncel bir sürümünde sohbet içinden yükleyin.",
-        "fullAccessAsRoot": "{{agent}}, root olarak çalışırken Tam erişim iznini kullanmaz. Bu sohbeti çalıştıran bilgisayarda Ayarlar → Ajanlar bölümünden {{agent}} için başka bir izin seçin, ardından yeni bir sohbet başlatın.",
-        "botToolsNeedStatusHooks": "{{agent}} botları ajan durumu hook'larına ihtiyaç duyar: bir botun araçları bunlar sayesinde bot olarak çalışır. Ayarlar → Ajanlar bölümünden {{agent}} için açın, ardından yeni bir sohbet başlatın.",
+        "fullAccessAsRoot": "{{agent}}, root olarak çalışırken Tam erişim iznini kullanmaz. Bu sohbeti çalıştıran bilgisayarda Ayarlar → Yapay zekâ sağlayıcıları bölümünden {{agent}} için başka bir izin seçin, ardından yeni bir sohbet başlatın.",
+        "botToolsNeedStatusHooks": "{{agent}} botları ajan durumu hook'larına ihtiyaç duyar: bir botun araçları bunlar sayesinde bot olarak çalışır. Ayarlar → Yapay zekâ sağlayıcıları bölümünden {{agent}} için açın, ardından yeni bir sohbet başlatın.",
         "botToolsGatewayOutdated": "{{agent}} ağ geçidi hâlâ Orca eklentisinin eski bir sürümüyle çalışıyor, bu yüzden bu botun araçları bot olarak çalışamıyor. `hermes gateway stop` komutunu çalıştırın, ardından yeni bir sohbet başlatın.",
         "launchPreparationFailed": "Orca, bu sohbeti çalıştıran bilgisayarda {{agent}} başlatmayı hazırlayamadı.",
         "conversationOpenInTerminal": "{{agent}} bu sohbeti zaten başka bir terminalde yürütüyor. Burada devam etmek için o terminalde {{agent}} uygulamasından çıkın veya terminali kapatın.",
@@ -21501,7 +21546,7 @@
         "argumentsMissingValue": "Kayıtlı Argümanlar içinde {{option}} için bir değer gerekli.",
         "argumentsMultipleValues": "Kayıtlı Argümanlar içinde {{option}} için birden fazla değer var.",
         "argumentsPositionalPrompt": "Kayıtlı Argümanlar bir istem içeriyor.",
-        "editSavedArguments": "Bunları Ayarlar > Ajanlar > Argümanlar bölümünden düzenleyin.",
+        "editSavedArguments": "Bunları Ayarlar > Yapay zekâ sağlayıcıları > Argümanlar bölümünden düzenleyin.",
         "agentCommandNotSignedIn": "Bu sohbetin çalıştığı bilgisayarda `{{loginCommand}}` komutuyla {{agent}} oturumu açın.",
         "interactiveAgentNotSignedIn": "Bu sohbetin çalıştığı bilgisayarda `{{loginCommand}}` komutunu çalıştırıp `{{slashCommand}}` komutunu kullanarak {{agent}} oturumu açın.",
         "agentNotSignedIn": "{{agent}} oturumu açın.",
@@ -21603,7 +21648,8 @@
         "clearAfterSending": "Önceki mesajınız hâlâ gönderiliyor. Gönderildikten sonra /clear komutunu çalıştırın.",
         "compactAfterSending": "Önceki mesajınız hâlâ gönderiliyor. Gönderildikten sonra /compact komutunu çalıştırın.",
         "pendingWork": "Bu komutu kullanmadan önce bekleyen işlerin ve mesajların tamamlanmasını bekleyin.",
-        "mailOwnerUnconfirmed": "Orca bu mesajın hâlâ bu sohbet için olduğunu doğrulayamadı."
+        "mailOwnerUnconfirmed": "Orca bu mesajın hâlâ bu sohbet için olduğunu doğrulayamadı.",
+        "agentNotInstalled": "Bu sohbetin ajanı yüklü değil. Ayarlar → Yapay zekâ sağlayıcıları’ndan yükleyin veya başka bir ajan seçin."
       },
       "taskList": {
         "title": "Görevler",
@@ -23052,7 +23098,7 @@
         "notSignedIn": "{{agent}} oturumu açık değil.",
         "notSignedInOnAccount": "{{agent}} için “{{account}}” hesabında oturum açık değil.",
         "switchedAccountNotSignedIn": "Orca bu sohbeti “{{account}}” hesabına geçirdi ancak bu hesapta oturum açık değil.",
-        "opensAntigravitySettings": "Ayarlar → Hesaplar → Antigravity bölümünü açar",
+        "opensAntigravitySettings": "Ayarlar → Yapay zekâ sağlayıcıları → Antigravity bölümünü açar",
         "signIn": "Oturum aç",
         "signsInClaudeAccount": "Bu Claude hesabında oturum açar",
         "signsInCodexAccount": "Bu Codex hesabında oturum açar",
@@ -23871,7 +23917,7 @@
       "context": "Bağlam",
       "starting": "Başlatılıyor…",
       "noContext": "Yeni bir oturumda devam etmek için kullanılabilir oturum bağlamı yok.",
-      "agentDisabled": "{{agent}}, Ajan ayarlarında devre dışı.",
+      "agentDisabled": "{{agent}} yüklü değil. Yükleyin veya başka bir motora geçin.",
       "agentUnavailable": "{{agent}}, bu çalışma alanı ana makinesinde tespit edilmedi.",
       "sent": "Oturum bağlamı yeni bir oturumda {{agent}}'a gönderildi.",
       "deliveryFailed": "Yeni {{agent}} oturumu başladı ancak bağlamı gönderilemedi.",
@@ -24700,7 +24746,7 @@
       "heroBody": "Bir defaya mahsus {{size}} MB indirilir. Bu sohbeti çalıştıran bilgisayardaki {{agent}} sohbetleri tarafından ortak kullanılır.",
       "heroBodyNoSize": "Bir defaya mahsus indirilir. Bu sohbeti çalıştıran bilgisayardaki {{agent}} sohbetleri tarafından ortak kullanılır.",
       "stripSize": "Bu sohbeti çalıştıran bilgisayara {{size}} MB indirilir",
-      "settingsHint": "Ayarlar › Ajanlar bölümünden de erişilebilir",
+      "settingsHint": "Ayarlar › Yapay zekâ sağlayıcıları bölümünden de erişilebilir",
       "installShort": "Yükle",
       "tryAgain": "Yeniden dene",
       "cancelShort": "İptal",
@@ -26139,7 +26185,7 @@
       "switchSessions": {
         "title": "{{account}} hesabına geçildi",
         "dontAskAgain": "Bir daha sorma (otomatik yeniden başlat)",
-        "dontAskAgainHint": "Bunu Ayarlar → Yapay Zeka Sağlayıcı Hesapları bölümünden kapatabilirsiniz.",
+        "dontAskAgainHint": "Bunu Ayarlar → Yapay zekâ sağlayıcıları bölümünden kapatabilirsiniz.",
         "keep": "Olduğu gibi bırak",
         "restartOne": "Oturumu yeniden başlat",
         "listLabel": "Yeniden başlatılacak Claude oturumları",
@@ -26204,7 +26250,7 @@
     "codex": {
       "usageSignInLabel": "Oturum kapalı",
       "usageSignInMessage": "Kullanımı görmek için oturum açın.",
-      "usageSignInSettingsMessage": "Oturum açmak için Ayarlar → Hesaplar bölümünü açın."
+      "usageSignInSettingsMessage": "Oturum açmak için Ayarlar → Yapay zekâ sağlayıcıları bölümünü açın."
     },
     "managedData": {
       "description": "Orca ana makinesindeki bir terminalde bu komutu çalıştırarak hesap ekleyin. Seçim, o ana makinede açıkça başlatılan yeni ajanlar için geçerlidir; doğrudan SSH aktarması ve Windows ana makinesindeki WSL başlatmaları kendi kimlik bilgilerini kullanır.",
@@ -27581,6 +27627,9 @@
       "cacheDetails": "Önbellek ayrıntıları",
       "cacheShareAbout": "Önbellekten okunan oran, önbellek okumalarının toplam girdiye bölümüdür. Konuşma uzadıkça yükselir, bu yüzden yalnızca ona göre karşılaştırmayın.",
       "source": "Motorların bu bilgisayardaki kendi kayıtlarından okunur. Önbellek dışı girdi, yeni girdi ile önbellek yazmalarının toplamıdır. “—” sayı olmadığı anlamına gelir, sıfır değil."
+    },
+    "usage": {
+      "openProvider": "Yapay zekâ sağlayıcılarında aç"
     }
   },
   "github": {

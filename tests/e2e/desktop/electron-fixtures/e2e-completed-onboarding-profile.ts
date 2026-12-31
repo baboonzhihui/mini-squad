@@ -1,3 +1,4 @@
+import { AI_PROVIDERS } from '../../../../src/shared/ai-providers/ai-provider-catalog'
 import {
   ONBOARDING_FINAL_STEP,
   ONBOARDING_FLOW_VERSION
@@ -20,6 +21,8 @@ export function getE2ECompletedOnboardingProfile() {
     settings: {
       // Specs find controls by their English names, on any system language.
       uiLanguage: 'en',
+      // Every provider counts as sorted, so none is uninstalled for having no login here.
+      aiProvidersReviewed: AI_PROVIDERS.map(({ id }) => id),
       telemetry: {
         optedIn: true,
         installId: '00000000-0000-4000-8000-000000000000',

@@ -163,17 +163,17 @@ describe('BotPermissionSettings', () => {
     expect(autoRow.getAttribute('aria-checked')).toBe('true')
     expect(autoRow.getAttribute('tabindex')).toBe('0')
 
-    // Default badge sits outside role="radio", carries the tooltip text, and opens Settings → Agents.
+    // Default badge sits outside role="radio", carries the tooltip text, and opens Settings → AI providers.
     const badge = screen.getByRole('button', { name: 'Default' })
     expect(badge.closest('[role="radio"]')).toBeNull()
-    expect(badge.getAttribute('aria-description')).toBe('From Settings → Agents')
+    expect(badge.getAttribute('aria-description')).toBe('From Settings → AI providers')
     // No separate source line rendered inline under the mode.
-    expect(screen.queryByText('From Settings → Agents')).toBeNull()
+    expect(screen.queryByText('From Settings → AI providers')).toBeNull()
 
     fireEvent.click(badge)
     expect(update).not.toHaveBeenCalled()
     expect(openSettingsTarget).toHaveBeenCalledWith({
-      pane: 'agents',
+      pane: 'ai-providers',
       repoId: null,
       hostScope: { kind: 'local' }
     })
@@ -242,7 +242,7 @@ describe('BotPermissionSettings', () => {
 
     const badge = screen.getByRole('button', { name: 'Default' })
     const expectedTooltip =
-      'From Settings → Agents on studio-mini. Codex has no Accept edits, so it starts in Ask for approval.'
+      'From Settings → AI providers on studio-mini. Codex has no Accept edits, so it starts in Ask for approval.'
     expect(badge.getAttribute('aria-description')).toBe(expectedTooltip)
     // Fallback text is in the tooltip, not a separate inline line.
     expect(screen.queryByText(expectedTooltip)).toBeNull()
@@ -255,7 +255,7 @@ describe('BotPermissionSettings', () => {
 
     fireEvent.click(badge)
     expect(openSettingsTarget).toHaveBeenCalledWith({
-      pane: 'agents',
+      pane: 'ai-providers',
       repoId: null,
       hostScope: { kind: 'environment', environmentId: 'env1' }
     })
@@ -307,7 +307,7 @@ describe('BotPermissionSettings', () => {
     expect(screen.getByTestId('row-value').textContent).toBe('studio-mini offline')
     expect(screen.getByText(/can’t read studio-mini right now/)).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Default' })).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Settings → Agents' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Settings → AI providers' })).toBeNull()
     for (const radio of screen.getAllByRole('radio')) {
       expect(radio.getAttribute('aria-checked')).toBe('false')
     }

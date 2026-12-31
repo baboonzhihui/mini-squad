@@ -28,12 +28,6 @@ export type UISliceContextual = {
     hostId: ExecutionHostId,
     setupId?: string
   ) => void
-  /** One-shot nested Settings accordion deep link; Appearance clears it on consumption. */
-  appearanceAccordionDeepLink: 'interface' | 'terminal' | 'window' | null
-  setAppearanceAccordionDeepLink: (
-    section: NonNullable<UISliceContextual['appearanceAccordionDeepLink']>
-  ) => void
-  clearAppearanceAccordionDeepLink: () => void
   activeModal:
     | 'none'
     | 'create-worktree'

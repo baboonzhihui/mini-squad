@@ -941,10 +941,10 @@
   },
   "settings": {
     "chat": {
-      "permissionsAgentsLink": "Settings → Agents",
+      "permissionsAgentsLink": "Settings → AI providers",
       "permissionsTitle": "Permissions for new chats",
       "permissionsAgentList": "Permissions for new chats, by agent",
-      "permissionsDescription": "New chats only. Agent-specific defaults are in Settings → Agents.",
+      "permissionsDescription": "New chats only. Agent-specific defaults are in Settings → AI providers.",
       "description": "Choose how chats look and behave.",
       "names": {
         "title": "Chat names",
@@ -974,7 +974,7 @@
         "searchCli": "CLI",
         "searchTerminal": "terminal"
       },
-      "permissionsDescriptionOwnAgents": "New chats follow each agent’s permission in Settings → Agents.",
+      "permissionsDescriptionOwnAgents": "New chats follow each agent’s permission in Settings → AI providers.",
       "launch": {
         "on": "Chat UI is on",
         "off": "Chat UI is off",
@@ -1845,7 +1845,7 @@
       "pictureCurrent": "Current picture",
       "agent": "Agent",
       "agentModelDescription": "Used for bot conversations and automations. Model and option changes apply to existing Home Chats on their next message.",
-      "agentDisabledNotice": "{{agent}} is disabled. Its settings are kept. Re-enable it in Settings → Agents or switch to another engine.",
+      "agentDisabledNotice": "{{agent}} isn’t installed. Install it, or switch to another engine.",
       "permissions": "Permissions",
       "permissionsDescription": "Applies to new chats and existing Home Chats.",
       "active": "Active",
@@ -1908,10 +1908,10 @@
       "description": "Your AI teammate with a name, memory and automations.",
       "slackConnected": "Connected",
       "permissionDefaultShort": "Default",
-      "permissionDefaultTooltip": "From Settings → Agents",
-      "permissionDefaultTooltipOnHost": "From Settings → Agents on {{host}}",
-      "permissionDefaultTooltipFallback": "From Settings → Agents. {{agent}} has no {{configured}}, so it starts in {{mode}}.",
-      "permissionDefaultTooltipFallbackOnHost": "From Settings → Agents on {{host}}. {{agent}} has no {{configured}}, so it starts in {{mode}}.",
+      "permissionDefaultTooltip": "From Settings → AI providers",
+      "permissionDefaultTooltipOnHost": "From Settings → AI providers on {{host}}",
+      "permissionDefaultTooltipFallback": "From Settings → AI providers. {{agent}} has no {{configured}}, so it starts in {{mode}}.",
+      "permissionDefaultTooltipFallbackOnHost": "From Settings → AI providers on {{host}}. {{agent}} has no {{configured}}, so it starts in {{mode}}.",
       "permissionOwnDescription": "Uses {{agent}}’s own permission settings",
       "permissionPinned": "{{name}} always starts in {{mode}}",
       "permissionReset": "Reset to default",
@@ -2264,7 +2264,7 @@
         "appImage": "Quit Squad, then delete <path>{{path}}</path>."
       },
       "openUninstaller": "Open uninstaller",
-      "agentStatusOff": "Agent status is off. Squad won't add hooks again unless you turn it on in Settings → Agents.",
+      "agentStatusOff": "Agent status is off. Squad won't add hooks again unless you turn it on in Settings → AI providers.",
       "loadFailed": "Squad could not check what it installed.",
       "tryAgain": "Try again",
       "keeps": "Projects, worktrees and Squad settings stay.",
@@ -3025,6 +3025,51 @@
           "startup": "startup"
         }
       }
+    },
+    "aiProviders": {
+      "title": "AI providers",
+      "description": "Install the ones you use. Each one’s sign-in, launch settings and usage are on its page.",
+      "loading": "Reading AI providers…",
+      "readFailed": "Couldn’t read the AI providers. Check the host connection and try again.",
+      "installed": "Installed",
+      "available": "Available to install",
+      "moreCommandLines": "More command lines",
+      "noneInstalled": "None yet. Install the one you use to start working with it.",
+      "hostTooOld": "Update Squad on this host to install or uninstall providers there.",
+      "runsBots": "Runs bots",
+      "showsUsage": "Workspaces and plan usage",
+      "workspacesOnly": "Workspaces only",
+      "signedIn": "Signed in",
+      "signedOut": "Not signed in",
+      "signInKept": "Sign-in kept",
+      "botsOnIt": "Bots using it: {{number}}",
+      "install": "Install",
+      "installNamed": "Install {{name}}",
+      "uninstall": "Uninstall",
+      "cancel": "Cancel",
+      "close": "Close",
+      "installFailed": "Couldn’t install {{name}}. Try again.",
+      "uninstallFailed": "Couldn’t uninstall {{name}}. Try again.",
+      "clearFailed": "{{name}} is uninstalled, but its saved sign-in couldn’t all be cleared: {{reason}}",
+      "inUseTitle": "{{name}} is in use",
+      "inUseDescription": "Switch these bots to another engine first, then uninstall it.",
+      "uninstallTitle": "Uninstall {{name}}?",
+      "uninstallDescription": "It no longer shows in groups, bots, workspaces or the status bar. Its settings are kept for when you install it again.",
+      "uninstallAutomations": "Automations that use it: {{number}}. They stop until you install it again or pick another engine.",
+      "clearSignIn": "Also clear the accounts and keys saved in Squad",
+      "clearSignInHint": "The sign-in of its own command line stays.",
+      "notInstalledDescription": "Not installed. Install it to sign in and use it.",
+      "launch": "Launch",
+      "detectAgain": "Detect again",
+      "commandMissing": "{{agent}}’s command line isn’t on this host yet.",
+      "installGuide": "How to install it",
+      "showInMenus": "Show {{agent}} in menus",
+      "usage": "Usage",
+      "showInStatusBar": "Show in the status bar",
+      "trackTokens": "Count tokens",
+      "trackTokensDescription": "Reads {{name}}’s session logs for Stats & Usage.",
+      "usageDisplay": "Usage display",
+      "ownOptions": "More"
     }
   },
   "menu": {
@@ -4018,8 +4063,8 @@
         "openParentConversation": "Open parent conversation",
         "parentViewFailed": "Claude could not open the parent conversation. Try again in the Claude pane.",
         "childViewFailed": "Claude could not open this agent. Try again in the Claude pane.",
-        "parentNavigationSetup": "Claude could not open the parent conversation. Enable subagent navigation in Settings → Agents, then restart Claude in this pane.",
-        "subagentNavigationSetup": "Enable Claude subagent navigation in Settings → Agents, then launch Claude 2.1.300+ in Squad. Check that keybindings.json still binds Ctrl+Alt+G, H, or V to command:orca-agent-view.",
+        "parentNavigationSetup": "Claude could not open the parent conversation. Enable subagent navigation in Settings → AI providers, then restart Claude in this pane.",
+        "subagentNavigationSetup": "Enable Claude subagent navigation in Settings → AI providers, then launch Claude 2.1.300+ in Squad. Check that keybindings.json still binds Ctrl+Alt+G, H, or V to command:orca-agent-view.",
         "permissionPrompt": "Answer Claude’s permission prompt before switching agents."
       },
       "wslHostWindowsDriveRefusal": {
@@ -10948,7 +10993,7 @@
           "ffe13e36fb": "Missing",
           "1e8f8d8fae": "Ready",
           "checking": "Checking installed agents and skill paths…",
-          "noAgents": "No agent CLIs detected on PATH. Install agents in Settings → Agents, then re-check.",
+          "noAgents": "No agent CLIs detected on PATH. Install agents in Settings → AI providers, then re-check.",
           "fullCoverage_one": "All 1 detected agent has the skill.",
           "fullCoverage_other": "All {{value0}} detected agents have the skill.",
           "noCoverage": "Install the skill above, then re-check.",
@@ -22306,14 +22351,14 @@
         "claudeManagedNotSignedIn": "This Claude account isn't signed in. Sign in again in Claude Accounts settings.",
         "codexSystemNotSignedIn": "Codex isn't signed in. Run `{{loginCommand}}`.",
         "codexManagedNotSignedIn": "This Codex account isn't signed in. Sign in again in Codex Accounts settings.",
-        "antigravityNotSignedIn": "Antigravity isn't signed in. Sign in under Settings → Accounts → Antigravity. Then send your message again.",
+        "antigravityNotSignedIn": "Antigravity isn't signed in. Sign in under Settings → AI providers → Antigravity. Then send your message again.",
         "antigravitySystemNotSignedIn": "Antigravity isn't signed in. Sign in by running `agy` on the computer running this chat, then send your message again.",
         "antigravityAccountTypeUnsupported": "Antigravity does not support the selected account type. Update Antigravity or change the account type in Settings.",
         "antigravityCloudProjectMissing": "Google Agent Platform needs a Google Cloud project. Run `gcloud config set project <id>` or enter one in Settings.",
-        "antigravityApiKeyUnreadable": "The Gemini API key saved for Antigravity can't be read on this computer. Save it again under Settings → Accounts → Antigravity.",
-        "antigravityApiKeyMissing": "No Gemini API key is saved for Antigravity, and GEMINI_API_KEY isn't set. Add a key under Settings → Accounts → Antigravity.",
-        "cliMissing": "{{agent}} wasn't found on the computer running this chat. Install it, or check its Command in Settings → Agents.",
-        "cliMissingInWslDistro": "{{agent}} isn't installed in the WSL distro {{distro}}. Install it inside {{distro}}, or check its Command in Settings → Agents.",
+        "antigravityApiKeyUnreadable": "The Gemini API key saved for Antigravity can't be read on this computer. Save it again under Settings → AI providers → Antigravity.",
+        "antigravityApiKeyMissing": "No Gemini API key is saved for Antigravity, and GEMINI_API_KEY isn't set. Add a key under Settings → AI providers → Antigravity.",
+        "cliMissing": "{{agent}} wasn't found on the computer running this chat. Install it, or check its Command in Settings → AI providers.",
+        "cliMissingInWslDistro": "{{agent}} isn't installed in the WSL distro {{distro}}. Install it inside {{distro}}, or check its Command in Settings → AI providers.",
         "signInFirst": "Sign in first.",
         "signInThenRunCommand": "Sign in, then run /{{command}} again.",
         "signInThenSend": "Sign in, then send your message again.",
@@ -22326,12 +22371,12 @@
         "claudeAccountFolderMissing": "The selected Claude account's folder is missing. Sign in to it again or choose another account.",
         "claudeAccountSetupFailed": "The selected Claude account could not be set up. Try again or choose another account.",
         "codexSystemHomeMissing": "Codex’s System Default folder was missing when this chat tried to start. On the computer running this chat, use a terminal with the same HOME as this chat and run `cd \"$HOME\" && env -u CODEX_HOME -u CODEX_SQLITE_HOME codex app-server` with the same supported Codex installation. Once Codex has created ~/.codex, stop that command and retry the chat.",
-        "agentCommandNotRunnable": "{{agent}}'s Command in Settings → Agents must start with a program Squad can find. Variables, pipes and other shell syntax aren't supported; use the Environment setting for variables. Change it or reset it.",
-        "agentCommandFailed": "{{agent}}'s Command in Settings → Agents didn't start {{agent}}: {{detail}}. Change it or reset it.",
+        "agentCommandNotRunnable": "{{agent}}'s Command in Settings → AI providers must start with a program Squad can find. Variables, pipes and other shell syntax aren't supported; use the Environment setting for variables. Change it or reset it.",
+        "agentCommandFailed": "{{agent}}'s Command in Settings → AI providers didn't start {{agent}}: {{detail}}. Change it or reset it.",
         "runtimeNotInstalled": "{{agent}} isn't installed on the computer running this chat. Install it from the chat in a current version of Squad.",
         "autoPermissionUnavailable": "{{agent}} doesn't offer Approve for me on this computer or account. Choose another permission, then retry your message.",
-        "fullAccessAsRoot": "{{agent}} won't use Full access while it runs as root. Choose another permission for {{agent}} in Settings → Agents for the computer running this chat, then start a new chat.",
-        "botToolsNeedStatusHooks": "{{agent}} bots need Agent status hooks: they are how a bot's tools act as the bot. Turn them on for {{agent}} in Settings → Agents, then start a new chat.",
+        "fullAccessAsRoot": "{{agent}} won't use Full access while it runs as root. Choose another permission for {{agent}} in Settings → AI providers for the computer running this chat, then start a new chat.",
+        "botToolsNeedStatusHooks": "{{agent}} bots need Agent status hooks: they are how a bot's tools act as the bot. Turn them on for {{agent}} in Settings → AI providers, then start a new chat.",
         "botToolsGatewayOutdated": "{{agent}}'s gateway is still running an older copy of Squad's plugin, so this bot's tools can't act as the bot. Run `hermes gateway stop`, then start a new chat.",
         "launchPreparationFailed": "Squad couldn't prepare {{agent}} to start on the computer running this chat.",
         "conversationOpenElsewhere": "Another Codex window, terminal or chat has this conversation open. Close it there and try again.",
@@ -22419,7 +22464,7 @@
         "argumentsMissingValue": "Saved Arguments need a value for {{option}}.",
         "argumentsMultipleValues": "Saved Arguments give {{option}} more than one value.",
         "argumentsPositionalPrompt": "Saved Arguments include a prompt.",
-        "editSavedArguments": "Edit them in Settings > Agents > Arguments.",
+        "editSavedArguments": "Edit them in Settings > AI providers > Arguments.",
         "agentCommandNotSignedIn": "Sign in to {{agent}} with `{{loginCommand}}` on the computer running this chat.",
         "interactiveAgentNotSignedIn": "Sign in to {{agent}} by running `{{loginCommand}}` and using `{{slashCommand}}` on the computer running this chat.",
         "agentNotSignedIn": "Sign in to {{agent}}.",
@@ -22513,7 +22558,8 @@
         "pendingWork": "Wait for pending work and messages to finish before using this command.",
         "botPaused": "This bot is paused.",
         "reattachFiles": "Remove them and attach them again.",
-        "mailOwnerUnconfirmed": "Squad couldn't confirm this message is still meant for this chat."
+        "mailOwnerUnconfirmed": "Squad couldn't confirm this message is still meant for this chat.",
+        "agentNotInstalled": "The agent in this chat isn’t installed. Install it in Settings → AI providers, or pick another agent."
       },
       "taskList": {
         "title": "Tasks",
@@ -23855,7 +23901,7 @@
         "runsOnLike": "Runs on {{agent}}, like {{bot}}",
         "asksFor": "Asks for {{agent}}",
         "agentUnavailable": "Asks for {{agent}} · {{reason}}. Edit to pick an agent.",
-        "agentOff": "Off in Agent settings",
+        "agentOff": "Not installed",
         "pairedComputer": "Paired computer",
         "recover": "Check creation"
       },
@@ -24180,7 +24226,7 @@
         "notSignedIn": "{{agent}} isn't signed in.",
         "notSignedInOnAccount": "{{agent}} isn't signed in on {{account}}.",
         "switchedAccountNotSignedIn": "Squad switched this chat to {{account}}, which isn't signed in.",
-        "opensAntigravitySettings": "Opens Settings → Accounts → Antigravity",
+        "opensAntigravitySettings": "Opens Settings → AI providers → Antigravity",
         "signIn": "Sign in",
         "signsInClaudeAccount": "Signs in this Claude account",
         "signsInCodexAccount": "Signs in this Codex account",
@@ -24938,7 +24984,7 @@
       "context": "Context",
       "starting": "Starting…",
       "noContext": "No session context is available to continue in a new session.",
-      "agentDisabled": "{{agent}} is disabled in Agent settings.",
+      "agentDisabled": "{{agent}} isn’t installed. Install it, or switch to another engine.",
       "agentUnavailable": "{{agent}} was not detected on this workspace host.",
       "sent": "Session context sent to {{agent}} in a new session.",
       "deliveryFailed": "The new {{agent}} session started, but its context could not be sent.",
@@ -25890,7 +25936,7 @@
       "heroBody": "One-time {{size}} MB download. It's shared by {{agent}} chats on the computer running this chat.",
       "heroBodyNoSize": "One-time download. It's shared by {{agent}} chats on the computer running this chat.",
       "stripSize": "{{size}} MB download on the computer running this chat",
-      "settingsHint": "Also in Settings › Agents",
+      "settingsHint": "Also in Settings › AI providers",
       "installShort": "Install",
       "tryAgain": "Try again",
       "cancelShort": "Cancel",
@@ -27396,7 +27442,7 @@
       "switchSessions": {
         "title": "Switched to {{account}}",
         "dontAskAgain": "Don't ask again (restart automatically)",
-        "dontAskAgainHint": "You can turn this off in Settings → AI Provider Accounts.",
+        "dontAskAgainHint": "You can turn this off in Settings → AI providers.",
         "keep": "Keep as is",
         "restartOne": "Restart session",
         "listLabel": "Claude sessions to restart",
@@ -27463,7 +27509,7 @@
       "signInAgain": "Sign in again",
       "usageSignInLabel": "Signed out",
       "usageSignInMessage": "Sign in to see usage.",
-      "usageSignInSettingsMessage": "Open Settings → Accounts to sign in."
+      "usageSignInSettingsMessage": "Open Settings → AI providers to sign in."
     },
     "managedData": {
       "description": "Add accounts by running this command in a terminal on the Squad host. Selection applies to new explicit agent launches on that host; direct SSH relay and Windows-hosted WSL launches use their own credentials.",
@@ -29241,6 +29287,9 @@
       "cacheDetails": "Cache details",
       "cacheShareAbout": "Read from cache is cache reads over total input. It rises as a conversation gets longer, so don’t compare by it alone.",
       "source": "Read from the engines’ own records on this computer. Uncached input is fresh input and cache writes. “—” means there is no number, which is not zero."
+    },
+    "usage": {
+      "openProvider": "Turn on in AI providers"
     }
   },
   "github": {
@@ -29255,7 +29304,7 @@
   },
   "agentPicker": {
     "refreshModels": "Refresh models",
-    "agentDisabledEmpty": "{{agent}} is disabled. Re-enable it in Settings → Agents or choose another engine.",
+    "agentDisabledEmpty": "{{agent}} isn’t installed. Install it, or switch to another engine.",
     "catalogUnsupportedLaunch": "{{agent}} models are unavailable on this host. Your current choices still apply.",
     "catalogLoadFailed": "Could not load {{agent}} models.",
     "catalogLoading": "Loading models…",
@@ -29429,7 +29478,7 @@
       "agentInChatHelp": "A run in a chat continues on that chat's agent.",
       "sessionInChat": "Continues the chat",
       "agentSameAsBot": "Same as {{name}}",
-      "agentDisabled": "{{agent}} is disabled. Re-enable it in Settings or choose another engine."
+      "agentDisabled": "{{agent}} isn’t installed. Install it, or switch to another engine."
     },
     "botEvents": {
       "label": "Events",
@@ -30683,7 +30732,7 @@
       "reachComputer": "Your files, commands and accounts on {{computer}}",
       "reachComputerDetail": "As you, as far as the permission below allows.",
       "reachPermission": "New conversations start in {{mode}}",
-      "reachPermissionUnknown": "New conversations start from Settings → Agents",
+      "reachPermissionUnknown": "New conversations start from Settings → AI providers",
       "permissionFellBack": "{{agent}} has no {{mode}} mode, so {{name}} uses Ask for approval.",
       "codexAsk": "Codex sandbox: read-only until a request is approved.",
       "codexOwnSandbox": "Codex uses its configured sandbox.",
@@ -31162,7 +31211,7 @@
         "defaultModel": "Default model",
         "openBotToChangeModel": "Click to open {{name}} and change model",
         "paused": "Paused",
-        "agentDisabled": "Disabled",
+        "agentDisabled": "Not installed",
         "quotaLeft": "{{percent}}% quota left"
       },
       "deliveryUnconfirmed": "Delivery unconfirmed",
@@ -33246,7 +33295,7 @@
       "groupTurnInactive": "This group request or member is no longer active.",
       "groupBotPaused": "Paused, stopped.",
       "groupBotUnavailable": "This bot is paused or unavailable. No other bot was substituted.",
-      "groupBotAgentDisabled": "{{agent}} is disabled. Enable it in Settings or switch this bot to another engine.",
+      "groupBotAgentDisabled": "{{agent}} isn’t installed. Install it, or switch to another engine.",
       "groupBotTwice": "Choose each bot once.",
       "groupBotGone": "A selected bot is no longer available.",
       "groupLocalOnly": "Groups currently support bots on this local execution host only.",
@@ -33532,7 +33581,7 @@
         "yourDefaultHere": "Your default in this server",
         "serverDefaultLabel": "Your default in {{server}}",
         "linkFromApp": "Link Discord from Squad on a computer paired to {{host}}.",
-        "unlinked": "Add Discord from Connectors or Settings › Accounts › Linked accounts to link your account."
+        "unlinked": "Add Discord from Connectors or Settings › AI providers › Linked accounts to link your account."
       },
       "signOut": {
         "title": "Sign out of Discord as @{{username}}?",

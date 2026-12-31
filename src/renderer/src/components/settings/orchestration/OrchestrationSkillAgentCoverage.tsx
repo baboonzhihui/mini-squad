@@ -52,7 +52,7 @@ function getAgentCoverageSummary(
   if (totalCount === 0) {
     return t(
       'auto.components.settings.OrchestrationSkillAgentCoverage.noAgents',
-      'No agent CLIs detected on PATH. Install agents in Settings → Agents, then re-check.'
+      'No agent CLIs detected on PATH. Install agents in Settings → AI providers, then re-check.'
     )
   }
   if (fullCoverage) {

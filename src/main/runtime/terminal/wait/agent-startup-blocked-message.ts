@@ -6,7 +6,7 @@ const CLAUDE_BYPASS_WARNING_RE = /running\s*in\s*bypass\s*permissions\s*mode/
 
 const CLAUDE_BYPASS_WARNING_HINT =
   'Claude is asking to confirm Bypass Permissions mode. Accept it once in that terminal, ' +
-  "or change Claude's permission in this host's Settings > Agents > Permissions."
+  "or change Claude's permission in this host's Settings > AI providers > Permissions."
 
 /** Keeps the parsed `Agent startup blocked: <reason>` prefix, then names the dialog when it is one the user can fix in Settings. */
 export async function agentStartupBlockedMessage(

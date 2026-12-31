@@ -21,7 +21,7 @@ export type SettingsNavInstallStatus =
 const SETTINGS_NAV_TARGETS = [
   'general',
   'workspace-cleanup',
-  'accounts',
+  'ai-providers',
   'browser',
   'git',
   'appearance',
@@ -36,7 +36,6 @@ const SETTINGS_NAV_TARGETS = [
   'stats',
   'ssh',
   'plugins',
-  'agents',
   'mcp-servers',
   'orchestration',
   'bots',
@@ -85,7 +84,8 @@ export type SettingsNavigationTarget = {
   hostId?: ExecutionHostId
   /** Host to select in the page-level Host picker; the project-host `hostId` does not move it. */
   hostScope?: RuntimeClientTarget
-  /** With pane `bots`, the bot whose page opens; with `mcp-servers`, the server's. */
+  /** With pane `bots`, the bot whose page opens; with `mcp-servers`, the server's; with `ai-providers`,
+   *  a setting, which opens the provider's page that holds it. */
   sectionId?: string
   intent?: (typeof SETTINGS_NAV_INTENTS)[number]
   /** Move keyboard focus to the subsection's first control once it is revealed. */

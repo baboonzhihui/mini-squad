@@ -1,4 +1,4 @@
-import { isTuiAgentEnabled } from '../../../shared/agent-launch/catalog/tui-agent-selection'
+import { isUsageProviderInstalled } from '../../../shared/ai-providers/ai-provider-installation'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import { DEFAULT_STATUS_BAR_ITEMS } from '../../../shared/status-bar/status-bar-defaults'
 import type { StatusBarItem } from '../../../shared/ui-chrome/ui-chrome-types'
@@ -10,8 +10,6 @@ import type {
 
 type UsagePolicySettings = {
   disabledTuiAgents: GlobalSettings['disabledTuiAgents']
-  claudeManagedAccounts: readonly unknown[]
-  codexManagedAccounts: readonly unknown[]
   geminiCliOAuthEnabled?: boolean
 }
 
@@ -20,7 +18,7 @@ type UsagePolicyUI = {
   statusBarItems?: readonly StatusBarItem[]
 }
 
-/** Decide whether a host may poll a provider's usage from its agent toggle and visible surfaces. */
+/** Decide whether a host may poll a provider's usage from its provider's installation and visible surfaces. */
 export function resolveProviderUsagePolicy(
   provider: GatedUsageProvider,
   settings: UsagePolicySettings,
@@ -34,58 +32,26 @@ export function resolveProviderUsagePolicy(
   if (context.nativeChatPreview && !usageSurfaceShown) {
     return 'disabled'
   }
-  const disabled = settings.disabledTuiAgents
+  if (!isUsageProviderInstalled(provider, settings.disabledTuiAgents)) {
+    return 'disabled'
+  }
 
   switch (provider) {
-    case 'claude':
-      return isTuiAgentEnabled('claude', disabled) ||
-        isTuiAgentEnabled('claude-agent-teams', disabled) ||
-        (usageSurfaceShown && settings.claudeManagedAccounts.length > 0)
-        ? 'enabled'
-        : 'disabled'
-    case 'codex':
-      return isTuiAgentEnabled('codex', disabled) ||
-        (usageSurfaceShown && settings.codexManagedAccounts.length > 0)
-        ? 'enabled'
-        : 'disabled'
-    case 'grok':
-      return isTuiAgentEnabled('grok', disabled) ? 'enabled' : 'disabled'
-    case 'kimi':
-      return isTuiAgentEnabled('kimi', disabled) ? 'enabled' : 'disabled'
     case 'antigravity':
       // Unchecking the Antigravity status item is the user's opt-out; paired viewers must not override it.
-      return isTuiAgentEnabled('antigravity', disabled) &&
-        statusBarItemShown &&
-        (context.hasPairedViewer || statusBarVisible)
+      return statusBarItemShown && (context.hasPairedViewer || statusBarVisible)
         ? 'enabled'
         : 'disabled'
     case 'cursor':
-      // Unchecking the Cursor status item is the user's opt-out; IDE-only users still work when the CLI agent is disabled.
-      return statusBarItemShown && (isTuiAgentEnabled('cursor', disabled) || usageSurfaceShown)
-        ? 'enabled'
-        : 'disabled'
-    case 'copilot':
-      return isTuiAgentEnabled('copilot', disabled) || usageSurfaceShown ? 'enabled' : 'disabled'
+      // Unchecking the Cursor status item is the user's opt-out.
+      return statusBarItemShown ? 'enabled' : 'disabled'
     case 'gemini':
-      return settings.geminiCliOAuthEnabled === true &&
-        isTuiAgentEnabled('gemini', disabled) &&
-        usageSurfaceShown
-        ? 'enabled'
-        : 'disabled'
+      return settings.geminiCliOAuthEnabled === true && usageSurfaceShown ? 'enabled' : 'disabled'
     case 'muse':
-      return isTuiAgentEnabled('muse', disabled) && usageSurfaceShown ? 'enabled' : 'disabled'
     case 'minimax':
     case 'deepseek':
       return usageSurfaceShown ? 'enabled' : 'disabled'
-    case 'zcode':
-      if (isTuiAgentEnabled('zcode', disabled)) {
-        return 'enabled'
-      }
-      return usageSurfaceShown ? 'configured-only' : 'disabled'
-    case 'opencode-go':
-      if (isTuiAgentEnabled('opencode', disabled) || isTuiAgentEnabled('opencode2', disabled)) {
-        return 'enabled'
-      }
-      return usageSurfaceShown ? 'configured-only' : 'disabled'
+    default:
+      return 'enabled'
   }
 }

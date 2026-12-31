@@ -142,7 +142,7 @@ function offerCard(
   const label = hero
     ? t('components.managed-runtime.install', 'Install {{agent}}', { agent })
     : t('components.managed-runtime.installShort', 'Install')
-  const hint = t('components.managed-runtime.settingsHint', 'Also in Settings › Agents')
+  const hint = t('components.managed-runtime.settingsHint', 'Also in Settings › AI providers')
   return {
     tone: 'offer',
     title,

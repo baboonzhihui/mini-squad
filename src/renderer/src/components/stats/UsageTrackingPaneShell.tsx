@@ -10,7 +10,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '../ui/dropdown-menu'
-import { Switch } from '../ui/switch'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip'
 
 type UsageFilterRadioGroupProps<Value extends string> = {
@@ -48,12 +47,13 @@ type UsageTrackingPaneShellProps = {
   failure?: string | null
   stateKnown?: boolean
   retry?: { label: string; onRefresh: () => void | Promise<void> }
-  enableLabel: string
-  onEnabledChange: (enabled: boolean) => void
 } & (
   | {
       enabled: false
       disabledDescription: ReactNode
+      /** Opens the provider's page, where counting its tokens turns on. */
+      openProviderLabel: string
+      onOpenProvider: () => void
     }
   | {
       enabled: true
@@ -92,12 +92,14 @@ export function UsageTrackingPaneShell(props: UsageTrackingPaneShellProps): Reac
               </Button>
             )}
           </div>
-          <Switch
-            checked={false}
+          <Button
+            variant="outline"
+            size="xs"
             disabled={props.stateKnown === false}
-            aria-label={props.enableLabel}
-            onCheckedChange={props.onEnabledChange}
-          />
+            onClick={props.onOpenProvider}
+          >
+            {props.openProviderLabel}
+          </Button>
         </div>
       </div>
     )
@@ -159,7 +161,6 @@ export function UsageTrackingPaneShell(props: UsageTrackingPaneShellProps): Reac
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
-          <Switch checked aria-label={props.enableLabel} onCheckedChange={props.onEnabledChange} />
         </div>
       </div>
 

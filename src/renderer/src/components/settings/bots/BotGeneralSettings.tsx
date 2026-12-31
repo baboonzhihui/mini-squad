@@ -26,6 +26,7 @@ import {
   SettingsControlsOffContext,
   SettingsInsetGroup
 } from '@/components/bots/settings-view/BotSettingsRows'
+import { InstallAgentButton } from '@/components/settings/ai-providers/InstallAgentButton'
 import { openAgentSettingsAction } from '@/components/settings/navigation/open-agent-settings'
 import { useTranslate } from '@/i18n/use-translate'
 import { openBotChat } from '@/lib/bot-catalog'
@@ -42,7 +43,6 @@ import {
   savedChatPermissionMode
 } from '../../../../../shared/agent-launch/permissions/agent-chat-permission-support'
 import { isTuiAgentEnabled } from '../../../../../shared/agent-launch/catalog/tui-agent-selection'
-import { Button } from '@/components/ui/button'
 import type { Bot } from '../../../../../shared/bot-types'
 import type { BotUpdateParams } from '../../../../../shared/rpc-contract/bots-params'
 import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
@@ -55,7 +55,6 @@ export function BotAgentSettings({ bot, update }: { bot: Bot; update: Update }):
   const t = useTranslate()
   const menu = useBotAgentMenu(bot.hostId, true, bot.agent)
   const agentDisabled = !isTuiAgentEnabled(bot.agent, menu.disabledAgents)
-  const openAgents = openAgentSettingsAction(botTarget(bot), t)
   const worktreeId = folderWorkspaceKey(bot.folderWorkspaceId)
   const defaultModelHint = useBotSettingsModel(bot, worktreeId)
   const confirmAgentSwitch = useConfirmBotAgentSwitch()
@@ -107,13 +106,11 @@ export function BotAgentSettings({ bot, update }: { bot: Bot; update: Update }):
             <span className="min-w-0 flex-1">
               {t(
                 'settings.bots.agentDisabledNotice',
-                '{{agent}} is disabled. Its settings are kept. Re-enable it in Settings → Agents or switch to another engine.',
+                '{{agent}} isn’t installed. Install it, or switch to another engine.',
                 { agent: botAgentLabel(bot.agent) }
               )}
             </span>
-            <Button type="button" variant="outline" size="xs" onClick={openAgents.onClick}>
-              {t('bots.groups.openEngineSettings', 'Enable in Settings')}
-            </Button>
+            <InstallAgentButton agent={bot.agent} target={botTarget(bot)} />
           </div>
         ) : null}
       </div>
@@ -170,7 +167,7 @@ export function useBotPermissionRowValue(bot: Bot, computer: string): React.Reac
   )
 }
 
-/** The bot's starting permission for new sessions; follows Settings → Agents unless pinned. */
+/** The bot's starting permission for new sessions; follows Settings → AI providers unless pinned. */
 export function BotPermissionSettings({
   bot,
   update
@@ -217,7 +214,7 @@ export function BotPermissionSettings({
   const agentsLink =
     controlsOff || offline ? (
       <span className="whitespace-nowrap">
-        {t('settings.chat.permissionsAgentsLink', 'Settings → Agents')}
+        {t('settings.chat.permissionsAgentsLink', 'Settings → AI providers')}
       </span>
     ) : (
       <button
@@ -225,7 +222,7 @@ export function BotPermissionSettings({
         onClick={openAgents}
         className="whitespace-nowrap text-foreground underline decoration-ring underline-offset-2 hover:decoration-foreground"
       >
-        {t('settings.chat.permissionsAgentsLink', 'Settings → Agents')}
+        {t('settings.chat.permissionsAgentsLink', 'Settings → AI providers')}
       </button>
     )
 

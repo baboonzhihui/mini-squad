@@ -1,14 +1,13 @@
 import { cancelSettingsListReveal } from '../section-layout/settings-list-scroll'
 import { resolveProjectSubPage } from '../repository/project/ProjectSettingsHub'
 import { resolveGeneralSubPage } from '../general/general-sub-pages'
+import { aiProviderSubPageFor } from '../ai-providers/ai-provider-sub-page'
 import { mcpServerSubPageFromNavigation } from '../mcp-servers/mcp-server-sub-page'
 import { runtimeTargetEnvironmentId } from '@/runtime/rpc/targets/runtime-client-target'
 import { useEffect } from 'react'
 import { ORCA_AUTOMATIC_UPDATE_PREPARE_EVENT } from '../../../../../shared/updater/updater-renderer-events'
 import { toast } from 'sonner'
-import { useAppStore } from '../../../store/index'
 import { keybindingMatchesAction } from '../../../../../shared/keybindings/matching'
-import { resolveAppearanceAccordionDeepLink } from '../appearance/appearance-usage-percentage-search'
 import { registerWindowCloseGuard } from '../../../app-shell/shutdown/window-close-request-coordinator'
 import { isIntentionalAppRestartInProgress } from '@/app-shell/updates/updater-beforeunload'
 import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
@@ -38,6 +37,7 @@ export function useSettingsPageEffects(
     activeSectionId,
     setGeneralSubPage,
     setMcpServerSubPage,
+    setAiProviderSubPage,
     setProjectSubPage,
     settingsHostScope,
     clearSettingsTarget,
@@ -84,7 +84,8 @@ export function useSettingsPageEffects(
     setMcpServerSubPage((page) =>
       page && activeSectionId === 'mcp-servers' && page.host === settingsHostKey ? page : null
     )
-  }, [activeSectionId, settingsHostKey, setMcpServerSubPage])
+    setAiProviderSubPage((page) => (page?.host === settingsHostKey ? page : null))
+  }, [activeSectionId, settingsHostKey, setMcpServerSubPage, setAiProviderSubPage])
 
   useEffect(() => {
     fetchSettings()
@@ -241,6 +242,13 @@ export function useSettingsPageEffects(
       setMcpServerSubPage(
         mcpServerSubPageFromNavigation(settingsNavigationTarget, settingsHostScope.target)
       )
+    } else if (settingsNavigationTarget.pane === 'ai-providers') {
+      setAiProviderSubPage(
+        aiProviderSubPageFor(
+          settingsNavigationTarget.sectionId,
+          settingsNavigationTarget.hostScope ?? settingsHostScope.target
+        )
+      )
     }
     cancelSettingsListReveal()
     consumeSettingsNavigation(settingsNavigationTarget)
@@ -264,12 +272,6 @@ export function useSettingsPageEffects(
         : null
     )
 
-    if (settingsNavigationTarget.pane === 'appearance') {
-      const accordion = resolveAppearanceAccordionDeepLink(settingsNavigationTarget.sectionId)
-      if (accordion) {
-        useAppStore.getState().setAppearanceAccordionDeepLink(accordion)
-      }
-    }
     if (settingsNavigationTarget.intent === 'add-ssh-host') {
       setSshHostAddIntentSignal((signal) => signal + 1)
     } else if (settingsNavigationTarget.intent === 'add-remote-orca-server') {
@@ -301,6 +303,7 @@ export function useSettingsPageEffects(
     consumeSettingsNavigation,
     setGeneralSubPage,
     setMcpServerSubPage,
+    setAiProviderSubPage,
     setProjectSubPage,
     settingsHostScope.target,
     setSettingsProjectHostSelection,

@@ -51,7 +51,7 @@ export const AGENT_SESSION_FAILURE_COPY = {
   argumentsMissingValue: 'Saved Arguments need a value for {{option}}.',
   argumentsMultipleValues: 'Saved Arguments give {{option}} more than one value.',
   argumentsPositionalPrompt: 'Saved Arguments include a prompt.',
-  editSavedArguments: 'Edit them in Settings > Agents > Arguments.',
+  editSavedArguments: 'Edit them in Settings > AI providers > Arguments.',
   terminalAgentHoldsChat: TERMINAL_AGENT_HOLDS_CHAT,
   quitTerminalAgent: QUIT_TERMINAL_AGENT,
   startNewChat: START_NEW_CHAT,
@@ -64,7 +64,7 @@ export const AGENT_SESSION_FAILURE_COPY = {
   codexManagedNotSignedIn:
     "This Codex account isn't signed in. Sign in again in Codex Accounts settings.",
   antigravityNotSignedIn:
-    "Antigravity isn't signed in. Sign in under Settings → Accounts → Antigravity. Then send your message again.",
+    "Antigravity isn't signed in. Sign in under Settings → AI providers → Antigravity. Then send your message again.",
   antigravitySystemNotSignedIn:
     "Antigravity isn't signed in. Sign in by running `agy` on the computer running this chat, then send your message again.",
   agentCommandNotSignedIn:
@@ -73,9 +73,9 @@ export const AGENT_SESSION_FAILURE_COPY = {
     'Sign in to {{agent}} by running `{{loginCommand}}` and using `{{slashCommand}}` on the computer running this chat.',
   agentNotSignedIn: 'Sign in to {{agent}}.',
   cliMissing:
-    "{{agent}} wasn't found on the computer running this chat. Install it, or check its Command in Settings → Agents.",
+    "{{agent}} wasn't found on the computer running this chat. Install it, or check its Command in Settings → AI providers.",
   cliMissingInWslDistro:
-    "{{agent}} isn't installed in the WSL distro {{distro}}. Install it inside {{distro}}, or check its Command in Settings → Agents.",
+    "{{agent}} isn't installed in the WSL distro {{distro}}. Install it inside {{distro}}, or check its Command in Settings → AI providers.",
   signInFirst: 'Sign in first.',
   signInThenRunCommand: 'Sign in, then run /{{command}} again.',
   signInThenSend: 'Sign in, then send your message again.',
@@ -96,17 +96,17 @@ export const AGENT_SESSION_FAILURE_COPY = {
   codexSystemHomeMissing:
     'Codex’s System Default folder was missing when this chat tried to start. On the computer running this chat, use a terminal with the same HOME as this chat and run `cd "$HOME" && env -u CODEX_HOME -u CODEX_SQLITE_HOME codex app-server` with the same supported Codex installation. Once Codex has created ~/.codex, stop that command and retry the chat.',
   agentCommandNotRunnable:
-    "{{agent}}'s Command in Settings → Agents must start with a program Orca can find. Variables, pipes and other shell syntax aren't supported; use the Environment setting for variables. Change it or reset it.",
+    "{{agent}}'s Command in Settings → AI providers must start with a program Orca can find. Variables, pipes and other shell syntax aren't supported; use the Environment setting for variables. Change it or reset it.",
   agentCommandFailed:
-    "{{agent}}'s Command in Settings → Agents didn't start {{agent}}: {{detail}}. Change it or reset it.",
+    "{{agent}}'s Command in Settings → AI providers didn't start {{agent}}: {{detail}}. Change it or reset it.",
   runtimeNotInstalled:
     "{{agent}} isn't installed on the computer running this chat. Install it from the chat in a current version of Orca.",
   autoPermissionUnavailable:
     "{{agent}} doesn't offer Approve for me on this computer or account. Choose another permission, then retry your message.",
   fullAccessAsRoot:
-    "{{agent}} won't use Full access while it runs as root. Choose another permission for {{agent}} in Settings → Agents for the computer running this chat, then start a new chat.",
+    "{{agent}} won't use Full access while it runs as root. Choose another permission for {{agent}} in Settings → AI providers for the computer running this chat, then start a new chat.",
   botToolsNeedStatusHooks:
-    "{{agent}} bots need Agent status hooks: they are how a bot's tools act as the bot. Turn them on for {{agent}} in Settings → Agents, then start a new chat.",
+    "{{agent}} bots need Agent status hooks: they are how a bot's tools act as the bot. Turn them on for {{agent}} in Settings → AI providers, then start a new chat.",
   botToolsGatewayOutdated:
     "{{agent}}'s gateway is still running an older copy of Orca's plugin, so this bot's tools can't act as the bot. Run `hermes gateway stop`, then start a new chat.",
   launchPreparationFailed:

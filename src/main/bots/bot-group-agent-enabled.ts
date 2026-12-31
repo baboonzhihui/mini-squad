@@ -37,7 +37,7 @@ export function assertGroupBotAgentEnabled(
 
 export function squadAgentDisabledMessage(agent: BotAgent): string {
   const name = tuiAgentDisplayName(agent) ?? agent
-  return `引擎“${name}”已停用，请先在设置中启用它或换一个可用引擎`
+  return `引擎“${name}”未安装，请先在“设置 → AI 提供商”里安装，或换一个已安装的引擎`
 }
 
 export function assertSquadAgentEnabled(

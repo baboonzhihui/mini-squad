@@ -110,7 +110,7 @@ describe('disabled engine refusal in bot groups', () => {
     })
     const [turn] = sent.turns
     expect(turn.failure).toEqual({ code: 'groupBotAgentDisabled', params: { agent: 'Codex' } })
-    expect(turn.error).toContain('Codex is disabled')
+    expect(turn.error).toContain('Codex isn’t installed')
     expect(groups.store.pendingContext(turn.operationId)).toBeNull()
     expect(bots[1].agent).toBe('codex')
     expect(hostCalls.requireHost).toBe(0)
@@ -165,7 +165,7 @@ describe('disabled engine refusal in bot groups', () => {
     const [turn] = post.turns
     disabled = ['codex']
     expect(() => assertGroupQueuedMessageAllowed(groups, turn.sessionId, turn.operationId)).toThrow(
-      'Codex is disabled'
+      'Codex isn’t installed'
     )
     expect(groups.store.message('msg-queued')?.turns[0].failure).toEqual({
       code: 'groupBotAgentDisabled',
@@ -174,7 +174,7 @@ describe('disabled engine refusal in bot groups', () => {
 
     await expect(
       sendBotGroupAutomationRun(groups, bots[1], 'bot-group-member-bot-codex', 'Nightly check')
-    ).rejects.toThrow('Codex is disabled')
+    ).rejects.toThrow('Codex isn’t installed')
     const latest = groups.store.roomMessages('room-1', undefined, 5).at(-1)
     expect(latest?.turns[0].failure).toEqual({
       code: 'groupBotAgentDisabled',

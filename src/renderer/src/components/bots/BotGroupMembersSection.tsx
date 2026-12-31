@@ -55,7 +55,7 @@ function BotGroupMemberCardRow({
           ) : null}
           {agentDisabled ? (
             <span className="shrink-0 rounded bg-status-warning-background px-1 py-0.5 text-2xs leading-none text-status-warning-text">
-              {t('bots.groups.panel.agentDisabled', 'Disabled')}
+              {t('bots.groups.panel.agentDisabled', 'Not installed')}
             </span>
           ) : null}
         </span>

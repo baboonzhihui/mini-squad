@@ -166,7 +166,7 @@ function BotStatusRow({
       {bot.paused ? <span className="shrink-0 text-xs text-muted-foreground">已暂停</span> : null}
       {agentDisabled ? (
         <span className="shrink-0 rounded bg-status-warning-background px-1 py-0.5 text-2xs leading-none text-status-warning-text">
-          已停用
+          未安装
         </span>
       ) : null}
       {bot.agent ? (

@@ -6,11 +6,14 @@ import { AGENT_DEFAULT_SECTION_ID } from './default-agent-search'
 export function AgentLaunchDefaultsGroup({
   description,
   defaultAgent,
-  permissions
+  permissions,
+  surface
 }: {
   description?: string
   defaultAgent: React.ReactNode
   permissions: React.ReactNode
+  /** Whether new agents open as a chat or in a terminal. */
+  surface?: React.ReactNode
 }): React.JSX.Element {
   const t = useTranslate()
   return (
@@ -27,6 +30,7 @@ export function AgentLaunchDefaultsGroup({
       <div id={AGENT_PERMISSIONS_SECTION_ID} data-settings-row="" className="py-3">
         {permissions}
       </div>
+      {surface}
     </SettingsGroup>
   )
 }

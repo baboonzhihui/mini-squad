@@ -1,3 +1,5 @@
+import { aiProviderById } from '../../../../shared/ai-providers/ai-provider-catalog'
+import { isAiProviderInstalled } from '../../../../shared/ai-providers/ai-provider-installation'
 import { useEffect, useState } from 'react'
 import { BarChart3, Bot, Check, ChevronDown, Clock, GitPullRequest, Users } from 'lucide-react'
 import { useAppStore } from '../../store'
@@ -160,10 +162,17 @@ function StatsPaneContent({
   const recordFeatureInteraction = useAppStore((s) => s.recordFeatureInteraction)
   const [activeUsageTab, setActiveUsageTab] = useState<UsageTab>('overview')
   // Grok credits come from this computer's status bar, so a remote host has no Grok tab.
+  const disabledTuiAgents = useAppStore((s) => s.settings?.disabledTuiAgents)
   const botsEnabled = useAppStore((s) => s.settings?.botsEnabled !== false)
-  const usageOptions = USAGE_ANALYTICS_OPTIONS.filter(
-    (option) => (option.id !== 'grok' || !hostName) && (option.id !== 'groups' || botsEnabled)
-  )
+  const usageOptions = USAGE_ANALYTICS_OPTIONS.filter(({ id }) => {
+    const provider = aiProviderById(id)
+    return (
+      (id !== 'grok' || !hostName) &&
+      (id !== 'groups' || botsEnabled) &&
+      // Another host's page keeps every tab: what is installed there is its own.
+      (hostName !== null || !provider || isAiProviderInstalled(provider, disabledTuiAgents))
+    )
+  })
   const activeUsageOption =
     usageOptions.find((option) => option.id === activeUsageTab) ?? usageOptions[0]
 

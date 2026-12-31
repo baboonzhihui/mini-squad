@@ -28,7 +28,7 @@ import {
   type MutationPlan
 } from '../operations/structured-agent-session-mutation-plans'
 import { structuredQueueHold } from './structured-agent-session-queued-gate'
-import { assertChatNotPaused } from '../termination/structured-agent-session-pause-admission'
+import { assertChatMayWork } from '../termination/structured-agent-session-pause-admission'
 import * as queuedPick from './structured-agent-session-queued-send-pick'
 import { refuse } from '../../../../shared/agent-session/failures/agent-session-wire-refusals'
 import { admitQueuedMessage } from './structured-agent-session-queued-mail'
@@ -137,7 +137,7 @@ export async function sendQueuedStructuredAgentMessage(
         context.deps.isProviderSwitchReleased?.() ?? isAgentSessionProviderSwitchReleased()
       try {
         const owed = admitQueuedMessage(context.deps, ctx.sessionId, messageId, row.body)
-        assertChatNotPaused(context, ctx.sessionId)
+        assertChatMayWork(context, ctx.sessionId)
         const effectiveOptions = queuedPick.queuedSendOptions(context, record, row, picksOtherAgent)
         await ctx.journal.appendSubmission(
           {
@@ -287,7 +287,7 @@ export function resumeStructuredAgentQueue(
       unwritten: () => ({ kind: 'no-op', outcome: { kind: 'queue-resume', resumed: false } })
     },
     run: async (ctx) => {
-      assertChatNotPaused(context, ctx.sessionId)
+      assertChatMayWork(context, ctx.sessionId)
       return {
         ok: true,
         value: {

@@ -31,15 +31,7 @@ export const SETTINGS_NAV_GROUPS = [
     id: 'ai',
     titleKey: 'settings.navigation.groups.ai',
     titleDefault: 'AI',
-    sectionIds: [
-      'agents',
-      'accounts',
-      'mcp-servers',
-      'bots',
-      'chat',
-      'orchestration',
-      'computer-use'
-    ]
+    sectionIds: ['ai-providers', 'mcp-servers', 'bots', 'chat', 'orchestration', 'computer-use']
   },
   {
     id: 'development',

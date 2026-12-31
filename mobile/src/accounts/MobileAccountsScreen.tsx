@@ -1,3 +1,4 @@
+import { isUsageReadingOff } from '../../../src/shared/agent-usage/display/usage-reading-off'
 import { useEffect, useState, useCallback } from 'react'
 import { View, ScrollView, ActivityIndicator } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -206,7 +207,8 @@ export function MobileAccountsScreen() {
   )
 
   const renderProviderSection = (provider: ProviderKey) => {
-    if (!snapshot) {
+    // Not installed on the computer: its accounts stay there for when it is.
+    if (!snapshot || isUsageReadingOff(getActiveProviderRateLimits(snapshot, provider))) {
       return null
     }
     const state = provider === 'claude' ? snapshot.claude : snapshot.codex
@@ -220,7 +222,6 @@ export function MobileAccountsScreen() {
     const activeAcct = state.accounts.find((a) => a.id === activeAccountId) ?? null
     const sel = activeAcct ? readingFor(activeAcct) : sysUsage.limits
     const resetCredit = provider === 'codex' ? getCodexResetCreditSummary(sel, now, t) : null
-    const Icon = provider === 'claude' ? ClaudeIcon : OpenAIIcon
     // Stored rows may name a selection or Codex target the desktop has since changed.
     const switchBlocked = busyAccountId !== null || resettingCodex || !live
     const spinner = <ActivityIndicator size="small" color={colors.textSecondary} />
@@ -228,7 +229,7 @@ export function MobileAccountsScreen() {
       <View>
         <SectionHeader
           title={getProviderDisplayName(provider)}
-          icon={<Icon size={14} />}
+          icon={provider === 'claude' ? <ClaudeIcon size={14} /> : <OpenAIIcon size={14} />}
           first={provider === 'claude'}
         />
         <ListGroup>

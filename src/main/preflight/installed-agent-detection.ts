@@ -22,9 +22,9 @@ import { isTuiAgent } from '../../shared/agent-launch/catalog/tui-agent-config'
 import { readInstalledManagedAgents } from './managed-agent-detection'
 
 export type InstalledAgentDetectionOptions = {
-  /** Agents disabled in Settings → Agents. Background callers skip probing them entirely. */
+  /** Agents disabled in Settings → AI providers. Background callers skip probing them entirely. */
   disabledTuiAgents?: readonly TuiAgent[]
-  /** Settings → Agents command overrides on this host; a resolvable override counts as installed. */
+  /** Settings → AI providers command overrides on this host; a resolvable override counts as installed. */
   agentCmdOverrides?: Partial<Record<TuiAgent, string>> | null
   /** Probe only this agent, for a caller that checks one agent rather than listing them all. */
   onlyTuiAgent?: TuiAgent

@@ -27,7 +27,7 @@ const AGENTS: Record<
     label: 'Antigravity',
     states: ['signedOut'],
     oldSentence:
-      "Antigravity isn't signed in. Sign in under Settings → Accounts → Antigravity. Then send your message again."
+      "Antigravity isn't signed in. Sign in under Settings → AI providers → Antigravity. Then send your message again."
   },
   claude: {
     label: 'Claude',

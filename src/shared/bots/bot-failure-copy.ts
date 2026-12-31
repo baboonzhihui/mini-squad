@@ -70,8 +70,7 @@ export const BOT_FAILURE_COPY = {
   groupTurnInactive: 'This group request or member is no longer active.',
   groupBotPaused: 'Paused, stopped.',
   groupBotUnavailable: 'This bot is paused or unavailable. No other bot was substituted.',
-  groupBotAgentDisabled:
-    '{{agent}} is disabled. Enable it in Settings or switch this bot to another engine.',
+  groupBotAgentDisabled: '{{agent}} isn’t installed. Install it, or switch to another engine.',
   groupBotTwice: 'Choose each bot once.',
   groupBotGone: 'A selected bot is no longer available.',
   groupLocalOnly: 'Groups currently support bots on this local execution host only.',

@@ -226,7 +226,7 @@ export function BotSettingsRoot({
           title={t('settings.bots.agent', 'Agent')}
           value={
             agentDisabled
-              ? `${botAgentLabel(bot.agent)} (${t('bots.groups.panel.agentDisabled', 'Disabled')})`
+              ? `${botAgentLabel(bot.agent)} (${t('bots.groups.panel.agentDisabled', 'Not installed')})`
               : botAgentLabel(bot.agent)
           }
           page="agent"

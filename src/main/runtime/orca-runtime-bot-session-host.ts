@@ -1,3 +1,5 @@
+import { isTuiAgent } from '../../shared/agent-launch/catalog/tui-agent-config'
+import { isTuiAgentEnabled } from '../../shared/agent-launch/catalog/tui-agent-selection'
 import { botGroupSessionMembershipCurrent } from '../bots/bot-group-session-access'
 import type { OrcaRuntimeService } from './orca-runtime'
 import { sessionRepliesInSlack } from '../external-conversations/external-conversation-links'
@@ -81,6 +83,8 @@ export abstract class OrcaRuntimeWithBotSessionHost extends OrcaRuntimeWithBots 
         this.assertStructuredQueuedMessageAllowed(...message),
       chatPaused: (sessionId: string, founding?: AgentSessionConversationView) =>
         this.isBotChatPaused(sessionId, founding),
+      agentInstalled: (agent: string) =>
+        !isTuiAgent(agent) || isTuiAgentEnabled(agent, this.store?.getSettings().disabledTuiAgents),
       onMessageAdmitted: (message: AdmittedMessage) => this.onChatMessageAdmitted(message),
       teammateListsChat: (sessionId: string, workspaceId: string) =>
         this.teammateListsChat(sessionId, workspaceId),

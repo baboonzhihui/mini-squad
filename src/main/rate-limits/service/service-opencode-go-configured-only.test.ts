@@ -89,26 +89,24 @@ type PolicyHarnessState = {
   disabledTuiAgents: TuiAgent[]
   statusBarVisible?: boolean
   statusBarItems?: StatusBarItem[]
-  claudeManagedAccounts?: { id: string }[]
-  codexManagedAccounts?: { id: string }[]
+  configuredOnly?: string[]
 }
 
 function wirePolicy(service: RateLimitService, state: PolicyHarnessState) {
-  service.setProviderUsagePolicyResolver((provider, context) =>
-    resolveProviderUsagePolicy(
-      provider,
-      {
-        disabledTuiAgents: state.disabledTuiAgents,
-        claudeManagedAccounts: state.claudeManagedAccounts ?? [],
-        codexManagedAccounts: state.codexManagedAccounts ?? []
-      },
-      {
-        statusBarVisible: state.statusBarVisible ?? true,
-        statusBarItems: state.statusBarItems ?? DEFAULT_STATUS_BAR_ITEMS
-      },
-      context
-    )
-  )
+  service.setProviderUsagePolicyResolver((provider, context) => {
+    const ui = {
+      statusBarVisible: state.statusBarVisible ?? true,
+      statusBarItems: state.statusBarItems ?? DEFAULT_STATUS_BAR_ITEMS
+    }
+    const settings = { disabledTuiAgents: state.disabledTuiAgents }
+    const policy = resolveProviderUsagePolicy(provider, settings, ui, context)
+    // The service still honors this policy, which no installed provider resolves to.
+    return policy === 'disabled' &&
+      (context.hasPairedViewer || ui.statusBarVisible) &&
+      state.configuredOnly?.includes(provider)
+      ? 'configured-only'
+      : policy
+  })
 }
 
 describe('OpenCode Go under the configured-only policy', () => {
@@ -168,7 +166,10 @@ describe('OpenCode Go under the configured-only policy', () => {
       () => ({ sessionCookie: '', workspaceIdOverride: '' }),
       async () => ''
     )
-    wirePolicy(service, { disabledTuiAgents: ['opencode', 'opencode2'] })
+    wirePolicy(service, {
+      disabledTuiAgents: ['opencode', 'opencode2'],
+      configuredOnly: ['opencode-go']
+    })
     try {
       // No Go credential in Orca's settings, so the first poll records the configured-only skip.
       await service.refresh()

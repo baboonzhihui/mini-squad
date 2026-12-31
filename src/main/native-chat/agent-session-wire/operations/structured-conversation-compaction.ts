@@ -31,7 +31,7 @@ import {
   type ConversationCommandParams
 } from './structured-conversation-command'
 import { compactionAdmissionBlocked } from './structured-conversation-command-admission'
-import { assertChatNotPaused } from '../termination/structured-agent-session-pause-admission'
+import { assertChatMayWork } from '../termination/structured-agent-session-pause-admission'
 import { maybeQueueStructuredAgentSessionSend } from '../delivery/structured-agent-session-queued-messages'
 import { structuredAgentSessionCompactBody } from './structured-agent-session-command-turn'
 
@@ -195,7 +195,7 @@ function acceptUnderSerialize(
         }
         return plan.run({
           ...ctx,
-          admitting: () => assertChatNotPaused(context, ctx.sessionId)
+          admitting: () => assertChatMayWork(context, ctx.sessionId)
         })
       }
     },

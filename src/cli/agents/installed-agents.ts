@@ -25,7 +25,7 @@ export const INSTALLED_AGENT_HANDLERS: Record<string, CommandHandler> = {
       : undefined
     const response = await readInstalledAgentsWithFallback(client, worktree)
     const { settings } = response.result
-    // Launch refuses agents turned off in Settings → Agents, so they are not offered here.
+    // Launch refuses agents turned off in Settings → AI providers, so they are not offered here.
     const disabled = new Set(settings?.disabledTuiAgents ?? [])
     const agents = response.result.agents
       .filter((id) => !disabled.has(id))

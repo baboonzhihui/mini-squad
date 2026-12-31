@@ -164,7 +164,9 @@ export abstract class OrcaRuntimeWithGetAgentSessionExecutionNamespace extends O
     })
     const settings = this.store.getSettings()
     if (!isTuiAgentEnabled(request.agent, settings.disabledTuiAgents)) {
-      throw new Error('Selected agent is disabled. Choose an enabled agent before resuming.')
+      throw new Error(
+        'The selected agent isn’t installed. Install it in Settings → AI providers, or choose another agent.'
+      )
     }
     const launchRuntime = this.resolveAgentLaunchRuntime(workspace, request.agent)
     const { platform } = launchRuntime

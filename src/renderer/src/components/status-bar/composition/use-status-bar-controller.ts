@@ -248,7 +248,7 @@ export function useStatusBarController(
     }
     setUsageMenuOpen(false)
     openSettingsTarget({
-      pane: 'accounts',
+      pane: 'ai-providers',
       repoId: null,
       hostScope,
       ...(sectionId ? { sectionId } : {})

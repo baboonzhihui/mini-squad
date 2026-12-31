@@ -176,7 +176,7 @@ function AntigravitySwitcherForOwner({
   const openAccountSettings = useCallback((): void => {
     setOpen(false)
     openSettingsTarget({
-      pane: 'accounts',
+      pane: 'ai-providers',
       repoId: null,
       sectionId: ACCOUNTS_SECTION_IDS.antigravity,
       hostScope: owner.target

@@ -10,6 +10,7 @@ import { ClaudeUsageLoadingState } from './ClaudeUsageLoadingState'
 import { CodexUsageDetails } from './CodexUsageDetails'
 import { ShareUsageButton } from './ShareUsageButton'
 import { StatCard } from './StatCard'
+import { openAiProviderUsageProps } from './open-ai-provider-usage'
 import { UsageFilterRadioGroup, UsageTrackingPaneShell } from './UsageTrackingPaneShell'
 import { formatCost, formatTokens, formatUpdatedAt } from './usage-formatters'
 import { unpricedCostLabel } from './unpriced-cost-label'
@@ -60,25 +61,13 @@ export function CodexUsagePane(): React.JSX.Element {
   const scope = useAppStore((state) => state.codexUsageScope)
   const range = useAppStore((state) => state.codexUsageRange)
   const observeCodexUsage = useAppStore((state) => state.observeCodexUsage)
-  const setCodexUsageEnabled = useAppStore((state) => state.setCodexUsageEnabled)
   const refreshCodexUsage = useAppStore((state) => state.refreshCodexUsage)
   const setCodexUsageScope = useAppStore((state) => state.setCodexUsageScope)
   const setCodexUsageRange = useAppStore((state) => state.setCodexUsageRange)
-  const recordFeatureInteraction = useAppStore((state) => state.recordFeatureInteraction)
 
   useUsageObservation(observeCodexUsage)
 
-  const handleSetEnabled = (enabled: boolean): void => {
-    recordFeatureInteraction('usage-tracking')
-    void setCodexUsageEnabled(enabled)
-  }
-
   const title = t('auto.components.stats.CodexUsagePane.408210470c', 'Codex Usage Tracking')
-  const enableLabel = t(
-    'auto.components.stats.CodexUsagePane.f7c1affbd5',
-    'Enable Codex usage analytics'
-  )
-
   if (!scanState?.enabled) {
     return (
       <UsageTrackingPaneShell
@@ -91,8 +80,7 @@ export function CodexUsagePane(): React.JSX.Element {
           'auto.components.stats.CodexUsagePane.13badcd8f2',
           'Reads local Codex usage logs to show token, model, and session stats.'
         )}
-        enableLabel={enableLabel}
-        onEnabledChange={handleSetEnabled}
+        {...openAiProviderUsageProps('codex', t)}
       />
     )
   }
@@ -137,7 +125,6 @@ export function CodexUsagePane(): React.JSX.Element {
       }
       isRefreshing={scanState.isScanning}
       hasData={hasAnyData}
-      enableLabel={enableLabel}
       optionsLabel={t('auto.components.stats.CodexUsagePane.70b5b8581f', 'Codex usage options')}
       filtersLabel={t('auto.components.stats.CodexUsagePane.1af1a39b2f', 'Filters')}
       refreshAriaLabel={t('auto.components.stats.CodexUsagePane.ec4d270e2c', 'Refresh Codex usage')}
@@ -167,7 +154,6 @@ export function CodexUsagePane(): React.JSX.Element {
         'auto.components.stats.CodexUsagePane.4c865393b4',
         'No local Codex usage found yet for this scope.'
       )}
-      onEnabledChange={handleSetEnabled}
       onRefresh={() => void refreshCodexUsage()}
       headerAction={
         summary && daily.length > 0 ? (

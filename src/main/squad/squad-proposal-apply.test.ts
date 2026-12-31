@@ -219,14 +219,14 @@ describe('applySquadProposal', () => {
     const okBot = await bots.create({ name: '前端', agent: 'claude', skipKickoff: true })
     store.updateSettings({ disabledTuiAgents: ['codex'] })
 
-    await expect(apply(proposalFor(okBot.id))).rejects.toThrow('已停用')
+    await expect(apply(proposalFor(okBot.id))).rejects.toThrow('未安装')
     const { members, ...base } = proposalFor(disabledBot.id)
     await expect(
       apply({
         ...base,
         members: [members[0], { kind: 'existing', key: 'ok', botId: okBot.id }]
       })
-    ).rejects.toThrow('已停用')
+    ).rejects.toThrow('未安装')
     expect(bots.list()).toHaveLength(2)
     expect(groupMock.groups).toEqual([])
 

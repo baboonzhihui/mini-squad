@@ -36,7 +36,7 @@ const HOST_ACCOUNTS_MANAGED_BY_DESKTOP_PREFIX =
   'Accounts for this WSL host are managed in the Orca desktop app'
 
 export function hostAccountsManagedByDesktopMessage(wslDistro: string): string {
-  return `${HOST_ACCOUNTS_MANAGED_BY_DESKTOP_PREFIX}: Settings → AI Provider Accounts, with the ${wslDistro} (WSL) host selected.`
+  return `${HOST_ACCOUNTS_MANAGED_BY_DESKTOP_PREFIX}: Settings → AI providers, with the ${wslDistro} (WSL) host selected.`
 }
 
 export function isHostAccountsManagedByDesktopMessage(message: string): boolean {

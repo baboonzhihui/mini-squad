@@ -146,7 +146,7 @@ export function ManageOnDesktopHint() {
     <Text style={styles.groupNote}>
       {t(
         'accounts.screen.manageAccountsHint',
-        'Add or re-authenticate accounts from desktop Settings → Accounts.'
+        'Add or re-authenticate accounts from desktop Settings → AI providers.'
       )}
     </Text>
   )

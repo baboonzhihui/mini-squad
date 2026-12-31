@@ -101,7 +101,7 @@ it.each<Scenario>([
     expected: { model: 'gpt-6.2-sol', permissionMode: 'full-access' }
   },
   {
-    name: 'Codex --model Sol with explicit --effort overrides saved Sol entry and Settings > Agents',
+    name: 'Codex --model Sol with explicit --effort overrides saved Sol entry and Settings > AI providers',
     agent: 'codex',
     model: 'gpt-6.2-sol',
     effort: 'low',
@@ -115,7 +115,7 @@ it.each<Scenario>([
     expected: { model: 'gpt-6.2-sol', effort: 'low', permissionMode: 'full-access' }
   },
   {
-    name: 'Codex --model Sol ignores Settings > Agents options pinned to a different model',
+    name: 'Codex --model Sol ignores Settings > AI providers options pinned to a different model',
     agent: 'codex',
     model: 'gpt-6.2-sol',
     settings: {
@@ -128,7 +128,7 @@ it.each<Scenario>([
     expected: { model: 'gpt-6.2-sol', permissionMode: 'full-access' }
   },
   {
-    name: 'Codex --model Sol applies Settings > Agents options when configured for Sol',
+    name: 'Codex --model Sol applies Settings > AI providers options when configured for Sol',
     agent: 'codex',
     model: 'gpt-6.2-sol',
     settings: {
@@ -141,7 +141,7 @@ it.each<Scenario>([
     expected: { model: 'gpt-6.2-sol', effort: 'xhigh', permissionMode: 'full-access' }
   },
   {
-    name: 'Codex --model Sol applies model-agnostic Settings > Agents options',
+    name: 'Codex --model Sol applies model-agnostic Settings > AI providers options',
     agent: 'codex',
     model: 'gpt-6.2-sol',
     settings: {
@@ -165,7 +165,7 @@ it.each<Scenario>([
     expected: { model: 'gpt-6.2-sol', permissionMode: 'ask' }
   },
   {
-    name: 'Codex without --model seeds from Settings > Agents and ignores remembered chat picks',
+    name: 'Codex without --model seeds from Settings > AI providers and ignores remembered chat picks',
     agent: 'codex',
     settings: {
       nativeChatPermissionMode: 'full-access',
@@ -182,7 +182,7 @@ it.each<Scenario>([
     }
   },
   {
-    name: 'Codex without --model or Settings > Agents default ignores remembered chat picks',
+    name: 'Codex without --model or Settings > AI providers default ignores remembered chat picks',
     agent: 'codex',
     settings: {
       nativeChatPermissionMode: 'full-access',
@@ -211,7 +211,7 @@ it.each<Scenario>([
     expected: { model: 'claude-opus-5-5[1m]', permissionMode: 'full-access' }
   },
   {
-    name: 'Claude --model Opus with explicit --effort overrides Settings > Agents',
+    name: 'Claude --model Opus with explicit --effort overrides Settings > AI providers',
     agent: 'claude',
     model: 'claude-opus-5-5[1m]',
     effort: 'low',
@@ -225,7 +225,7 @@ it.each<Scenario>([
     expected: { model: 'claude-opus-5-5[1m]', effort: 'low', permissionMode: 'full-access' }
   },
   {
-    name: 'Claude without --model seeds from Settings > Agents and ignores remembered chat picks',
+    name: 'Claude without --model seeds from Settings > AI providers and ignores remembered chat picks',
     agent: 'claude',
     settings: {
       nativeChatPermissionMode: 'full-access',
@@ -237,7 +237,7 @@ it.each<Scenario>([
     expected: { model: 'claude-sonnet-4-6', effort: 'medium', permissionMode: 'full-access' }
   },
   {
-    name: 'Antigravity leveled --model does not inherit default effort from Settings > Agents',
+    name: 'Antigravity leveled --model does not inherit default effort from Settings > AI providers',
     agent: 'antigravity',
     model: 'gemini-4-neon-medium',
     settings: {

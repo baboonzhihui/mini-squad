@@ -1,3 +1,5 @@
+import { normalizeAiProvidersReviewed } from '../../../../shared/ai-providers/ai-provider-installation'
+import { normalizeDisabledTuiAgents } from '../../../../shared/agent-launch/catalog/tui-agent-selection'
 import { normalizeAgentDefaultSurface } from '../../../../shared/native-chat/settings/native-chat-providers'
 import { normalizeUsageLimitAutoContinueDefaultOn } from '../../../../shared/native-chat/settings/native-chat-usage-limit-auto-continue'
 import { normalizeNativeChatAppearanceSettings } from '../../../../shared/native-chat/settings/native-chat-appearance-settings'
@@ -226,6 +228,8 @@ export function normalizeLoadedGlobalSettings(
       parsed.settings?.terminalShortcutPolicy
     ),
     disabledTuiAgents: migratedDisabledTuiAgents,
+    aiProviderHiddenAgents: normalizeDisabledTuiAgents(parsed.settings?.aiProviderHiddenAgents),
+    aiProvidersReviewed: normalizeAiProvidersReviewed(parsed.settings?.aiProvidersReviewed),
     ...migratedAgentYoloDefaults,
     ...migratedAgentPermission,
     claudeAgentTeamsDefaultDisabledMigrated: true,

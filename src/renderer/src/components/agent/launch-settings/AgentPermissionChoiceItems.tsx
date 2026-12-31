@@ -93,7 +93,7 @@ export function AgentPermissionChoiceItems({
   )
 }
 
-/** Compact "Default" badge for a permission that follows Settings → Agents, with an optional tooltip. */
+/** Compact "Default" badge for a permission that follows Settings → AI providers, with an optional tooltip. */
 export function PermissionDefaultBadge({
   label,
   tooltip,

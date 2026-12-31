@@ -56,7 +56,7 @@ export function useOpenClaudeAccountSettings(
   const openSettingsTarget = useAppStore((s) => s.openSettingsTarget)
   return () => {
     openSettingsTarget({
-      pane: 'accounts',
+      pane: 'ai-providers',
       repoId: null,
       sectionId: 'accounts-claude',
       // Why: without a scope Settings opens on the default host, not the one these rows belong to.

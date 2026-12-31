@@ -2094,10 +2094,10 @@
       }
     },
     "chat": {
-      "permissionsAgentsLink": "Configurações → Agentes",
+      "permissionsAgentsLink": "Configurações → Provedores de IA",
       "permissionsTitle": "Permissões para novos chats",
       "permissionsAgentList": "Permissões para novos chats, por agente",
-      "permissionsDescription": "Somente novos chats. Os padrões de cada agente estão em Configurações → Agentes.",
+      "permissionsDescription": "Somente novos chats. Os padrões de cada agente estão em Configurações → Provedores de IA.",
       "description": "Escolha a aparência e o comportamento dos chats.",
       "names": {
         "title": "Nomes dos chats",
@@ -2126,7 +2126,7 @@
         "searchCli": "CLI",
         "searchTerminal": "terminal"
       },
-      "permissionsDescriptionOwnAgents": "Novos chats seguem a permissão de cada agente em Configurações → Agentes.",
+      "permissionsDescriptionOwnAgents": "Novos chats seguem a permissão de cada agente em Configurações → Provedores de IA.",
       "launch": {
         "on": "A interface de chat está ativada",
         "off": "A interface de chat está desativada",
@@ -2723,7 +2723,7 @@
         "appImage": "Saia do Orca e depois exclua <path>{{path}}</path>."
       },
       "openUninstaller": "Abrir desinstalador",
-      "agentStatusOff": "O status de agentes está desativado. O Orca não vai adicionar hooks novamente, a menos que você o ative em Configurações → Agentes.",
+      "agentStatusOff": "O status de agentes está desativado. O Orca não vai adicionar hooks novamente, a menos que você o ative em Configurações → Provedores de IA.",
       "loadFailed": "O Orca não conseguiu verificar o que instalou.",
       "tryAgain": "Tentar novamente",
       "keeps": "Projetos, worktrees e configurações do Orca permanecem.",
@@ -3383,6 +3383,51 @@
         "loadFailed": "Não foi possível carregar a URL do servidor Gitea salva para este host.",
         "retryLoad": "Tentar novamente"
       }
+    },
+    "aiProviders": {
+      "title": "Provedores de IA",
+      "description": "Instale os que você usa. Login, inicialização e uso ficam na página de cada um.",
+      "loading": "Lendo os provedores de IA…",
+      "readFailed": "Não foi possível ler os provedores de IA. Verifique a conexão do host e tente de novo.",
+      "installed": "Instalados",
+      "available": "Disponíveis para instalar",
+      "moreCommandLines": "Mais linhas de comando",
+      "noneInstalled": "Nenhum ainda. Instale o que você usa para começar.",
+      "hostTooOld": "Atualize o Squad neste host para instalar ou desinstalar provedores lá.",
+      "runsBots": "Executa bots",
+      "showsUsage": "Espaços de trabalho e uso do plano",
+      "workspacesOnly": "Somente espaços de trabalho",
+      "signedIn": "Conectado",
+      "signedOut": "Não conectado",
+      "signInKept": "Login mantido",
+      "botsOnIt": "Bots que o usam: {{number}}",
+      "install": "Instalar",
+      "installNamed": "Instalar {{name}}",
+      "uninstall": "Desinstalar",
+      "cancel": "Cancelar",
+      "close": "Fechar",
+      "installFailed": "Não foi possível instalar {{name}}. Tente de novo.",
+      "uninstallFailed": "Não foi possível desinstalar {{name}}. Tente de novo.",
+      "clearFailed": "{{name}} foi desinstalado, mas nem todo o login salvo pôde ser apagado: {{reason}}",
+      "inUseTitle": "{{name}} está em uso",
+      "inUseDescription": "Mude primeiro estes bots para outro motor e depois desinstale.",
+      "uninstallTitle": "Desinstalar {{name}}?",
+      "uninstallDescription": "Ele não aparece mais em grupos, bots, espaços de trabalho nem na barra de status. As configurações ficam guardadas para quando você reinstalar.",
+      "uninstallAutomations": "Automações que o usam: {{number}}. Elas param até você reinstalar ou escolher outro motor.",
+      "clearSignIn": "Apagar também as contas e chaves salvas no Squad",
+      "clearSignInHint": "O login da própria linha de comando permanece.",
+      "notInstalledDescription": "Não instalado. Instale para entrar e usar.",
+      "launch": "Inicialização",
+      "detectAgain": "Detectar de novo",
+      "commandMissing": "A linha de comando do {{agent}} ainda não está neste host.",
+      "installGuide": "Como instalar",
+      "showInMenus": "Mostrar {{agent}} nos menus",
+      "usage": "Uso",
+      "showInStatusBar": "Mostrar na barra de status",
+      "trackTokens": "Contar tokens",
+      "trackTokensDescription": "Lê os registros de sessão do {{name}} para Estatísticas e uso.",
+      "usageDisplay": "Exibição do uso",
+      "ownOptions": "Mais"
     }
   },
   "auto": {
@@ -4513,12 +4558,12 @@
         }
       },
       "claudeAgentRowView": {
-        "subagentNavigationSetup": "Ative a navegação de subagentes do Claude em Configurações → Agentes e depois inicie o Claude 2.1.300+ no Orca. Verifique se o keybindings.json ainda associa Ctrl+Alt+G, H ou V a command:orca-agent-view.",
+        "subagentNavigationSetup": "Ative a navegação de subagentes do Claude em Configurações → Provedores de IA e depois inicie o Claude 2.1.300+ no Orca. Verifique se o keybindings.json ainda associa Ctrl+Alt+G, H ou V a command:orca-agent-view.",
         "permissionPrompt": "Responda à solicitação de permissão do Claude antes de trocar de agente.",
         "openParentConversation": "Abrir conversa principal",
         "parentViewFailed": "Claude não conseguiu abrir a conversa principal. Tente novamente no painel Claude.",
         "childViewFailed": "Claude não conseguiu abrir este agente. Tente novamente no painel Claude.",
-        "parentNavigationSetup": "Claude não conseguiu abrir a conversa principal. Ative a navegação de subagentes em Configurações → Agentes e reinicie o Claude neste painel."
+        "parentNavigationSetup": "Claude não conseguiu abrir a conversa principal. Ative a navegação de subagentes em Configurações → Provedores de IA e reinicie o Claude neste painel."
       },
       "dropFailureReason": {
         "tooLarge": "Grande demais para enviar a este host.",
@@ -10018,7 +10063,7 @@
           "ffe13e36fb": "Faltando",
           "1e8f8d8fae": "Pronto",
           "checking": "Verificando agentes instalados e caminhos de skill…",
-          "noAgents": "Nenhuma CLI de agente detectada no PATH. Instale agentes em Configurações → Agentes e depois verifique novamente.",
+          "noAgents": "Nenhuma CLI de agente detectada no PATH. Instale agentes em Configurações → Provedores de IA e depois verifique novamente.",
           "fullCoverage_one": "O único agente detectado tem a skill.",
           "fullCoverage_other": "Todos os {{value0}} agentes detectados têm a skill.",
           "fullCoverage_many": "Todos os {{value0}} agentes detectados têm a skill.",
@@ -23137,14 +23182,14 @@
         "claudeManagedNotSignedIn": "Esta conta do Claude não está conectada. Entre novamente nas configurações de Contas do Claude.",
         "codexSystemNotSignedIn": "O Codex não está conectado à conta. Execute `{{loginCommand}}`.",
         "codexManagedNotSignedIn": "Esta conta do Codex não está conectada. Entre novamente nas configurações de Contas do Codex.",
-        "antigravityNotSignedIn": "O Antigravity não está conectado à conta. Entre em Configurações → Contas → Antigravity. Depois, envie sua mensagem novamente.",
+        "antigravityNotSignedIn": "O Antigravity não está conectado à conta. Entre em Configurações → Provedores de IA → Antigravity. Depois, envie sua mensagem novamente.",
         "antigravitySystemNotSignedIn": "O Antigravity não está conectado à conta. Entre executando `agy` no computador que executa este chat e envie sua mensagem novamente.",
         "antigravityAccountTypeUnsupported": "O Antigravity não oferece suporte ao tipo de conta selecionado. Atualize o Antigravity ou altere o tipo de conta em Configurações.",
         "antigravityCloudProjectMissing": "O Google Agent Platform precisa de um projeto do Google Cloud. Execute `gcloud config set project <id>` ou informe um projeto em Configurações.",
-        "antigravityApiKeyUnreadable": "Não é possível ler neste computador a chave de API do Gemini salva para o Antigravity. Salve-a novamente em Configurações → Contas → Antigravity.",
-        "antigravityApiKeyMissing": "Não há uma chave de API do Gemini salva para o Antigravity e GEMINI_API_KEY não está definida. Adicione uma chave em Configurações → Contas → Antigravity.",
-        "cliMissing": "{{agent}} não foi encontrado no computador que executa este chat. Instale-o ou verifique seu Comando em Configurações → Agentes.",
-        "cliMissingInWslDistro": "{{agent}} não está instalado na distribuição WSL {{distro}}. Instale-o dentro de {{distro}} ou verifique seu Comando em Configurações → Agentes.",
+        "antigravityApiKeyUnreadable": "Não é possível ler neste computador a chave de API do Gemini salva para o Antigravity. Salve-a novamente em Configurações → Provedores de IA → Antigravity.",
+        "antigravityApiKeyMissing": "Não há uma chave de API do Gemini salva para o Antigravity e GEMINI_API_KEY não está definida. Adicione uma chave em Configurações → Provedores de IA → Antigravity.",
+        "cliMissing": "{{agent}} não foi encontrado no computador que executa este chat. Instale-o ou verifique seu Comando em Configurações → Provedores de IA.",
+        "cliMissingInWslDistro": "{{agent}} não está instalado na distribuição WSL {{distro}}. Instale-o dentro de {{distro}} ou verifique seu Comando em Configurações → Provedores de IA.",
         "signInFirst": "Entre na conta primeiro.",
         "signInThenRunCommand": "Entre na conta e execute /{{command}} novamente.",
         "signInThenSend": "Entre na conta e envie sua mensagem novamente.",
@@ -23156,11 +23201,11 @@
         "historyInOtherAccount": "O histórico deste chat está em outra conta do Claude. Volte para essa conta para continuar.",
         "claudeAccountFolderMissing": "A pasta da conta do Claude selecionada não foi encontrada. Entre nela novamente ou escolha outra conta.",
         "claudeAccountSetupFailed": "Não foi possível configurar a conta do Claude selecionada. Tente novamente ou escolha outra conta.",
-        "agentCommandNotRunnable": "O Comando do {{agent}} em Configurações → Agentes deve começar com um programa que o Orca consiga encontrar. Variáveis, pipes e outras sintaxes de shell não são compatíveis; use a configuração Ambiente para variáveis. Altere ou redefina o comando.",
-        "agentCommandFailed": "O Comando do {{agent}} em Configurações → Agentes não iniciou o {{agent}}: {{detail}}. Altere ou redefina o comando.",
+        "agentCommandNotRunnable": "O Comando do {{agent}} em Configurações → Provedores de IA deve começar com um programa que o Orca consiga encontrar. Variáveis, pipes e outras sintaxes de shell não são compatíveis; use a configuração Ambiente para variáveis. Altere ou redefina o comando.",
+        "agentCommandFailed": "O Comando do {{agent}} em Configurações → Provedores de IA não iniciou o {{agent}}: {{detail}}. Altere ou redefina o comando.",
         "runtimeNotInstalled": "{{agent}} não está instalado no computador que executa este chat. Instale-o pelo chat em uma versão atual do Orca.",
-        "fullAccessAsRoot": "{{agent}} não usará Acesso total enquanto for executado como root. Escolha outra permissão para {{agent}} em Configurações → Agentes para o computador que executa este chat e inicie um novo chat.",
-        "botToolsNeedStatusHooks": "Os bots do {{agent}} precisam dos Hooks de status do agente: é por eles que as ferramentas de um bot agem como o bot. Ative-os para o {{agent}} em Configurações → Agentes e depois inicie um novo chat.",
+        "fullAccessAsRoot": "{{agent}} não usará Acesso total enquanto for executado como root. Escolha outra permissão para {{agent}} em Configurações → Provedores de IA para o computador que executa este chat e inicie um novo chat.",
+        "botToolsNeedStatusHooks": "Os bots do {{agent}} precisam dos Hooks de status do agente: é por eles que as ferramentas de um bot agem como o bot. Ative-os para o {{agent}} em Configurações → Provedores de IA e depois inicie um novo chat.",
         "botToolsGatewayOutdated": "O gateway do {{agent}} ainda está executando uma versão antiga do plugin do Orca, então as ferramentas deste bot não podem agir como o bot. Execute `hermes gateway stop` e depois inicie um novo chat.",
         "launchPreparationFailed": "O Orca não conseguiu preparar a inicialização de {{agent}} no computador que executa este chat.",
         "chooseClaudeAccount": "Escolha ou adicione uma nas configurações de Contas do Claude.",
@@ -23236,7 +23281,7 @@
         "argumentsMissingValue": "Os Argumentos salvos precisam de um valor para {{option}}.",
         "argumentsMultipleValues": "Os Argumentos salvos atribuem mais de um valor a {{option}}.",
         "argumentsPositionalPrompt": "Os Argumentos salvos incluem uma instrução.",
-        "editSavedArguments": "Edite-os em Configurações > Agentes > Argumentos.",
+        "editSavedArguments": "Edite-os em Configurações > Provedores de IA > Argumentos.",
         "agentCommandNotSignedIn": "Entre na conta de {{agent}} com `{{loginCommand}}` no computador que executa este chat.",
         "interactiveAgentNotSignedIn": "Entre na conta de {{agent}} executando `{{loginCommand}}` e usando `{{slashCommand}}` no computador que executa este chat.",
         "agentNotSignedIn": "Entre na conta de {{agent}}.",
@@ -23331,7 +23376,8 @@
         "compactAfterSending": "Sua mensagem anterior ainda está sendo enviada. Execute /compact após o envio.",
         "pendingWork": "Aguarde a conclusão do trabalho e das mensagens pendentes antes de usar este comando.",
         "notDoneGoalChangeIncomplete": "Não foi possível concluir a alteração do objetivo. Verifique o chat.",
-        "mailOwnerUnconfirmed": "Orca não conseguiu confirmar se esta mensagem ainda se destina a este chat."
+        "mailOwnerUnconfirmed": "Orca não conseguiu confirmar se esta mensagem ainda se destina a este chat.",
+        "agentNotInstalled": "O agente deste chat não está instalado. Instale-o em Configurações → Provedores de IA ou escolha outro."
       },
       "newRowsAnnouncement": "Novas mensagens chegaram enquanto você estava ausente",
       "newRowsMarker": "Novas",
@@ -24076,7 +24122,7 @@
         "notSignedIn": "O {{agent}} não está conectado à conta.",
         "notSignedInOnAccount": "O {{agent}} não está conectado à conta “{{account}}”.",
         "switchedAccountNotSignedIn": "O Orca mudou a conta deste chat para “{{account}}”, que não está conectada.",
-        "opensAntigravitySettings": "Abre Configurações → Contas → Antigravity",
+        "opensAntigravitySettings": "Abre Configurações → Provedores de IA → Antigravity",
         "signIn": "Entrar",
         "signsInClaudeAccount": "Faz login nesta conta do Claude",
         "signsInCodexAccount": "Faz login nesta conta do Codex",
@@ -25015,7 +25061,7 @@
       "context": "Contexto",
       "starting": "Iniciando…",
       "noContext": "Nenhum contexto de sessão está disponível para continuar em uma nova sessão.",
-      "agentDisabled": "{{agent}} está desativado nas configurações de Agente.",
+      "agentDisabled": "{{agent}} não está instalado. Instale-o ou mude para outro motor.",
       "agentUnavailable": "{{agent}} não foi detectado neste host do espaço de trabalho.",
       "sent": "Contexto da sessão enviado para {{agent}} em uma nova sessão.",
       "deliveryFailed": "A nova sessão do {{agent}} foi iniciada, mas o contexto não pôde ser enviado.",
@@ -25878,7 +25924,7 @@
       "heroBody": "Download único de {{size}} MB. Ele é compartilhado pelos chats do {{agent}} no computador que executa este chat.",
       "heroBodyNoSize": "Download único. Ele é compartilhado pelos chats do {{agent}} no computador que executa este chat.",
       "stripSize": "Download de {{size}} MB no computador que executa este chat",
-      "settingsHint": "Também em Configurações › Agentes",
+      "settingsHint": "Também em Configurações › Provedores de IA",
       "installShort": "Instalar",
       "tryAgain": "Tentar novamente",
       "cancelShort": "Cancelar",
@@ -26575,7 +26621,7 @@
       "switchSessions": {
         "title": "Conta alterada para {{account}}",
         "dontAskAgain": "Não perguntar novamente (reiniciar automaticamente)",
-        "dontAskAgainHint": "Você pode desativar isso em Configurações → Contas de provedores de IA.",
+        "dontAskAgainHint": "Você pode desativar isso em Configurações → Provedores de IA.",
         "keep": "Manter como está",
         "restartOne": "Reiniciar sessão",
         "listLabel": "Sessões do Claude para reiniciar",
@@ -26643,7 +26689,7 @@
     "codex": {
       "usageSignInLabel": "Desconectado",
       "usageSignInMessage": "Entre para ver o uso.",
-      "usageSignInSettingsMessage": "Abra Configurações → Contas para entrar."
+      "usageSignInSettingsMessage": "Abra Configurações → Provedores de IA para entrar."
     },
     "managedData": {
       "description": "Adicione contas executando este comando em um terminal no host do Orca. A seleção se aplica a novos agentes iniciados explicitamente nesse host; relay SSH direto e agentes iniciados no WSL hospedado no Windows usam suas próprias credenciais.",
@@ -28047,6 +28093,9 @@
       "cacheDetails": "Detalhes do cache",
       "cacheShareAbout": "A parcela lida do cache é a leitura de cache dividida pela entrada total. Ela sobe conforme a conversa cresce, então não compare só por ela.",
       "source": "Dados dos registros dos próprios motores neste computador. Entrada fora do cache é a entrada nova mais as gravações em cache. “—” significa que não há número, e não zero."
+    },
+    "usage": {
+      "openProvider": "Ativar em Provedores de IA"
     }
   },
   "github": {
