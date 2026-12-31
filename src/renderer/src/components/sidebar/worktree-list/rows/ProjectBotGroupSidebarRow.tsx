@@ -2,8 +2,7 @@ import React, { useState } from 'react'
 import type { VirtualItem } from '@tanstack/react-virtual'
 import { cn } from '@/lib/class-names'
 import { useAppStore } from '@/store'
-import { selectFrontTab } from '@/store/slices/tabs/active-tab-selection'
-import { findBotGroupRoom } from '../../../../../../shared/bots/bot-group'
+import { isBotGroupPageActive } from '@/lib/bot-group-catalog'
 import type { ProjectBotGroupRow } from '../listing/project-bot-group-rows'
 import { BotGroupRow } from '@/components/bots/BotGroupRow'
 import { LazyBotGroupMembersDialog } from '@/components/bots/lazy-bot-dialogs'
@@ -23,11 +22,7 @@ export function ProjectBotGroupSidebarRow({
 }): React.JSX.Element {
   const [editing, setEditing] = useState(false)
   const deleteGroup = useBotGroupDelete()
-  const activeRoomId = useAppStore((state) => {
-    const tab = selectFrontTab(state)
-    return tab?.contentType === 'room' ? tab.entityId : null
-  })
-  const isActive = activeRoomId !== null && findBotGroupRoom([row.group], activeRoomId) !== null
+  const isActive = useAppStore((state) => isBotGroupPageActive(state, row.group))
   const surfaceInset = getWorktreeCardSurfaceInsetDirect(true, row.groupDepth ?? 0)
   return (
     <div

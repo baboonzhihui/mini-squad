@@ -16,6 +16,7 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
@@ -26,7 +27,12 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { useTranslate } from '@/i18n/use-translate'
 import { useBotHostOffline } from '@/lib/bot-host-views'
-import { archiveBotGroup, restoreBotGroup, setBotGroupKeep } from '@/lib/bot-group-catalog'
+import {
+  archiveBotGroup,
+  restoreBotGroup,
+  setBotGroupDirectEdit,
+  setBotGroupKeep
+} from '@/lib/bot-group-catalog'
 import { isBotGroupArchived } from '@/lib/bot-group-cleanup'
 import { botErrorText } from './bot-presentation'
 import type { Bot } from '../../../../shared/bot-types'
@@ -43,6 +49,7 @@ import { botQuietLine } from './BotPanelHeader'
 const LazyBotGroupMembersDialog = lazy(() =>
   import('./BotGroupMembersDialog').then((module) => ({ default: module.BotGroupMembersDialog }))
 )
+import { useBotGroupCode } from './code/use-bot-group-code'
 import { BotPanelHostLine } from './BotPanelHostLine'
 import { useBotGroupDelete } from './use-bot-group-delete'
 
@@ -109,6 +116,8 @@ export function BotGroupPanelHeader({
   const deleteGroup = useBotGroupDelete()
   const archived = isBotGroupArchived(group)
   const kept = Boolean(group.keepFromCleanup)
+  const hasGitProject = useBotGroupCode(group)?.isGit === true
+  const directEdit = group.code?.directEdit === true
   const runAction = (action: () => Promise<unknown>): void => {
     void action().catch((error: unknown) => toast.error(botErrorText(error)))
   }
@@ -274,6 +283,15 @@ export function BotGroupPanelHeader({
                 ? t('bots.groups.unkeepMenu', 'Stop keeping')
                 : t('bots.groups.keepMenu', 'Keep (skip auto-cleanup)')}
             </DropdownMenuItem>
+            {hasGitProject ? (
+              <DropdownMenuCheckboxItem
+                checked={directEdit}
+                disabled={offline || archived}
+                onSelect={() => runAction(() => setBotGroupDirectEdit(group, !directEdit))}
+              >
+                {t('bots.groups.code.directEdit', 'Edit in the project folder directly')}
+              </DropdownMenuCheckboxItem>
+            ) : null}
             <DropdownMenuSeparator />
             <DropdownMenuItem variant="destructive" onSelect={() => void deleteGroup(group)}>
               <Trash2 />

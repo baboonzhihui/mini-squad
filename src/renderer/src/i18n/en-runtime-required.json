@@ -1789,6 +1789,8 @@
       "groupEmptyBeforeSend": "Every bot has left this group. Add a bot before sending.",
       "groupThreadsEnded": "Groups have one chat now. Continue in the group chat.",
       "groupBusyCannotArchive": "Stop the group before archiving it.",
+      "groupBusyCannotSwitchFolder": "Stop the group before changing where it edits code.",
+      "groupCopyNotMerged": "This group’s own copy has work that is not merged yet. Ask the group to merge it first.",
       "groupArchived": "Restore this group before sending messages or running work.",
       "groupImageNotStored": "Only pasted or attached images can go in a group message.",
       "groupImagesTooLarge": "These images add up to {{totalMb}} MB. A group message takes up to {{maxMb}} MB.",

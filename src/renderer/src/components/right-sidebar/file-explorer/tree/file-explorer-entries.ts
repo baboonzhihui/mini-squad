@@ -2,7 +2,8 @@ import type { DirEntry } from '../../../../../../shared/file-listing/directory-e
 import { splitPathSegments } from '../../../../../../shared/file-access/cross-platform-path'
 
 export function shouldIncludeFileExplorerEntry(entry: DirEntry): boolean {
-  return entry.name !== '.git' && entry.name !== 'node_modules'
+  // `.squad` holds the copies Squad makes of this project, each shown where it is used.
+  return entry.name !== '.git' && entry.name !== '.squad' && entry.name !== 'node_modules'
 }
 
 function isDotfileSegment(segment: string): boolean {

@@ -1,6 +1,7 @@
 import { useAppStore } from '@/store/index'
 import { Suspense } from 'react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
+import { useBotGroupForWorkspace } from '../bots/bot-workspace'
 import { BotChatsSkeleton } from '../bots/BotChatsSkeleton'
 import type { ActiveRightSidebarTab } from '../../../../shared/ui-chrome/ui-chrome-types'
 import { physicalWorkspaceOf } from '../../../../shared/workspace/identity/person-workspace-key'
@@ -18,6 +19,14 @@ const FolderWorkspaceWorktreesPanel = lazy(
 )
 const FolderWorkspacePrChecksPanel = lazy(
   () => import('./hosted-review/folder-checks/FolderWorkspacePrChecksPanel')
+)
+const BotGroupCodePanel = lazy(() =>
+  import('../bots/code/BotGroupCodePanel').then((module) => ({ default: module.BotGroupCodePanel }))
+)
+const BotGroupCodeStatus = lazy(() =>
+  import('../bots/code/BotGroupCodePanel').then((module) => ({
+    default: module.BotGroupCodeStatus
+  }))
 )
 const BotActivityPanel = lazy(() => import('../bots/BotActivityPanel'))
 const BotConnectorsPanel = lazy(() => import('../bots/BotConnectorsPanel'))
@@ -42,15 +51,29 @@ export function RightSidebarPanelContent({
       ? physicalWorkspaceOf(state.activeWorkspaceKey).startsWith('folder:')
       : false
   )
+  const groupPage = useBotGroupForWorkspace(useAppStore((state) => state.activeWorkspaceKey))
+  const groupCodeTab =
+    groupPage && (effectiveTab === 'explorer' || effectiveTab === 'source-control')
+      ? effectiveTab
+      : null
   return (
     <div
       className="flex min-h-0 flex-1 flex-col overflow-hidden"
       // Bot panel rows open their hover cards outside this rect's left edge, covering nothing in it.
       data-right-sidebar-panel=""
     >
+      {groupPage && rightSidebarOpen ? (
+        <Suspense fallback={null}>
+          <BotGroupCodeStatus group={groupPage} />
+        </Suspense>
+      ) : null}
       <Suspense fallback={effectiveTab === 'bot-chats' ? <BotChatsSkeleton toolbar /> : null}>
-        {effectiveTab === 'explorer' && <FileExplorer />}
-        {effectiveTab === 'source-control' &&
+        {groupPage && groupCodeTab && rightSidebarOpen ? (
+          <BotGroupCodePanel key={groupPage.id} group={groupPage} tab={groupCodeTab} />
+        ) : null}
+        {!groupCodeTab && effectiveTab === 'explorer' && <FileExplorer />}
+        {!groupCodeTab &&
+          effectiveTab === 'source-control' &&
           (isFolderWorkspace ? (
             rightSidebarOpen && <FolderWorkspaceSourceControl />
           ) : (

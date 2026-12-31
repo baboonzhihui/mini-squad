@@ -20,6 +20,8 @@ export function getDefaultRightSidebarActivityItems({
   checksShortcut,
   portsShortcut,
   isBot = false,
+  isGroupHome = false,
+  groupChanges = 0,
   showsHomeTab = isBot,
   needsYou = 0,
   connectorsNeedingOwner = 0,
@@ -31,22 +33,27 @@ export function getDefaultRightSidebarActivityItems({
   checksShortcut: string
   portsShortcut: string
   isBot?: boolean
+  /** A group's page, whose tabs are named as a bot's are. */
+  isGroupHome?: boolean
+  /** Changed files in the code the group works in. */
+  groupChanges?: number
   showsHomeTab?: boolean
   needsYou?: number
   connectorsNeedingOwner?: number
   /** The owner's window on the host of a shared-capable agent: who has access, and their workspaces. */
   showsPeopleTab?: boolean
 }): ActivityBarItem[] {
+  const labeled = isBot || isGroupHome
   return [
     {
       id: 'explorer',
       icon: Files,
-      title: isBot
+      title: labeled
         ? t('bots.files.tab', 'Files')
         : t('auto.components.right.sidebar.index.8bc2bbc3a0', 'Explorer'),
       shortcut: explorerShortcut === 'Unassigned' ? '' : explorerShortcut,
       onBotPage: true,
-      labeledTab: isBot
+      labeledTab: labeled
     },
     {
       id: 'bot-activity',
@@ -125,9 +132,21 @@ export function getDefaultRightSidebarActivityItems({
     {
       id: 'source-control',
       icon: GitBranch,
-      title: t('auto.components.right.sidebar.index.0314901467', 'Source Control'),
+      title: isGroupHome
+        ? t('bots.groups.code.changesTab', 'Changes')
+        : t('auto.components.right.sidebar.index.0314901467', 'Source Control'),
       shortcut: sourceControlShortcut === 'Unassigned' ? '' : sourceControlShortcut,
-      gitOnly: true
+      gitOnly: true,
+      labeledTab: isGroupHome,
+      ...(isGroupHome && groupChanges > 0
+        ? {
+            count: groupChanges,
+            countLabel: t('bots.groups.code.changedFiles', '{{count}} changed files', {
+              count: groupChanges,
+              defaultValue_one: '{{count}} changed file'
+            })
+          }
+        : {})
     },
     {
       id: 'checks',

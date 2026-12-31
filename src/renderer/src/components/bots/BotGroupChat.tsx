@@ -34,7 +34,7 @@ import { BotGroupTranscriptRows, useBotGroupTranscriptRows } from './bot-group-t
 import type { NativeChatMessage } from '../../../../shared/native-chat/native-chat-types'
 import { BotGroupApprovalDock } from './BotGroupApprovalDock'
 import { BotGroupItemAskDock } from './BotGroupItemAskDock'
-import { BotGroupHeaderBar, useBotGroupBoundBranch } from './BotGroupHeaderBar'
+import { BotGroupHeaderBar } from './BotGroupHeaderBar'
 import { BotGroupOldThreadNote } from './BotGroupOldThreadNote'
 import { BotGroupTranscriptContent } from './BotGroupTranscriptContent'
 import { usePublishBotGroupMemberLaunches } from './bot-group-member-models-store'
@@ -100,7 +100,6 @@ export function BotGroupChat({
     setError
   )
   const group = data?.group ?? found
-  const boundBranch = useBotGroupBoundBranch(group, bots)
   const fileContexts = useBotGroupFileContexts(bots, group, tabId)
   const roomContext = (group && fileContexts.get(group.id)) ?? null
   useBotGroupRoomRead(group?.folderWorkspaceId, isVisible)
@@ -319,7 +318,7 @@ export function BotGroupChat({
             ))
           : null}
         {group ? (
-          <BotGroupHeaderBar roomName={roomName ?? group.name} boundBranch={boundBranch} />
+          <BotGroupHeaderBar roomName={roomName ?? group.name} group={found ?? group} />
         ) : null}
         <NativeChatDockTranscript>
           <NativeChatMentionNamesContext.Provider value={mentionNames}>

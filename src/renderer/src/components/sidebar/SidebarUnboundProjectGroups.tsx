@@ -1,10 +1,9 @@
 import { useTranslate } from '@/i18n/use-translate'
 import React, { useState } from 'react'
 import type { BotGroup } from '../../../../shared/bots/bot-group'
-import { findBotGroupRoom } from '../../../../shared/bots/bot-group'
 import { useBots, useBotHomeWorkspaces } from '@/lib/bot-catalog'
 import { useAppStore } from '@/store'
-import { selectFrontTab } from '@/store/slices/tabs/active-tab-selection'
+import { isBotGroupPageActive } from '@/lib/bot-group-catalog'
 import { BotGroupRow } from '@/components/bots/BotGroupRow'
 import { LazyBotGroupMembersDialog } from '@/components/bots/lazy-bot-dialogs'
 import { useBotGroupDelete } from '@/components/bots/use-bot-group-delete'
@@ -18,10 +17,9 @@ export function SidebarUnboundProjectGroups(): React.JSX.Element | null {
   const homes = useBotHomeWorkspaces(bots, groups)
   const [editing, setEditing] = useState<BotGroup | null>(null)
   const deleteGroup = useBotGroupDelete()
-  const activeRoomId = useAppStore((state) => {
-    const tab = selectFrontTab(state)
-    return tab?.contentType === 'room' ? tab.entityId : null
-  })
+  const activeGroupId = useAppStore(
+    (state) => groups.find((group) => isBotGroupPageActive(state, group))?.id ?? null
+  )
   if (groups.length === 0) {
     return null
   }
@@ -45,7 +43,7 @@ export function SidebarUnboundProjectGroups(): React.JSX.Element | null {
               group={group}
               home={home}
               members={members}
-              isActive={activeRoomId !== null && findBotGroupRoom([group], activeRoomId) !== null}
+              isActive={activeGroupId === group.id}
               onOpen={() => undefined}
               onManageMembers={() => setEditing(group)}
               onDelete={() => void deleteGroup(group)}

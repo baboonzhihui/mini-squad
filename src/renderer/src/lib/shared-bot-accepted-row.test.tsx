@@ -358,7 +358,7 @@ describe('opening it from anywhere while it connects', () => {
           title: id,
           shortcut: ''
         })),
-        isBotPage: false,
+        leadWithFirstTab: false,
         activeFolderWorkspaceKey: null,
         pluginSystemEnabled: false,
         pluginFetchStatus: 'ready',

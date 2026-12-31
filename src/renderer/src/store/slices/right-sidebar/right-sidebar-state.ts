@@ -42,6 +42,8 @@ export type RightSidebarState = {
   showRightSidebarSearch: (payload?: {
     query?: string | null
     includePattern?: string | null
+    /** The worktree the explorer shows, when it is not the page's own. */
+    worktreeId?: string
   }) => void
   showAiVaultSearch: () => void
   clearAiVaultSearchFocusRequest: () => void
@@ -134,13 +136,14 @@ export function createRightSidebarState(set: EditorSet, _get: EditorGet): RightS
               }
             : {})
         }
-        if (!s.activeWorktreeId) {
+        const searchedId = payload?.worktreeId ?? s.activeWorktreeId
+        if (!searchedId) {
           return next
         }
 
         const query = payload?.query?.trim() ? payload.query : null
         const includePattern = payload?.includePattern?.trim() ? payload.includePattern : null
-        const current = s.fileSearchStateByWorktree[s.activeWorktreeId] || defaultFileSearchState()
+        const current = s.fileSearchStateByWorktree[searchedId] || defaultFileSearchState()
         // Why: any folder glob seeds; the live draft, not the committed store query, decides the rerun.
         const shouldSeed = Boolean(query || includePattern)
         const shouldFocus = !shouldSeed
@@ -174,7 +177,7 @@ export function createRightSidebarState(set: EditorSet, _get: EditorGet): RightS
           ...next,
           fileSearchStateByWorktree: {
             ...s.fileSearchStateByWorktree,
-            [s.activeWorktreeId]: nextSearchState
+            [searchedId]: nextSearchState
           }
         }
       }),
