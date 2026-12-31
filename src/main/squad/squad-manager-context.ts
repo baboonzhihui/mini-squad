@@ -13,6 +13,7 @@ import { runtimeBotGroups } from '../bots/bot-group-runtime'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { readSquadGroupsStatus } from './squad-groups-status'
 import { readSquadManagerProfile } from './squad-manager-session'
+import { isAboutCleanup, readSquadManagerCleanup } from './squad-manager-cleanup'
 import { engineModelsReader } from './squad-manager-card-models'
 import type { EngineModel, SquadManagerPromptContext } from './squad-manager-prompt'
 
@@ -144,28 +145,37 @@ export async function collectSquadManagerPromptContext(
   )
   const defaultEngine =
     preferredDefault && agents.includes(preferredDefault) ? preferredDefault : (agents[0] ?? null)
-  const [projects, bots, models, statuses] = await Promise.all([
+  const groups = listGroups(runtime)
+  const [projects, bots, models, statuses, cleanup] = await Promise.all([
     readProjects(runtime),
     readBots(runtime, talk),
     ABOUT_MODELS.test(talk) ? readModels(runtime, agents) : undefined,
     readSquadGroupsStatus(runtime).catch((error: unknown): SquadGroupStatus[] | null => {
       console.warn('[squad-manager] could not read how the groups stand:', error)
       return null
-    })
+    }),
+    isAboutCleanup(talk)
+      ? readSquadManagerCleanup(runtime, groups).catch((error: unknown) => {
+          console.warn('[squad-manager] could not read what was cleaned up:', error)
+          return null
+        })
+      : undefined
   ])
   return {
     managerName: readSquadManagerProfile(runtime).name,
     projects,
     bots,
-    groups: listGroups(runtime).map((group) => ({
+    groups: groups.map((group) => ({
       id: group.id,
       name: group.name,
       projectId: group.projectId ?? null,
+      archivedAt: group.archivedAt ?? null,
       botIds: group.members.map((member) => member.botId),
       status: statuses?.find((status) => status.groupId === group.id) ?? null
     })),
     engines: agents,
     ...(models ? { models } : {}),
+    ...(cleanup === undefined ? {} : { cleanup }),
     defaultEngine
   }
 }
