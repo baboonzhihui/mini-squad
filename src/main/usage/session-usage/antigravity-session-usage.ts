@@ -78,6 +78,7 @@ async function readTranscript(brainDir: string, id: string): Promise<SessionUsag
     }
     const key = `${id}:${step.step_index ?? steps.size}`
     steps.set(key, {
+      thread: id,
       key,
       at: Date.parse(step.created_at),
       model: step.model ?? null,

@@ -27,11 +27,37 @@ export type SessionTokens = {
   outputTokens: number
 }
 
+/** Why a prompt that should have been read from the cache mostly wasn't. */
+export const SESSION_CACHE_MISS_REASONS = [
+  'model-changed',
+  'idle',
+  'context-cut',
+  'unknown'
+] as const
+export type SessionCacheMiss = {
+  reason: (typeof SESSION_CACHE_MISS_REASONS)[number]
+  /** Since the conversation's call before it. */
+  gapMs: number
+  previousModel: string | null
+}
+
+/** One request to a model, with what the calls before it say about it. */
+export type SessionUsageCall = Omit<SessionTokens, 'calls'> & {
+  at: number
+  model: string | null
+  /** When its conversation began; a subagent's is a conversation of its own. */
+  threadAt: number
+  subagent?: true
+  /** Opened its conversation, so nothing could be cached for it yet. */
+  first?: true
+  miss?: SessionCacheMiss
+  /** The engine never reported a cache read for this model, so a miss can't be told. */
+  cacheUntold?: true
+}
+
 /** `unsupported`: the engine keeps no token counts here. `not-found`: its record is gone. */
 export type SessionUsageGap = 'unsupported' | 'not-found' | 'unreadable'
-export type SessionUsageResult =
-  | { rows: (SessionTokens & { model: string | null })[] }
-  | { gap: SessionUsageGap }
+export type SessionUsageResult = { calls: SessionUsageCall[] } | { gap: SessionUsageGap }
 
 /** One result per source, in order. */
 export type SessionUsageResponse = SessionUsageResult[]
@@ -52,3 +78,21 @@ export function addSessionTokens(left: SessionTokens, right: SessionTokens): Ses
     outputTokens: left.outputTokens + right.outputTokens
   }
 }
+
+export function sessionCallTokens({
+  freshInputTokens,
+  cacheReadTokens,
+  cacheWriteTokens,
+  outputTokens
+}: Omit<SessionTokens, 'calls'>): SessionTokens {
+  return { calls: 1, freshInputTokens, cacheReadTokens, cacheWriteTokens, outputTokens }
+}
+
+export const sessionInputTokens = (
+  tokens: Pick<SessionTokens, 'freshInputTokens' | 'cacheReadTokens' | 'cacheWriteTokens'>
+): number => tokens.cacheReadTokens + sessionUncachedTokens(tokens)
+
+/** Input the cache didn't serve: fresh, or written to it. */
+export const sessionUncachedTokens = (
+  tokens: Pick<SessionTokens, 'freshInputTokens' | 'cacheWriteTokens'>
+): number => tokens.freshInputTokens + (tokens.cacheWriteTokens ?? 0)

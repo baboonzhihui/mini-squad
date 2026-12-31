@@ -13,6 +13,7 @@ export const BOT_ITEMS_OPS = [
   'links',
   'events',
   'eventsBefore',
+  'botEventBefore',
   'linksTo',
   'itemsLinking',
   'activeCleanupHolds',

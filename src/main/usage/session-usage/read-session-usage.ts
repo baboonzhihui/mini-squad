@@ -6,7 +6,7 @@ import { antigravitySessionUsageReader } from './antigravity-session-usage'
 import { claudeSessionUsageReader } from './claude-session-usage'
 import { readCodexSessionUsage } from './codex-session-usage'
 import { openCodeSessionUsageReader } from './opencode-session-usage'
-import { sumSessionUsage, type SessionUsageReader } from './session-usage-event'
+import { sessionUsageCalls, type SessionUsageReader } from './session-usage-event'
 
 /** Where this computer's engines keep their records, beyond their default folders. */
 export type SessionUsageRoots = {
@@ -37,8 +37,8 @@ export async function readSessionUsage(
     }
     const ids = at.map((index) => sources[index]!.nativeId)
     try {
-      const sums = sumSessionUsage(ids, await read(ids), { since, until })
-      at.forEach((index, order) => (results[index] = sums[order]!))
+      const calls = sessionUsageCalls(ids, await read(ids), { since, until })
+      at.forEach((index, order) => (results[index] = calls[order]!))
     } catch (error) {
       // One engine's unreadable store leaves the others' numbers standing.
       console.warn(`[session-usage] could not read ${agent}:`, error)

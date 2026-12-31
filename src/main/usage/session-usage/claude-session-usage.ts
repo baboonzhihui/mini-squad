@@ -23,13 +23,20 @@ export function claudeSessionUsageReader(profileDirs: string[]): SessionUsageRea
       events.set(id, own)
       for (const turn of turns) {
         own.push({
+          thread: basename(filePath, '.jsonl'),
           key: turn.dedupeKey,
           at: Date.parse(turn.timestamp),
           model: turn.model,
           freshInputTokens: turn.inputTokens,
           cacheReadTokens: turn.cacheReadTokens,
           cacheWriteTokens: turn.cacheWriteTokens,
-          outputTokens: turn.outputTokens
+          outputTokens: turn.outputTokens,
+          ...(turn.cacheWriteTokens > 0
+            ? {
+                cacheLifetimeMs:
+                  turn.cacheWrite1hTokens < turn.cacheWriteTokens ? 5 * 60_000 : 60 * 60_000
+              }
+            : {})
         })
       }
     }

@@ -73,6 +73,7 @@ function readDatabase(
       here.add(row.session_id)
       const written = parsed.cacheWriteInputTokens ?? 0
       events.get(row.root)?.push({
+        thread: row.session_id,
         key: row.id,
         at: Date.parse(parsed.timestamp),
         model: parsed.model,

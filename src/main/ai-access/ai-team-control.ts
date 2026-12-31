@@ -99,7 +99,7 @@ export async function runAiGroupAction(runtime: OrcaRuntimeService, action: AiGr
 /** What groups' bots used, by the names an AI knows them by. */
 export async function readAiGroupUsage(
   runtime: OrcaRuntimeService,
-  { group: wanted, thread, bot, since, until }: AiUsageQuery
+  { group: wanted, thread, bot, tasks, since, until }: AiUsageQuery
 ) {
   runtime.bots.assertEnabled()
   const groups = runtimeBotGroups(runtime).store.list()
@@ -113,6 +113,7 @@ export async function readAiGroupUsage(
     ...(group ? { groupId: group.id } : {}),
     ...(threadId === undefined ? {} : { threadId }),
     ...(bot ? { botId: findNamed('bot', runtime.bots.list(), bot).id } : {}),
+    ...(tasks ? { taskIds: tasks } : {}),
     since,
     ...(until === undefined ? {} : { until })
   })
