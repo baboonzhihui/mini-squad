@@ -20,7 +20,6 @@ import { useTranslate } from '@/i18n/use-translate'
 import { hasAutomationSchedule } from '../../../../shared/automation-event-triggers'
 import type { Bot } from '../../../../shared/bot-types'
 import type { BotAutomationRow } from '../../../../shared/bots/bot-automation-rows'
-import type { UpNextState } from '../../../../shared/bots/bot-look-around'
 import { botTidyUp, TIDY_UP_HOURS } from '../../../../shared/bots/bot-tidy-up'
 import {
   deleteAutomationForTarget,
@@ -50,7 +49,6 @@ import {
   type BotRowMenuItem,
   type BotRowState
 } from './BotPanelRow'
-import { LookAroundRow } from './BotLookAroundRow'
 import {
   ICON,
   paused,
@@ -323,14 +321,12 @@ function WaitRow({
 export function UpcomingItem({
   membership,
   row,
-  upNext,
   now,
   folded,
   deletion
 }: {
   membership: BotAutomationMembership
   row: BotAutomationCardRow
-  upNext: UpNextState | undefined
   now: number
   /** The section is folded: only rows in trouble render. */
   folded: boolean
@@ -339,8 +335,6 @@ export function UpcomingItem({
 }): React.JSX.Element | null {
   const { bot } = membership
   switch (row.kind) {
-    case 'look-around':
-      return <LookAroundRow bot={bot} row={row} state={upNext} now={now} folded={folded} />
     case 'tidy-up':
       // Its next run is a window, or whenever this computer wakes after one, so it says no time.
       return <TidyUpRow bot={bot} folded={folded} />

@@ -6622,38 +6622,10 @@
     "sideChatsWith": "Chats paralelos com {{name}}",
     "newAgentChat": "Novo chat do {{agent}}",
     "upNext": {
-      "title": "Sugestões",
-      "looked": "Última verificação: {{time}}",
-      "yesterdayAt": "ontem {{time}}",
-      "looking": "Dando uma olhada…",
-      "dismiss": "Dispensar",
-      "dismissTitle": "Dispensar {{title}}",
-      "openSource": "Abrir {{source}}",
-      "empty": "Nenhuma sugestão da última verificação.",
-      "notYet": "{{name}} ainda não deu uma olhada. Use Dar uma olhada agora em Configurações ou deixe que o bot faça isso sozinho algumas vezes por dia.",
-      "startFailed": "Esta sugestão não está mais listada.",
-      "lookNowRunning": "Já está dando uma olhada.",
-      "lookNowPaused": "Ative o bot para ele dar uma olhada.",
-      "lookNowFailed": "Não foi possível iniciar a verificação. Tente novamente.",
-      "newInUpNext": "Novas em Sugestões: {{count}}"
+      "yesterdayAt": "ontem {{time}}"
     },
     "lookAround": {
-      "title": "Dar uma olhada",
-      "on": "Sugerir próximos passos",
-      "every": "Com que frequência",
-      "weekdaysOnly": "Apenas dias úteis",
-      "focus": "Procurar por",
-      "anything": "Qualquer coisa que dependa de você",
-      "lastLooked": "Última verificação",
-      "looking": "Procurando…",
-      "save": "Salvar",
-      "back": "Voltar para Configurações",
-      "lookNow": "Dar uma olhada agora",
-      "notYet": "Ainda não",
-      "focusPlaceholder": "PRs esperando por mim, perguntas no #eng, issues vencendo esta semana",
-      "focusDetail": "Opcional. Deixe vazio para o bot procurar qualquer coisa que dependa de você.",
-      "backToLookAround": "Voltar para Dar uma olhada",
-      "footer": "Somente leitura. Cada verificação usa o plano do seu agente."
+      "back": "Voltar para Configurações"
     },
     "connectorOffer": {
       "connected": "Conectado",
@@ -8173,11 +8145,6 @@
     },
     "failures": {
       "itemsReadOnly": "Este Orca é mais antigo que o que alterou seus itens pela última vez. Atualize o Orca para editá-los.",
-      "lookUnfinished": "A última olhada não terminou.",
-      "lookTimedOut": "A última olhada foi interrompida após {{minutes}} min.",
-      "lookInterrupted": "O Orca parou durante a última olhada.",
-      "lookCouldNotStart": "A última olhada não pôde começar.",
-      "lookAsleep": "A última olhada foi perdida porque este computador estava em repouso.",
       "tidyUpUnfinished": "A última arrumação não terminou.",
       "tidyUpTimedOut": "A última arrumação foi interrompida após {{minutes}} min.",
       "tidyUpCouldNotStart": "A última arrumação não pôde começar.",
@@ -8539,8 +8506,6 @@
     },
     "settingsPage": {
       "off": "Desativado",
-      "lastLooked": "última olhada {{when}}",
-      "yesterdayAt": "ontem {{time}}",
       "today": "hoje",
       "yesterday": "ontem",
       "lastTidied": "última arrumação {{when}}"
@@ -8604,12 +8569,6 @@
     },
     "tabs": {
       "homeTitle": "Início"
-    },
-    "lookAroundEvery": {
-      "every4h": "A cada 4 horas, das 8h às 20h",
-      "every2h": "A cada 2 horas, das 8h às 20h",
-      "twiceDaily": "Duas vezes ao dia, às 8h e às 13h",
-      "mornings": "Toda manhã às 8h"
     },
     "templateSkills": {
       "nameWithFolder": "{{name}} ({{folder}})",

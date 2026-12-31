@@ -3,7 +3,6 @@ import { botGroupRoomOfSession, markBotGroupRoomUnread } from './bot-group-runti
 import type { BotGroupRoomOfSession } from '../runtime/agent-session/lifecycle/structured-agent-session-mobile-attention'
 import type { BotRecentChatsSection } from './bot-recent-chats'
 import type { BotTurnNoteRead } from './bot-active-work'
-import { isRegisteredLookOpening } from './bot-look-around-runtime'
 import { createBotTurnAudience } from './bot-turn-audience'
 import { createBotTurnNotes } from './bot-turn-notes'
 import { isBotGroupMemberSession } from '../../shared/bots/bot-group'
@@ -102,8 +101,6 @@ export function botSessionHooks(runtime: OrcaRuntimeService): BotSessionHooks {
         ? routeIdleItem(bot, records, sessionId, candidates, runtime.bots.list())
         : undefined
     },
-    isLookOpening: (botId, sessionId, clientMessageId) =>
-      isRegisteredLookOpening(runtime, botId, sessionId, clientMessageId),
     projectGroups: async (botId, sessionId) =>
       isBotGroupMemberSession(sessionId) ? null : botGroupProjectGroupsNote(runtime, botId)
   })

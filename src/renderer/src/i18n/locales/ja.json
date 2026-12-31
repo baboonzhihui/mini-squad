@@ -1253,23 +1253,6 @@
       "soulDoubleClickHint": "ダブルクリックで編集",
       "soulEmpty": "指示はまだありません。ダブルクリックするか [編集] を選択して書き始めてください。",
       "teamDisabled": "Bots はチームによってオフにされています。",
-      "lookAround": {
-        "firstLook": "最初の見回り: {{time}}",
-        "notArmed": "最初の見回りは、最初の会話の数時間後に行われます。",
-        "took": "{{value}} 分かかりました",
-        "suggestions_other": "提案 {{count}} 件",
-        "title": "見回り",
-        "onDescription": "接続済みのアプリとプロジェクトを読み取り、次のステップを提案します。読み取り専用で、投稿やファイルの変更はできません。",
-        "every": "頻度",
-        "everyDescription": "見回りのたびに、短いチャットと同じように {{agent}} のプランを使います。",
-        "weekdaysOnly": "平日のみ",
-        "focus": "確認する内容",
-        "focusPlaceholder": "自分の対応待ちの PR、#eng での質問、今週が期限の Issue",
-        "focusDescription": "任意です。空にすると、対応待ちのものすべてを確認します。",
-        "lastLooked": "前回の見回り",
-        "whileRunning": "このコンピュータで Orca が起動している必要があります。",
-        "looking": "見回り中…"
-      },
       "tools": {
         "add": "ツールを追加",
         "sourcePlaceholder": "https://… または npx …",
@@ -28550,22 +28533,13 @@
       "empty": "チャットで {{name}} に、スケジュールやイベント発生時に何かを実行するよう頼んでください。",
       "tidyNightAfter": "毎晩{{from}}以降、またはこのコンピューターのスリープ解除後",
       "tidyWeekAfter": "週に1回{{from}}以降、またはこのコンピューターのスリープ解除後",
-      "lookFirst": "最初のチャットの後 · 以降は {{every}}",
       "tidyUp": "メモリーを整理",
       "today": "今日 {{time}}",
       "tomorrow": "明日 {{time}}",
       "lastNeededSignIn": "前回の実行はサインインが必要なため停止しました",
-      "stopped": "停止中",
-      "lookAroundSettings": "見回りの設定",
-      "dueNow": "実行時刻です",
       "runsEvery": "{{every}} に実行",
       "tidySettings": "メモリー整理の設定",
-      "needsSignIn": "サインインが必要です",
-      "every4hWindow": "{{from}}〜{{to}}、4時間ごと",
-      "every2hWindow": "{{from}}〜{{to}}、2時間ごと",
-      "twiceDailyAt": "1日2回、{{first}}と{{second}}",
-      "morningsAt": "毎朝{{time}}",
-      "weekdays": "平日、{{schedule}}"
+      "needsSignIn": "サインインが必要です"
     },
     "toolApp": {
       "address": "アドレス",
@@ -28635,18 +28609,15 @@
       "matchesPurpose": "目的が一致しています。",
       "scopedStatus_other": "bots のみ表示中。{{count}} 件の結果が見つかりました。",
       "sidebarSearchLabel": "bots、ワークスペース、ブラウザタブを検索する",
-      "section": "Bots",
-      "upNext_other": "新規提案 {{count}} 件"
+      "section": "Bots"
     },
     "settingsPage": {
       "paused": "一時停止中",
       "active": "アクティブ",
       "off": "オフ",
       "none": "なし",
-      "yesterdayAt": "昨日 {{time}}",
       "today": "今日",
       "yesterday": "昨日",
-      "lastLooked": "最後の見回り {{when}}",
       "lastTidied": "最後の整理 {{when}}",
       "toolsFrom": "{{agent}} から {{count}} 件",
       "toolsMore": "{{agent}} からさらに {{count}} 件",
@@ -30495,21 +30466,8 @@
       "copied": "コピーしました"
     },
     "upNext": {
-      "looked": "{{time}} に見回り済み",
-      "lookedYesterday": "昨日 {{time}} に見回り済み",
-      "lookNow": "今すぐ見回り",
-      "start": "開始",
-      "dismiss": "提案を非表示",
       "hostOffline": "{{bot}} のコンピュータはオフラインです",
-      "title": "提案",
-      "lookNowRunning": "すでに見回り中です。",
-      "lookNowPaused": "見回りを実行するには、ボットをオンにしてください。",
-      "lookNowFailed": "見回りを開始できませんでした。もう一度お試しください。",
-      "startFailed": "その提案はもう一覧にありません。",
-      "newSuggestions_other": "新規提案 {{count}} 件 · クリックして表示",
-      "newCount": "新規 {{count}} 件",
-      "newSuggestions": "新規提案 {{count}} 件 · クリックして表示",
-      "lookingShort": "見回り中"
+      "newCount": "新規 {{count}} 件"
     },
     "firstScreen": {
       "namesMore": "{{names}} ほか {{count}} 件",
@@ -30545,18 +30503,6 @@
       "subtitle": "新規ボット · {{agent}} で動作",
       "reading": "環境を把握しています…",
       "read": "環境を把握しています"
-    },
-    "lookSteps": {
-      "slackThread": "Slack のスレッド",
-      "slackChannel": "Slack のチャンネル",
-      "reading": "{{place}} を読み込み中",
-      "read": "{{place}} を読み込みました",
-      "checking": "{{place}} を確認中",
-      "checked": "{{place}} を確認しました",
-      "lookingUp": "{{query}} を検索中",
-      "lookedUp": "{{query}} を検索しました",
-      "checkingConnections": "接続を確認中",
-      "checkedConnections": "接続を確認しました"
     },
     "waits": {
       "cancel": "キャンセル",
@@ -31141,12 +31087,6 @@
       },
       "memoryFiles_one": "{{count}} ファイル",
       "memoryFiles_other": "{{count}} ファイル",
-      "lookAroundShort": {
-        "every4h": "4 時間",
-        "every2h": "2 時間",
-        "twiceDaily": "1 日 2 回",
-        "mornings": "毎朝"
-      },
       "tidyUpShort": {
         "night": "毎晩",
         "week": "毎週"
@@ -31157,11 +31097,6 @@
       "sharingOn": "オン"
     },
     "failures": {
-      "lookUnfinished": "前回の見回りは完了しませんでした。",
-      "lookTimedOut": "前回の見回りは {{minutes}} 分後に停止されました。",
-      "lookInterrupted": "前回の見回り中に Orca が停止しました。",
-      "lookCouldNotStart": "前回の見回りを開始できませんでした。",
-      "lookAsleep": "このコンピューターがスリープ中だったため、前回の見回りは実行されませんでした。",
       "tidyUpUnfinished": "前回の整理は完了しませんでした。",
       "tidyUpTimedOut": "前回の整理は {{minutes}} 分後に停止されました。",
       "tidyUpCouldNotStart": "前回の整理を開始できませんでした。",
@@ -31250,12 +31185,6 @@
       "composioKeyCantCreateSessions": "この Composio のキーではセッションを作成できません。{{permission}} が必要です。",
       "composioKeyNeedsPermission": "この Composio のキーには権限が不足しています。{{permission}} が必要です。",
       "composioKeyMissingPermission": "この Composio のキーには、Orca が必要とする権限がありません。"
-    },
-    "lookAroundEvery": {
-      "every4h": "8:00〜20:00 の 4 時間ごと",
-      "every2h": "8:00〜20:00 の 2 時間ごと",
-      "twiceDaily": "1 日 2 回、8:00 と 13:00",
-      "mornings": "毎朝 8:00"
     },
     "templateSkills": {
       "nameWithFolder": "{{name}}（{{folder}}）",

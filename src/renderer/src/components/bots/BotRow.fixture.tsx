@@ -351,7 +351,6 @@ export const botRowCases = defineFixture({
       cos: "Keeps the team's week on track: plans, follow-ups and status.",
       quiet: "Drafts the quarterly plan and the investor update from the team's notes."
     })
-    stubUpNextUnseen({ [triage.id]: 2, [release.id]: 3, [builder.id]: 1 })
   },
   render: () => (
     <ConfirmationDialogProvider>
@@ -378,18 +377,6 @@ function nextFriday5pm(): number {
   date.setDate(date.getDate() + ((5 - date.getDay() + 7) % 7 || 7))
   date.setHours(17, 0, 0, 0)
   return date.getTime()
-}
-
-// The host's new Up next counts, answered without a runtime; other calls keep the default bridge.
-function stubUpNextUnseen(unseen: Record<string, number>): void {
-  const runtime = window.api.runtime
-  Reflect.set(window.api, 'runtime', {
-    ...runtime,
-    call: (args: Parameters<typeof runtime.call>[0]) =>
-      args.method === 'bots.upNext.unseen'
-        ? Promise.resolve({ ok: true, result: { unseen } })
-        : runtime.call(args)
-  })
 }
 
 // Each bot's SOUL.md by its folder; other files keep the default bridge.

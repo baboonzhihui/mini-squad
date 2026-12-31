@@ -91,7 +91,7 @@ export function MobileBotItemsTab({
   /** `walk`: the item's section as it shows now, which the item page steps through. */
   onOpen: (item: BotItem, walk: BotItemWalk | null) => void
   setSheet: (sheet: BotItemSheet) => void
-  /** Automations and Up next, below the groups as on the desktop; hidden while filtered. */
+  /** Automations, below the groups as on the desktop; hidden while filtered. */
   after: ReactNode
   /** Orca's asks the phone reads; they lead Needs you whatever the items say. */
   asks: readonly PhoneAsk[]

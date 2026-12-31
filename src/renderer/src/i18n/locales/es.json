@@ -1126,25 +1126,6 @@
       "soulDoubleClickHint": "Haz doble clic para editar",
       "soulEmpty": "Aún no hay instrucciones. Haz doble clic o selecciona Editar para escribir.",
       "teamDisabled": "Tu equipo desactivó los bots.",
-      "lookAround": {
-        "firstLook": "Primera revisión: {{time}}",
-        "notArmed": "La primera revisión llega unas horas después de tu primera conversación.",
-        "took": "tardó {{value}} min",
-        "suggestions_one": "{{count}} sugerencia",
-        "suggestions_other": "{{count}} sugerencias",
-        "suggestions_many": "{{count}} sugerencias",
-        "title": "Revisión",
-        "onDescription": "Lee las apps y los proyectos conectados para sugerir próximos pasos. Solo lectura; no puede publicar ni cambiar archivos.",
-        "every": "Frecuencia",
-        "everyDescription": "Cada revisión usa tu plan de {{agent}}, como un chat corto.",
-        "weekdaysOnly": "Solo días laborables",
-        "focus": "Buscar",
-        "focusPlaceholder": "PRs que requieren mi atención, preguntas en #eng, incidencias que vencen esta semana",
-        "focusDescription": "Opcional. Déjalo vacío para buscar cualquier asunto que requiera tu atención.",
-        "lastLooked": "Última revisión",
-        "whileRunning": "Orca debe estar en ejecución en este equipo.",
-        "looking": "Revisando…"
-      },
       "tools": {
         "add": "Agregar una herramienta",
         "sourcePlaceholder": "https://… o npx …",
@@ -29381,22 +29362,13 @@
       "empty": "Pide a {{name}} en el chat que ejecute algo según una programación o cuando ocurra algo.",
       "tidyNightAfter": "Cada noche a partir de las {{from}}, o en cuanto este ordenador esté activo",
       "tidyWeekAfter": "Una vez por semana a partir de las {{from}}, o en cuanto este ordenador esté activo",
-      "lookFirst": "Después de tu primer chat · luego {{every}}",
       "tidyUp": "Ordenar memoria",
       "today": "Hoy a las {{time}}",
       "tomorrow": "Mañana a las {{time}}",
       "lastNeededSignIn": "Su última ejecución se detuvo para iniciar sesión",
-      "stopped": "Detenida",
-      "lookAroundSettings": "Ajustes de revisión",
-      "dueNow": "Toca ahora",
       "runsEvery": "Se ejecuta {{every}}",
       "tidySettings": "Ajustes de ordenación de memoria",
-      "needsSignIn": "Necesita iniciar sesión",
-      "every4hWindow": "de {{from}} a {{to}}, cada 4 horas",
-      "every2hWindow": "de {{from}} a {{to}}, cada 2 horas",
-      "twiceDailyAt": "dos veces al día, {{first}} y {{second}}",
-      "morningsAt": "cada mañana a las {{time}}",
-      "weekdays": "entre semana, {{schedule}}"
+      "needsSignIn": "Necesita iniciar sesión"
     },
     "toolApp": {
       "address": "Dirección",
@@ -29468,20 +29440,15 @@
       "scopedStatus_other": "Mostrando solo bots. {{count}} resultados encontrados.",
       "scopedStatus_many": "Mostrando solo bots. {{count}} resultados encontrados.",
       "sidebarSearchLabel": "Buscar bots, espacios de trabajo y pestañas del navegador",
-      "section": "Bots",
-      "upNext_one": "{{count}} sugerencia nueva",
-      "upNext_other": "{{count}} sugerencias nuevas",
-      "upNext_many": "{{count}} sugerencias nuevas"
+      "section": "Bots"
     },
     "settingsPage": {
       "paused": "En pausa",
       "active": "Activo",
       "off": "Desactivado",
       "none": "Ninguno",
-      "yesterdayAt": "ayer, {{time}}",
       "today": "hoy",
       "yesterday": "ayer",
-      "lastLooked": "última revisión {{when}}",
       "lastTidied": "última ordenación {{when}}",
       "toolsFrom": "{{count}} de {{agent}}",
       "toolsMore": "{{count}} más de {{agent}}",
@@ -31367,23 +31334,8 @@
       "copied": "Copiado"
     },
     "upNext": {
-      "looked": "Última revisión: {{time}}",
-      "lookedYesterday": "Última revisión: ayer, {{time}}",
-      "lookNow": "Revisar ahora",
-      "start": "Comenzar",
-      "dismiss": "Descartar",
       "hostOffline": "El equipo de {{bot}} está sin conexión",
-      "title": "Sugerencias",
-      "lookNowRunning": "Ya está revisando.",
-      "lookNowPaused": "Activa el bot para que revise.",
-      "lookNowFailed": "No se pudo iniciar la revisión. Inténtalo de nuevo.",
-      "startFailed": "Esa sugerencia ya no aparece en la lista.",
-      "newSuggestions_one": "{{count}} sugerencia nueva · haz clic para verla",
-      "newSuggestions_other": "{{count}} sugerencias nuevas · haz clic para verlas",
-      "newSuggestions_many": "{{count}} sugerencias nuevas · haz clic para verlas",
-      "newCount": "{{count}} nuevas",
-      "newSuggestions": "{{count}} sugerencias nuevas · haz clic para verlas",
-      "lookingShort": "Revisando"
+      "newCount": "{{count}} nuevas"
     },
     "firstScreen": {
       "namesMore": "{{names}} y {{count}} más",
@@ -31419,18 +31371,6 @@
       "subtitle": "Tu nuevo bot · usa tu {{agent}}",
       "reading": "Conociendo tu configuración…",
       "read": "Conociendo tu configuración"
-    },
-    "lookSteps": {
-      "slackThread": "un hilo de Slack",
-      "slackChannel": "un canal de Slack",
-      "reading": "Leyendo {{place}}",
-      "read": "Leí {{place}}",
-      "checking": "Revisando {{place}}",
-      "checked": "Revisé {{place}}",
-      "lookingUp": "Buscando {{query}}",
-      "lookedUp": "Busqué {{query}}",
-      "checkingConnections": "Revisando conexiones",
-      "checkedConnections": "Revisé las conexiones"
     },
     "waits": {
       "cancel": "Cancelar",
@@ -32017,12 +31957,6 @@
       "memoryFiles_one": "{{count}} archivo",
       "memoryFiles_other": "{{count}} archivos",
       "memoryFiles_many": "{{count}} archivos",
-      "lookAroundShort": {
-        "every4h": "4 h",
-        "every2h": "2 h",
-        "twiceDaily": "Dos veces al día",
-        "mornings": "Por las mañanas"
-      },
       "tidyUpShort": {
         "night": "Cada noche",
         "week": "Semanal"
@@ -32034,11 +31968,6 @@
       "sharingOn": "Activado"
     },
     "failures": {
-      "lookUnfinished": "La última revisión no terminó.",
-      "lookTimedOut": "La última revisión se detuvo tras {{minutes}} min.",
-      "lookInterrupted": "Orca se detuvo durante la última revisión.",
-      "lookCouldNotStart": "La última revisión no pudo empezar.",
-      "lookAsleep": "La última revisión se perdió porque este equipo estaba en reposo.",
       "tidyUpUnfinished": "La última limpieza no terminó.",
       "tidyUpTimedOut": "La última limpieza se detuvo tras {{minutes}} min.",
       "tidyUpCouldNotStart": "La última limpieza no pudo empezar.",
@@ -32127,12 +32056,6 @@
       "composioKeyCantCreateSessions": "Esta clave de Composio no puede crear sesiones. Necesita {{permission}}.",
       "composioKeyNeedsPermission": "A esta clave de Composio le falta un permiso. Necesita {{permission}}.",
       "composioKeyMissingPermission": "A esta clave de Composio le falta un permiso que Orca necesita."
-    },
-    "lookAroundEvery": {
-      "every4h": "Cada 4 horas, de 8:00 a 20:00",
-      "every2h": "Cada 2 horas, de 8:00 a 20:00",
-      "twiceDaily": "Dos veces al día, a las 8:00 y a las 13:00",
-      "mornings": "Cada mañana a las 8:00"
     },
     "templateSkills": {
       "nameWithFolder": "{{name}} ({{folder}})",

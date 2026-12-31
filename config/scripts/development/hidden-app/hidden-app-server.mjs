@@ -46,9 +46,10 @@ function appEnvironment() {
 }
 
 /** A command that runs a script of this checkout. */
-function writeCommand(name, ...args) {
+function writeCommand(directory, name, ...args) {
   const windows = process.platform === 'win32'
-  const file = path.join(bin, windows ? `${name}.cmd` : name)
+  mkdirSync(directory, { recursive: true })
+  const file = path.join(directory, windows ? `${name}.cmd` : name)
   const line = [process.execPath, ...args].map((part) => `"${part}"`).join(' ')
   writeFileSync(file, windows ? `@${line} %*\r\n` : `#!/bin/sh\nexec ${line} "$@"\n`, {
     mode: 0o755
@@ -59,6 +60,7 @@ function writeCommand(name, ...args) {
 /** The end-to-end tests' stand-in for Claude, so no account or quota is used. */
 const writeFakeClaude = () =>
   writeCommand(
+    bin,
     'claude',
     path.join(projectRoot, 'tests', 'e2e', 'fixtures', 'structured-claude-stub.cjs'),
     path.join(workDir, 'fake-claude.log')
@@ -68,8 +70,10 @@ function prepare() {
   for (const directory of ['Roaming', 'Local']) {
     mkdirSync(path.join(home, 'AppData', directory), { recursive: true })
   }
-  mkdirSync(bin, { recursive: true })
-  writeCommand('orca', path.join(projectRoot, 'out', 'cli', 'index.js'))
+  const cli = path.join(projectRoot, 'out', 'cli', 'index.js')
+  writeCommand(bin, 'orca', cli)
+  // Where a development app looks for its own command, which gives bots their `squad` tools.
+  writeCommand(path.join(profile, 'cli', 'bin'), 'orca-dev', cli)
   writeFileSync(
     path.join(profile, 'orca-data.json'),
     JSON.stringify({
@@ -205,6 +209,14 @@ async function main() {
     await page.screenshot({ path: file })
     return file
   }
+  const settings = async (name) => {
+    await page.evaluate(() => window.__store.getState().openSettingsPage())
+    await page.getByRole('button', { name: '返回应用' }).waitFor()
+    if (name) {
+      await page.getByRole('button', { name, exact: true }).first().click()
+    }
+    await delay(500)
+  }
   const { bots, group } = await seed(rpc)
 
   let idle = setTimeout(quit, IDLE_MS)
@@ -219,8 +231,9 @@ async function main() {
       setTimeout(quit, 50)
       return 'stopping'
     }
-    const run = new AsyncFunction('page', 'rpc', 'shot', 'size', 'bots', 'group', 'repo', script)
-    const result = await run(page, rpc, shot, size, bots, group, repo)
+    const given = { page, rpc, shot, size, settings, bots, group, repo }
+    const run = new AsyncFunction(...Object.keys(given), script)
+    const result = await run(...Object.values(given))
     return typeof result === 'string' ? result : (JSON.stringify(result, null, 2) ?? '')
   }
   const expected = Buffer.from(`Bearer ${token}`)

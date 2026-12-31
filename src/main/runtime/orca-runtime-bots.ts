@@ -182,7 +182,7 @@ export abstract class OrcaRuntimeWithBots extends OrcaRuntimeWithBotTeamShare {
     this.botJournal.catchUp()
   }
 
-  /** Each bot's looks and Up next, on this host. */
+  /** Each bot's background runs, on this host. */
   readonly lookAround = new BotLookAroundStore(
     lookAroundFileIo(() => lookAroundStoreFile(getProfileUserDataPath())),
     (runSessions) => {

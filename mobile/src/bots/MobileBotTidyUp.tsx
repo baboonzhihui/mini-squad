@@ -18,7 +18,7 @@ import {
 import { intlLocaleFor } from '../i18n/ui-intl-locale'
 import { useMobileTranslation, useMobileUiLocale } from '../i18n/use-mobile-translation'
 import { useBackClaim } from '../navigation/use-back-claim'
-import { lookedWhen } from './bot-up-next-copy'
+import { tidiedWhen } from './bot-tidied-when'
 import type { SheetBot } from './bot-sheet-operations'
 import { SettingsNote, SettingsSection } from '../settings/settings-screen-frame'
 
@@ -71,7 +71,7 @@ export function MobileTidyUpSection(props: {
             <ListRow
               key="last"
               title={t('bots.tidyUp.lastTidied', 'Last tidied')}
-              value={last ? lookedWhen(last.at, t, intlLocale) : t('bots.tidyUp.never', 'Not yet')}
+              value={last ? tidiedWhen(last.at, t, intlLocale) : t('bots.tidyUp.never', 'Not yet')}
               navigates={last !== null}
               onPress={last ? () => props.onOpen('summary') : undefined}
             />,
@@ -141,7 +141,7 @@ function Summary(props: { run: Run; busy: boolean; onUndo: (rowId: string) => vo
     <>
       <SettingsNote>
         {[
-          lookedWhen(run.at, t, intlLocale),
+          tidiedWhen(run.at, t, intlLocale),
           t('bots.tidyUp.readChats', 'read {{count}} chats', {
             count: run.chats,
             defaultValue_one: 'read {{count}} chat'

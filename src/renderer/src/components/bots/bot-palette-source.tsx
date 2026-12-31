@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useSyncExternalStore } from 'react'
-import { botRefKey, type BotRef } from '@/lib/bot-hosts'
+import { botRefKey } from '@/lib/bot-hosts'
 import { toast } from 'sonner'
 import StatusIndicator from '@/components/sidebar/workspace-card/surface/StatusIndicator'
 import { useWorktreeActivityStatus } from '@/components/sidebar/workspace-card/activity/use-worktree-activity-status'
@@ -23,7 +23,6 @@ import { openBotHomeTab, useBotHomeWorkspaces, useBots, useBotsEnabled } from '@
 import { readBotWaits, subscribeToBotChanges } from '@/lib/bot-catalog-snapshot'
 import { openBotGroup } from '@/lib/bot-group-catalog'
 import { useBotGroups } from '@/lib/bot-group-list'
-import { useBotUpNextUnseen } from '@/lib/bot-up-next-unseen'
 import { useAppStore } from '@/store'
 import type { Bot } from '../../../../shared/bot-types'
 import type { Worktree } from '../../../../shared/worktree/types'
@@ -55,7 +54,6 @@ import {
 import { useBotHostLabels } from './use-bot-host-label'
 import { PaletteHostBadgeChip } from '@/components/worktree-jump/rows/worktree-jump-palette-row-content'
 import { cn } from '@/lib/class-names'
-import { UpNextIcon } from './BotUpNextCount'
 import { botErrorMessage } from './bot-presentation'
 import { structuredAgentSessionTabId } from '../../../../shared/agent-session/view/structured-agent-session-projection'
 import { useBotPurposes } from './use-bot-purposes'
@@ -262,10 +260,7 @@ function botRow(
       <BotPaletteLine bot={bot} home={home} purpose={purpose} purposeRanges={ranges} />
     ),
     trailing: (
-      <>
-        <PaletteHostBadgeChip badge={hostLabel ? { hostId: bot.hostId, label: hostLabel } : null} />
-        <BotPaletteUpNext bot={bot} />
-      </>
+      <PaletteHostBadgeChip badge={hostLabel ? { hostId: bot.hostId, label: hostLabel } : null} />
     ),
     onSelect: () => {
       const generation = currentBotPaletteGeneration()
@@ -400,26 +395,6 @@ function BotGroupPaletteLine({
   return (
     <span className={cn(home.isUnread && 'text-foreground')}>
       <BotRowLineText line={{ kind: 'activity', place: null, ...line }} now={now} />
-    </span>
-  )
-}
-
-function BotPaletteUpNext({ bot }: { bot: BotRef }): React.JSX.Element | null {
-  const t = useTranslate()
-  const count = useBotUpNextUnseen(bot)
-  if (count === 0) {
-    return null
-  }
-  return (
-    <span
-      className="flex items-center gap-0.5 text-xs text-muted-foreground tabular-nums"
-      aria-label={t('bots.palette.upNext', '{{count}} new suggestions', {
-        count,
-        defaultValue_one: '{{count}} new suggestion'
-      })}
-    >
-      <UpNextIcon className="size-3" aria-hidden="true" />
-      {count}
     </span>
   )
 }

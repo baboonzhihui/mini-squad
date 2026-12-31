@@ -119,16 +119,6 @@ export const BOT_COMMAND_SPECS: CommandSpec[] = [
     ]
   },
   {
-    path: ['bot', 'suggest'],
-    hidden: true,
-    summary: 'From a look-around run: add one next step to the owner’s Suggestions',
-    usage: 'orca bot suggest --title <text> --why <text> --ask <text> [--link <url>] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'title', 'why', 'ask', 'link'],
-    notes: [
-      'Run it from a look-around run; at most 5 a run. --ask is the exact message Start puts in the bot’s message box.'
-    ]
-  },
-  {
     path: ['bot', 'reply'],
     summary: 'Answer, as this bot, in the issue, pull request or thread that woke this run',
     usage:
@@ -266,30 +256,6 @@ export const BOT_COMMAND_SPECS: CommandSpec[] = [
     allowedFlags: [...GLOBAL_FLAGS],
     notes: [
       'Run it from the conversation, only when its owner says to forget the work or start fresh.'
-    ]
-  },
-  {
-    path: ['bot', 'look-around', 'set'],
-    hidden: true,
-    summary: 'Change what a bot looks for, how often, or turn Look around on or off',
-    usage:
-      'orca bot look-around set [--bot <name>] [--on|--off] [--every every-4h|every-2h|twice-daily|mornings] [--weekdays-only|--every-day] [--focus <text>] [--json]',
-    allowedFlags: [
-      ...GLOBAL_FLAGS,
-      'bot',
-      'on',
-      'off',
-      'every',
-      'weekdays-only',
-      'every-day',
-      'focus'
-    ],
-    booleanFlags: ['on', 'off', 'weekdays-only', 'every-day'],
-    // Global --focus is a boolean; here it takes text, so `--focus "a b"` and `--focus ""` work.
-    valueFlags: ['focus'],
-    notes: [
-      'Run from a bot’s chat it changes that bot; the chat shows what changed.',
-      '--focus "" clears it, so the bot looks for anything waiting on its owner.'
     ]
   }
 ]

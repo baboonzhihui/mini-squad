@@ -72,7 +72,7 @@ export class AutomationService {
   readonly runTerminalRetention: RunTerminalRetention | null
   /** A bot's waits: their cards in its Chat, their expiry and removal. */
   once: AutomationOnceEffects | null = null
-  /** Other schedules on this tick, such as bots' Look around; called while the scheduler runs. */
+  /** Other schedules on this tick, such as bots' Tidy-up; called while the scheduler runs. */
   onTick: (() => void) | null = null
   private readonly publish: PublishAutomationsChanged | null
   private readonly runs: AutomationRunWriter

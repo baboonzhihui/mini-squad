@@ -86,8 +86,7 @@ const ACTIVITY: BotActivity = {
       latestRunId: 'r-linear'
     }
   ],
-  waits: [],
-  upNext: { state: { running: false, seenAt: 1 }, items: [] }
+  waits: []
 }
 
 const CHATS = [

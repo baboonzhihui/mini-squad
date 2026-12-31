@@ -5,7 +5,7 @@ import {
   botConnectorServices,
   type BotConnectorsView
 } from '../../../../shared/bots/bot-connectors-view'
-import { BotConnectors } from '../../../../shared/rpc-contract/bots-look-around-params'
+import { BotConnectors } from '../../../../shared/rpc-contract/bots-caller-params'
 import { readGhSignIn } from '../../../bots/bot-local-sign-ins'
 import { orcaSignInServer } from '../../../bots/orca-sign-in-server'
 import { resolveGoogleConnect } from '../../../google/google-connect-slot'

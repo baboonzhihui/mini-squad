@@ -12,7 +12,6 @@ import { openBotAutomations } from './bot-automation-open'
 import { useAppStore } from '@/store'
 import type { Bot } from '../../../../shared/bot-types'
 import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
-import type { UpNextState } from '../../../../shared/bots/bot-look-around'
 import { AutomationDeleteDialog } from '../automations/authoring/AutomationDeleteDialogs'
 import { persistSkipDeleteAutomationConfirm } from '../automations/authoring/automation-delete-confirm-preference'
 import { BotPanelSection } from './BotPanelSection'
@@ -61,7 +60,6 @@ export function BotUpcomingSection({
   bot,
   rows,
   hiddenKeys,
-  upNext,
   hasAutomations,
   hasConnectorNeed,
   now,
@@ -73,8 +71,7 @@ export function BotUpcomingSection({
   rows: readonly BotAutomationCardRow[]
   /** The card keys of automations deleted here and hidden, so the rest keep their places. */
   hiddenKeys: ReadonlySet<string>
-  upNext: UpNextState | undefined
-  /** It has automations or waits of its own, beyond Tidy memory and Look around. */
+  /** It has automations or waits of its own, beyond Tidy memory. */
   hasAutomations: boolean
   /** Automations whose sign-in stop Needs you lists. */
   hasConnectorNeed: boolean
@@ -237,7 +234,6 @@ export function BotUpcomingSection({
       key={row.key}
       membership={membership}
       row={row}
-      upNext={upNext}
       now={now}
       folded={folded}
       deletion={rowDeletion(row)}

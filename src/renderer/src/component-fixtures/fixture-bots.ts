@@ -31,7 +31,6 @@ export function stubBots(
     ...rosterResult(bots, purposes),
     'bots.list': { bots },
     'bots.groups.list': { groups: [] },
-    'bots.upNext.unseen': { unseen: {} },
     'bots.chatTree': { chats: [], workspaceChats: {} },
     ...calls.results
   }
@@ -84,7 +83,6 @@ export function stubServerBots(
         'status.get': createCompatibleRuntimeStatusResponse(selector).result,
         'bots.list': { bots },
         'bots.groups.list': { groups: [] },
-        'bots.upNext.unseen': { unseen: {} },
         'bots.chatTree': { chats: [], workspaceChats: {} }
       }
       return method in results

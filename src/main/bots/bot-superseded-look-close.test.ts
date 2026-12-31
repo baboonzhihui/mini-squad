@@ -13,7 +13,6 @@ import {
 import { eventually } from '../native-chat/agent-session-wire/host/testing/structured-agent-session-queued-message-rig-provider.test-fixture'
 import { appendUsageLimitedTurn } from '../native-chat/agent-session-wire/host/testing/structured-agent-session-usage-limited-turn.test-fixture'
 import { isUsageLimitChatOpen } from '../native-chat/agent-session-wire/recovery/structured-agent-session-usage-limit-disposition'
-import { supersededLimitedLooks } from './bot-look-around-failures'
 import { closeSupersededLook } from './bot-superseded-look-close'
 
 const RESET = NOW + 24 * 60 * 60_000
@@ -21,7 +20,7 @@ let rig: QueuedMessageTestRig | undefined
 afterEach(async () => rig?.dispose())
 
 it.each([true, false])(
-  'a look a later finished look superseded leaves every reader without its stop (loaded: %s)',
+  'a superseded run leaves every reader without its stop (loaded: %s)',
   async (loaded) => {
     rig = await createQueuedMessageTestRig({
       usageLimitAutoContinue: {
@@ -37,7 +36,7 @@ it.each([true, false])(
     // A client's feed, folded as the desktop's and the phone's are.
     const feed = new Map<string, AgentSessionStatusSummary>()
     host.subscribeStatus({ id: 'reader', emit: (e) => void applyAgentSessionStatusEvent(feed, e) })
-    // A look runs as a background chat, and its account's limit stops it.
+    // It runs as a background chat, and its account's limit stops it.
     await host.setSessionTabVisibility(LOOK, false, undefined, { background: true })
     const { journal } = await host.conversation(LOOK)
     const fence = store.getRecord(LOOK)!.lease.runtimeFence
@@ -50,18 +49,6 @@ it.each([true, false])(
       expect(host.hasSession(LOOK)).toBe(false)
     }
 
-    // The limit lifts early and a later look finishes.
-    const runs = [
-      {
-        sessionId: LOOK,
-        startedAt: 1,
-        endedAt: 2,
-        error: 'limit',
-        usageLimited: { resetsAt: RESET }
-      },
-      { sessionId: 'look-2', startedAt: 3, endedAt: 4 }
-    ]
-    expect(supersededLimitedLooks(runs)).toEqual([LOOK])
     await closeSupersededLook(host, LOOK)
 
     await eventually(() => expect(usageLimitStops(feed, NOW)).toEqual([]))
@@ -70,7 +57,7 @@ it.each([true, false])(
   }
 )
 
-it('aborts cleanly if the look tab is concurrently reopened before the queued hide runs', async () => {
+it('aborts cleanly if its tab is concurrently reopened before the queued hide runs', async () => {
   rig = await createQueuedMessageTestRig()
   const { host, store } = rig
   await eventually(() =>

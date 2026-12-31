@@ -3,12 +3,7 @@ import type { ExecutionHostId } from '../../../src/shared/execution-host/executi
 import { readHostMethodReply } from '../host-screen/sidebar-feed/host-sidebar-feed-operations'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import { newBotRefusal, type HostBotListing } from './host-bot-listing'
-import {
-  botHomeLinksRead,
-  botOwnChatsRead,
-  botUpNextUnseenRead,
-  workspaceLineageRead
-} from './host-bots-operations'
+import { botHomeLinksRead, botOwnChatsRead, workspaceLineageRead } from './host-bots-operations'
 import { readHostBots } from './host-bots-read'
 import { groupList } from './bot-group-operations'
 import { readHostAccessRequests } from './bot-access-request-operations'
@@ -56,8 +51,7 @@ export async function readHostBotListing(
     return failed
   }
   const links = lineage.value
-  const [unseenReply, linksReply, ownChatsReply, accessRequests] = await Promise.all([
-    botUpNextUnseenRead.request(target.client).catch(() => null),
+  const [linksReply, ownChatsReply, accessRequests] = await Promise.all([
     threads ? botHomeLinksRead.request(target.client).catch(() => null) : null,
     ownWork ? botOwnChatsRead.request(target.client).catch(() => null) : null,
     // Off, the host lists no bots and its list would ask the cloud for nothing it shows.
@@ -69,11 +63,9 @@ export async function readHostBotListing(
     .request(target.client, undefined)
     .then((reply) => groupList.interpret(reply).groups)
     .catch(() => null)
-  const unseen = unseenReply && readHostMethodReply(unseenReply, botUpNextUnseenRead.interpret)
   const createRefusal = newBotRefusal(bots, target.relaysCreate)
   return {
     kind: 'listed',
-    ...(unseen?.kind === 'answered' ? { unseen: unseen.value.unseen } : {}),
     ...(threadLinks?.kind === 'answered' ? { links: threadLinks.value } : {}),
     ...(ownChats?.kind === 'answered' ? { ownChats: ownChats.value.chats } : {}),
     ...(ownChats?.kind === 'answered' && ownChats.value.othersWork

@@ -6364,12 +6364,6 @@
     "tabs": {
       "homeTitle": "홈"
     },
-    "lookAroundEvery": {
-      "every4h": "오전 8시~오후 8시, 4시간마다",
-      "every2h": "오전 8시~오후 8시, 2시간마다",
-      "twiceDaily": "하루 두 번, 오전 8시와 오후 1시",
-      "mornings": "매일 아침 오전 8시"
-    },
     "host": {
       "errors": {
         "signedOut": "{{service}}을(를) 연결하려면 {{host}}에서 Orca Cloud에 로그인하세요.",
@@ -6926,38 +6920,10 @@
     "sideChatsWith": "{{name}}과(와) 사이드 채팅",
     "newAgentChat": "새 {{agent}} 채팅",
     "upNext": {
-      "title": "제안",
-      "looked": "{{time}}에 둘러봄",
-      "yesterdayAt": "어제 {{time}}",
-      "looking": "둘러보는 중…",
-      "dismiss": "닫기",
-      "dismissTitle": "{{title}} 닫기",
-      "openSource": "{{source}} 열기",
-      "empty": "마지막 둘러보기에서 나온 제안이 없습니다.",
-      "notYet": "{{name}}이(가) 아직 둘러보지 않았습니다. 설정의 지금 둘러보기로 바로 시작할 수 있으며, 하루에 몇 번 스스로 둘러보기도 합니다.",
-      "startFailed": "이 제안은 더 이상 목록에 없습니다.",
-      "lookNowRunning": "이미 둘러보는 중입니다.",
-      "lookNowPaused": "둘러보려면 봇을 켜세요.",
-      "lookNowFailed": "둘러보기를 시작하지 못했습니다. 다시 시도하세요.",
-      "newInUpNext": "새 제안 {{count}}개"
+      "yesterdayAt": "어제 {{time}}"
     },
     "lookAround": {
-      "title": "둘러보기",
-      "on": "다음 단계 제안",
-      "every": "빈도",
-      "weekdaysOnly": "평일만",
-      "focus": "찾을 내용",
-      "anything": "나를 기다리는 모든 것",
-      "lastLooked": "마지막 둘러보기",
-      "looking": "찾는 중…",
-      "save": "저장",
-      "back": "설정으로 돌아가기",
-      "lookNow": "지금 둘러보기",
-      "notYet": "아직 없음",
-      "focusPlaceholder": "나를 기다리는 PR, #eng의 질문, 이번 주 마감 이슈",
-      "focusDetail": "선택 사항입니다. 비워 두면 나를 기다리는 모든 것을 찾습니다.",
-      "backToLookAround": "둘러보기로 돌아가기",
-      "footer": "읽기 전용입니다. 둘러볼 때마다 에이전트 요금제 사용량이 듭니다."
+      "back": "설정으로 돌아가기"
     },
     "connectorOffer": {
       "connected": "연결됨",
@@ -8487,11 +8453,6 @@
     },
     "failures": {
       "itemsReadOnly": "이 Orca는 마지막으로 항목을 변경한 Orca보다 오래된 버전입니다. 항목을 편집하려면 Orca를 업데이트하세요.",
-      "lookUnfinished": "마지막 둘러보기가 끝나지 않았습니다.",
-      "lookTimedOut": "마지막 둘러보기가 {{minutes}}분 후 중지되었습니다.",
-      "lookInterrupted": "마지막 둘러보기 중에 Orca가 중지되었습니다.",
-      "lookCouldNotStart": "마지막 둘러보기를 시작하지 못했습니다.",
-      "lookAsleep": "이 컴퓨터가 잠자기 상태여서 마지막 둘러보기를 놓쳤습니다.",
       "tidyUpUnfinished": "마지막 정리가 끝나지 않았습니다.",
       "tidyUpTimedOut": "마지막 정리가 {{minutes}}분 후 중지되었습니다.",
       "tidyUpCouldNotStart": "마지막 정리를 시작하지 못했습니다.",
@@ -8853,11 +8814,9 @@
     },
     "settingsPage": {
       "off": "꺼짐",
-      "lastLooked": "마지막 둘러보기 {{when}}",
       "today": "오늘",
       "yesterday": "어제",
-      "lastTidied": "마지막 정리 {{when}}",
-      "yesterdayAt": "어제 {{time}}"
+      "lastTidied": "마지막 정리 {{when}}"
     },
     "whoCanAsk": {
       "cap": "여기에는 최대 {{count}}명까지 추가할 수 있습니다.",

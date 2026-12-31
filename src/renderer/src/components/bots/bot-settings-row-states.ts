@@ -2,9 +2,7 @@
 import { translate } from '@/i18n/i18n'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
 import type { BotTools } from '../../../../shared/bot-tools'
-import type { BotLookAround, LookAroundEvery } from '../../../../shared/bots/bot-look-around'
 import {
-  botLookAroundLine,
   botTidyUpLine,
   type BotSettingsLineWords
 } from '../../../../shared/bots/bot-settings-row-lines'
@@ -22,11 +20,6 @@ export function nameList(names: readonly string[], intlLocale?: string): string 
 const LINE_WORDS: BotSettingsLineWords = {
   t: translate,
   format: (at, options) => uiDateTimeFormat(options).format(at)
-}
-
-/** "Every 4 hours, 8 AM to 8 PM · last looked 12:04 PM". */
-export function lookAroundLine(setting: BotLookAround, lastLookedAt: number | undefined): string {
-  return botLookAroundLine(setting, lastLookedAt, LINE_WORDS)
 }
 
 /** "Each night after 3 AM, or once this computer is awake · last tidied today". */
@@ -54,18 +47,6 @@ export function memoryValue(topicFiles: number | null): string | null {
         count: topicFiles + 1,
         defaultValue_one: '{{count}} file'
       })
-}
-
-const LOOK_AROUND_SHORT: Record<LookAroundEvery, () => string> = {
-  'every-4h': () => translate('bots.settingsView.lookAroundShort.every4h', '4h'),
-  'every-2h': () => translate('bots.settingsView.lookAroundShort.every2h', '2h'),
-  'twice-daily': () => translate('bots.settingsView.lookAroundShort.twiceDaily', 'Twice a day'),
-  mornings: () => translate('bots.settingsView.lookAroundShort.mornings', 'Mornings')
-}
-
-/** "4h"; null while it is off, as its switch says. */
-export function lookAroundValue(setting: BotLookAround): string | null {
-  return setting.on ? LOOK_AROUND_SHORT[setting.every]() : null
 }
 
 /** "Nightly" or "Weekly"; null while it is off, as its switch says. */

@@ -5,16 +5,12 @@ import {
   botPanelPage,
   fixtureAutomation,
   fixtureCos as cos,
-  fixtureSuggestion,
   fixtureWorker,
   stubBotPanel
 } from '../../component-fixtures/fixture-bot-panel'
 import type { BotActivity, BotSessionActivityRow } from '../../../../shared/bots/bot-activity-model'
 import type { AgentDotState } from '../../../../shared/agent-dot-state'
 import { EVENT_ONLY_SCHEDULE } from '../../../../shared/automation-event-triggers'
-import type { BotUpNext } from '../../../../shared/bots/bot-look-around'
-import { stubUsageLimitFeed } from '../../component-fixtures/fixture-usage-limit-feed'
-import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 
 const now = Date.now()
 
@@ -48,35 +44,6 @@ const releaseNotes = automation('a-release', 'Friday release notes', 'FREQ=WEEKL
 const mergeWait = automation('w-merge', 'Tell me when #40189 merges', '', {
   once: { by: now + 3 * 86_400_000 }
 })
-const suggestion = fixtureSuggestion
-const UP_NEXT: BotUpNext = {
-  state: {
-    running: false,
-    lastLookedAt: now - 40 * 60_000,
-    nextAt: now + 2 * 3_600_000,
-    seenAt: 1
-  },
-  items: [
-    suggestion(
-      's1',
-      'Answer Bob’s review on #40167',
-      'He asked two questions yesterday. The PR is waiting on you.',
-      'https://github.com/stablyai/orca/pull/40167'
-    ),
-    suggestion(
-      's2',
-      'Triage 3 new bugs in Triage',
-      'Filed since this morning. None has an owner yet.',
-      'https://linear.app/globex/issue/ENG-1'
-    ),
-    suggestion(
-      's3',
-      'Reply to Nora in #bots',
-      'He asked about the relay rollout 2 hours ago.',
-      'https://globex.slack.com/archives/C1/p1'
-    )
-  ]
-}
 const RECENT: BotSessionActivityRow[] = [
   { ...worker('d9', 'Draft perf notes for Q4', 'done'), at: now - 2 * 60_000 },
   {
@@ -114,8 +81,7 @@ const BUSY: BotActivity = {
   ],
   completed: RECENT,
   automations: [digest, prReview, releaseNotes],
-  waits: [mergeWait],
-  upNext: UP_NEXT
+  waits: [mergeWait]
 }
 const NEEDS_YOU: BotActivity = {
   workers: [
@@ -133,16 +99,14 @@ const NEEDS_YOU: BotActivity = {
     },
     releaseNotes
   ],
-  waits: [],
-  upNext: UP_NEXT
+  waits: []
 }
 const NEW_BOT: BotActivity = {
   workers: [],
   inProgress: [],
   completed: [],
   automations: [],
-  waits: [],
-  upNext: { state: { running: false, seenAt: 0 }, items: [] }
+  waits: []
 }
 const ALL_PAUSED: BotActivity = {
   workers: [],
@@ -153,8 +117,7 @@ const ALL_PAUSED: BotActivity = {
     { ...prReview, automation: { ...prReview.automation, enabled: false } },
     releaseNotes
   ],
-  waits: [],
-  upNext: { state: { running: false, lastLookedAt: now - 86_400_000, seenAt: 1 }, items: [] }
+  waits: []
 }
 
 export const busy = defineFixture({
@@ -183,7 +146,6 @@ export const allPaused = defineFixture({
   store: botPanelPage(true, null),
   setup: stubBotPanel(ALL_PAUSED, {
     ...cos,
-    lookAround: { on: false, every: 'every-4h', weekdaysOnly: true, focus: '' },
     tidyUp: { on: false, every: 'night' }
   }),
   render: () => <BotPanelFrame />
@@ -213,43 +175,6 @@ export const closedWorking = defineFixture({
     </div>
   )
 })
-
-const LOOK_STOPPED: BotActivity = {
-  ...BUSY,
-  upNext: {
-    state: {
-      running: false,
-      lastLookedAt: now - 20 * 60_000,
-      lastSessionId: 'look-1',
-      error: 'The last look didn’t finish.',
-      seenAt: 1
-    },
-    items: []
-  }
-}
-
-function lookStoppedFixture(auto: boolean) {
-  return defineFixture({
-    width: 360,
-    store: botPanelPage(true, null),
-    setup: () => {
-      stubBotPanel(LOOK_STOPPED)()
-      stubUsageLimitFeed([
-        {
-          sessionId: 'look-1',
-          workspaceId: folderWorkspaceKey(cos.folderWorkspaceId),
-          name: 'Look around',
-          resetsAt: now + 2 * 3_600_000,
-          auto
-        }
-      ])
-    },
-    render: () => <BotPanelFrame />
-  })
-}
-
-export const lookStoppedWaiting = lookStoppedFixture(false)
-export const lookStoppedContinues = lookStoppedFixture(true)
 
 // Automations folded: the failed row stays listed under the bare header; healthy and paused rows hide.
 export const automationsFolded = defineFixture({

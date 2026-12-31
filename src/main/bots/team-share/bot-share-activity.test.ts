@@ -34,7 +34,7 @@ function workerRow(chat: string): AgentStatusIpcPayload {
   } as unknown as AgentStatusIpcPayload
 }
 
-// The owner's host: every chat open as a tab, a thread, an automation and its Up next.
+// The owner's host: every chat open as a tab, a thread and an automation.
 const ownersHost: BotActivityHost = {
   bots: () => [bot],
   externalConversations: () => [],
@@ -50,8 +50,7 @@ const ownersHost: BotActivityHost = {
     } as unknown as Automation
   ],
   automationRuns: () => new Map(),
-  recordedWorkers: async () => [],
-  upNext: () => ({ state: { running: false, seenAt: 0 }, items: [] })
+  recordedWorkers: async () => []
 }
 
 describe('a teammate’s Activity on the shared bot', () => {
@@ -63,7 +62,6 @@ describe('a teammate’s Activity on the shared bot', () => {
       'owners-chat task'
     ])
     expect(owners.automations).toHaveLength(1)
-    expect(owners.upNext).toBeDefined()
 
     const alices = await readBotActivity(
       botShareActivityHost(ownersHost, bot, [{ sessionId: chats.alice, title: 'Mine' }]),
@@ -73,6 +71,5 @@ describe('a teammate’s Activity on the shared bot', () => {
     expect(alices.completed).toEqual([])
     expect(alices.automations).toEqual([])
     expect(alices.waits).toEqual([])
-    expect(alices.upNext).toBeUndefined()
   })
 })

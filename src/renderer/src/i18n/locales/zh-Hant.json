@@ -1730,23 +1730,6 @@
       "soulDoubleClickHint": "按兩下即可編輯",
       "soulEmpty": "還沒有任何指示。按兩下或選取「編輯」即可撰寫。",
       "teamDisabled": "你的團隊已關閉機器人功能。",
-      "lookAround": {
-        "firstLook": "首次檢視：{{time}}",
-        "notArmed": "首次檢視會在你第一次對話後幾小時進行。",
-        "took": "耗時 {{value}} 分鐘",
-        "suggestions_other": "{{count}} 項建議",
-        "title": "四處檢視",
-        "onDescription": "讀取已連接的應用程式與專案，以建議後續步驟。唯讀；無法發布內容或變更檔案。",
-        "every": "頻率",
-        "everyDescription": "每次檢視都會像一次簡短聊天一樣使用你的 {{agent}} 方案。",
-        "weekdaysOnly": "僅限平日",
-        "focus": "檢視重點",
-        "focusPlaceholder": "等我處理的 PR、#eng 中的問題、本週到期的議題",
-        "focusDescription": "選填。留空則會檢視所有等你處理的事項。",
-        "lastLooked": "上次檢視",
-        "whileRunning": "Orca 必須在這台電腦上執行。",
-        "looking": "檢視中…"
-      },
       "tools": {
         "add": "新增工具",
         "sourcePlaceholder": "https://… 或 npx …",
@@ -28447,22 +28430,13 @@
       "empty": "在聊天中請 {{name}} 依排程或在事件發生時執行某些工作。",
       "tidyNightAfter": "每晚 {{from}} 之後，或這台電腦喚醒後",
       "tidyWeekAfter": "每週一次，{{from}} 之後，或這台電腦喚醒後",
-      "lookFirst": "第一次聊天後 · 之後 {{every}}",
       "tidyUp": "整理記憶",
       "today": "今天 {{time}}",
       "tomorrow": "明天 {{time}}",
       "lastNeededSignIn": "上次執行因需要登入而停止",
-      "stopped": "已停止",
-      "lookAroundSettings": "四處檢視設定",
-      "dueNow": "已到執行時間",
       "runsEvery": "{{every}} 執行",
       "tidySettings": "整理記憶設定",
-      "needsSignIn": "需要登入",
-      "every4hWindow": "{{from}}至{{to}}，每 4 小時",
-      "every2hWindow": "{{from}}至{{to}}，每 2 小時",
-      "twiceDailyAt": "每天兩次，{{first}}和{{second}}",
-      "morningsAt": "每天早上{{time}}",
-      "weekdays": "平日，{{schedule}}"
+      "needsSignIn": "需要登入"
     },
     "toolApp": {
       "address": "位址",
@@ -28532,18 +28506,15 @@
       "matchesPurpose": "與用途相符。",
       "scopedStatus_other": "僅顯示 bots。找到 {{count}} 個結果。",
       "sidebarSearchLabel": "搜尋 bots、工作區和瀏覽器分頁",
-      "section": "Bots",
-      "upNext_other": "{{count}} 則新建議"
+      "section": "Bots"
     },
     "settingsPage": {
       "paused": "已暫停",
       "active": "運作中",
       "off": "關閉",
       "none": "無",
-      "yesterdayAt": "昨天 {{time}}",
       "today": "今天",
       "yesterday": "昨天",
-      "lastLooked": "上次檢視 {{when}}",
       "lastTidied": "上次整理 {{when}}",
       "toolsFrom": "來自 {{agent}} 的 {{count}} 個",
       "toolsMore": "來自 {{agent}} 的另外 {{count}} 個",
@@ -30256,21 +30227,8 @@
       "copied": "已複製"
     },
     "upNext": {
-      "looked": "檢視於 {{time}}",
-      "lookedYesterday": "檢視於昨天 {{time}}",
-      "lookNow": "立即檢視",
-      "start": "開始",
-      "dismiss": "忽略",
       "hostOffline": "{{bot}} 的電腦已離線",
-      "title": "建議",
-      "lookNowRunning": "已在檢視中。",
-      "lookNowPaused": "開啟機器人才能開始檢視。",
-      "lookNowFailed": "無法開始檢視。請再試一次。",
-      "startFailed": "該建議已不在清單中。",
-      "newSuggestions_other": "{{count}} 則新建議 · 點選查看",
-      "newCount": "新增 {{count}} 項",
-      "newSuggestions": "{{count}} 則新建議 · 點選查看",
-      "lookingShort": "檢視中"
+      "newCount": "新增 {{count}} 項"
     },
     "firstScreen": {
       "namesMore": "{{names}} 及另外 {{count}} 個",
@@ -30306,18 +30264,6 @@
       "subtitle": "你的新機器人 · 執行你的 {{agent}}",
       "reading": "正在瞭解你的環境…",
       "read": "正在瞭解你的環境"
-    },
-    "lookSteps": {
-      "slackThread": "一個 Slack 討論串",
-      "slackChannel": "一個 Slack 頻道",
-      "reading": "正在讀取{{place}}",
-      "read": "已讀取{{place}}",
-      "checking": "正在檢查{{place}}",
-      "checked": "已檢查{{place}}",
-      "lookingUp": "正在查詢 {{query}}",
-      "lookedUp": "已查詢 {{query}}",
-      "checkingConnections": "正在檢查連線",
-      "checkedConnections": "已檢查連線"
     },
     "waits": {
       "cancel": "取消",
@@ -30994,12 +30940,6 @@
       },
       "memoryFiles_one": "{{count}} 個檔案",
       "memoryFiles_other": "{{count}} 個檔案",
-      "lookAroundShort": {
-        "every4h": "4 小時",
-        "every2h": "2 小時",
-        "twiceDaily": "每天兩次",
-        "mornings": "每天早上"
-      },
       "tidyUpShort": {
         "night": "每晚",
         "week": "每週"
@@ -31018,11 +30958,6 @@
       "backToSettings": "返回設定"
     },
     "failures": {
-      "lookUnfinished": "上次四處檢視沒有完成。",
-      "lookTimedOut": "上次四處檢視在 {{minutes}} 分鐘後被停止。",
-      "lookInterrupted": "上次四處檢視期間 Orca 停止了。",
-      "lookCouldNotStart": "上次四處檢視無法開始。",
-      "lookAsleep": "這台電腦處於睡眠狀態，錯過了上次四處檢視。",
       "tidyUpUnfinished": "上次整理沒有完成。",
       "tidyUpTimedOut": "上次整理在 {{minutes}} 分鐘後被停止。",
       "tidyUpCouldNotStart": "上次整理無法開始。",
@@ -31111,12 +31046,6 @@
       "composioKeyCantCreateSessions": "此 Composio 金鑰無法建立工作階段。所需權限：{{permission}}。",
       "composioKeyNeedsPermission": "此 Composio 金鑰缺少下列權限：{{permission}}。",
       "composioKeyMissingPermission": "此 Composio 金鑰缺少 Orca 所需的權限。"
-    },
-    "lookAroundEvery": {
-      "every4h": "上午 8 點到晚上 8 點，每 4 小時",
-      "every2h": "上午 8 點到晚上 8 點，每 2 小時",
-      "twiceDaily": "每天兩次，上午 8 點和下午 1 點",
-      "mornings": "每天早上 8 點"
     },
     "templateSkills": {
       "nameWithFolder": "{{name}}（{{folder}}）",

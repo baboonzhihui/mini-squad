@@ -6385,12 +6385,6 @@
     "tabs": {
       "homeTitle": "Ana sayfa"
     },
-    "lookAroundEvery": {
-      "every4h": "08.00–20.00 arasında dört saatte bir",
-      "every2h": "08.00–20.00 arasında iki saatte bir",
-      "twiceDaily": "Günde iki kez, 08.00 ve 13.00'te",
-      "mornings": "Her sabah saat 08.00'de"
-    },
     "templateSkills": {
       "nameWithFolder": "{{name}} ({{folder}})",
       "prReviewChecklist": "Pull request inceleme kontrol listesi",
@@ -6985,21 +6979,6 @@
     "sideChatsWith": "{{name}} ile yan sohbetler",
     "newAgentChat": "Yeni {{agent}} sohbeti",
     "lookAround": {
-      "looking": "Bakılıyor…",
-      "save": "Kaydet",
-      "lookNow": "Şimdi göz at",
-      "notYet": "Henüz göz atılmadı",
-      "backToLookAround": "Göz at bölümüne dön",
-      "footer": "Salt okunur. Her inceleme ajan planınızı kullanır.",
-      "title": "Etrafa göz at",
-      "on": "Sonraki adımları öner",
-      "every": "Ne sıklıkla",
-      "weekdaysOnly": "Yalnızca hafta içi",
-      "focus": "Aranacak konular",
-      "anything": "Sizi bekleyen işler",
-      "lastLooked": "Son inceleme",
-      "focusPlaceholder": "Beni bekleyen PR’lar, #eng kanalındaki sorular, bu hafta son tarihi dolacak kayıtlar",
-      "focusDetail": "İsteğe bağlı. Boş bırakırsanız bot sizden işlem bekleyen işleri arar.",
       "back": "Ayarlara dön"
     },
     "connectorOffer": {
@@ -8368,11 +8347,6 @@
     },
     "failures": {
       "itemsReadOnly": "Bu Orca, öğelerinizi en son değiştiren Orca’dan daha eski. Öğeleri düzenlemek için Orca’yı güncelleyin.",
-      "lookUnfinished": "Son göz atma tamamlanmadı.",
-      "lookTimedOut": "Son göz atma {{minutes}} dk sonra durduruldu.",
-      "lookInterrupted": "Son göz atma sırasında Orca durdu.",
-      "lookCouldNotStart": "Son göz atma başlatılamadı.",
-      "lookAsleep": "Bu bilgisayar uykudayken son göz atma kaçırıldı.",
       "tidyUpUnfinished": "Son toparlama tamamlanmadı.",
       "tidyUpTimedOut": "Son toparlama {{minutes}} dk sonra durduruldu.",
       "tidyUpCouldNotStart": "Son toparlama başlatılamadı.",
@@ -8734,11 +8708,9 @@
     },
     "settingsPage": {
       "off": "Kapalı",
-      "lastLooked": "son göz atma {{when}}",
       "today": "bugün",
       "yesterday": "dün",
-      "lastTidied": "son toparlama {{when}}",
-      "yesterdayAt": "dün, {{time}}"
+      "lastTidied": "son toparlama {{when}}"
     },
     "activity": {
       "loading": "Etkinlikler yükleniyor…",
@@ -8792,20 +8764,7 @@
     },
     "chatStartFailed": "Sohbet başlatılamadı",
     "upNext": {
-      "title": "Öneriler",
-      "looked": "Son inceleme: {{time}}",
-      "yesterdayAt": "dün, {{time}}",
-      "looking": "İnceleniyor…",
-      "dismiss": "Kapat",
-      "dismissTitle": "{{title}} öğesini kapat",
-      "openSource": "{{source}} bağlantısını aç",
-      "empty": "Son taramada öneri bulunmadı.",
-      "notYet": "{{name}} henüz tarama yapmadı. Taramayı şimdi Ayarlar’dan başlatabilirsiniz. Bot ayrıca günde birkaç kez kendiliğinden tarama yapar.",
-      "startFailed": "Bu öneri artık listede yok.",
-      "lookNowRunning": "Tarama zaten sürüyor.",
-      "lookNowPaused": "Taramayı başlatmak için botu etkinleştirin.",
-      "lookNowFailed": "Tarama başlatılamadı. Yeniden deneyin.",
-      "newInUpNext": "Öneriler bölümünde {{count}} yeni öneri"
+      "yesterdayAt": "dün, {{time}}"
     },
     "new": {
       "failed": "Bot oluşturulamadı",

@@ -18,8 +18,7 @@ const activity = (workers: BotWorkerRow[] = []): BotActivity => ({
   inProgress: [],
   completed: [],
   automations: [],
-  waits: [],
-  upNext: { state: { running: false, seenAt: 0 }, items: [] }
+  waits: []
 })
 
 const ITEMS = [

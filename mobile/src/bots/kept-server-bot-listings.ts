@@ -36,8 +36,7 @@ function storeKey(hostId: ExecutionHostId): string {
 }
 
 function serialize(listing: ListedHostBots): string {
-  // Unseen counts move with every bot turn and a dimmed row shows none, so they never count as a change.
-  const { offline: _offline, unseen: _unseen, ...kept } = listing
+  const { offline: _offline, ...kept } = listing
   return JSON.stringify(kept)
 }
 

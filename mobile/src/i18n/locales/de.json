@@ -6458,38 +6458,10 @@
     "sideChatsWith": "Neben-Chats mit {{name}}",
     "newAgentChat": "Neuer {{agent}}-Chat",
     "upNext": {
-      "title": "Vorschläge",
-      "looked": "Zuletzt umgesehen: {{time}}",
-      "yesterdayAt": "gestern {{time}}",
-      "looking": "Sieht sich um…",
-      "dismiss": "Ausblenden",
-      "dismissTitle": "{{title}} ausblenden",
-      "openSource": "{{source}} öffnen",
-      "empty": "Keine Vorschläge vom letzten Umsehen.",
-      "notYet": "{{name}} hat sich noch nicht umgesehen. Wähle in den Einstellungen „Jetzt umsehen“, sonst sieht sich der Bot ein paar Mal am Tag von selbst um.",
-      "startFailed": "Dieser Vorschlag ist nicht mehr aufgeführt.",
-      "lookNowRunning": "Sieht sich bereits um.",
-      "lookNowPaused": "Schalte den Bot ein, damit er sich umsieht.",
-      "lookNowFailed": "Das Umsehen konnte nicht gestartet werden. Versuche es erneut.",
-      "newInUpNext": "{{count}} neu unter „Vorschläge“"
+      "yesterdayAt": "gestern {{time}}"
     },
     "lookAround": {
-      "title": "Umsehen",
-      "on": "Nächste Schritte vorschlagen",
-      "every": "Wie oft",
-      "weekdaysOnly": "Nur montags bis freitags",
-      "focus": "Suchen nach",
-      "anything": "Alles, was auf dich wartet",
-      "lastLooked": "Zuletzt umgesehen",
-      "looking": "Sucht…",
-      "save": "Speichern",
-      "back": "Zurück zu den Einstellungen",
-      "lookNow": "Jetzt umsehen",
-      "notYet": "Noch nicht",
-      "focusPlaceholder": "PRs, die auf mich warten, Fragen in #eng, diese Woche fällige Issues",
-      "focusDetail": "Optional. Leer lassen, um nach allem zu suchen, was auf dich wartet.",
-      "backToLookAround": "Zurück zum Umsehen",
-      "footer": "Nur Lesezugriff. Jedes Umsehen nutzt den Tarif deines Agenten."
+      "back": "Zurück zu den Einstellungen"
     },
     "connectorOffer": {
       "connected": "Verbunden",
@@ -7987,11 +7959,6 @@
     },
     "failures": {
       "itemsReadOnly": "Diese Orca-Version ist älter als die, mit der deine Elemente zuletzt geändert wurden. Aktualisiere Orca, um sie zu bearbeiten.",
-      "lookUnfinished": "Das letzte Umsehen wurde nicht beendet.",
-      "lookTimedOut": "Das letzte Umsehen wurde nach {{minutes}} Min. gestoppt.",
-      "lookInterrupted": "Orca wurde während des letzten Umsehens beendet.",
-      "lookCouldNotStart": "Das letzte Umsehen konnte nicht starten.",
-      "lookAsleep": "Das letzte Umsehen wurde verpasst, weil dieser Computer im Ruhezustand war.",
       "tidyUpUnfinished": "Das letzte Aufräumen wurde nicht beendet.",
       "tidyUpTimedOut": "Das letzte Aufräumen wurde nach {{minutes}} Min. gestoppt.",
       "tidyUpCouldNotStart": "Das letzte Aufräumen konnte nicht starten.",
@@ -8353,8 +8320,6 @@
     },
     "settingsPage": {
       "off": "Aus",
-      "lastLooked": "zuletzt umgesehen {{when}}",
-      "yesterdayAt": "gestern {{time}}",
       "today": "heute",
       "yesterday": "gestern",
       "lastTidied": "zuletzt aufgeräumt {{when}}"
@@ -8418,12 +8383,6 @@
     },
     "tabs": {
       "homeTitle": "Home"
-    },
-    "lookAroundEvery": {
-      "every4h": "Alle 4 Stunden, 8 bis 20 Uhr",
-      "every2h": "Alle 2 Stunden, 8 bis 20 Uhr",
-      "twiceDaily": "Zweimal täglich, um 8 und 13 Uhr",
-      "mornings": "Jeden Morgen um 8 Uhr"
     },
     "templateSkills": {
       "nameWithFolder": "{{name}} ({{folder}})",

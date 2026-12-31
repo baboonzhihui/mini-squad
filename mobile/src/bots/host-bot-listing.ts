@@ -49,7 +49,6 @@ export type ListedHostBots = {
   view: BotSidebarView
   workspaceLineage: Readonly<Record<string, WorkspaceLineage>>
   worktreeLineage: Readonly<Record<string, WorktreeLineage>>
-  unseen?: Readonly<Record<string, number>>
   /** Each bot's waits still waiting, by bot id, for its row's line. */
   waits?: BotListWaits
   /** Each bot's Needs you items that aren't stale, by bot id; empty from an older host. */

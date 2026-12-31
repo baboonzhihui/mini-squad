@@ -48,7 +48,6 @@ const READ_COMMANDS: Record<string, readonly (readonly string[])[]> = {
     ['linear', 'issue'],
     ['linear', 'search'],
     ['linear', 'list-issues'],
-    ['bot', 'suggest'],
     ['automations', 'list'],
     ['automations', 'show'],
     ['repo', 'list'],
@@ -283,7 +282,7 @@ export function lookAroundToolDecision(toolName: string, input: unknown): LookAr
   // MCP tools, writes, web fetches, subagents and anything new.
   return {
     decision: 'deny',
-    reason: `Looking around can only read: the ${toolName} tool isn't allowed. Reads run through Read, Grep, Glob, Bash or PowerShell; suggest anything else as a next step instead.`
+    reason: `Looking around can only read: the ${toolName} tool isn't allowed. Reads run through Read, Grep, Glob, Bash or PowerShell.`
   }
 }
 

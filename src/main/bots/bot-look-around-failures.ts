@@ -1,10 +1,10 @@
-// A bot's failing looks: which failure its owner hears of, and when Look around gives up.
+// A bot's failing background runs: which failure its owner hears of, and when they give up.
 import type { LookAroundRun } from './bot-look-around-state'
 
 /** A bot's looks, or its tidy-ups: the same rules for each. */
 type Runs = { runs: readonly LookAroundRun[] }
 
-/** Failed looks in a row that turn Look around off. */
+/** Failed runs in a row that turn them off. */
 export const LOOK_FAILURES_TO_TURN_OFF = 10
 
 /** The ended looks before `end` that failed, back to the last success, and whether one notified. */
@@ -28,45 +28,8 @@ function failureStreak(
   return { failed, alerted }
 }
 
-/** A usage limit with no known reset holds scheduled runs this long, then they try again. */
-export const USAGE_LIMIT_UNKNOWN_RESET_HOLD_MS = 60 * 60 * 1000
-
-/** The reset the last usage-limited run waits for; no scheduled run starts before it. Only a later
- *  run that finished lifts it: one that failed otherwise (e.g. never started) proves no recovery.
- *  So does selecting another saved account than the one the limit hit (`selected`). */
-export function usageLimitedUntil(runs: readonly LookAroundRun[], selected?: string): number {
-  const limited = runs.findLast(holdsOrLiftsLimit)
-  const limit = limited?.usageLimited
-  if (!limit || (limit.accountId && selected && selected !== limit.accountId)) {
-    return 0
-  }
-  return limit.resetsAt ?? limited.endedAt! + USAGE_LIMIT_UNKNOWN_RESET_HOLD_MS
-}
-
-function holdsOrLiftsLimit(run: LookAroundRun): boolean {
-  return run.endedAt !== undefined && (run.usageLimited !== undefined || run.error === undefined)
-}
-
-/** Usage-limited looks before the last look that finished or hit the limit: `usageLimitedUntil`
- *  no longer reads them, so nothing waits on their stops. */
-export function supersededLimitedLooks(runs: readonly LookAroundRun[]): string[] {
-  return runs
-    .slice(0, Math.max(0, runs.findLastIndex(holdsOrLiftsLimit)))
-    .flatMap((run) => (run.usageLimited ? [run.sessionId] : []))
-}
-
-/** Whether a usage-limited look still finishes in its own chat, so its slot starts no other:
- *  its continue is running or scheduled, or the chat already moved past that limit. */
-export function limitedLookContinuesInItsChat(chat: {
-  running: boolean
-  stillLimited: boolean
-  continueScheduled: boolean
-}): boolean {
-  return chat.running || !chat.stillLimited || chat.continueScheduled
-}
-
 /** A usage limit is news once: a look it ends right after another it ended stays quiet. */
-export function usageLimitAlreadyNoted(runs: readonly LookAroundRun[]): boolean {
+function usageLimitAlreadyNoted(runs: readonly LookAroundRun[]): boolean {
   return runs.findLast((run) => run.endedAt !== undefined)?.usageLimited !== undefined
 }
 

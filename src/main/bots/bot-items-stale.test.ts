@@ -13,7 +13,6 @@ import { readBotActiveWork } from './bot-active-work-read'
 import type { BotItemBotActor, BotItemOwnerActor } from './bot-items-input'
 import type { BotItemRecord } from './bot-items-schema'
 import { BotItemsStore } from './bot-items-store'
-import { lookAroundIdleItemFacts } from './bot-look-around-prompt'
 
 const DAY = 24 * 60 * 60_000
 const BOT: BotItemBotActor = { kind: 'bot', botId: 'bot-1', chatId: 'home' }
@@ -291,14 +290,6 @@ describe('bot item stale clock and surfacing', () => {
     const beforeStale = botActiveWorkSection([working], [], { now: now - DAY, staleDays: 5 })
     const turnsStale = botActiveWorkSection([working], [], { now, staleDays: 5 })
     expect(turnsStale.key).not.toBe(beforeStale.key)
-
-    // Look around facts include stale Working, Waiting, and Planned with their statuses.
-    const facts = lookAroundIdleItemFacts(day5.idleLookItems ?? [])
-    expect(facts).toContain('Item 1 "Fix auth" is In progress with nothing running (stale 5d).')
-    expect(facts).toContain('Item 3 "Await vendor" is Waiting (stale 8d).')
-    expect(facts).toContain('Item 5 "Oldest backlog" is Planned (stale 20d).')
-    expect(facts).not.toContain('Await CI')
-    expect(facts).not.toContain('Fresh backlog')
   })
 
   it('surfaces the 13th stale Planned item past 12 snoozed items and respects itemsStale', async () => {

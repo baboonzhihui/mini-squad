@@ -100,7 +100,6 @@ function purposeCase(statuses: boolean) {
           },
           'bots.groups.list': { groups: [] },
           'bots.chatTree': { chats: [], workspaceChats: {} },
-          'bots.upNext.unseen': { unseen: {} },
           'bots.roster': {
             bots: [{ id: bot.id, name: bot.name, specialty: 'Handles WeChat support threads' }]
           }

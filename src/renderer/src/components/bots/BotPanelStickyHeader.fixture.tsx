@@ -19,8 +19,7 @@ const activity: BotActivity = {
   inProgress: [],
   completed: [],
   automations: [],
-  waits: [],
-  upNext: { state: { running: false, seenAt: 0 }, items: [] }
+  waits: []
 }
 
 const TITLES: [string, BotItem['status']][] = [

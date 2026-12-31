@@ -29,8 +29,7 @@ import { MobileConnectorSourceIcon } from './MobileConnectorSourceIcon'
 import {
   MobileBotNeedsYouCount,
   MobileBotRowAvatar,
-  MobileBotRowStatus,
-  MobileBotUpNextCount
+  MobileBotRowStatus
 } from './MobileBotRowBadges'
 import type { MobileBotGroupRowFacts } from './host-bot-row-facts'
 import { useMobileColors } from '../theme/use-mobile-color-scheme'
@@ -150,7 +149,6 @@ export function MobileBotHomeRow({
           {needsYou > 0 && !(asking && limitText === null) ? (
             <MobileBotNeedsYouCount count={needsYou} />
           ) : null}
-          {bot.upNext ? <MobileBotUpNextCount count={bot.upNext} /> : null}
           {fold ? (
             <Pressable
               onPress={(event) => {

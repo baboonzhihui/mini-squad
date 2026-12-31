@@ -3,6 +3,7 @@
 import { fenceQuotedText, inlineUntrusted } from '../../shared/quoted-text-fence'
 import { agentSessionAttachmentUploadIdOfPath } from '../../shared/agent-session/agent-session-attachments'
 import { BOT_QUIET_MARKER } from '../../shared/bot-quiet-result'
+import { isBotGroupMemberSession } from '../../shared/bots/bot-group'
 import { botItemEventAssignee, isSameBotItemActorAssignee } from '../../shared/bots/bot-item-schema'
 import {
   botItemCommentImages,
@@ -120,6 +121,9 @@ export function botItemChangeMail(
     event.kind === 'status' && !movedByReply(event, item) ? [statusOf(event.data.to)] : []
   )
   const answered = lines.some(({ event }) => isAnswer(event))
+  const answeredInRoom = lines.some(
+    ({ event, item }) => isAnswer(event) && item.chatId && isBotGroupMemberSession(item.chatId)
+  )
   const reassigned = lines.find((l) => l.event.kind === 'reassigned' && !l.item.assigneeKind)
   const ownerAssigned = lines.some(({ item }) => item.assigneeKind === 'owner')
   const next = [
@@ -131,6 +135,10 @@ export function botItemChangeMail(
       : null,
     answered
       ? `${who} answered your question, and the item is In progress again: carry on with that answer. A new set of questions replaces any earlier ones still unanswered, so include an earlier question again only if it still matters.`
+      : null,
+    // Otherwise nobody in the room learns it was done, and its lead asks the same again.
+    answeredInRoom
+      ? 'They answered in the group: when you have acted on it, close the item and say there, in one short sentence as your final message, what came of it.'
       : null,
     replied
       ? `${who} replied on the item, so it moved to In progress. A new set of questions replaces any earlier ones still unanswered, so include an earlier question again only if it still matters.`

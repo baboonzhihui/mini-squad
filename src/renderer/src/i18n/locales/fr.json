@@ -1532,25 +1532,6 @@
       "soulStats": "Lignes : {{lines}} · Mots : {{words}}",
       "soulDoubleClickHint": "Double-cliquez pour modifier",
       "soulEmpty": "Pas encore d’instructions. Double-cliquez ou sélectionnez Modifier pour écrire.",
-      "lookAround": {
-        "firstLook": "Premier tour : {{time}}",
-        "notArmed": "Le premier tour d'horizon a lieu quelques heures après votre première conversation.",
-        "took": "{{value}} min",
-        "suggestions_one": "{{count}} suggestion",
-        "suggestions_other": "{{count}} suggestions",
-        "suggestions_many": "{{count}} suggestions",
-        "title": "Tour d’horizon",
-        "onDescription": "Lit les applications et projets connectés pour suggérer les prochaines étapes. En lecture seule : il ne peut ni publier ni modifier de fichiers.",
-        "every": "Fréquence",
-        "everyDescription": "Chaque tour utilise votre forfait {{agent}}, comme un court chat.",
-        "weekdaysOnly": "Jours ouvrés uniquement",
-        "focus": "Rechercher",
-        "focusPlaceholder": "PR qui m'attendent, questions dans #eng, issues à échéance cette semaine",
-        "focusDescription": "Facultatif. Laissez vide pour rechercher tout ce qui vous attend.",
-        "lastLooked": "Dernier tour",
-        "whileRunning": "Orca doit être en cours d’exécution sur cet ordinateur.",
-        "looking": "Recherche…"
-      },
       "skills": {
         "count_one": "{{count}} skill",
         "count_other": "{{count}} skills",
@@ -29140,22 +29121,13 @@
       "empty": "Demandez à {{name}} dans le chat d’exécuter quelque chose selon un horaire ou lorsqu’un événement se produit.",
       "tidyNightAfter": "Chaque nuit après {{from}}, ou dès que cet ordinateur est réveillé",
       "tidyWeekAfter": "Une fois par semaine après {{from}}, ou dès que cet ordinateur est réveillé",
-      "lookFirst": "Après votre premier chat · puis {{every}}",
       "tidyUp": "Ranger la mémoire",
       "today": "Aujourd’hui à {{time}}",
       "tomorrow": "Demain à {{time}}",
       "lastNeededSignIn": "Sa dernière exécution s’est arrêtée en attendant une connexion",
-      "stopped": "Arrêté",
-      "lookAroundSettings": "Paramètres du tour d’horizon",
-      "dueNow": "À exécuter maintenant",
       "runsEvery": "S’exécute {{every}}",
       "tidySettings": "Paramètres du rangement de la mémoire",
-      "needsSignIn": "Connexion requise",
-      "every4hWindow": "de {{from}} à {{to}}, toutes les 4 heures",
-      "every2hWindow": "de {{from}} à {{to}}, toutes les 2 heures",
-      "twiceDailyAt": "deux fois par jour, {{first}} et {{second}}",
-      "morningsAt": "chaque matin à {{time}}",
-      "weekdays": "en semaine, {{schedule}}"
+      "needsSignIn": "Connexion requise"
     },
     "toolApp": {
       "address": "Adresse",
@@ -29227,20 +29199,15 @@
       "scopedStatus_other": "Bots uniquement. {{count}} résultats trouvés.",
       "scopedStatus_many": "Bots uniquement. {{count}} résultats trouvés.",
       "sidebarSearchLabel": "Rechercher parmi les bots, les espaces de travail et les onglets du navigateur",
-      "section": "Bots",
-      "upNext_one": "{{count}} nouvelle suggestion",
-      "upNext_other": "{{count}} nouvelles suggestions",
-      "upNext_many": "{{count}} nouvelles suggestions"
+      "section": "Bots"
     },
     "settingsPage": {
       "paused": "En pause",
       "active": "Actif",
       "off": "Désactivé",
       "none": "Aucun",
-      "yesterdayAt": "hier à {{time}}",
       "today": "aujourd’hui",
       "yesterday": "hier",
-      "lastLooked": "dernier tour d’horizon {{when}}",
       "lastTidied": "dernier rangement {{when}}",
       "toolsFrom": "{{count}} de {{agent}}",
       "toolsMore": "{{agent}} : {{count}} de plus",
@@ -30930,23 +30897,8 @@
       "copied": "Copié"
     },
     "upNext": {
-      "looked": "Dernier tour d’horizon : {{time}}",
-      "lookedYesterday": "Tour d’horizon hier à {{time}}",
-      "lookNow": "Faire un tour d’horizon maintenant",
-      "start": "Démarrer",
-      "dismiss": "Ignorer",
       "hostOffline": "L’ordinateur de {{bot}} est hors ligne",
-      "title": "Suggestions",
-      "lookNowRunning": "Tour d’horizon déjà en cours.",
-      "lookNowPaused": "Activez le bot pour faire un tour d’horizon.",
-      "lookNowFailed": "Impossible de lancer un tour d’horizon. Réessayez.",
-      "startFailed": "Cette suggestion n’est plus dans la liste.",
-      "newSuggestions_one": "{{count}} nouvelle suggestion · cliquez pour la voir",
-      "newSuggestions_other": "{{count}} nouvelles suggestions · cliquez pour les voir",
-      "newSuggestions_many": "{{count}} nouvelles suggestions · cliquez pour les voir",
-      "newCount": "Nouveautés : {{count}}",
-      "newSuggestions": "{{count}} nouvelles suggestions · cliquez pour les voir",
-      "lookingShort": "Tour d’horizon en cours"
+      "newCount": "Nouveautés : {{count}}"
     },
     "firstScreen": {
       "namesMore": "{{names}} et {{count}} de plus",
@@ -30982,18 +30934,6 @@
       "subtitle": "Votre nouveau bot · utilise votre {{agent}}",
       "reading": "Découverte de votre configuration…",
       "read": "Découverte de votre configuration"
-    },
-    "lookSteps": {
-      "slackThread": "un fil Slack",
-      "slackChannel": "un canal Slack",
-      "reading": "Lecture de {{place}}",
-      "read": "Lecture effectuée : {{place}}",
-      "checking": "Vérification de {{place}}",
-      "checked": "Vérifié : {{place}}",
-      "lookingUp": "Recherche de {{query}}",
-      "lookedUp": "Recherché : {{query}}",
-      "checkingConnections": "Vérification des connexions",
-      "checkedConnections": "Connexions vérifiées"
     },
     "waits": {
       "cancel": "Annuler",
@@ -31444,12 +31384,6 @@
       "memoryFiles_one": "{{count}} fichier",
       "memoryFiles_other": "{{count}} fichiers",
       "memoryFiles_many": "{{count}} fichiers",
-      "lookAroundShort": {
-        "every4h": "4 h",
-        "every2h": "2 h",
-        "twiceDaily": "Deux fois par jour",
-        "mornings": "Le matin"
-      },
       "tidyUpShort": {
         "night": "Chaque nuit",
         "week": "Hebdomadaire"
@@ -31461,11 +31395,6 @@
       "sharingOn": "Activé"
     },
     "failures": {
-      "lookUnfinished": "Le dernier tour d’horizon ne s’est pas terminé.",
-      "lookTimedOut": "Le dernier tour d’horizon a été arrêté après {{minutes}} min.",
-      "lookInterrupted": "Orca s’est arrêté pendant le dernier tour d’horizon.",
-      "lookCouldNotStart": "Le dernier tour d’horizon n’a pas pu démarrer.",
-      "lookAsleep": "Le dernier tour d’horizon a été manqué car cet ordinateur était en veille.",
       "tidyUpUnfinished": "Le dernier rangement ne s’est pas terminé.",
       "tidyUpTimedOut": "Le dernier rangement a été arrêté après {{minutes}} min.",
       "tidyUpCouldNotStart": "Le dernier rangement n’a pas pu démarrer.",
@@ -32349,12 +32278,6 @@
       "sideDetail": "Chat annexe : un sujet distinct avec ce bot.",
       "homeBanner": "Ouvrir la page de {{name}}",
       "homeTitle": "Home"
-    },
-    "lookAroundEvery": {
-      "every4h": "Toutes les 4 heures, de 8 h à 20 h",
-      "every2h": "Toutes les 2 heures, de 8 h à 20 h",
-      "twiceDaily": "Deux fois par jour, à 8 h et à 13 h",
-      "mornings": "Chaque matin à 8 h"
     },
     "templateSkills": {
       "nameWithFolder": "{{name}} ({{folder}})",

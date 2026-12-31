@@ -13,7 +13,6 @@ import { radii } from '../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import type { BotChatTreeChat } from '../../../src/shared/bots/bot-chat-tree'
-import type { SuggestionSource } from '../../../src/shared/bots/bot-look-around'
 import { MobileConnectorSourceIcon, SOURCE_ICON_VIEW_BOX } from './MobileConnectorSourceIcon'
 
 type LeadingChat = Pick<BotChatTreeChat, 'origin' | 'live'>
@@ -41,7 +40,9 @@ export function ChatBadgedIcon({ chat }: { chat: LeadingChat }) {
 const SOURCE_SIZE = 14
 const LUCIDE_SIZE = 15
 
-function isSource(origin: BotChatTreeChat['origin']): origin is SuggestionSource {
+type ChatSource = 'slack' | 'linear' | 'github'
+
+function isSource(origin: BotChatTreeChat['origin']): origin is ChatSource {
   return origin === 'slack' || origin === 'linear' || origin === 'github'
 }
 // The badge sits 2 pt past the icon's corner, with a 1 pt gap cut around it.

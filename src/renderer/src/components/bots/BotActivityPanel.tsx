@@ -8,7 +8,6 @@ import { useTranslate } from '@/i18n/use-translate'
 import type { Bot } from '../../../../shared/bot-types'
 import type { BotItem } from '../../../../shared/bots/bot-items'
 import { ChatWorkersActivity } from './ChatWorkersActivity'
-import { BotUpNextSection } from './BotUpNextSection'
 import { NO_ACTIVITY, useBotActivityAuthorityRead } from './use-bot-activity'
 import { useBotAutomationDelete } from './use-bot-automation-delete'
 import { hiddenAutomationCardKeys, withoutHiddenAutomations } from './bot-automation-delete-hides'
@@ -236,11 +235,9 @@ function BotActivityTab({
   const needsYou = useBotNeedsYouCount(bot, now)
   const hasConnectorNeed = now.needs.some((need) => need.kind === 'connector')
   const rowName = (row: BotAutomationCardRow): string =>
-    row.kind === 'look-around'
-      ? t('settings.bots.lookAround.title', 'Look around')
-      : row.kind === 'automation' || row.kind === 'wait'
-        ? row.row.automation.name
-        : t('bots.upcoming.tidyUp', 'Tidy memory')
+    row.kind === 'automation' || row.kind === 'wait'
+      ? row.row.automation.name
+      : t('bots.upcoming.tidyUp', 'Tidy memory')
   const runningRow = botRunningRow(automationRows)
   const nextRow = botNextRun(automationRows)
   const quiet = {
@@ -333,14 +330,10 @@ function BotActivityTab({
           hiddenKeys={hiddenCardKeys}
           deletion={deletion}
           panelFallback={scroll}
-          upNext={activity.upNext?.state}
           hasAutomations={activity.automations.length + activity.waits.length > 0}
           hasConnectorNeed={hasConnectorNeed}
           now={clock}
         />
-        {activity.upNext ? (
-          <BotUpNextSection key={bot.id} bot={bot} upNext={activity.upNext} />
-        ) : null}
       </fieldset>
     </div>
   )

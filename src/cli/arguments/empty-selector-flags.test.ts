@@ -54,7 +54,6 @@ describe('empty selector flags', () => {
     ['bot memory forget', 'bot', ['bot', 'memory', 'forget'], [['fact', 'x']]],
     ['bot chats', 'bot', ['bot', 'chats'], []],
     ['bot chats open', 'bot', ['bot', 'chats', 'open'], [['chat', 'c1']]],
-    ['bot look-around set', 'bot', ['bot', 'look-around', 'set'], [['off', true]]],
     ['bot tools', 'bot', ['bot', 'tools'], []],
     ['bot tools rm', 'bot', ['bot', 'tools', 'rm'], [['name', 'n']]],
     ['bot work list', 'bot', ['bot', 'work', 'list'], []],

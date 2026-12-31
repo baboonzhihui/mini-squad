@@ -78,11 +78,7 @@ const activity = (
   inProgress: [],
   completed: [],
   automations,
-  waits,
-  upNext: {
-    state: { running: false, lastLookedAt: now - 40 * MINUTE, nextAt: atHour(0, 23), seenAt: 1 },
-    items: []
-  }
+  waits
 })
 
 const MIXED = activity([sweep, digest, linear, mentions, metrics])

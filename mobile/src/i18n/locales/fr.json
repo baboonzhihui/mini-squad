@@ -6622,38 +6622,10 @@
     "sideChatsWith": "Chats annexes avec {{name}}",
     "newAgentChat": "Nouveau chat {{agent}}",
     "upNext": {
-      "title": "Suggestions",
-      "looked": "Dernier tour : {{time}}",
-      "yesterdayAt": "hier à {{time}}",
-      "looking": "Tour d’horizon en cours…",
-      "dismiss": "Ignorer",
-      "dismissTitle": "Ignorer {{title}}",
-      "openSource": "Ouvrir {{source}}",
-      "empty": "Aucune suggestion issue du dernier tour d’horizon.",
-      "notYet": "{{name}} n’a pas encore fait de tour d’horizon. Lancez-en un maintenant dans Paramètres, sinon le bot en fait de lui-même plusieurs fois par jour.",
-      "startFailed": "Cette suggestion n’est plus dans la liste.",
-      "lookNowRunning": "Tour d’horizon déjà en cours.",
-      "lookNowPaused": "Activez le bot pour faire un tour d’horizon.",
-      "lookNowFailed": "Impossible de lancer un tour d’horizon. Réessayez.",
-      "newInUpNext": "Nouveautés dans Suggestions : {{count}}"
+      "yesterdayAt": "hier à {{time}}"
     },
     "lookAround": {
-      "title": "Tour d’horizon",
-      "on": "Suggérer les prochaines étapes",
-      "every": "Fréquence",
-      "weekdaysOnly": "En semaine uniquement",
-      "focus": "Rechercher",
-      "anything": "Tout ce qui attend votre intervention",
-      "lastLooked": "Dernier tour",
-      "looking": "Recherche…",
-      "save": "Enregistrer",
-      "back": "Retour aux paramètres",
-      "lookNow": "Lancer un tour d’horizon",
-      "notYet": "Pas encore",
-      "focusPlaceholder": "PR qui m’attendent, questions dans #eng, issues à échéance cette semaine",
-      "focusDetail": "Facultatif. Laissez vide pour rechercher tout ce qui attend votre intervention.",
-      "backToLookAround": "Retour au tour d’horizon",
-      "footer": "Lecture seule. Chaque tour d’horizon utilise le forfait de votre agent."
+      "back": "Retour aux paramètres"
     },
     "connectorOffer": {
       "connected": "Connecté",
@@ -8173,11 +8145,6 @@
     },
     "failures": {
       "itemsReadOnly": "Cette version d’Orca est antérieure à celle qui a modifié vos éléments en dernier. Mettez à jour Orca pour les modifier.",
-      "lookUnfinished": "Le dernier tour d’horizon ne s’est pas terminé.",
-      "lookTimedOut": "Le dernier tour d’horizon a été arrêté après {{minutes}} min.",
-      "lookInterrupted": "Orca s’est arrêté pendant le dernier tour d’horizon.",
-      "lookCouldNotStart": "Le dernier tour d’horizon n’a pas pu démarrer.",
-      "lookAsleep": "Le dernier tour d’horizon a été manqué car cet ordinateur était en veille.",
       "tidyUpUnfinished": "Le dernier rangement ne s’est pas terminé.",
       "tidyUpTimedOut": "Le dernier rangement a été arrêté après {{minutes}} min.",
       "tidyUpCouldNotStart": "Le dernier rangement n’a pas pu démarrer.",
@@ -8539,8 +8506,6 @@
     },
     "settingsPage": {
       "off": "Désactivé",
-      "lastLooked": "dernier tour d’horizon {{when}}",
-      "yesterdayAt": "hier à {{time}}",
       "today": "aujourd’hui",
       "yesterday": "hier",
       "lastTidied": "dernier rangement {{when}}"
@@ -8604,12 +8569,6 @@
     },
     "tabs": {
       "homeTitle": "Principal"
-    },
-    "lookAroundEvery": {
-      "every4h": "Toutes les 4 heures, de 8 h à 20 h",
-      "every2h": "Toutes les 2 heures, de 8 h à 20 h",
-      "twiceDaily": "Deux fois par jour, à 8 h et à 13 h",
-      "mornings": "Chaque matin à 8 h"
     },
     "templateSkills": {
       "nameWithFolder": "{{name}} ({{folder}})",

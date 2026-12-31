@@ -76,8 +76,7 @@ function stub(bot: Bot = builder): void {
         inProgress: [],
         completed: [],
         automations: [],
-        waits: [],
-        upNext: { state: { running: false, seenAt: 0, lastLookedAt: now - HOUR }, items: [] }
+        waits: []
       }
     }),
     'bots.tidyUp.get': () => ({
@@ -254,7 +253,6 @@ export const rootPage = at('page', null, 900)
 export const agent = at('panel', 'agent')
 export const permissions = at('panel', 'permissions')
 export const computer = at('panel', 'computer')
-export const lookAround = at('panel', 'look-around')
 export const tidyUp = at('panel', 'tidy-up')
 export const soul = at('panel', 'soul')
 export const memory = at('panel', 'memory')

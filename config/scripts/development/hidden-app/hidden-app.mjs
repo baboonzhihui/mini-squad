@@ -2,6 +2,7 @@
 // The built app in a hidden window, on a profile and home of its own, with bots and a group to look at.
 // Usage: pnpm app:hidden start [--real-agents] | run <file.js|-> | shot <name> | stop
 import { execFileSync, spawn } from 'node:child_process'
+import { once } from 'node:events'
 import {
   existsSync,
   mkdirSync,
@@ -65,8 +66,21 @@ function newestSource(directory) {
   return newest
 }
 
+async function build(...script) {
+  const child = spawn(process.execPath, script, {
+    cwd: projectRoot,
+    stdio: ['ignore', 'ignore', 'inherit'],
+    windowsHide: true,
+    env: { ...process.env, ORCA_BACKGROUND_LAUNCH: '1', VITE_EXPOSE_STORE: 'true' }
+  })
+  const [code] = await once(child, 'exit')
+  if (code !== 0) {
+    throw new Error(`${script[0]} failed`)
+  }
+}
+
 /** Only a build of this mode has the store on the page, so any other build in `out` is replaced. */
-function buildIfStale() {
+async function buildIfStale() {
   const output = path.join(projectRoot, 'out', 'main', 'index.js')
   const builtAt = existsSync(output) ? statSync(output).mtimeMs : 0
   const ours = existsSync(builtPath) ? JSON.parse(readFileSync(builtPath, 'utf8')).mtimeMs : -1
@@ -74,16 +88,10 @@ function buildIfStale() {
     return
   }
   console.log('[hidden-app] building the app (about a minute)…')
-  for (const script of [
-    ['config/scripts/cli-build/build-cli.mjs'],
-    ['config/scripts/desktop-build/execution/run-electron-vite-build.mjs', '--mode', 'e2e']
-  ]) {
-    execFileSync(process.execPath, script, {
-      cwd: projectRoot,
-      stdio: ['ignore', 'ignore', 'inherit'],
-      env: { ...process.env, ORCA_BACKGROUND_LAUNCH: '1', VITE_EXPOSE_STORE: 'true' }
-    })
-  }
+  await Promise.all([
+    build('config/scripts/cli-build/build-cli.mjs'),
+    build('config/scripts/desktop-build/execution/run-electron-vite-build.mjs', '--mode', 'e2e')
+  ])
   writeFileSync(builtPath, JSON.stringify({ mtimeMs: statSync(output).mtimeMs }))
 }
 
@@ -92,29 +100,57 @@ const HELP = `The app is running hidden, on its own data. Nothing here touches t
   pnpm app:hidden run <file.js|->  runs the body of an async function with:
       page   Playwright page          rpc(method, params)  a host call, e.g. rpc('bots.list', {})
       shot(name)  a screenshot        size(width, height)  the viewport
+      settings(name)  opens Settings, at a page of its sidebar when named, e.g. settings('外观')
       bots, group  the three bots and the group already made; repo  a small git project
   pnpm app:hidden stop
 Bots answer from a stand-in for Claude: "slow" in a message keeps its bot working for a minute, and each
 line "run: <command>" runs in the bot's own shell, such as "run: orca bot item list"; a line
 "say: <words>" is its reply.`
 
+/** Outlives the shell that asked. On Windows an agent's shell tool puts what it starts in a job: it waits
+ *  for all of it, or ends all of it, `detached` or not. Windows itself starts the server outside one. */
+function startServer(command) {
+  if (process.platform === 'win32') {
+    const line = command.map((part) => `"${part}"`).join(' ')
+    const script = `$p = New-CimInstance Win32_ProcessStartup -ClientOnly -Property @{ ShowWindow = [uint16]0 }
+$r = Invoke-CimMethod Win32_Process Create -Arguments @{ CommandLine = $env:HIDDEN_APP_COMMAND; CurrentDirectory = $env:HIDDEN_APP_FOLDER; ProcessStartupInformation = $p }
+exit $r.ReturnValue`
+    try {
+      execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], {
+        env: { ...process.env, HIDDEN_APP_COMMAND: line, HIDDEN_APP_FOLDER: projectRoot },
+        stdio: 'ignore',
+        windowsHide: true
+      })
+      return
+    } catch {
+      console.warn(
+        '[hidden-app] Windows refused to start it on its own; it may end with this shell.'
+      )
+    }
+  }
+  const [program, ...args] = command
+  const server = spawn(program, args, {
+    cwd: projectRoot,
+    detached: true,
+    stdio: 'ignore',
+    windowsHide: true
+  })
+  server.unref()
+}
+
 async function start() {
   if (await running()) {
     console.log(`Already running.\n${HELP}`)
     return
   }
-  buildIfStale()
+  await buildIfStale()
   rmSync(workDir, { recursive: true, force: true })
   mkdirSync(path.join(workDir, 'shots'), { recursive: true })
-  const server = spawn(
+  startServer([
     process.execPath,
-    [
-      fileURLToPath(new URL('./hidden-app-server.mjs', import.meta.url)),
-      ...(values['real-agents'] ? ['--real-agents'] : [])
-    ],
-    { cwd: projectRoot, detached: true, stdio: 'ignore', windowsHide: true }
-  )
-  server.unref()
+    fileURLToPath(new URL('./hidden-app-server.mjs', import.meta.url)),
+    ...(values['real-agents'] ? ['--real-agents'] : [])
+  ])
   const deadline = Date.now() + START_TIMEOUT_MS
   while (Date.now() < deadline) {
     const failure = path.join(workDir, 'failed.txt')

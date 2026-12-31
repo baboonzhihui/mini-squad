@@ -6622,38 +6622,10 @@
     "sideChatsWith": "Chats secundarios con {{name}}",
     "newAgentChat": "Nuevo chat de {{agent}}",
     "upNext": {
-      "title": "Sugerencias",
-      "looked": "Última revisión: {{time}}",
-      "yesterdayAt": "ayer, {{time}}",
-      "looking": "Revisando…",
-      "dismiss": "Descartar",
-      "dismissTitle": "Descartar {{title}}",
-      "openSource": "Abrir {{source}}",
-      "empty": "No hay sugerencias de la última revisión.",
-      "notYet": "{{name}} aún no ha hecho ninguna revisión. Usa «Revisar ahora» en Ajustes; si no, revisa por su cuenta varias veces al día.",
-      "startFailed": "Esa sugerencia ya no aparece en la lista.",
-      "lookNowRunning": "Ya está revisando.",
-      "lookNowPaused": "Activa el bot para que revise.",
-      "lookNowFailed": "No se pudo iniciar la revisión. Vuelve a intentarlo.",
-      "newInUpNext": "Nuevas en Sugerencias: {{count}}"
+      "yesterdayAt": "ayer, {{time}}"
     },
     "lookAround": {
-      "title": "Revisión",
-      "on": "Sugerir próximos pasos",
-      "every": "Frecuencia",
-      "weekdaysOnly": "Solo días laborables",
-      "focus": "Buscar",
-      "anything": "Lo que requiera tu atención",
-      "lastLooked": "Última revisión",
-      "looking": "Revisando…",
-      "save": "Guardar",
-      "back": "Volver a Ajustes",
-      "lookNow": "Revisar ahora",
-      "notYet": "Aún no",
-      "focusPlaceholder": "PRs que requieren mi atención, preguntas en #eng, issues que vencen esta semana",
-      "focusDetail": "Opcional. Si lo dejas vacío, busca lo que requiera tu atención.",
-      "backToLookAround": "Volver a Revisar",
-      "footer": "Solo lectura. Cada revisión usa tu plan del agente."
+      "back": "Volver a Ajustes"
     },
     "connectorOffer": {
       "connected": "Conectado",
@@ -8173,11 +8145,6 @@
     },
     "failures": {
       "itemsReadOnly": "Esta versión de Orca es anterior a la que modificó tus elementos por última vez. Actualiza Orca para editarlos.",
-      "lookUnfinished": "La última revisión no terminó.",
-      "lookTimedOut": "La última revisión se detuvo tras {{minutes}} min.",
-      "lookInterrupted": "Orca se detuvo durante la última revisión.",
-      "lookCouldNotStart": "La última revisión no pudo empezar.",
-      "lookAsleep": "La última revisión se perdió porque este equipo estaba en reposo.",
       "tidyUpUnfinished": "La última limpieza no terminó.",
       "tidyUpTimedOut": "La última limpieza se detuvo tras {{minutes}} min.",
       "tidyUpCouldNotStart": "La última limpieza no pudo empezar.",
@@ -8539,8 +8506,6 @@
     },
     "settingsPage": {
       "off": "Desactivado",
-      "lastLooked": "última revisión {{when}}",
-      "yesterdayAt": "ayer, {{time}}",
       "today": "hoy",
       "yesterday": "ayer",
       "lastTidied": "última ordenación {{when}}"
@@ -8604,12 +8569,6 @@
     },
     "tabs": {
       "homeTitle": "Inicio"
-    },
-    "lookAroundEvery": {
-      "every4h": "Cada 4 horas, de 8:00 a 20:00",
-      "every2h": "Cada 2 horas, de 8:00 a 20:00",
-      "twiceDaily": "Dos veces al día, a las 8:00 y a las 13:00",
-      "mornings": "Cada mañana a las 8:00"
     },
     "templateSkills": {
       "nameWithFolder": "{{name}} ({{folder}})",

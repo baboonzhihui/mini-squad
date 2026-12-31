@@ -1946,24 +1946,6 @@
       "connectorRequests_other": "{{count}} requests",
       "connectorOnlyYou": "Only you",
       "memorySource": "From {{source}}",
-      "lookAround": {
-        "firstLook": "First look: {{time}}",
-        "notArmed": "The first look comes a few hours after your first conversation.",
-        "took": "took {{value}} min",
-        "suggestions_one": "{{count}} suggestion",
-        "suggestions_other": "{{count}} suggestions",
-        "title": "Look around",
-        "onDescription": "Reads connected apps and projects to suggest next steps. Read-only; it can’t post or change files.",
-        "every": "How often",
-        "everyDescription": "Each look uses your {{agent}} plan, like a short chat.",
-        "weekdaysOnly": "Weekdays only",
-        "focus": "Look for",
-        "focusPlaceholder": "PRs waiting on me, questions in #eng, issues due this week",
-        "focusDescription": "Optional. Leave empty to look for anything waiting on you.",
-        "lastLooked": "Last looked",
-        "whileRunning": "Squad must be running on this computer.",
-        "looking": "Looking…"
-      },
       "tools": {
         "add": "Add a tool",
         "sourcePlaceholder": "https://… or npx …",
@@ -30889,22 +30871,8 @@
       "copied": "Copied"
     },
     "upNext": {
-      "looked": "Looked {{time}}",
-      "lookedYesterday": "Looked yesterday {{time}}",
-      "lookNow": "Look now",
-      "start": "Start",
-      "dismiss": "Dismiss",
       "hostOffline": "{{bot}}’s computer is offline",
-      "title": "Suggestions",
-      "lookNowRunning": "Already looking around.",
-      "lookNowPaused": "Turn the bot on to look around.",
-      "lookNowFailed": "Could not start a look. Try again.",
-      "startFailed": "That suggestion is no longer listed.",
-      "newSuggestions_one": "{{count}} new suggestion · click to see",
-      "newSuggestions_other": "{{count}} new suggestions · click to see",
-      "newCount": "{{count}} new",
-      "newSuggestions": "{{count}} new suggestions · click to see",
-      "lookingShort": "Looking around"
+      "newCount": "{{count}} new"
     },
     "firstScreen": {
       "namesMore": "{{names}} and {{count}} more",
@@ -30944,18 +30912,6 @@
       "subtitle": "Your new bot · runs your {{agent}}",
       "reading": "Getting to know your setup…",
       "read": "Getting to know your setup"
-    },
-    "lookSteps": {
-      "slackThread": "a Slack thread",
-      "slackChannel": "a Slack channel",
-      "reading": "Reading {{place}}",
-      "read": "Read {{place}}",
-      "checking": "Checking {{place}}",
-      "checked": "Checked {{place}}",
-      "lookingUp": "Looking up {{query}}",
-      "lookedUp": "Looked up {{query}}",
-      "checkingConnections": "Checking connections",
-      "checkedConnections": "Checked connections"
     },
     "waits": {
       "cancel": "Cancel",
@@ -32478,21 +32434,12 @@
     },
     "upcoming": {
       "empty": "Ask {{name}} in chat to run something on a schedule or when something happens.",
-      "every2hWindow": "{{from}} to {{to}}, every 2 hours",
-      "every4hWindow": "{{from}} to {{to}}, every 4 hours",
-      "lookFirst": "After your first chat · then {{every}}",
-      "morningsAt": "each morning at {{time}}",
       "tidyUp": "Tidy memory",
       "today": "Today at {{time}}",
       "tomorrow": "Tomorrow at {{time}}",
-      "twiceDailyAt": "twice a day, {{first}} and {{second}}",
-      "weekdays": "weekdays, {{schedule}}",
       "tidyNightAfter": "Each night after {{from}}, or once this computer is awake",
       "tidyWeekAfter": "Once a week after {{from}}, or once this computer is awake",
       "lastNeededSignIn": "Its last run stopped for a sign-in",
-      "stopped": "Stopped",
-      "lookAroundSettings": "Look around settings",
-      "dueNow": "Due now",
       "runsEvery": "Runs {{every}}",
       "tidySettings": "Tidy memory settings",
       "needsSignIn": "Needs sign-in"
@@ -32551,8 +32498,6 @@
     },
     "palette": {
       "section": "Bots",
-      "upNext_one": "{{count}} new suggestion",
-      "upNext_other": "{{count}} new suggestions",
       "description": "Search bots, chats, terminals, workspaces, tasks, settings, and actions",
       "scopedPlaceholder": "Search bots...",
       "scopedLabel": "Search bots",
@@ -32575,10 +32520,8 @@
       "active": "Active",
       "off": "Off",
       "none": "None",
-      "yesterdayAt": "yesterday {{time}}",
       "today": "today",
       "yesterday": "yesterday",
-      "lastLooked": "last looked {{when}}",
       "lastTidied": "last tidied {{when}}",
       "toolsFrom": "{{count}} from {{agent}}",
       "toolsMore": "{{count}} more from {{agent}}",
@@ -32767,12 +32710,6 @@
       },
       "memoryFiles_one": "{{count}} file",
       "memoryFiles_other": "{{count}} files",
-      "lookAroundShort": {
-        "every4h": "4h",
-        "every2h": "2h",
-        "twiceDaily": "Twice a day",
-        "mornings": "Mornings"
-      },
       "tidyUpShort": {
         "night": "Nightly",
         "week": "Weekly"
@@ -33120,11 +33057,6 @@
     },
     "failures": {
       "itemsReadOnly": "This Squad is older than the one that last changed your items. Update Squad to edit them.",
-      "lookUnfinished": "The last look didn't finish.",
-      "lookTimedOut": "The last look was stopped after {{minutes}} min.",
-      "lookInterrupted": "Squad stopped during the last look.",
-      "lookCouldNotStart": "The last look couldn't start.",
-      "lookAsleep": "The last look was missed because this computer was asleep.",
       "tidyUpUnfinished": "The last tidy-up didn't finish.",
       "tidyUpTimedOut": "The last tidy-up was stopped after {{minutes}} min.",
       "tidyUpCouldNotStart": "The last tidy-up couldn't start.",
@@ -33213,12 +33145,6 @@
       "composioKeyCantCreateSessions": "This Composio key can’t create sessions. It needs {{permission}}.",
       "composioKeyNeedsPermission": "This Composio key is missing a permission. It needs {{permission}}.",
       "composioKeyMissingPermission": "This Composio key is missing a permission Squad needs."
-    },
-    "lookAroundEvery": {
-      "every4h": "Every 4 hours, 8 AM to 8 PM",
-      "every2h": "Every 2 hours, 8 AM to 8 PM",
-      "twiceDaily": "Twice a day, 8 AM and 1 PM",
-      "mornings": "Each morning at 8 AM"
     },
     "templateSkills": {
       "nameWithFolder": "{{name}} ({{folder}})",

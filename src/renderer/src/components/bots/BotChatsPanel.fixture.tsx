@@ -216,8 +216,7 @@ const ACTIVITY: BotActivity = {
   inProgress: [],
   completed: [],
   automations: [],
-  waits: [],
-  upNext: { state: { running: false, seenAt: 1 }, items: [] }
+  waits: []
 }
 
 const click = (frame: HTMLElement, label: string): void => {

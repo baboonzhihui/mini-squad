@@ -41,8 +41,6 @@ export type MobileBotRowFacts = {
   foldLive: ReturnType<typeof botFoldLiveStatus>
   /** Its home's and workers' workspace ids, whose sessions' usage-limit stops its line says. */
   workspaceIds: readonly string[]
-  /** New Up next suggestions, counted apart from unread. */
-  upNext?: number
   /** Its work that is someone else's: its line and Needs you count leave those agent rows out. */
   othersWork?: BotOthersWork
   /** What its line reads beside the home's agent rows: its Chat, its threads' links, its waits. */

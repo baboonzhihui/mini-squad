@@ -23,7 +23,7 @@ import { selectFolderWorkspaceOnHost } from '@/store/folder-workspaces/folder-wo
 import type { Bot } from '../../../../shared/bot-types'
 import { openBotGroupMemberChat } from './bot-session-open'
 import type { BotNow } from '../../../../shared/bots/bot-now'
-import { lookedDay } from '../../../../shared/bots/bot-look-around'
+import { localDayOf } from '../../../../shared/bots/bot-local-day'
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
 import type { useBotPictureSetting } from '../settings/bots/use-bot-picture-setting'
 import { botErrorMessage } from './bot-presentation'
@@ -74,9 +74,9 @@ export function botQuietLine(
   }
   const time = uiDateTimeFormat(CLOCK).format(next.at)
   const when =
-    lookedDay(next.at, now) === 'today'
+    localDayOf(next.at, now) === 'today'
       ? time
-      : lookedDay(now, next.at) === 'yesterday'
+      : localDayOf(now, next.at) === 'yesterday'
         ? translate('bots.panel.tomorrowAt', 'tomorrow {{time}}', { time })
         : formatWaitTime(next.at, now)
   return {

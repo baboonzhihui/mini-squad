@@ -1,8 +1,6 @@
-// The one-line state under a Settings row; Look around and Memory upkeep share the desktop's lines.
+// The one-line state under a Settings row; Memory upkeep shares the desktop's line.
 import { botMemberSource, type BotMember } from '../../../src/shared/bot-types'
-import type { BotLookAround } from '../../../src/shared/bots/bot-look-around'
 import {
-  botLookAroundLine,
   botTidyUpLine,
   type BotSettingsLineWords
 } from '../../../src/shared/bots/bot-settings-row-lines'
@@ -15,16 +13,6 @@ import type { Translate } from '../i18n/mobile-i18n'
 
 function lineWords(t: Translate, intlLocale: string): BotSettingsLineWords {
   return { t, format: (at, options) => new Intl.DateTimeFormat(intlLocale, options).format(at) }
-}
-
-/** "Twice a day, 8 AM and 1 PM · last looked 1:02 PM". */
-export function lookAroundLine(
-  setting: BotLookAround,
-  lastLookedAt: number | undefined,
-  t: Translate,
-  intlLocale: string
-): string {
-  return botLookAroundLine(setting, lastLookedAt, lineWords(t, intlLocale))
 }
 
 /** "Each night after 3 AM · last tidied today". */

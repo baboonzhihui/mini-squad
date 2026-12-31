@@ -1,9 +1,7 @@
 import { expect, it, vi } from 'vitest'
 import type { Bot } from '../../shared/bot-types'
 import { LOOK_FAILURES_TO_TURN_OFF } from './bot-look-around-failures'
-import { BotLookAroundRunner, LOOK_RUN_LIMIT_MS } from './bot-look-around-runner'
 import { createBotMemoryRecord } from './bot-memory-record'
-import { UnsettledBotSessions } from './bot-unsettled-sessions'
 import { BotTidyUpRunner } from './bot-memory-tidy-up-runner'
 import { TIDY_UP_CONCURRENCY } from './bot-tidy-up-slots'
 import type { BotTidyUpRunnerDeps } from './bot-memory-tidy-up-runner-deps'
@@ -449,76 +447,6 @@ it('keeps applied memory and the watermark when the History read stalls', async 
     expect(tidyUpState(states.get('bot-0') ?? {}).runs[0]?.endedAt).toBeDefined()
     expect(sessionByBot.has('bot-2')).toBe(true)
     ends.get(sessionByBot.get('bot-2')!)?.({ outcome: 'failure', message: '' })
-    await vi.advanceTimersByTimeAsync(0)
-    expect(vi.getTimerCount()).toBe(0)
-  } finally {
-    vi.useRealTimers()
-  }
-})
-
-it('preserves Look around same-bot turn ownership when stopUntilIdle times out', async () => {
-  vi.useFakeTimers()
-  try {
-    const { bots, states, ends, deps } = rig(1)
-    bots[0].lookAround = { on: true, every: 'every-2h', weekdaysOnly: false, focus: '' }
-    let awake = 0
-    const running = new Set<string>()
-    const startedSessions: string[] = []
-    const released: string[] = []
-    deps.unsettled = new UnsettledBotSessions()
-    deps.turnRunning = (sessionId) => running.has(sessionId)
-    const tidy = new BotTidyUpRunner(deps)
-    const stop = vi.fn(async () => ({ outcome: 'refused', reason: 'agent_not_reachable' }) as const)
-    const runner = new BotLookAroundRunner({
-      unsettled: deps.unsettled,
-      bots: () => bots,
-      store: deps.store,
-      hadConversation: async () => true,
-      sessions: {
-        startConversation: async (bot, input) => {
-          startedSessions.push(input.sessionId!)
-          running.add(input.sessionId!)
-          return deps.sessions.startConversation(bot, input)
-        },
-        sendToChat: unused,
-        release: async (id) => {
-          released.push(id)
-        }
-      },
-      watchTurns: deps.watchTurns,
-      stopTurn: stop,
-      turnRunning: deps.turnRunning,
-      usageLimitOf: async () => null,
-      usageLimitContinues: async () => false,
-      closeSupersededLooks: async () => {},
-      turnOff: async () => {},
-      power: { ...deps.power, awakeNow: () => awake },
-      now: deps.now
-    })
-    expect(runner.lookNow('bot-0')).toEqual({ started: true })
-    await vi.advanceTimersByTimeAsync(0)
-    expect(startedSessions).toHaveLength(1)
-
-    awake = LOOK_RUN_LIMIT_MS + 1
-    await vi.advanceTimersByTimeAsync(2 * 60 * 1000)
-    expect(states.get('bot-0')?.runs[0]?.endedAt).toBeDefined()
-    // Wedged session is still running: Look now must refuse instead of overlapping.
-    expect(runner.lookNow('bot-0')).toEqual({ refused: 'running' })
-    expect(tidy.tidyNow('bot-0')).toEqual({ refused: 'busy' })
-    expect(startedSessions).toHaveLength(1)
-    expect(released).toEqual([])
-    const attempts = stop.mock.calls.length
-    await runner.tick()
-    expect(stop.mock.calls).toHaveLength(attempts)
-
-    // Once the wedged session becomes idle, Look now can start a fresh session.
-    running.delete(startedSessions[0])
-    expect(runner.lookNow('bot-0')).toEqual({ started: true })
-    expect(released).toEqual([startedSessions[0]])
-    await vi.advanceTimersByTimeAsync(0)
-    expect(startedSessions).toHaveLength(2)
-    ends.get(startedSessions[1])?.({ outcome: 'success', message: '' })
-    running.delete(startedSessions[1])
     await vi.advanceTimersByTimeAsync(0)
     expect(vi.getTimerCount()).toBe(0)
   } finally {

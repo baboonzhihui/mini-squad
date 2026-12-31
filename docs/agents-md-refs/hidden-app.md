@@ -14,6 +14,8 @@ It starts with a small git project, three bots (技术经理, 前端, 测试) an
 - `page`: the Playwright page. `size(width, height)` sets the viewport, 1500×950 at first.
 - `rpc(method, params)`: a host call that returns its result or throws, such as `rpc('bots.list', {})`.
 - `shot(name)`: a screenshot; returns its path.
+- `settings(name)`: opens Settings, at the page of its sidebar with that name when given, such as `settings('外观')`. Menu shortcuts such as Ctrl+, do nothing here: they belong to the system menu.
+- Everything else opens as the owner opens it: `page.getByText('示例群').first().click()` for the group, `page.getByRole('button', { name: '管家' }).first().click()` for the manager. What you cannot reach by clicking, the owner cannot see either.
 - `bots`, `group`, `repo`: what it started with.
 
 Bots answer from the end-to-end tests' stand-in for Claude, so no quota is used. In a message to a bot:

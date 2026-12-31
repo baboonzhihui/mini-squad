@@ -42,7 +42,6 @@ import { IDEAL_SCENARIOS } from './bot-orchestration-eval-ideal-scenarios'
 import { BOT_SCENARIOS } from './bot-orchestration-eval-bot-scenarios'
 import { IDENTITY_SCENARIOS } from './bot-orchestration-eval-identity-scenarios'
 import { ADOPTION_SCENARIOS } from './bot-orchestration-eval-adoption-scenarios'
-import { LOOK_AROUND_SCENARIOS } from './bot-orchestration-eval-look-around-scenarios'
 
 export type OrchestrationScenario = {
   id: string
@@ -286,6 +285,5 @@ export const ALL_ORCHESTRATION_SCENARIOS = [
   ...IDEAL_SCENARIOS,
   ...CONNECTOR_SCENARIOS,
   ...IDENTITY_SCENARIOS,
-  ...ADOPTION_SCENARIOS,
-  ...LOOK_AROUND_SCENARIOS
+  ...ADOPTION_SCENARIOS
 ]

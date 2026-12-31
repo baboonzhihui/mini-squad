@@ -1,10 +1,5 @@
-// Settings' Schedule: Memory upkeep for every agent, Look around for one that can run it, and their pages.
+// Settings' Schedule: Memory upkeep and its pages.
 import { useState, type ReactNode } from 'react'
-import {
-  botLookAround,
-  lookAroundSupported,
-  type BotLookAround
-} from '../../../src/shared/bots/bot-look-around'
 import { botTidyUp, type BotTidyUp } from '../../../src/shared/bots/bot-tidy-up'
 import { tidyUpSupported } from '../../../src/shared/bot-types'
 import type { BotUpdateParams } from '../../../src/shared/rpc-contract/bots-params'
@@ -15,13 +10,8 @@ import { useMobileTranslation, useMobileUiLocale } from '../i18n/use-mobile-tran
 import { useBackClaim } from '../navigation/use-back-claim'
 import { PushLevels } from '../components/bottom-drawer/BottomDrawer'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
-import { lookAroundLine, tidyUpLine } from './bot-settings-lines'
+import { tidyUpLine } from './bot-settings-lines'
 import type { SettingsFeature, SettingsRootPage } from './MobileBotSettingsRoot'
-import {
-  MobileLookAroundPage,
-  MobileLookAroundSection,
-  type LookAroundPage
-} from './MobileBotLookAround'
 import { MobileTidyUpPage, MobileTidyUpSection, type TidyUpPage } from './MobileBotTidyUp'
 import { useMobileBotTidyUp } from './use-mobile-bot-tidy-up'
 import type { RouteBot } from './use-route-bot'
@@ -31,8 +21,6 @@ export function useBotScheduleSettings(
     client: RpcClient | null
     routeBot: RouteBot
     showToast: (message: string, durationMs?: number) => void
-    /** Look now, for an agent that looks around. */
-    upNext: { lookNow: () => void; busy: boolean }
     online: boolean
   },
   context: {
@@ -46,15 +34,13 @@ export function useBotScheduleSettings(
 ): SettingsFeature {
   const t = useMobileTranslation()
   const intlLocale = intlLocaleFor(useMobileUiLocale())
-  const { bot, reads, activity } = settings.routeBot
+  const { bot, reads } = settings.routeBot
   const { banner, locked, page, setPage, save } = context
-  // A page drilled into from Look around or Memory upkeep; its Back returns there.
-  const [lookPage, setLookPage] = useState<LookAroundPage | null>(null)
+  // A page drilled into from Memory upkeep; its Back returns there.
   const [tidyPage, setTidyPage] = useState<TidyUpPage | null>(null)
-  const ours = page === 'look-around' || page === 'tidy-up'
   // A drilled-into page claims Back itself.
   useBackClaim(
-    ours && !lookPage && !tidyPage
+    page === 'tidy-up' && !tidyPage
       ? () => {
           setPage(null)
           return true
@@ -62,38 +48,15 @@ export function useBotScheduleSettings(
       : null
   )
   const tidyUp = useMobileBotTidyUp(settings.client, bot.id, reads, settings.showToast)
-  const lookAround = lookAroundSupported(bot.agent) ? settings.upNext : null
   if (!tidyUpSupported(bot.agent)) {
     return { rows: [], page: null }
   }
-  const saveLookAround = (change: Partial<BotLookAround>) => void save({ lookAround: change })
   const saveTidyUp = (change: Partial<BotTidyUp>) => void save({ tidyUp: change })
   const backToSettings = {
     label: t('bots.lookAround.back', 'Back to Settings'),
     onPress: () => setPage(null)
   }
   const rows: SettingsFeature['rows'] = [
-    ...(lookAround
-      ? [
-          {
-            key: 'look-around',
-            group: 'schedule' as const,
-            node: (
-              <DrillRow
-                label={t('bots.lookAround.title', 'Look around')}
-                value={lookAroundLine(
-                  botLookAround(bot),
-                  activity?.upNext?.state.lastLookedAt,
-                  t,
-                  intlLocale
-                )}
-                detail
-                onPress={() => setPage('look-around')}
-              />
-            )
-          }
-        ]
-      : []),
     {
       key: 'tidy-up',
       group: 'schedule',
@@ -138,41 +101,6 @@ export function useBotScheduleSettings(
                 save={saveTidyUp}
                 onOpen={setTidyPage}
                 onTidyNow={tidyUp.tidyNow}
-              />
-            </>
-          )}
-        </PushLevels>
-      )
-    }
-  }
-  if (page === 'look-around' && lookAround) {
-    return {
-      rows,
-      page: (
-        <PushLevels level={lookPage ?? 'look-around'} depth={lookPage ? 1 : 0}>
-          {lookPage ? (
-            <MobileLookAroundPage
-              page={lookPage}
-              bot={bot}
-              save={saveLookAround}
-              onBack={() => setLookPage(null)}
-              disabled={!settings.online}
-              banner={banner}
-            />
-          ) : (
-            <>
-              <SheetHeader
-                title={t('bots.lookAround.title', 'Look around')}
-                onBack={backToSettings}
-              />
-              {banner}
-              <MobileLookAroundSection
-                bot={bot}
-                upNext={activity?.upNext}
-                disabled={locked || lookAround.busy}
-                save={saveLookAround}
-                onOpen={setLookPage}
-                onLookNow={lookAround.lookNow}
               />
             </>
           )}

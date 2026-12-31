@@ -15,8 +15,8 @@ describe('formatGroupHelp', () => {
         expect(isCommandGroup(COMMAND_SPECS, group), group.join(' ')).toBe(true)
       }
     }
-    expect(formatGroupHelp(COMMAND_SPECS, ['bot', 'look-around'])).toContain('  set ')
-    expect(formatGroupHelp(COMMAND_SPECS, ['bot'])).not.toContain('  look-around set ')
+    expect(formatGroupHelp(COMMAND_SPECS, ['bot', 'item'])).toContain('  set ')
+    expect(formatGroupHelp(COMMAND_SPECS, ['bot'])).not.toContain('  item set ')
   })
 })
 

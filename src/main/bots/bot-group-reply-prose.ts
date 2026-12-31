@@ -21,9 +21,11 @@ function loadMarkdownParser(): Promise<MarkdownParser> {
 /** `reply` with its Markdown code (fenced, indented, inline) and block quotes blanked in place,
  *  lines and offsets kept; text with no `@` has nothing to blank. */
 export async function blankMarkdownCode(reply: string): Promise<string> {
-  if (!reply.includes('@')) {
-    return reply
-  }
+  return reply.includes('@') ? withoutMarkdownCode(reply) : reply
+}
+
+/** `blankMarkdownCode` for a reader of every word, not only of its mentions. */
+export async function withoutMarkdownCode(reply: string): Promise<string> {
   const markdown = await loadMarkdownParser()
   const ranges: [number, number][] = []
   const pending: Nodes[] = [markdown.parse(reply)]

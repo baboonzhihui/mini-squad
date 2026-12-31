@@ -6356,38 +6356,10 @@
     "sideChatsWith": "与 {{name}} 的支线聊天",
     "newAgentChat": "新的 {{agent}} 聊天",
     "upNext": {
-      "title": "建议",
-      "looked": "巡视于 {{time}}",
-      "yesterdayAt": "昨天 {{time}}",
-      "looking": "正在巡视…",
-      "dismiss": "忽略",
-      "dismissTitle": "忽略 {{title}}",
-      "openSource": "打开 {{source}}",
-      "empty": "上次巡视没有建议",
-      "notYet": "{{name}} 还没有巡视过。可以在设置中立即巡视，它每天也会自行巡视几次",
-      "startFailed": "该建议已不在列表中",
-      "lookNowRunning": "已在巡视中",
-      "lookNowPaused": "开启此 bot 后才能巡视",
-      "lookNowFailed": "无法开始巡视。请重试",
-      "newInUpNext": "建议中有 {{count}} 条新内容"
+      "yesterdayAt": "昨天 {{time}}"
     },
     "lookAround": {
-      "looking": "正在巡视…",
-      "lookNow": "立即巡视",
-      "save": "保存",
-      "back": "返回设置",
-      "title": "巡视",
-      "on": "建议下一步",
-      "every": "频率",
-      "weekdaysOnly": "仅限工作日",
-      "focus": "巡视重点",
-      "anything": "任何等待你处理的事",
-      "lastLooked": "上次巡视",
-      "notYet": "尚未巡视",
-      "focusPlaceholder": "等我处理的 PR、#eng 中的问题、本周到期的议题",
-      "focusDetail": "可选。留空则会查找任何等待你处理的事",
-      "backToLookAround": "返回巡视",
-      "footer": "只读。每次巡视都会消耗你的智能体套餐额度"
+      "back": "返回设置"
     },
     "new": {
       "failed": "无法创建 bot",
@@ -7416,12 +7388,6 @@
     "tabs": {
       "homeTitle": "主聊天"
     },
-    "lookAroundEvery": {
-      "every4h": "每 4 小时一次，上午 8 点至晚上 8 点",
-      "every2h": "每 2 小时一次，上午 8 点至晚上 8 点",
-      "twiceDaily": "每天两次，上午 8 点和下午 1 点",
-      "mornings": "每天上午 8 点"
-    },
     "templateSkills": {
       "nameWithFolder": "{{name}}（{{folder}}）",
       "prReviewChecklist": "PR 评审清单",
@@ -8110,11 +8076,6 @@
       "toolName": "Composio 应用"
     },
     "failures": {
-      "lookUnfinished": "上次巡视没有完成",
-      "lookTimedOut": "上次巡视在 {{minutes}} 分钟后被停止",
-      "lookInterrupted": "上次巡视期间 Orca 停止了",
-      "lookCouldNotStart": "上次巡视无法开始",
-      "lookAsleep": "这台电脑处于睡眠状态，错过了上次巡视",
       "tidyUpUnfinished": "上次整理没有完成",
       "tidyUpTimedOut": "上次整理在 {{minutes}} 分钟后被停止",
       "tidyUpCouldNotStart": "上次整理无法开始",
@@ -8374,8 +8335,6 @@
     },
     "settingsPage": {
       "off": "关闭",
-      "lastLooked": "上次巡视：{{when}}",
-      "yesterdayAt": "昨天 {{time}}",
       "today": "今天",
       "yesterday": "昨天",
       "lastTidied": "上次整理：{{when}}"

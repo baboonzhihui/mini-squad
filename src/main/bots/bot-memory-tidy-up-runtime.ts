@@ -1,4 +1,4 @@
-// The runtime's one Tidy-up runner, ticked with Look around's on the automation scheduler.
+// The runtime's one Tidy-up runner, ticked on the automation scheduler.
 import { open, readdir, readFile } from 'node:fs/promises'
 import { isBotBackgroundRun } from './bot-background-run-records'
 import { join } from 'node:path'

@@ -9,7 +9,6 @@ import {
   joinedTurnSections,
   type TurnSectionsMemo
 } from './bot-active-work'
-import { lookAroundIdleItemFacts } from './bot-look-around-prompt'
 import type { BotActiveWorkScope } from './bot-active-work-read'
 import { type BotItemAccess, botItemPeopleOfAudience, botItemsOfPeople } from './bot-item-access'
 import type { BotRecentChatsSection } from './bot-recent-chats'
@@ -36,8 +35,6 @@ export type BotTurnNoteSources = {
     sessionId: string,
     items: NonNullable<BotActiveWorkSection['idle']>
   ) => Parameters<typeof botIdleItemsNote>[3] | undefined
-  /** Whether this turn is a registered Look-around opening message. */
-  isLookOpening?: (botId: string, sessionId: string, clientMessageId: string) => boolean
   /** Project groups the bot belongs to, for a private owner chat; null in rooms and for other audiences. */
   projectGroups?: (botId: string, sessionId: string) => Promise<string | null>
 }
@@ -91,7 +88,7 @@ export function createBotTurnNotes(sources: BotTurnNoteSources): BotTurnNotes {
       )
     },
     // Like the recent chats: a failed or stalled read means no note this turn, never a held message.
-    turnNote: async (sessionId, botId, message, clientMessageId) => {
+    turnNote: async (sessionId, botId, message) => {
       const audience = sources.audience(sessionId)
       const scope = botTurnScope(audience)
       const automationRun = Boolean(message?.automationRun)
@@ -122,7 +119,6 @@ export function createBotTurnNotes(sources: BotTurnNoteSources): BotTurnNotes {
         botMessageTypist(sources.bot(botId), message?.typedBy)
       )
       const items = work?.idle
-      const lookItems = clientMessageId && work?.idleLookItems?.length ? work.idleLookItems : null
       let idle: ReturnType<typeof botIdleItemsNote> = null
       if (!unanswered && !needsYou && !work && !asker && !projectGroups) {
         return null
@@ -139,13 +135,7 @@ export function createBotTurnNotes(sources: BotTurnNoteSources): BotTurnNotes {
           } catch {
             idle = null
           }
-          const lookFacts =
-            lookItems &&
-            clientMessageId &&
-            sources.isLookOpening?.(botId, sessionId, clientMessageId)
-              ? lookAroundIdleItemFacts(lookItems)
-              : null
-          return [projectGroups, unanswered, needsYou?.text, idle?.text, lookFacts, asker]
+          return [projectGroups, unanswered, needsYou?.text, idle?.text, asker]
             .filter(Boolean)
             .join('\n\n')
         },

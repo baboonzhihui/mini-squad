@@ -2,11 +2,9 @@
 import { tidyUpSupported, type Bot } from '../../../../shared/bot-types'
 import type { BotActivity } from '../../../../shared/bots/bot-activity-model'
 import type { BotAutomationRow } from '../../../../shared/bots/bot-automation-rows'
-import { botLookAround, lookAroundSupported } from '../../../../shared/bots/bot-look-around'
 import { botTidyUp } from '../../../../shared/bots/bot-tidy-up'
 
 export type BotUpcomingRow = { key: string; on: boolean } & (
-  | { kind: 'look-around' }
   | { kind: 'tidy-up' }
   | { kind: 'automation'; row: BotAutomationRow }
   | { kind: 'wait'; row: BotAutomationRow }
@@ -24,10 +22,6 @@ export function botUpcomingRows(
   const rows: BotUpcomingRow[] = []
   if (tidyUpSupported(bot.agent)) {
     rows.push({ kind: 'tidy-up', key: 'tidy-up', on: botTidyUp(bot).on })
-  }
-  // Look around runs only for agents Orca can hold to reads.
-  if (lookAroundSupported(bot.agent)) {
-    rows.push({ kind: 'look-around', key: 'look-around', on: botLookAround(bot).on })
   }
   for (const row of [...activity.automations].sort(byCreation)) {
     rows.push({ kind: 'automation', key: `automation:${row.key}`, row, on: row.automation.enabled })

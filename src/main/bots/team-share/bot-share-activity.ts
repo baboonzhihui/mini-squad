@@ -1,5 +1,5 @@
 // A teammate's Activity on the shared bot: built as the owner's is, from the teammate's own chats alone,
-// so only work those chats started shows. The owner's chats, automations, waits and Up next never do.
+// so only work those chats started shows. The owner's chats, automations and waits never do.
 import type { Bot } from '../../../shared/bot-types'
 import type { BotActivityRead } from '../../../shared/bots/bot-activity-schema'
 import type { BotShareCallerScope } from '../../runtime/rpc/callers/rpc-caller-scope'
@@ -34,7 +34,7 @@ export async function readBotShareActivity(
 }
 
 /** The owner's Activity host with the teammate's chats as the bot's only sessions, and none of the
- *  owner's automations, threads, handed workspaces or Up next. */
+ *  owner's automations, threads or handed workspaces. */
 export function botShareActivityHost(
   base: BotActivityHost,
   bot: Bot,
@@ -49,7 +49,6 @@ export function botShareActivityHost(
     automations: () => [],
     automationRuns: () => new Map(),
     handedWorktreeIds: undefined,
-    pairedHandedAgents: undefined,
-    upNext: undefined
+    pairedHandedAgents: undefined
   }
 }

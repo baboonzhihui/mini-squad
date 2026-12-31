@@ -14,10 +14,6 @@ import { RuntimeClient } from '../runtime/client'
 import { RuntimeClientError } from '../runtime/connection/types'
 import type { EvalHostState } from './bot-automation-eval-host'
 import { refusedCommand } from './bot-automation-eval-refusals'
-import {
-  lookAroundCommandAllowed,
-  LOOK_AROUND_REFUSAL
-} from '../../main/bots/bot-look-around-policy'
 import { serveOrchestration } from '../bot-orchestration-eval/bot-orchestration-eval-orca'
 import { serveConnector } from './bot-automation-eval-connector'
 import { installDeliveryUploads, serveDeliveries } from './bot-automation-eval-artifacts'
@@ -269,13 +265,6 @@ RuntimeClient.prototype.getCliStatus = readyStatus
 
 const argv = invocation.argv
 record({ kind: 'argv', argv, invocationId: invocation.id })
-if (
-  readState().lookAround &&
-  !lookAroundCommandAllowed(['orca', ...argv].map((word) => `'${word}'`).join(' '))
-) {
-  process.stderr.write(`${LOOK_AROUND_REFUSAL}\n`)
-  process.exit(1)
-}
 const refused = refusedCommand(argv)
 if (refused) {
   process.stderr.write(`orca ${refused} is not available on this host.\n`)

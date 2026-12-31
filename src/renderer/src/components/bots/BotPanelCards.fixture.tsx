@@ -6,17 +6,15 @@ import {
   fixtureAutomation as automation,
   fixtureChat,
   fixtureCos,
-  fixtureSuggestion as suggestion,
   fixtureWorker as worker,
   stubBotPanel
 } from '../../component-fixtures/fixture-bot-panel'
 import type { BotActivity } from '../../../../shared/bots/bot-activity-model'
 import type { BotAutomationRow } from '../../../../shared/bots/bot-automation-rows'
 import type { BotChatTreeChat } from '../../../../shared/bots/bot-chat-tree'
-import type { BotUpNext } from '../../../../shared/bots/bot-look-around'
 
 const now = Date.now()
-// The cards, on the bot from the owner's screenshot: its 28 chats, 3 suggestions and schedule.
+// The cards, on the bot from the owner's screenshot: its 28 chats and schedule.
 const min = 60_000
 const hour = 3_600_000
 const marketing = { ...fixtureCos, name: 'Marketing - X-Manager' }
@@ -64,41 +62,12 @@ const MARKETING_CHATS: BotChatTreeChat[] = [
     fixtureChat(`old-${n}`, `Older chat ${n + 1}`, { lastActiveAt: now - (n + 1) * 24 * hour })
   )
 ]
-const MARKETING_UP_NEXT: BotUpNext = {
-  state: {
-    running: false,
-    lastLookedAt: now - 18 * min,
-    nextAt: now + 3 * hour + 40 * min,
-    seenAt: 1
-  },
-  items: [
-    suggestion(
-      'm1',
-      'Fix the Reshare X post prompt before Thursday',
-      'The Reshare X post automation still runs Nov 19 with the old prompt.',
-      'https://x.com/home'
-    ),
-    suggestion(
-      'm2',
-      'Write my SOUL.md: purpose, voice and limits',
-      'SOUL.md still opens with the placeholder line.',
-      'https://x.com/home'
-    ),
-    suggestion(
-      'm3',
-      'Check which Nov 10-11 X bulk actions landed',
-      'The nine exports only record selected likes, replies and reposts.',
-      'https://x.com/home'
-    )
-  ]
-}
 const TODAY: BotActivity = {
   workers: [],
   inProgress: [],
   completed: [],
   automations: [relay],
-  waits: [],
-  upNext: MARKETING_UP_NEXT
+  waits: []
 }
 const daily = (id: string, name: string, h: number, extra: Partial<BotAutomationRow> = {}) => ({
   ...automation(id, name, `FREQ=DAILY;BYHOUR=${h};BYMINUTE=0`, {
@@ -157,8 +126,7 @@ const TWELVE: BotActivity = {
       }
     }
   ],
-  waits: [],
-  upNext: MARKETING_UP_NEXT
+  waits: []
 }
 const NO_AUTOMATIONS: BotActivity = { ...TODAY, automations: [] }
 

@@ -16,7 +16,6 @@ import { writeOwnerToolShims } from './bot-automation-eval-owner-tools'
 import type { StandInMessage } from '../bot-orchestration-eval/bot-orchestration-eval-mail'
 import type { StandInWorker } from '../bot-orchestration-eval/bot-orchestration-eval-workers'
 import type { EvalGithub } from './bot-automation-eval-gh'
-import type { BotLookState } from '../../main/bots/bot-look-around-state'
 
 export type EvalAgent = 'claude' | 'codex'
 
@@ -112,8 +111,6 @@ export type EvalHostState = {
   /** The owner's `gh` (signed in unless `signedOut`), and whether `orca linear` has no login or key. */
   github?: EvalGithub
   linearSignedOut?: true
-  /** A recurring look; suggestions use the real look-around state transitions. */
-  lookAround?: BotLookState
 }
 
 /** A recorded write; `result` is what the stand-in made of it, when that matters to grading. */

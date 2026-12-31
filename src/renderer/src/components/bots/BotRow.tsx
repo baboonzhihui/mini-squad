@@ -16,7 +16,6 @@ import {
 import { useAppStore } from '@/store'
 import { toast } from 'sonner'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { useBotUpNextUnseen } from '@/lib/bot-up-next-unseen'
 import type { Bot } from '../../../../shared/bot-types'
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
 import { botErrorMessage } from './bot-presentation'
@@ -31,8 +30,6 @@ import { BotRowEndStatus, BotSidebarRow } from './BotSidebarRow'
 import { revealBotHome } from './BotHoverNeedsYou'
 import { BotHoverDetails, useBotRowDetails } from './BotHoverDetails'
 import { usageLimitStopBadgeTip } from './BotUsageLimitMark'
-import { BotUpNextCount } from './BotUpNextCount'
-import { revealBotUpNext } from './bot-up-next-reveal'
 import { setBotPurpose } from './bot-purpose-cache'
 import { botSidebarEntryKey } from './bot-sidebar-entry-keys'
 import { BotShareMark, useBotShareLine } from './sharing/BotShareMark'
@@ -68,7 +65,6 @@ export function BotRow({
   const details = useBotRowDetails(bot, home)
   const { workspaceId, status, hostLabel, down, offline, description, line, limit, now } = details
   const isUnread = home.isUnread && !offline
-  const upNextNew = useBotUpNextUnseen(bot)
   const age = offline ? null : botRowLineAge(line, now, intlLocale)
   const shareLine = useBotShareLine(bot)
   const pendingOpen = useSharedBotPendingOpen()
@@ -122,8 +118,7 @@ export function BotRow({
         }}
         age={age}
         line={
-          // Time by the name, Up next count under it.
-          line || description || upNextNew > 0 || hostPill || offline ? (
+          line || description || hostPill || offline ? (
             <BotRowLineView
               line={line}
               fallback={description}
@@ -131,19 +126,6 @@ export function BotRow({
               now={now}
               down={down}
               leading={hostPill}
-              trailing={
-                upNextNew > 0 && !offline ? (
-                  <BotUpNextCount
-                    count={upNextNew}
-                    onReveal={() => {
-                      openBotFromSidebar(bot, () => {
-                        onOpen()
-                        revealBotUpNext(bot.id)
-                      })
-                    }}
-                  />
-                ) : null
-              }
             />
           ) : null
         }

@@ -6438,38 +6438,10 @@
     "sideChatsWith": "與 {{name}} 的旁聊",
     "newAgentChat": "新的 {{agent}} 聊天",
     "upNext": {
-      "title": "建議",
-      "looked": "檢視於 {{time}}",
-      "yesterdayAt": "昨天 {{time}}",
-      "looking": "正在四處檢視…",
-      "dismiss": "忽略",
-      "dismissTitle": "忽略 {{title}}",
-      "openSource": "開啟 {{source}}",
-      "empty": "上次檢視沒有任何建議。",
-      "notYet": "{{name}} 還沒有四處檢視。你可以在「設定」中點選「立即檢視」，它每天也會自行檢視幾次。",
-      "startFailed": "該建議已不在清單中。",
-      "lookNowRunning": "已在檢視中。",
-      "lookNowPaused": "開啟機器人才能開始檢視。",
-      "lookNowFailed": "無法開始檢視。請再試一次。",
-      "newInUpNext": "「建議」中有 {{count}} 則新內容"
+      "yesterdayAt": "昨天 {{time}}"
     },
     "lookAround": {
-      "title": "四處檢視",
-      "on": "建議後續步驟",
-      "every": "頻率",
-      "weekdaysOnly": "僅限平日",
-      "focus": "檢視重點",
-      "anything": "所有等你處理的事項",
-      "lastLooked": "上次檢視",
-      "looking": "檢視中…",
-      "save": "儲存",
-      "back": "返回設定",
-      "lookNow": "立即檢視",
-      "notYet": "尚未",
-      "focusPlaceholder": "等我處理的 PR、#eng 中的問題、本週到期的議題",
-      "focusDetail": "選填。留空則會檢視所有等你處理的事項。",
-      "backToLookAround": "返回四處檢視",
-      "footer": "唯讀。每次四處檢視都會消耗你的代理程式方案額度。"
+      "back": "返回設定"
     },
     "connectorOffer": {
       "connected": "已連線",
@@ -7462,12 +7434,6 @@
     "tabs": {
       "homeTitle": "主聊天"
     },
-    "lookAroundEvery": {
-      "every4h": "每 4 小時一次，上午 8 點至晚上 8 點",
-      "every2h": "每 2 小時一次，上午 8 點至晚上 8 點",
-      "twiceDaily": "每天兩次，上午 8 點和下午 1 點",
-      "mornings": "每天上午 8 點"
-    },
     "templateSkills": {
       "nameWithFolder": "{{name}}（{{folder}}）",
       "prReviewChecklist": "PR 審查清單",
@@ -8125,11 +8091,6 @@
     },
     "failures": {
       "itemsReadOnly": "這個 Orca 比上次變更你的項目時使用的 Orca 舊。請更新 Orca 才能編輯這些項目。",
-      "lookUnfinished": "上次四處檢視沒有完成。",
-      "lookTimedOut": "上次四處檢視在 {{minutes}} 分鐘後被停止。",
-      "lookInterrupted": "上次四處檢視期間 Orca 停止了。",
-      "lookCouldNotStart": "上次四處檢視無法開始。",
-      "lookAsleep": "這台電腦處於睡眠狀態，錯過了上次四處檢視。",
       "tidyUpUnfinished": "上次整理沒有完成。",
       "tidyUpTimedOut": "上次整理在 {{minutes}} 分鐘後被停止。",
       "tidyUpCouldNotStart": "上次整理無法開始。",
@@ -8551,8 +8512,6 @@
     },
     "settingsPage": {
       "off": "關閉",
-      "lastLooked": "上次檢視 {{when}}",
-      "yesterdayAt": "昨天 {{time}}",
       "today": "今天",
       "yesterday": "昨天",
       "lastTidied": "上次整理 {{when}}"

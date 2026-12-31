@@ -56,7 +56,7 @@ export function isBotAgent(agent: string): agent is BotAgent {
   return BOT_AGENTS.some((entry) => entry === agent)
 }
 
-/** Memory upkeep runs tool-free, so every bot agent runs it; Look around is `lookAroundSupported`. */
+/** Memory upkeep runs tool-free, so every bot agent runs it. */
 export function tidyUpSupported(agent: string): boolean {
   return isBotAgent(agent)
 }

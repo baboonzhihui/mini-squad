@@ -3,11 +3,6 @@
 import type { BotChatTranslate } from './bot-chat-tree'
 
 export const BOT_FAILURE_COPY = {
-  lookUnfinished: "The last look didn't finish.",
-  lookTimedOut: 'The last look was stopped after {{minutes}} min.',
-  lookInterrupted: 'Squad stopped during the last look.',
-  lookCouldNotStart: "The last look couldn't start.",
-  lookAsleep: 'The last look was missed because this computer was asleep.',
   tidyUpUnfinished: "The last tidy-up didn't finish.",
   tidyUpTimedOut: 'The last tidy-up was stopped after {{minutes}} min.',
   tidyUpCouldNotStart: "The last tidy-up couldn't start.",

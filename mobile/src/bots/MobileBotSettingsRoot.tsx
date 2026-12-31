@@ -32,7 +32,6 @@ export type SettingsRootPage =
   | 'agent'
   | 'permissions'
   | 'computer'
-  | 'look-around'
   | 'tidy-up'
   | 'stale'
   | 'soul'

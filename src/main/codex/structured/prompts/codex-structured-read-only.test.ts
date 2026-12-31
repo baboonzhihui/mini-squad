@@ -101,7 +101,7 @@ describe('a read-only Codex session', () => {
     it.each([
       String.raw`"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -NoProfile -Command 'orca bot chats'`,
       String.raw`"C:\\Program Files\\PowerShell\\7\\pwsh.exe" -NoProfile -Command 'orca bot chats 2>&1'`,
-      String.raw`"C:\\Program Files\\PowerShell\\7\\pwsh.exe" -NoProfile -Command "orca bot suggest --title 'Review it' --why 'It waits' --ask 'Review it'"`
+      String.raw`"C:\\Program Files\\PowerShell\\7\\pwsh.exe" -NoProfile -Command "orca linear search 'Review it' --state 'In review'"`
     ])('accepts an escalated read in Codex PowerShell wrapper %s', (command) => {
       expect(
         answer(CODEX_COMMAND_APPROVAL_METHOD, { command }).connection.respond

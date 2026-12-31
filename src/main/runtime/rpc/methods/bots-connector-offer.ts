@@ -10,7 +10,7 @@ import {
   signInOfferReply,
   type ConnectorOffer
 } from '../../../../shared/bots/bot-connector-offer'
-import { BotConnectorOffer } from '../../../../shared/rpc-contract/bots-look-around-params'
+import { BotConnectorOffer } from '../../../../shared/rpc-contract/bots-caller-params'
 import { hostGoogleBotState } from '../../../bots/bot-google-access'
 import { botOfSession } from '../../../bots/bot-session-tabs'
 import { LOOK_AROUND_REFUSAL } from '../../../bots/bot-look-around-policy'

@@ -6185,38 +6185,10 @@
     "sideChatsWith": "Side chats with {{name}}",
     "newAgentChat": "New {{agent}} Chat",
     "upNext": {
-      "title": "Suggestions",
-      "looked": "Looked {{time}}",
-      "yesterdayAt": "yesterday {{time}}",
-      "looking": "Looking around…",
-      "dismiss": "Dismiss",
-      "dismissTitle": "Dismiss {{title}}",
-      "openSource": "Open {{source}}",
-      "empty": "No suggestions from the last look.",
-      "notYet": "{{name}} hasn’t looked around yet. Look now in Settings, or it looks on its own a few times a day.",
-      "startFailed": "That suggestion is no longer listed.",
-      "lookNowRunning": "Already looking around.",
-      "lookNowPaused": "Turn the bot on to look around.",
-      "lookNowFailed": "Couldn’t start a look. Try again.",
-      "newInUpNext": "{{count}} new in Suggestions"
+      "yesterdayAt": "yesterday {{time}}"
     },
     "lookAround": {
-      "title": "Look around",
-      "on": "Suggest next steps",
-      "every": "How often",
-      "weekdaysOnly": "Weekdays only",
-      "focus": "Look for",
-      "anything": "Anything waiting on you",
-      "lastLooked": "Last looked",
-      "looking": "Looking…",
-      "lookNow": "Look now",
-      "notYet": "Not yet",
-      "focusPlaceholder": "PRs waiting on me, questions in #eng, issues due this week",
-      "focusDetail": "Optional. Leave it empty and it looks for anything waiting on you.",
-      "save": "Save",
-      "back": "Back to Settings",
-      "backToLookAround": "Back to Look around",
-      "footer": "Read-only. Each look uses your agent plan."
+      "back": "Back to Settings"
     },
     "new": {
       "failed": "Couldn’t create the bot",
@@ -7385,12 +7357,6 @@
     "tabs": {
       "homeTitle": "Home"
     },
-    "lookAroundEvery": {
-      "every4h": "Every 4 hours, 8 AM to 8 PM",
-      "every2h": "Every 2 hours, 8 AM to 8 PM",
-      "twiceDaily": "Twice a day, 8 AM and 1 PM",
-      "mornings": "Each morning at 8 AM"
-    },
     "templateSkills": {
       "nameWithFolder": "{{name}} ({{folder}})",
       "prReviewChecklist": "pr-review-checklist",
@@ -8258,8 +8224,6 @@
     },
     "settingsPage": {
       "off": "Off",
-      "lastLooked": "last looked {{when}}",
-      "yesterdayAt": "yesterday {{time}}",
       "today": "today",
       "yesterday": "yesterday",
       "lastTidied": "last tidied {{when}}"
@@ -8552,11 +8516,6 @@
     },
     "failures": {
       "itemsReadOnly": "This Squad is older than the one that last changed your items. Update Squad to edit them.",
-      "lookUnfinished": "The last look didn't finish.",
-      "lookTimedOut": "The last look was stopped after {{minutes}} min.",
-      "lookInterrupted": "Squad stopped during the last look.",
-      "lookCouldNotStart": "The last look couldn't start.",
-      "lookAsleep": "The last look was missed because this computer was asleep.",
       "tidyUpUnfinished": "The last tidy-up didn't finish.",
       "tidyUpTimedOut": "The last tidy-up was stopped after {{minutes}} min.",
       "tidyUpCouldNotStart": "The last tidy-up couldn't start.",

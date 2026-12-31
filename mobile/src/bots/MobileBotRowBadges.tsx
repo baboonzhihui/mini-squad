@@ -1,5 +1,5 @@
 import { Text, View } from 'react-native'
-import { Gauge, Lightbulb } from 'lucide-react-native'
+import { Gauge } from 'lucide-react-native'
 import type { BotRowStatus } from '../../../src/shared/bots/bot-row-status'
 import type { WorktreeStatus } from '../../../src/shared/worktree/row-display/worktree-status-rollup'
 import { AgentSpinner } from '../agents/presentation/AgentSpinner'
@@ -74,24 +74,6 @@ export function MobileBotNeedsYouCount({ count }: { count: number }) {
   )
 }
 
-/** A bot's new Up next suggestions, in the fold's muted count style, as the desktop's lightbulb. */
-export function MobileBotUpNextCount({ count }: { count: number }) {
-  const colors = useMobileColors()
-  const styles = useThemedStyles(stylesSheet)
-  const t = useMobileTranslation()
-  return (
-    <View
-      style={styles.upNext}
-      accessible
-      accessibilityRole="image"
-      accessibilityLabel={t('bots.upNext.newInUpNext', '{{count}} new in Suggestions', { count })}
-    >
-      <Lightbulb size={12} color={colors.textMuted} />
-      <Text style={styles.count}>{count}</Text>
-    </View>
-  )
-}
-
 // One digit sits in a circle; more digits widen the pill and large text makes it taller.
 const BADGE_SIZE = 18
 
@@ -105,7 +87,6 @@ const stylesSheet = themedStyleSheet((colors) => ({
     padding: 1
   },
   count: { ...type.meta, color: colors.textMuted },
-  upNext: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs },
   badge: {
     minWidth: BADGE_SIZE,
     minHeight: BADGE_SIZE,

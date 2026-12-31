@@ -1805,11 +1805,6 @@
       "groupRequestUnverifiable": "The original queued group request cannot be verified.",
       "groupTurnInactive": "This group request or member is no longer active.",
       "itemsReadOnly": "This Orca is older than the one that last changed your items. Update Orca to edit them.",
-      "lookAsleep": "The last look was missed because this computer was asleep.",
-      "lookCouldNotStart": "The last look couldn't start.",
-      "lookInterrupted": "Orca stopped during the last look.",
-      "lookTimedOut": "The last look was stopped after {{minutes}} min.",
-      "lookUnfinished": "The last look didn't finish.",
       "tidyUpAllSkipped": "Orca skipped every change the last tidy-up asked for, so nothing changed. ({{detail}})",
       "tidyUpAsleep": "The last tidy-up was missed because this computer was asleep.",
       "tidyUpBadTopic": "The last tidy-up named a topic file Orca can't write, so nothing changed.",
@@ -1954,9 +1949,7 @@
     },
     "palette": {
       "scopedStatus_one": "Showing only bots. {{count}} result found.",
-      "scopedStatus_other": "Showing only bots. {{count}} results found.",
-      "upNext_one": "{{count}} new suggestion",
-      "upNext_other": "{{count}} new suggestions"
+      "scopedStatus_other": "Showing only bots. {{count}} results found."
     },
     "panel": {
       "needYou_one": "{{count}} needs you",
@@ -2414,11 +2407,6 @@
         },
         "watches": "Your Orca workspaces and their pull requests"
       }
-    },
-    "upNext": {
-      "newSuggestions": "{{count}} new suggestions · click to see",
-      "newSuggestions_one": "{{count}} new suggestion · click to see",
-      "newSuggestions_other": "{{count}} new suggestions · click to see"
     },
     "webhooks": {
       "card": {
@@ -3831,10 +3819,6 @@
       "connectorRequests": "{{count}} requests",
       "connectorRequests_one": "{{count}} request",
       "connectorRequests_other": "{{count}} requests",
-      "lookAround": {
-        "suggestions_one": "{{count}} suggestion",
-        "suggestions_other": "{{count}} suggestions"
-      },
       "memoryHistory": {
         "aChat": "A chat",
         "added": "Added: {{fact}}",

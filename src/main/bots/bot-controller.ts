@@ -64,7 +64,7 @@ export type BotControllerDependencies = {
   filesystem: BotHomeFilesystem
   /** The Orca account signed in now, recorded on the links a bot gets. */
   accountUserId?: () => string | null
-  /** Drops what this host keeps for a bot outside its record (its Look around), once it is deleted;
+  /** Drops what this host keeps for a bot outside its record (its background runs), once it is deleted;
    *  the delete answers after it, so teammates' devices are ended by then. */
   forgetBot?: (botId: string) => Promise<void>
 }

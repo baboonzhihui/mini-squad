@@ -10,7 +10,6 @@ import {
 } from '../components/feedback/MobileStateView'
 import { spacing } from '../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
-import { MobileBotUpNext, type UpNextActions } from './MobileBotUpNext'
 import { BottomSearchBar } from '../components/nav-bar/BottomSearchBar'
 import {
   MobileBotChatTree,
@@ -60,29 +59,26 @@ export function MobileBotChatsTab(props: ActivityTabProps) {
   )
 }
 
-/** The desktop's Activity panel: Up next, then the bot's chats with their workers. */
+/** The bot's chats with their workers. */
 export function MobileBotActivityTab({
   bot,
   hostKey,
   activity,
   tree,
   treeActions,
-  upNextActions,
   loading = false,
   error,
   onRetry,
   online,
   hostName,
   ownChats,
-  chatQuery,
-  withoutUpNext = false
+  chatQuery
 }: {
   bot: { id: string; name: string }
   hostKey: string
   activity: SheetActivity | null
   tree: PhoneBotChatTree
   treeActions: BotChatTreeActions
-  upNextActions: UpNextActions
   loading?: boolean
   /** Null while the last read landed; why it failed otherwise. */
   error: string | null
@@ -93,12 +89,9 @@ export function MobileBotActivityTab({
   ownChats: readonly BotChatTreeChat[]
   /** The panel's search bar's text, which the chats are filtered by. */
   chatQuery: string
-  /** The bot panel shows Up next at the end of Items instead, as the desktop does. */
-  withoutUpNext?: boolean
 }) {
   const colors = useMobileColors()
   const styles = useThemedStyles(stylesSheet)
-  const botName = bot.name
   const t = useMobileTranslation()
   if (!activity) {
     return !online ? (
@@ -119,44 +112,28 @@ export function MobileBotActivityTab({
       />
     )
   }
-  const { upNext } = activity
-  const upNextSection =
-    upNext && !withoutUpNext ? (
-      <MobileBotUpNext botName={botName} upNext={upNext} actions={upNextActions} />
-    ) : null
   if (tree.kind === 'loading') {
-    return (
-      <>
-        {upNextSection}
-        <ActivityIndicator style={styles.loading} color={colors.textMuted} />
-      </>
-    )
+    return <ActivityIndicator style={styles.loading} color={colors.textMuted} />
   }
   if (tree.kind === 'tree') {
     return (
-      <>
-        {upNextSection}
-        <MobileBotChatTree
-          bot={bot}
-          hostKey={hostKey}
-          chats={ownChats}
-          loadMore={tree.loadMore}
-          search={tree.search}
-          query={chatQuery}
-          actions={treeActions}
-        />
-      </>
+      <MobileBotChatTree
+        bot={bot}
+        hostKey={hostKey}
+        chats={ownChats}
+        loadMore={tree.loadMore}
+        search={tree.search}
+        query={chatQuery}
+        actions={treeActions}
+      />
     )
   }
   return (
-    <>
-      {upNextSection}
-      <MobileLoadErrorState
-        error={null}
-        title={t('bots.chats.readFailedTitle', 'Couldn’t load chats')}
-        onRetry={tree.retry}
-      />
-    </>
+    <MobileLoadErrorState
+      error={null}
+      title={t('bots.chats.readFailedTitle', 'Couldn’t load chats')}
+      onRetry={tree.retry}
+    />
   )
 }
 

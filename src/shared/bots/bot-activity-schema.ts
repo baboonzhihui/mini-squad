@@ -13,7 +13,6 @@ import {
 } from '../validation/zod-salvage'
 import type { BotActivity } from './bot-activity-model'
 import type { BotAutomationTrigger } from './bot-automation-rows'
-import { SUGGESTION_SOURCES } from './bot-look-around'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 
 const DOT_STATES = hostUnionArms<AgentDotState>({
@@ -119,32 +118,6 @@ export const BotAutomationViewSchema = lazyZodSchema(() =>
   })
 )
 
-const suggestionSchema = lazyZodSchema(() =>
-  z.looseObject({
-    id: z.string().min(1),
-    title: z.string(),
-    why: z.string(),
-    ask: z.string(),
-    link: salvagedOptional('link', z.string()),
-    source: salvagedOptional('source', z.enum(SUGGESTION_SOURCES)),
-    createdAt: z.number()
-  })
-)
-
-const upNextSchema = lazyZodSchema(() =>
-  z.looseObject({
-    state: z.looseObject({
-      lastLookedAt: salvagedOptional('lastLookedAt', z.number()),
-      tookMs: salvagedOptional('tookMs', z.number()),
-      nextAt: salvagedOptional('nextAt', z.number()),
-      running: z.boolean(),
-      seenAt: z.number(),
-      error: salvagedOptional('error', z.string())
-    }),
-    items: salvagingArray(suggestionSchema)
-  })
-)
-
 const automationRowSchema = lazyZodSchema(() =>
   z.looseObject({
     key: z.string(),
@@ -165,8 +138,7 @@ export const BotActivityViewSchema = lazyZodSchema(() =>
     completed: salvagingArray(activityRowSchema),
     automations: salvagingArray(automationRowSchema),
     waits: salvagingArray(automationRowSchema),
-    readAt: salvagedOptional('readAt', z.number()),
-    upNext: salvagedOptional('upNext', upNextSchema)
+    readAt: salvagedOptional('readAt', z.number())
   })
 )
 

@@ -36,7 +36,6 @@ export const phoneBotSchema = z.looseObject({
   linearWorkspaces: BotSchema.shape.linearWorkspaces,
   github: BotSchema.shape.github,
   google: BotSchema.shape.google,
-  lookAround: BotSchema.shape.lookAround,
   tidyUp: BotSchema.shape.tidyUp,
   // The projects whose skills it loads, for Settings › Skills.
   skillProjects: salvagedOptional('skillProjects', z.array(z.string())),
@@ -45,7 +44,7 @@ export const phoneBotSchema = z.looseObject({
   itemsStale: BotSchema.shape.itemsStale,
   // So a wait's row in its chats says it was cancelled.
   cancelledWaits: BotSchema.shape.cancelledWaits,
-  // The Home Chat, where Up next's Start puts its request.
+  // The Home Chat.
   chatSessionId: BotSchema.shape.chatSessionId,
   // Its offer cards' answers and the bots made from them, so a card reads how it ended.
   offerAnswers: BotSchema.shape.offerAnswers,
@@ -171,20 +170,6 @@ export const botAvatarRead = bindDeferredRpcOperation(
     acceptance: 'success-result-or-skip',
     barrier: 'after-caller-barrier',
     read: rpcResultVariant('bot-avatar', z.looseObject({ png: z.string().nullable() }))
-  })
-)
-
-/** The host-wide Up next count route. */
-export const botUpNextUnseenRead = bindDeferredRpcOperation(
-  defineRpcOperation({
-    name: 'bots.upNext.unseen-or-skip',
-    method: 'bots.upNext.unseen',
-    acceptance: 'success-result-or-skip',
-    barrier: 'after-caller-barrier',
-    read: rpcResultVariant(
-      'bot-up-next-unseen',
-      z.looseObject({ unseen: z.record(z.string(), z.number().nonnegative()) })
-    )
   })
 )
 

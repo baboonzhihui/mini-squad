@@ -222,7 +222,6 @@ export function drawHostBotEntries(
       paused: bot.paused
     })
     const status = foldBotStatus(preview.status, bot.paused)
-    const upNext = offline ? 0 : (listing.unseen?.[bot.id] ?? 0)
     const needsYou = listing.needsYou?.[bot.id] ?? 0
     // A down host's requests are its last read, so its line leaves them out.
     const access = offline
@@ -277,7 +276,6 @@ export function drawHostBotEntries(
       foldLive: offline ? null : botFoldLiveStatus(workerCounts),
       workspaceIds: [home.row.worktreeId, ...statusWorkers.map((worker) => worker.worktreeId)],
       ...(othersWork ? { othersWork } : {}),
-      ...(upNext > 0 ? { upNext } : {}),
       line: {
         chatSessionId: bot.chatSessionId ?? null,
         links: listing.links?.[home.id] ?? [],

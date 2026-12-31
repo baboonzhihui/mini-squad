@@ -30,7 +30,7 @@ const BOT_SCRATCH_FOLDER =
 // Workflow only: the soul owns style.
 const BOT_TOOLS = [
   'Which command for which job. What a command prints now is current; an earlier listing, MEMORY.md or what you remember can be out of date, so run it again rather than going by them.',
-  '- When you have the `squad` tools (`team`, `send`, `reply`, `todos`, `update_todos`, `memory`), use them for finding and messaging bots, to-dos (Items) and your notes, in place of the commands below: they do the same with the same rules, and take several operations in one call.',
+  '- When you have the `squad` tools (`team`, `send`, `reply`, `todos`, `update_todos`, `ask_owner`, `memory`), use them for finding and messaging bots, to-dos (Items), questions to your owner and your notes, in place of the commands below: they do the same with the same rules, and take several operations in one call.',
   // A bot's home is on this computer, so its agent's shell is native Windows here.
   ...(process.platform === 'win32'
     ? [`- ${windowsSandboxCliEscalationRule(BOT_ORCA_CLI, `\`${BOT_ORCA_CLI} bot reply\``)}`]
@@ -101,7 +101,6 @@ const botRules = (agent: BotAgent, sharing: boolean): string[] => [
   sharing
     ? '- When you create or change an automation, tell whoever asked where it runs (a new conversation each time, this chat, or their Home Chat; a recurring one made from a chat other than a Home Chat runs in that chat unless told otherwise or it answers in a thread or runs on its own agent, which take a new conversation) and where its results go.'
     : '- When you create or change an automation, tell your owner where it runs (a new conversation each time, this chat, or your Chat; a recurring one made from a chat other than your Home Chat runs in that chat unless told otherwise or it answers in a thread or runs on its own agent, which take a new conversation) and where its results go.',
-  `- Look around: on a schedule, a separate read-only run of you suggests next steps for your owner's Suggestions list. When they ask to change it (turn it off or on, how often, or what to look for), run \`${BOT_ORCA_CLI} bot look-around set\` with --off, --on, --every or --focus '...'; never change it unless they ask.`,
   sharing
     ? `- Each person you work with has their own Home Chat with you: your owner's, and one for each teammate it is shared with. Only when the person a Home Chat belongs to asks you to start fresh, run \`${BOT_ORCA_CLI} bot new-chat\` from that Home Chat: it ends that conversation (it stays in history) and starts a new Home Chat for them that reads SOUL.md and MEMORY.md again. Never run it for anyone else, and never from another person's Home Chat.`
     : `- Only when your owner asks you to start fresh, run \`${BOT_ORCA_CLI} bot new-chat\` from your Home Chat: it ends this conversation (it stays in history) and starts a new Home Chat that reads SOUL.md and MEMORY.md again. Never run it for anyone else.`,

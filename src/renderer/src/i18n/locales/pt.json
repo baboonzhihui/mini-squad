@@ -2860,25 +2860,6 @@
         "undoStale": "Uma arrumação mais recente foi executada depois desta. Revise-a antes de desfazer."
       },
       "teamDisabled": "Os bots foram desativados pela sua equipe.",
-      "lookAround": {
-        "title": "Dar uma olhada",
-        "firstLook": "Primeira olhada: {{time}}",
-        "notArmed": "A primeira olhada vem algumas horas após sua primeira conversa.",
-        "took": "levou {{value}} min",
-        "suggestions_one": "{{count}} sugestão",
-        "suggestions_other": "{{count}} sugestões",
-        "suggestions_many": "{{count}} sugestões",
-        "onDescription": "Lê apps e projetos conectados para sugerir próximos passos. Somente leitura; não pode postar nem alterar arquivos.",
-        "every": "Com que frequência",
-        "everyDescription": "Cada olhada usa seu plano do {{agent}}, como um chat curto.",
-        "weekdaysOnly": "Apenas dias úteis",
-        "focus": "Procurar por",
-        "focusPlaceholder": "PRs esperando por mim, perguntas no #eng, issues vencendo esta semana",
-        "focusDescription": "Opcional. Deixe vazio para procurar qualquer coisa esperando por você.",
-        "lastLooked": "Última olhada",
-        "whileRunning": "O Orca precisa estar em execução neste computador.",
-        "looking": "Olhando…"
-      },
       "tools": {
         "hostMcpNone": "Nenhum neste host ainda",
         "hostMcp": "Seus servidores MCP",
@@ -29168,20 +29149,11 @@
     "upcoming": {
       "tidyNightAfter": "Todas as noites após {{from}}, ou assim que este computador estiver ativo",
       "tidyWeekAfter": "Uma vez por semana após {{from}}, ou assim que este computador estiver ativo",
-      "dueNow": "Previsto para agora",
       "lastNeededSignIn": "A última execução parou para você entrar",
-      "lookAroundSettings": "Configurações das olhadas",
-      "lookFirst": "Após seu primeiro chat · depois {{every}}",
       "needsSignIn": "Precisa entrar",
       "runsEvery": "Executa {{every}}",
-      "stopped": "Parado",
       "tidySettings": "Configurações de arrumação da memória",
       "tidyUp": "Arrumar memória",
-      "every4hWindow": "das {{from}} às {{to}}, a cada 4 horas",
-      "every2hWindow": "das {{from}} às {{to}}, a cada 2 horas",
-      "twiceDailyAt": "duas vezes por dia, {{first}} e {{second}}",
-      "morningsAt": "toda manhã às {{time}}",
-      "weekdays": "dias úteis, {{schedule}}",
       "empty": "Peça a {{name}} no chat para executar algo em um horário programado ou quando algo acontecer.",
       "today": "Hoje às {{time}}",
       "tomorrow": "Amanhã às {{time}}"
@@ -29204,10 +29176,7 @@
       "scopedStatus_other": "Mostrando só bots. {{count}} resultados encontrados.",
       "scopedStatus_many": "Mostrando só bots. {{count}} resultados encontrados.",
       "sidebarSearchLabel": "Buscar bots, espaços de trabalho e abas do navegador",
-      "section": "Bots",
-      "upNext_one": "{{count}} nova sugestão",
-      "upNext_other": "{{count}} novas sugestões",
-      "upNext_many": "{{count}} novas sugestões"
+      "section": "Bots"
     },
     "templates": {
       "browse": "Ver modelos",
@@ -31196,12 +31165,6 @@
         "never": "Nunca",
         "title": "Marcar itens como parados após"
       },
-      "lookAroundShort": {
-        "every2h": "2h",
-        "every4h": "4h",
-        "mornings": "De manhã",
-        "twiceDaily": "Duas vezes ao dia"
-      },
       "memoryFiles_one": "{{count}} arquivo",
       "memoryFiles_other": "{{count}} arquivos",
       "memoryFiles_many": "{{count}} arquivos",
@@ -31402,23 +31365,8 @@
       "isShared": "{{name}} está compartilhado"
     },
     "upNext": {
-      "lookNow": "Dar uma olhada agora",
-      "lookingShort": "Dando uma olhada",
       "newCount": "Novas: {{count}}",
-      "looked": "Olhou {{time}}",
-      "lookedYesterday": "Olhou ontem {{time}}",
-      "start": "Iniciar",
-      "dismiss": "Dispensar",
-      "hostOffline": "O computador de {{bot}} está offline",
-      "title": "Sugestões",
-      "lookNowRunning": "Já está dando uma olhada.",
-      "lookNowPaused": "Ative o bot para ele dar uma olhada.",
-      "lookNowFailed": "Não foi possível iniciar a olhada. Tente novamente.",
-      "startFailed": "Esta sugestão não está mais listada.",
-      "newSuggestions_one": "{{count}} nova sugestão · clique para ver",
-      "newSuggestions_other": "{{count}} novas sugestões · clique para ver",
-      "newSuggestions_many": "{{count}} novas sugestões · clique para ver",
-      "newSuggestions": "{{count}} novas sugestões · clique para ver"
+      "hostOffline": "O computador de {{bot}} está offline"
     },
     "webhooks": {
       "delete": {
@@ -31599,11 +31547,6 @@
       "pausedSignedOut": "{{hooks}} · pausado enquanto desconectado"
     },
     "failures": {
-      "lookUnfinished": "A última olhada não terminou.",
-      "lookTimedOut": "A última olhada foi interrompida após {{minutes}} min.",
-      "lookInterrupted": "O Orca parou durante a última olhada.",
-      "lookCouldNotStart": "A última olhada não pôde começar.",
-      "lookAsleep": "A última olhada foi perdida porque este computador estava em repouso.",
       "tidyUpUnfinished": "A última arrumação não terminou.",
       "tidyUpTimedOut": "A última arrumação foi interrompida após {{minutes}} min.",
       "tidyUpCouldNotStart": "A última arrumação não pôde começar.",
@@ -31692,12 +31635,6 @@
       "composioKeyCantCreateSessions": "Esta chave do Composio não consegue criar sessões. Ela precisa de {{permission}}.",
       "composioKeyNeedsPermission": "Esta chave do Composio não tem uma permissão. Ela precisa de {{permission}}.",
       "composioKeyMissingPermission": "Esta chave do Composio não tem uma permissão de que o Orca precisa."
-    },
-    "lookAroundEvery": {
-      "every4h": "A cada 4 horas, das 8h às 20h",
-      "every2h": "A cada 2 horas, das 8h às 20h",
-      "twiceDaily": "Duas vezes ao dia, às 8h e às 13h",
-      "mornings": "Toda manhã às 8h"
     },
     "google": {
       "bot": {
@@ -32194,18 +32131,6 @@
       "removeFrom": "Remover de {{place}}…",
       "actions": "Ações de {{name}}"
     },
-    "lookSteps": {
-      "slackThread": "uma thread do Slack",
-      "slackChannel": "um canal do Slack",
-      "reading": "Lendo {{place}}",
-      "read": "Leu {{place}}",
-      "checking": "Verificando {{place}}",
-      "checked": "Verificou {{place}}",
-      "lookingUp": "Buscando {{query}}",
-      "lookedUp": "Buscou {{query}}",
-      "checkingConnections": "Verificando conexões",
-      "checkedConnections": "Verificou conexões"
-    },
     "waits": {
       "cancel": "Cancelar",
       "cancelNamed": "Cancelar espera por {{name}}",
@@ -32253,10 +32178,8 @@
       "active": "Ativo",
       "off": "Desativado",
       "none": "Nenhum",
-      "yesterdayAt": "ontem {{time}}",
       "today": "hoje",
       "yesterday": "ontem",
-      "lastLooked": "última olhada {{when}}",
       "lastTidied": "última arrumação {{when}}",
       "toolsFrom": "{{count}} de {{agent}}",
       "toolsMore": "mais {{count}} de {{agent}}",

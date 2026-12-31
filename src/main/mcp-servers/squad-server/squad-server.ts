@@ -2,6 +2,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { waitForShutdown } from '../agent-files/mcp-http-bridge-protocol'
+import { registerSquadAskTool } from './squad-ask-tool'
 import { registerSquadTeamTools, type SquadTeam } from './squad-team-tools'
 import { registerSquadWindowTools, type SquadWindows } from './squad-window-tools'
 
@@ -29,6 +30,7 @@ export async function serveSquadMcp(
   const server = new McpServer({ name: 'squad', version }, { instructions })
   if (team) {
     registerSquadTeamTools(server, team)
+    registerSquadAskTool(server, team)
   }
   if (windows) {
     registerSquadWindowTools(server, windows)

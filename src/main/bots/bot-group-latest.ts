@@ -15,6 +15,7 @@ import { isHostShuttingDown } from '../startup/quit/host-shutdown-state'
 import { requireStructuredHost } from './bot-chat-session'
 import { runtimeBotGroups, type BotGroupRuntime } from './bot-group-runtime'
 import { askForClosing } from './bot-group-closing'
+import { askWhatWasOnlyWritten } from './bot-group-unasked'
 import { handOffGroupMentions } from './bot-group-mention-handoffs'
 
 const owners = new WeakMap<BotGroupRuntime, () => boolean>()
@@ -256,6 +257,11 @@ async function settleReply(
   }
   if (finished) {
     await handOffGroupMentions(groups, message, turn, { full: finished.full, saved: finished.text })
+  }
+  if (finished && !restoring) {
+    await askWhatWasOnlyWritten(groups, message, turn, finished.full).catch((error: unknown) =>
+      console.warn("[bot-groups] could not have a member's question asked", error)
+    )
   }
   if (!restoring && !threadId) {
     void askForClosing(groups, groupId).catch((error: unknown) =>

@@ -1270,23 +1270,6 @@
       "connectorRequests_other": "{{count}} 个请求",
       "connectorOnlyYou": "仅你",
       "memorySource": "来自 {{source}}",
-      "lookAround": {
-        "firstLook": "首次巡视：{{time}}",
-        "notArmed": "首次巡视会在你第一次对话的几小时后进行",
-        "took": "用时 {{value}} 分钟",
-        "suggestions_other": "{{count}} 条建议",
-        "title": "巡视",
-        "onDescription": "读取已连接的应用和项目，以建议下一步操作。只读；无法发布内容或更改文件",
-        "every": "频率",
-        "everyDescription": "每次巡视都会像一次简短聊天一样使用你的 {{agent}} 套餐",
-        "weekdaysOnly": "仅限工作日",
-        "focus": "巡视重点",
-        "focusPlaceholder": "等我处理的 PR、#eng 中的问题、本周到期的议题",
-        "focusDescription": "可选。留空则留意所有等待你处理的内容",
-        "lastLooked": "上次巡视",
-        "whileRunning": "此电脑上的 Squad 必须保持运行",
-        "looking": "正在巡视…"
-      },
       "tools": {
         "add": "添加工具",
         "sourcePlaceholder": "https://… 或 npx …",
@@ -29400,22 +29383,13 @@
       "tidyNightAfter": "每晚 {{from}} 之后，或这台电脑唤醒后",
       "tidyWeekAfter": "每周一次，{{from}} 之后，或这台电脑唤醒后",
       "empty": "在聊天中让 {{name}} 按计划运行任务，或在某件事发生时运行",
-      "lookFirst": "首次聊天后开始 · 频率：{{every}}",
       "tidyUp": "整理记忆",
       "today": "今天 {{time}}",
       "tomorrow": "明天 {{time}}",
       "lastNeededSignIn": "上次运行因需要登录而停止",
-      "stopped": "已停止",
-      "lookAroundSettings": "巡视设置",
-      "dueNow": "现已到期",
       "runsEvery": "运行频率：{{every}}",
       "tidySettings": "整理记忆设置",
-      "needsSignIn": "需要登录",
-      "every4hWindow": "{{from}}至{{to}}，每 4 小时",
-      "every2hWindow": "{{from}}至{{to}}，每 2 小时",
-      "twiceDailyAt": "每天两次，{{first}}和{{second}}",
-      "morningsAt": "每天早上{{time}}",
-      "weekdays": "工作日，{{schedule}}"
+      "needsSignIn": "需要登录"
     },
     "palette": {
       "description": "搜索 bots、聊天、终端、工作区、任务、设置和操作",
@@ -29434,8 +29408,6 @@
       "scopedStatus_other": "仅显示 bots。找到 {{count}} 个结果",
       "sidebarSearchLabel": "搜索 bots、工作区和浏览器标签页",
       "section": "Bots",
-      "upNext_one": "{{count}} 条新建议",
-      "upNext_other": "{{count}} 条新建议",
       "scopedStatus_one": "仅显示 bots。找到 {{count}} 个结果"
     },
     "templates": {
@@ -30782,12 +30754,6 @@
       "moreAsks_one": "+{{count}} 个请求",
       "itemsNeedYou_one": "它为你标记了 {{count}} 个事项"
     },
-    "lookAroundEvery": {
-      "every4h": "每 4 小时一次，上午 8 点至晚上 8 点",
-      "every2h": "每 2 小时一次，上午 8 点至晚上 8 点",
-      "twiceDaily": "每天两次，上午 8 点和下午 1 点",
-      "mornings": "每天上午 8 点"
-    },
     "templateSkills": {
       "nameWithFolder": "{{name}}（{{folder}}）",
       "prReviewChecklist": "PR 评审清单",
@@ -31140,22 +31106,8 @@
       "enterKey": "输入密钥"
     },
     "upNext": {
-      "looked": "巡视于 {{time}}",
-      "lookedYesterday": "巡视于昨天 {{time}}",
-      "lookNow": "立即巡视",
-      "start": "开始",
-      "dismiss": "忽略",
       "hostOffline": "{{bot}} 的电脑已离线",
-      "title": "建议",
-      "lookNowRunning": "已在巡视中",
-      "lookNowPaused": "开启此 bot 后才能巡视",
-      "lookNowFailed": "无法开始巡视。请重试",
-      "startFailed": "该建议已不在列表中",
-      "newSuggestions_one": "{{count}} 条新建议 · 点击查看",
-      "newSuggestions_other": "{{count}} 条新建议 · 点击查看",
-      "newCount": "新增 {{count}} 条",
-      "newSuggestions": "{{count}} 条新建议 · 点击查看",
-      "lookingShort": "正在巡视"
+      "newCount": "新增 {{count}} 条"
     },
     "search": {
       "open": "搜索 bots",
@@ -31444,10 +31396,8 @@
       "active": "已启用",
       "off": "关闭",
       "none": "无",
-      "yesterdayAt": "昨天 {{time}}",
       "today": "今天",
       "yesterday": "昨天",
-      "lastLooked": "上次巡视：{{when}}",
       "lastTidied": "上次整理：{{when}}",
       "toolsFrom": "来自 {{agent}} 的 {{count}} 个",
       "toolsMore": "另有 {{count}} 个来自 {{agent}}",
@@ -31680,12 +31630,6 @@
         "shortTitle": "多久算长期无活动"
       },
       "memoryFiles_other": "{{count}} 个文件",
-      "lookAroundShort": {
-        "every4h": "4 小时",
-        "every2h": "2 小时",
-        "twiceDaily": "每天两次",
-        "mornings": "每天早上"
-      },
       "tidyUpShort": {
         "night": "每晚",
         "week": "每周"
@@ -31933,18 +31877,6 @@
       "hideShared": "隐藏共享的智能体",
       "hideSleepingBots": "隐藏休眠的 bots",
       "noneMatch": "没有符合这些筛选条件的 bots"
-    },
-    "lookSteps": {
-      "slackThread": "Slack 话题",
-      "slackChannel": "Slack 频道",
-      "reading": "正在读取 {{place}}",
-      "read": "已读取 {{place}}",
-      "checking": "正在检查 {{place}}",
-      "checked": "已检查 {{place}}",
-      "lookingUp": "正在查找 {{query}}",
-      "lookedUp": "已查找 {{query}}",
-      "checkingConnections": "正在检查连接",
-      "checkedConnections": "已检查连接"
     },
     "github": {
       "whoCanAsk": {
@@ -32693,11 +32625,6 @@
       "for": "用于 {{name}}"
     },
     "failures": {
-      "lookUnfinished": "上次巡视没有完成",
-      "lookTimedOut": "上次巡视在 {{minutes}} 分钟后被停止",
-      "lookInterrupted": "上次巡视期间 Squad 停止了",
-      "lookCouldNotStart": "上次巡视无法开始",
-      "lookAsleep": "这台电脑处于睡眠状态，错过了上次巡视",
       "tidyUpUnfinished": "上次整理没有完成",
       "tidyUpTimedOut": "上次整理在 {{minutes}} 分钟后被停止",
       "tidyUpCouldNotStart": "上次整理无法开始",

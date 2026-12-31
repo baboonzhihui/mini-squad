@@ -1,10 +1,7 @@
 // Tidy-up over RPC: its state and last summary for Settings and the phone, Tidy now, and Undo of the
 // last one, which reverts that run's one History row.
 import { botTidyUp, type BotTidyUpView } from '../../../../shared/bots/bot-tidy-up'
-import {
-  BotTidyUpAct,
-  BotTidyUpUndo
-} from '../../../../shared/rpc-contract/bots-look-around-params'
+import { BotTidyUpAct, BotTidyUpUndo } from '../../../../shared/rpc-contract/bots-caller-params'
 import { botHomeFolder } from '../../../bots/bot-home'
 import { tidyUpState } from '../../../bots/bot-memory-tidy-up'
 import { tidyUpTurnedOff } from '../../../bots/bot-memory-tidy-up-failures'

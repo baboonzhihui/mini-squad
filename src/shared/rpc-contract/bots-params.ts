@@ -12,7 +12,6 @@ import {
 } from '../bot-types'
 import { botMembersFullError, planBotMemberAdds } from '../bots/bot-member-capacity'
 import { BotTakeOverSchema } from '../bots/bot-take-over'
-import { botLookAround, patchLookAround } from '../bots/bot-look-around'
 import { withBotOfferAnswer } from '../bots/bot-offer-answers'
 import { type BotCancelledWait, withBotCancelledWait } from '../bots/bot-cancelled-waits'
 import { withUnrecordedBotHomeAgents } from '../bots/bot-home-of'
@@ -220,7 +219,6 @@ export function applyBotUpdates(bot: Bot, updates: BotHostUpdates): Bot {
     removeMember,
     removeMembers,
     addMembers,
-    lookAround,
     tidyUp,
     offerAnswer,
     cancelledWait,
@@ -249,9 +247,6 @@ export function applyBotUpdates(bot: Bot, updates: BotHostUpdates): Bot {
   }
   if (cancelledWait) {
     next.cancelledWaits = withBotCancelledWait(bot.cancelledWaits, cancelledWait)
-  }
-  if (lookAround) {
-    next.lookAround = patchLookAround(botLookAround(bot), lookAround, Date.now())
   }
   if (tidyUp) {
     next.tidyUp = patchTidyUp(botTidyUp(bot), tidyUp, Date.now())

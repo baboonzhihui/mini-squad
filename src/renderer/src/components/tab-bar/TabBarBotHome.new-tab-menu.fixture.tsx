@@ -90,7 +90,6 @@ function menuCase(hostId: ExecutionHostId) {
         'bots.agentChoices': { newChatAgents: AGENTS.map((agent) => ({ agent })) },
         'bots.list': { bots: [bot] },
         'bots.groups.list': { groups: [] },
-        'bots.upNext.unseen': { unseen: {} },
         'bots.chatTree': { chats: [], workspaceChats: {} }
       }
       Reflect.set(window.api, 'runtimeEnvironments', {

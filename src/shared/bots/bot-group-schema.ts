@@ -158,6 +158,8 @@ export const BotGroupMessageSchema = lazyZodSchema(() =>
     fromReports: z.literal(true).optional(),
     /** The lead's turn to tell its owner how the work ended, once every to-do closed unsaid. */
     closing: z.literal(true).optional(),
+    /** The member's turn to put to its owner what its last message only asked in words: those words. */
+    asking: z.string().min(1).optional().catch(undefined),
     /** This mail wake can post its finished reply separately from the wake line. */
     mailFollowUp: z.literal(true).optional(),
     /** On a post an automation's run made, served as its owner's: the run, shown as its run row. */

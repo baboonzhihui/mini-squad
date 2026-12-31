@@ -1,4 +1,4 @@
-// Google rules ride the host's automation tick beside Look around, on desktop and `orca serve` alike.
+// Google rules ride the host's automation tick beside bots' Tidy-up, on desktop and `orca serve` alike.
 import { isGoogleTrigger } from '../../shared/automation-google-triggers'
 import type { AutomationService } from '../automations/automation-service'
 import type { Store } from '../persistence/loading-store/store'
@@ -83,9 +83,9 @@ export function bindGoogleTriggersToAutomations(
     }
     return loading
   }
-  const lookAround = service.onTick
+  const botsTick = service.onTick
   service.onTick = () => {
-    lookAround?.()
+    botsTick?.()
     if (stopped) {
       return
     }

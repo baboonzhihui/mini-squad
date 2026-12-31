@@ -198,6 +198,13 @@ import {
   BotRemoteOfferSubmit
 } from './bot-remote-offer-params'
 import {
+  BotConnectorOffer,
+  BotConnectors,
+  BotRequestOutcomeParams,
+  BotTidyUpAct,
+  BotTidyUpUndo
+} from './bots-caller-params'
+import {
   ComposioApp,
   ComposioApps,
   ComposioBot,
@@ -280,18 +287,6 @@ import {
   BotUpdate,
   WorktreeReleaseBotHome
 } from './bots-lifecycle-params'
-import {
-  BotConnectorOffer,
-  BotConnectors,
-  BotLookAroundSet,
-  BotLookNow,
-  BotRequestOutcomeParams,
-  BotSuggest,
-  BotSuggestionAct,
-  BotTidyUpAct,
-  BotTidyUpUndo,
-  BotUpNextSeen
-} from './bots-look-around-params'
 import {
   BotActivityRead,
   BotAsks,
@@ -1582,8 +1577,6 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.links.list': null,
   'bots.links.unlink': BotLinkedAccount,
   'bots.list': null,
-  'bots.lookAround.lookNow': BotLookNow,
-  'bots.lookAround.set': BotLookAroundSet,
   'bots.memory.edit': BotMemoryEdit,
   'bots.memory.forget': BotMemoryForget,
   'bots.memory.history': BotChat,
@@ -1616,9 +1609,6 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.slack.setUpApp': BotSlackSetUp,
   'bots.slack.setUpAppForAccount': BotSlackSetUpForAccount,
   'bots.slack.state': BotSlackBot,
-  'bots.suggest': BotSuggest,
-  'bots.suggestions.dismiss': BotSuggestionAct,
-  'bots.suggestions.start': BotSuggestionAct,
   'bots.takeOver': BotTakeOverParams,
   'bots.teamShares.add': BotTeamSharesAdd,
   'bots.teamShares.remove': BotTeamSharesRemove,
@@ -1655,8 +1645,6 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.tools.signIn.wait': BotToolSignInWait,
   'bots.tools.signInStatus': BotToolTarget,
   'bots.tools.update': BotToolUpdate,
-  'bots.upNext.seen': BotUpNextSeen,
-  'bots.upNext.unseen': null,
   'bots.update': BotUpdate,
   'bots.work.forget': BotWorkForget,
   'bots.work.list': BotWorkList,

@@ -44,7 +44,7 @@ import { whoCanAskLine } from './bot-settings-lines'
 import { DrillRow } from '../host-screen/workspace-options/workspace-option-rows'
 
 /** Pages that claim Back themselves, for the pages they open. */
-const OWN_BACK: readonly SettingsRootPage[] = ['tools', 'look-around', 'tidy-up', 'original']
+const OWN_BACK: readonly SettingsRootPage[] = ['tools', 'tidy-up', 'original']
 
 /** The bot's Settings, as the desktop's: one list, and a page for each row that has more. */
 export function MobileBotSettingsTab(props: {
@@ -53,8 +53,6 @@ export function MobileBotSettingsTab(props: {
   showToast: (message: string, durationMs?: number) => void
   /** Null without a route bot. */
   accessRequests: BotAccessRequests | null
-  /** Look now, for an agent that looks around. */
-  upNext: { lookNow: () => void; busy: boolean }
   /** Settings as a page of its own, headed with a back to where it opened from; absent as a tab. */
   onBack?: { label: string; onPress: () => void }
   /** The host answers: off, every setting is read-only. */

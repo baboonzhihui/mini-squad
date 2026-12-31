@@ -1918,24 +1918,6 @@
         "now": "Şimdi temizle",
         "undoStale": "Arada daha yeni bir temizlik yapıldı. Geri almadan önce onu inceleyin."
       },
-      "lookAround": {
-        "title": "Etrafa göz at",
-        "firstLook": "İlk inceleme: {{time}}",
-        "notArmed": "İlk inceleme, ilk konuşmanızdan birkaç saat sonra yapılır.",
-        "took": "{{value}} dk sürdü",
-        "suggestions_one": "{{count}} öneri",
-        "suggestions_other": "{{count}} öneri",
-        "onDescription": "Sonraki adımları önermek için bağlı uygulamaları ve projeleri okur. Salt okunur çalışır; gönderi yayımlayamaz veya dosyaları değiştiremez.",
-        "every": "Ne sıklıkla",
-        "everyDescription": "Her inceleme, kısa bir sohbet gibi {{agent}} planınızı kullanır.",
-        "weekdaysOnly": "Yalnızca hafta içi",
-        "focus": "Aranacak konular",
-        "focusPlaceholder": "Beni bekleyen PR’lar, #eng kanalındaki sorular, bu hafta son tarihi dolacak kayıtlar",
-        "focusDescription": "İsteğe bağlı. Sizi bekleyen her şeyi aramak için boş bırakın.",
-        "lastLooked": "Son inceleme",
-        "whileRunning": "Orca bu bilgisayarda çalışıyor olmalı.",
-        "looking": "Bakılıyor…"
-      },
       "skills": {
         "claudeOnly": "Yalnızca Claude",
         "notClaude": "Claude için değil",
@@ -28393,20 +28375,11 @@
     "upcoming": {
       "tidyNightAfter": "Her gece {{from}} sonrasında veya bu bilgisayar uyandığında",
       "tidyWeekAfter": "Haftada bir, {{from}} sonrasında veya bu bilgisayar uyandığında",
-      "dueNow": "Zamanı geldi",
       "lastNeededSignIn": "Son çalıştırması oturum açılması gerektiği için durdu",
-      "lookAroundSettings": "Göz atma ayarları",
-      "lookFirst": "İlk sohbetinizden sonra · ardından {{every}}",
       "needsSignIn": "Giriş gerekli",
       "runsEvery": "{{every}} çalışır",
-      "stopped": "Durduruldu",
       "tidySettings": "Bellek toparlama ayarları",
       "tidyUp": "Belleği toparla",
-      "every4hWindow": "{{from}} - {{to}}, 4 saatte bir",
-      "every2hWindow": "{{from}} - {{to}}, 2 saatte bir",
-      "twiceDailyAt": "günde iki kez, {{first}} ve {{second}}",
-      "morningsAt": "her sabah {{time}}",
-      "weekdays": "hafta içi, {{schedule}}",
       "empty": "{{name}} botundan sohbette bir işi belirli aralıklarla veya bir olay gerçekleştiğinde çalıştırmasını isteyin.",
       "today": "Bugün {{time}}",
       "tomorrow": "Yarın {{time}}"
@@ -28428,9 +28401,7 @@
       "scopedStatus_one": "Yalnızca bots gösteriliyor. {{count}} sonuç bulundu.",
       "scopedStatus_other": "Yalnızca bots gösteriliyor. {{count}} sonuç bulundu.",
       "sidebarSearchLabel": "Bots’ta, çalışma alanlarında ve tarayıcı sekmelerinde ara",
-      "section": "Bots",
-      "upNext_one": "{{count}} yeni öneri",
-      "upNext_other": "{{count}} yeni öneri"
+      "section": "Bots"
     },
     "templates": {
       "browse": "Şablonlara göz at",
@@ -30102,12 +30073,6 @@
         "never": "Hiçbir zaman",
         "title": "Öğeleri şu süreden sonra eskimiş say"
       },
-      "lookAroundShort": {
-        "every2h": "2 sa",
-        "every4h": "4 sa",
-        "mornings": "Sabahları",
-        "twiceDaily": "Günde iki kez"
-      },
       "memoryFiles_one": "{{count}} dosya",
       "memoryFiles_other": "{{count}} dosya",
       "shareAction": "Paylaş",
@@ -30305,22 +30270,8 @@
       "isShared": "{{name}} paylaşılıyor"
     },
     "upNext": {
-      "lookNow": "Şimdi göz at",
-      "lookingShort": "Göz atılıyor",
       "newCount": "{{count}} yeni",
-      "looked": "Son inceleme: {{time}}",
-      "lookedYesterday": "Son tarama dün {{time}} saatindeydi",
-      "start": "Başlat",
-      "dismiss": "Kapat",
-      "hostOffline": "{{bot}} botunun bilgisayarı çevrimdışı",
-      "title": "Öneriler",
-      "lookNowRunning": "Tarama zaten sürüyor.",
-      "lookNowPaused": "Taramayı başlatmak için botu etkinleştirin.",
-      "lookNowFailed": "Tarama başlatılamadı. Yeniden deneyin.",
-      "startFailed": "Bu öneri artık listede yok.",
-      "newSuggestions_one": "{{count}} yeni öneri · Görmek için tıklayın",
-      "newSuggestions_other": "{{count}} yeni öneri · Görmek için tıklayın",
-      "newSuggestions": "{{count}} yeni öneri · Görmek için tıklayın"
+      "hostOffline": "{{bot}} botunun bilgisayarı çevrimdışı"
     },
     "webhooks": {
       "delete": {
@@ -30499,11 +30450,6 @@
       "copied": "Kopyalandı"
     },
     "failures": {
-      "lookUnfinished": "Son göz atma tamamlanmadı.",
-      "lookTimedOut": "Son göz atma {{minutes}} dk sonra durduruldu.",
-      "lookInterrupted": "Son göz atma sırasında Orca durdu.",
-      "lookCouldNotStart": "Son göz atma başlatılamadı.",
-      "lookAsleep": "Bu bilgisayar uykudayken son göz atma kaçırıldı.",
       "tidyUpUnfinished": "Son toparlama tamamlanmadı.",
       "tidyUpTimedOut": "Son toparlama {{minutes}} dk sonra durduruldu.",
       "tidyUpCouldNotStart": "Son toparlama başlatılamadı.",
@@ -31387,18 +31333,6 @@
       "reading": "Kurulumunuz tanınıyor…",
       "read": "Kurulumunuz tanınıyor"
     },
-    "lookSteps": {
-      "slackThread": "bir Slack yazışması",
-      "slackChannel": "bir Slack kanalı",
-      "reading": "{{place}} okunuyor",
-      "read": "{{place}} okundu",
-      "checking": "{{place}} kontrol ediliyor",
-      "checked": "{{place}} kontrol edildi",
-      "lookingUp": "Aranıyor: {{query}}",
-      "lookedUp": "Arandı: {{query}}",
-      "checkingConnections": "Bağlantılar kontrol ediliyor",
-      "checkedConnections": "Bağlantılar kontrol edildi"
-    },
     "waits": {
       "cancel": "İptal",
       "cancelNamed": "{{name}} beklemeyi iptal et",
@@ -31605,10 +31539,8 @@
       "active": "Etkin",
       "off": "Kapalı",
       "none": "Yok",
-      "yesterdayAt": "dün, {{time}}",
       "today": "bugün",
       "yesterday": "dün",
-      "lastLooked": "son göz atma {{when}}",
       "lastTidied": "son toparlama {{when}}",
       "toolsFrom": "{{agent}} ajanından {{count}}",
       "toolsMore": "{{agent}} ajanından {{count}} tane daha",
@@ -31646,12 +31578,6 @@
       "copyHowToAsk": "{{text}} metnini kopyala",
       "forOnHost": "{{host}} üzerindeki {{name}} için",
       "for": "{{name}} için"
-    },
-    "lookAroundEvery": {
-      "every4h": "08.00–20.00 arasında dört saatte bir",
-      "every2h": "08.00–20.00 arasında iki saatte bir",
-      "twiceDaily": "Günde iki kez, 08.00 ve 13.00'te",
-      "mornings": "Her sabah saat 08.00'de"
     },
     "templateSkills": {
       "nameWithFolder": "{{name}} ({{folder}})",

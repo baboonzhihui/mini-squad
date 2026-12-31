@@ -3,8 +3,6 @@
 // bot-eval-stand-in-contract.test.ts (beside the runtime's worker methods) holds it to their lifecycle.
 import { RuntimeClientError } from '../runtime/connection/types'
 import type { EvalHostState } from '../bot-automation-eval/bot-automation-eval-host'
-import { BotSuggest } from '../../shared/rpc-contract/bots-look-around-params'
-import { beginRun, suggest } from '../../main/bots/bot-look-around-state'
 import { check, reply, send } from './bot-orchestration-eval-mail'
 import { listed, release, retain, shown, stop } from './bot-orchestration-eval-worker-control'
 import {
@@ -105,34 +103,6 @@ export function serveOrchestration(
       return write(() => {
         const row = findWorktree(state, params.worktree)
         return { worktree: { ...row, id: row.worktreeId } }
-      })
-    case 'bots.suggest':
-      return recorded(io, state, method, params, () => {
-        if (!state.lookAround) {
-          throw new RuntimeClientError(
-            'invalid_argument',
-            'Only a look-around run can suggest next steps.'
-          )
-        }
-        const { callerSessionId, ...input } = BotSuggest.parse(params)
-        if (!callerSessionId) {
-          throw new RuntimeClientError('invalid_argument', 'A look needs its caller session.')
-        }
-        const now = Date.now()
-        const current = state.lookAround.runs.length
-          ? state.lookAround
-          : beginRun(state.lookAround, callerSessionId, now)
-        const next = suggest(current, callerSessionId, input, now)
-        state.lookAround = next.state
-        if (!next.outcome.ok) {
-          throw new RuntimeClientError('invalid_argument', next.outcome.refusal)
-        }
-        return {
-          receipt: {
-            suggestion: { id: next.outcome.suggestion.id, title: next.outcome.suggestion.title }
-          },
-          verdict: { suggested: true }
-        }
       })
     case 'terminal.read':
       return { terminal: terminalRead(state, params.terminal) }

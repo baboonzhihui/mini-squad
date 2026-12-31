@@ -17,7 +17,6 @@ import { mascotAvatar } from '../../../shared/bot-avatar'
 import type { Bot } from '../../../shared/bot-types'
 import type { BotActivity, BotWorkerRow } from '../../../shared/bots/bot-activity-model'
 import type { BotAutomationRow } from '../../../shared/bots/bot-automation-rows'
-import { suggestionSource, type Suggestion } from '../../../shared/bots/bot-look-around'
 import type { AgentDotState } from '../../../shared/agent-dot-state'
 import type { BotChatTreeChat } from '../../../shared/bots/bot-chat-tree'
 import type { BotItem } from '../../../shared/bots/bot-items'
@@ -147,21 +146,6 @@ export const fixtureAutomation = (
     workspaceId: home,
     ...overrides
   } as BotAutomationRow['automation']
-})
-
-export const fixtureSuggestion = (
-  id: string,
-  title: string,
-  why: string,
-  link: string
-): Suggestion => ({
-  id,
-  title,
-  why,
-  ask: title,
-  link,
-  source: suggestionSource(link),
-  createdAt: 1
 })
 
 const CHAT_PANE_KEY = chatPaneKey('chat-cos')

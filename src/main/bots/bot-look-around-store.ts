@@ -1,12 +1,11 @@
-// Each bot's look-around record on its host: runs, suggestions and the owner's Start and Dismiss.
-// One file beside the profile, separate from the bot record, so a suggestion never rewrites a bot.
+// Each bot's background runs on its host (see bot-look-around-state.ts): one file beside the
+// profile, separate from the bot record, so a run never rewrites a bot.
 import { BotTidyUpSummarySchema } from '../../shared/bots/bot-tidy-up'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import { writeFileAtomically } from '../filesystem/atomic-file-publication'
-import { SUGGESTION_SOURCES } from '../../shared/bots/bot-look-around'
 import { backgroundRunSessionIds, EMPTY_BOT_LOOK, type BotLookState } from './bot-look-around-state'
 import { lookFailureIsQuiet, usageLimitNotedBefore } from './bot-look-around-failures'
 import { backgroundRunSlept } from './bot-background-run'
@@ -14,21 +13,6 @@ import { backgroundRunSlept } from './bot-background-run'
 export function lookAroundStoreFile(userDataPath: string): string {
   return join(userDataPath, 'bot-look-around.json')
 }
-
-const SuggestionSchema = lazyZodSchema(() =>
-  z.object({
-    id: z.string().min(1),
-    title: z.string(),
-    why: z.string(),
-    ask: z.string(),
-    link: z.string().optional(),
-    source: z.enum(SUGGESTION_SOURCES).optional().catch(undefined),
-    createdAt: z.number(),
-    runSessionId: z.string(),
-    status: z.enum(['open', 'started', 'dismissed', 'replaced']),
-    resolvedAt: z.number().optional()
-  })
-)
 
 const RunSchema = lazyZodSchema(() =>
   z.object({
@@ -46,21 +30,8 @@ const RunSchema = lazyZodSchema(() =>
 
 const BotLookSchema = lazyZodSchema(() =>
   z.object({
-    armedAt: z.number().optional(),
     runs: z.array(RunSchema),
     pastSessionIds: z.array(z.string()).optional(),
-    suggestions: z.array(SuggestionSchema),
-    // Absent in a record written before dismissals were kept apart.
-    dismissals: z
-      .array(
-        z.object({
-          title: z.string(),
-          key: z.string().optional(),
-          at: z.number()
-        })
-      )
-      .default([]),
-    seenAt: z.number().optional(),
     tidyUp: z
       .object({
         runs: z.array(RunSchema),
@@ -108,7 +79,7 @@ export class BotLookAroundStore {
 
   constructor(
     private readonly io: LookAroundStoreIo,
-    /** Called after each `update` that changed state; clients re-read Up next on it. `runSessions`:
+    /** Called after each `update` that changed state. `runSessions`:
      *  the sessions among the bot's look and tidy-up runs on one side of the change only. */
     private readonly onChange: (runSessions: ReadonlySet<string>) => void
   ) {}
@@ -120,7 +91,7 @@ export class BotLookAroundStore {
       try {
         parsed = text ? FileSchema.parse(JSON.parse(text)) : null
       } catch (error) {
-        // Unreadable: start again rather than block the bot; suggestions are cheap to make again.
+        // Unreadable: start again rather than block the bot.
         console.warn('[bots] look-around record unreadable; starting it again', error)
       }
       this.bots = new Map(Object.entries(parsed?.bots ?? {}))
@@ -168,7 +139,7 @@ export class BotLookAroundStore {
   }
 
   /** A look's or a tidy-up's turn is no news when it succeeds, whatever it ended with (its owner
-   *  hears through Up next or memory History), when the host slept during it (it is missed and
+   *  hears through memory History), when the host slept during it (it is missed and
    *  tried again), when it fails under `lookFailureIsQuiet`, and when a look's usage limit follows
    *  another's; any other session's turn is news. */
   lookTurnIsQuiet(

@@ -29,12 +29,12 @@ export type BotAutomationCardRow = BotUpcomingRow & {
   runFacts: string
 }
 
-type CardActivity = Pick<BotActivity, 'automations' | 'waits' | 'upNext' | 'inProgress'>
+type CardActivity = Pick<BotActivity, 'automations' | 'waits' | 'inProgress'>
 
 const ahead = (at: number | undefined, now: number): number | null =>
   at !== undefined && at > now ? at : null
 
-/** A scheduled run still in its start window shows as now, like a look-around that is due. */
+/** A scheduled run still in its start window shows as now. */
 function startingOrAhead(nextRunAt: number, now: number): number | null {
   const shown = shownNextRunAt(nextRunAt, now)
   return shown === now ? now : ahead(shown, now)
@@ -96,26 +96,6 @@ export function botAutomationCardRows(
           mark: null,
           runFacts: ''
         }
-      case 'look-around': {
-        const state = activity.upNext?.state
-        const running = state?.running === true
-        const failed = row.on && !running && Boolean(state?.error)
-        return {
-          ...row,
-          failed,
-          running,
-          nextAt: running ? null : state?.dueNow ? now : ahead(state?.nextAt, now),
-          exactNext: true,
-          mark: running
-            ? { kind: 'running' }
-            : failed
-              ? { kind: 'failed' }
-              : row.on && state?.lastLookedAt
-                ? { kind: 'ran', at: state.lastLookedAt }
-                : null,
-          runFacts: `${Boolean(state?.error)}@${state?.lastLookedAt ?? ''}`
-        }
-      }
       case 'automation':
         return {
           ...row,

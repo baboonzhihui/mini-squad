@@ -125,7 +125,7 @@ export function MobileSessionBotItemsHost({ controller }: { controller: MobileSe
   // What acts on this session (a chat tab, a draft, a sign-in) leaves a pushed page first; docked, it shows beside.
   const closePanel = useCallback(() => leaveBotItemsPage(actionsRef.current.pageKey), [])
   const hasHomeTab = Boolean(homeTab && hostId)
-  const startSuggestion = useMemo(
+  const askInChat = useMemo(
     () =>
       hasHomeTab
         ? (ask: string) => {
@@ -154,7 +154,7 @@ export function MobileSessionBotItemsHost({ controller }: { controller: MobileSe
   const askHomeDraft = useEffectEvent((request: NonNullable<typeof homeDraft>) => {
     if (appliedHomeDraft.current !== request) {
       appliedHomeDraft.current = request
-      startSuggestion?.(request.value)
+      askInChat?.(request.value)
     }
   })
   const homeTabId = homeTab?.id
@@ -321,10 +321,9 @@ export function MobileSessionBotItemsHost({ controller }: { controller: MobileSe
             treeActions={treeActions}
             onOpenItemChat={onOpenItemChat}
             onOpenFile={onOpenFile}
-            onStartSuggestion={startSuggestion}
+            onAskInChat={askInChat}
             onNewAutomation={newAutomation}
             home={home}
-            onAskInChat={startSuggestion}
             onViewRuns={viewRuns}
           />
         </PhoneConnectTripContext.Provider>
@@ -353,7 +352,7 @@ export function MobileSessionBotItemsHost({ controller }: { controller: MobileSe
     treeActions,
     onOpenItemChat,
     onOpenFile,
-    startSuggestion,
+    askInChat,
     newAutomation,
     home,
     viewRuns,

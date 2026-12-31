@@ -246,8 +246,6 @@ function createAutoAnsweringClient(): {
       )
     } else if (method === 'worktree.lineageList') {
       pending.resolve(rpcSuccess(id, { lineage: {}, workspaceLineage: {} }))
-    } else if (method === 'bots.upNext.unseen') {
-      pending.resolve(rpcSuccess(id, { unseen: {} }))
     } else if (method === 'bots.chats') {
       pending.resolve(rpcSuccess(id, { chats: [] }))
     } else if (method === 'bots.access.list') {

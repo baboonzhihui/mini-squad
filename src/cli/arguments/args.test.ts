@@ -11,20 +11,6 @@ import { getRepeatedStringFlag } from './flags'
 
 describe('parseArgs', () => {
   it.each([
-    [['--focus', 'failing checks on my PRs'], 'failing checks on my PRs'],
-    [['--focus', ''], ''],
-    [['--focus=failing checks'], 'failing checks'],
-    [['--focus', 'x', '--json'], 'x']
-  ])('reads look-around set %j as focus text', (focusArgs, focus) => {
-    const paths = COMMAND_SPECS.map((spec) => spec.path)
-    const parsed = parseArgs(['bot', 'look-around', 'set', ...focusArgs], paths, COMMAND_SPECS)
-
-    expect(parsed.commandPath).toEqual(['bot', 'look-around', 'set'])
-    expect(parsed.flags.get('focus')).toBe(focus)
-    expect(() => validateCommandAndFlags(COMMAND_SPECS, parsed)).not.toThrow()
-  })
-
-  it.each([
     [['linear', 'issue', '--activity', 'ENG-123'], 'activity', 'id', 'ENG-123'],
     [['google', 'bot', '--on', 'Scout'], 'on', 'bot', 'Scout'],
     [['plugin', 'shot', '--window', 'acme.todos'], 'window', 'plugin', 'acme.todos'],
@@ -50,10 +36,6 @@ describe('parseArgs', () => {
     [['google', 'disconnect', '--revoke=true'], 'revoke'],
     [['calendar', 'list', '--calendars=true'], 'calendars'],
     [['browser', 'identity', 'set', '--mode', 'clean', '--reset=true'], 'reset'],
-    [['bot', 'look-around', 'set', '--weekdays-only=true'], 'weekdays-only'],
-    [['bot', 'look-around', 'set', '--on=true'], 'on'],
-    [['bot', 'look-around', 'set', '--off=true'], 'off'],
-    [['bot', 'look-around', 'set', '--every-day=true'], 'every-day'],
     [['mcp', 'exec', '--agent', 'codex', '--outside-workspace=true'], 'outside-workspace']
   ])('refuses a value for the switch in %j', (argv, flag) => {
     const paths = COMMAND_SPECS.map((spec) => spec.path)

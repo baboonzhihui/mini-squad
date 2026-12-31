@@ -28,11 +28,9 @@ import { MobileBotChatsTab } from './MobileBotActivityTab'
 import { MobileBotSettingsTab } from './MobileBotSettingsTab'
 import type { BotSettingsTarget } from './MobileBotSettingsRoot'
 import { SheetPageScroll } from '../components/nav-bar/sheet-page-scroll'
-import { MobileBotUpNext } from './MobileBotUpNext'
 import { botAgentLabel } from './mobile-bot-sheet-copy'
 import type { BotChatTreeActions } from './MobileBotChatTree'
 import { useBotAccessRequests } from './use-bot-access-requests'
-import { useBotUpNext } from './use-bot-up-next'
 import type { RouteBot } from './use-route-bot'
 import { usePhoneBotChatTree } from './use-phone-bot-chat-tree'
 import { useBotItemsSeenAtOpen } from './items/use-bot-items-seen-at-open'
@@ -85,7 +83,6 @@ export function MobileBotPanel(props: {
   onAskInChat: ((draft: string) => void) | null
   /** Opens an automation's runs on the Automations page. */
   onViewRuns: ((automationId: string) => void) | null
-  onStartSuggestion: ((ask: string) => void) | null
   treeActions: BotChatTreeActions
   /** Opens an item's chat, or another chat of its agent by id; the panel closes first. */
   onOpenItemChat: (item: BotItem, chatId?: string) => void
@@ -175,16 +172,6 @@ export function MobileBotPanel(props: {
     items.noteSeen
   )
 
-  const upNext = useBotUpNext({
-    client: props.client,
-    botId: bot.id,
-    upNext: props.routeBot.activity?.upNext,
-    showing: props.shown,
-    showToast,
-    onStart: props.onStartSuggestion,
-    refresh: props.routeBot.refresh,
-    online: props.online
-  })
   const moves = useBotItemMoves({ client: props.client, hostName: props.hostName, showToast })
   // A write the host took ends the selection it came from.
   const clearOnWrite = (ok: boolean): boolean => {
@@ -210,19 +197,6 @@ export function MobileBotPanel(props: {
     setSelected(new Set())
     setTab(next)
   }
-  const after = (
-    <>
-      {automations.tab}
-      {props.routeBot.activity?.upNext ? (
-        <MobileBotUpNext
-          botName={bot.name}
-          upNext={props.routeBot.activity.upNext}
-          actions={upNext}
-        />
-      ) : null}
-    </>
-  )
-
   let body: ReactNode
   if (tab === 'items') {
     body = (
@@ -247,7 +221,7 @@ export function MobileBotPanel(props: {
           onSelected={setSelected}
           onOpen={walk.open}
           setSheet={setSheet}
-          after={after}
+          after={automations.tab}
           asks={asks}
           askOpeners={{
             chat: props.treeActions.openChat,
@@ -272,13 +246,11 @@ export function MobileBotPanel(props: {
         tree={tree}
         // Its worker opens through the page, whose toast says when it can't be found.
         treeActions={{ ...props.treeActions, openWorker, ...(deleteChat ? { deleteChat } : {}) }}
-        upNextActions={upNext}
         loading={props.routeBot.activityLoading}
         error={props.routeBot.activityError ?? null}
         onRetry={props.routeBot.refresh}
         online={props.online}
         hostName={props.hostName}
-        withoutUpNext
       />
     )
   } else {
@@ -341,9 +313,8 @@ export function MobileBotPanel(props: {
           hostName={props.hostName}
           home={props.home}
           accessRequests={accessRequests}
-          onAskInChat={props.onStartSuggestion}
+          onAskInChat={props.onAskInChat}
           onOpenFile={(path) => props.onOpenFile(path, showToast)}
-          upNext={upNext}
         />
       </SheetPageScroll>
     ) : page === 'access' ? (

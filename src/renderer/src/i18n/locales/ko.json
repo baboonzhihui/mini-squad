@@ -1076,23 +1076,6 @@
       "soulDoubleClickHint": "더블클릭하여 편집",
       "soulEmpty": "아직 지침이 없습니다. 더블클릭하거나 편집을 선택해 작성하세요.",
       "teamDisabled": "팀에서 Bots를 꺼 두었습니다.",
-      "lookAround": {
-        "firstLook": "첫 둘러보기: {{time}}",
-        "notArmed": "첫 둘러보기는 첫 대화 후 몇 시간 뒤에 진행됩니다.",
-        "took": "{{value}}분 소요",
-        "suggestions_other": "제안 {{count}}개",
-        "title": "둘러보기",
-        "onDescription": "연결된 앱과 프로젝트를 읽고 다음 단계를 제안합니다. 읽기 전용이므로 게시하거나 파일을 변경할 수 없습니다.",
-        "every": "빈도",
-        "everyDescription": "둘러볼 때마다 짧은 채팅처럼 {{agent}} 요금제를 사용합니다.",
-        "weekdaysOnly": "평일만",
-        "focus": "찾을 내용",
-        "focusPlaceholder": "나를 기다리는 PR, #eng의 질문, 이번 주 마감 이슈",
-        "focusDescription": "선택 사항입니다. 비워 두면 나를 기다리는 모든 것을 찾습니다.",
-        "lastLooked": "마지막 둘러보기",
-        "whileRunning": "이 컴퓨터에서 Orca가 실행 중이어야 합니다.",
-        "looking": "찾는 중…"
-      },
       "tools": {
         "add": "도구 추가",
         "sourcePlaceholder": "https://… 또는 npx …",
@@ -28921,22 +28904,13 @@
       "empty": "채팅에서 {{name}}에게 정해진 일정에 따라 또는 어떤 일이 생길 때 실행할 작업을 요청하세요.",
       "tidyNightAfter": "매일 밤 {{from}} 이후, 또는 이 컴퓨터가 깨어난 후",
       "tidyWeekAfter": "일주일에 한 번 {{from}} 이후, 또는 이 컴퓨터가 깨어난 후",
-      "lookFirst": "첫 채팅 후 · 이후 {{every}}",
       "tidyUp": "메모리 정리",
       "today": "오늘 {{time}}",
       "tomorrow": "내일 {{time}}",
       "lastNeededSignIn": "로그인이 필요해 마지막 실행이 중지됨",
-      "stopped": "중지됨",
-      "lookAroundSettings": "둘러보기 설정",
-      "dueNow": "지금 실행 예정",
       "runsEvery": "{{every}} 실행",
       "tidySettings": "메모리 정리 설정",
-      "needsSignIn": "로그인 필요",
-      "every4hWindow": "{{from}}~{{to}}, 4시간마다",
-      "every2hWindow": "{{from}}~{{to}}, 2시간마다",
-      "twiceDailyAt": "하루 두 번, {{first}}와 {{second}}",
-      "morningsAt": "매일 아침 {{time}}",
-      "weekdays": "평일, {{schedule}}"
+      "needsSignIn": "로그인 필요"
     },
     "toolApp": {
       "address": "주소",
@@ -29006,18 +28980,15 @@
       "matchesPurpose": "목적과 일치합니다.",
       "scopedStatus_other": "bots만 표시 중. 결과 {{count}}개를 찾았습니다.",
       "sidebarSearchLabel": "bots, 워크스페이스 및 브라우저 탭 검색",
-      "section": "Bots",
-      "upNext_other": "새 제안 {{count}}개"
+      "section": "Bots"
     },
     "settingsPage": {
       "paused": "일시 중지됨",
       "active": "활성",
       "off": "꺼짐",
       "none": "없음",
-      "yesterdayAt": "어제 {{time}}",
       "today": "오늘",
       "yesterday": "어제",
-      "lastLooked": "마지막 둘러보기 {{when}}",
       "lastTidied": "마지막 정리 {{when}}",
       "toolsFrom": "{{agent}}에서 {{count}}개",
       "toolsMore": "{{agent}}에서 {{count}}개 더",
@@ -30866,21 +30837,8 @@
       "copied": "복사됨"
     },
     "upNext": {
-      "looked": "{{time}}에 둘러봄",
-      "lookedYesterday": "어제 {{time}}에 둘러봄",
-      "lookNow": "지금 둘러보기",
-      "start": "시작",
-      "dismiss": "닫기",
       "hostOffline": "{{bot}}의 컴퓨터가 오프라인입니다",
-      "title": "제안",
-      "lookNowRunning": "이미 둘러보는 중입니다.",
-      "lookNowPaused": "둘러보려면 봇을 켜세요.",
-      "lookNowFailed": "둘러보기를 시작하지 못했습니다. 다시 시도하세요.",
-      "startFailed": "이 제안은 더 이상 목록에 없습니다.",
-      "newSuggestions_other": "새 제안 {{count}}개 · 클릭하여 보기",
-      "newCount": "새 제안 {{count}}개",
-      "newSuggestions": "새 제안 {{count}}개 · 클릭하여 보기",
-      "lookingShort": "둘러보는 중"
+      "newCount": "새 제안 {{count}}개"
     },
     "firstScreen": {
       "namesMore": "{{names}} 외 {{count}}개",
@@ -30916,18 +30874,6 @@
       "subtitle": "새 봇 · {{agent}} 실행",
       "reading": "설정을 파악하는 중…",
       "read": "설정을 파악하는 중"
-    },
-    "lookSteps": {
-      "slackThread": "Slack 스레드",
-      "slackChannel": "Slack 채널",
-      "reading": "{{place}} 읽는 중",
-      "read": "{{place}} 읽음",
-      "checking": "{{place}} 확인 중",
-      "checked": "{{place}} 확인함",
-      "lookingUp": "{{query}} 조회 중",
-      "lookedUp": "{{query}} 조회함",
-      "checkingConnections": "연결 확인 중",
-      "checkedConnections": "연결 확인함"
     },
     "waits": {
       "cancel": "취소",
@@ -31507,12 +31453,6 @@
       },
       "memoryFiles_one": "파일 {{count}}개",
       "memoryFiles_other": "파일 {{count}}개",
-      "lookAroundShort": {
-        "every4h": "4시간",
-        "every2h": "2시간",
-        "twiceDaily": "하루 두 번",
-        "mornings": "매일 아침"
-      },
       "tidyUpShort": {
         "night": "매일 밤",
         "week": "주간"
@@ -31528,11 +31468,6 @@
       "secretGrantDetail": "봇 소유자가 승인한 실행에서 이 봇이 이 프로젝트 시크릿을 사용할 수 있게 합니다."
     },
     "failures": {
-      "lookUnfinished": "마지막 둘러보기가 끝나지 않았습니다.",
-      "lookTimedOut": "마지막 둘러보기가 {{minutes}}분 후 중지되었습니다.",
-      "lookInterrupted": "마지막 둘러보기 중에 Orca가 중지되었습니다.",
-      "lookCouldNotStart": "마지막 둘러보기를 시작하지 못했습니다.",
-      "lookAsleep": "이 컴퓨터가 잠자기 상태여서 마지막 둘러보기를 놓쳤습니다.",
       "tidyUpUnfinished": "마지막 정리가 끝나지 않았습니다.",
       "tidyUpTimedOut": "마지막 정리가 {{minutes}}분 후 중지되었습니다.",
       "tidyUpCouldNotStart": "마지막 정리를 시작하지 못했습니다.",
@@ -31621,12 +31556,6 @@
       "composioKeyCantCreateSessions": "이 Composio 키로는 세션을 만들 수 없습니다. {{permission}} 권한이 필요합니다.",
       "composioKeyNeedsPermission": "이 Composio 키에 권한이 하나 빠져 있습니다. {{permission}} 권한이 필요합니다.",
       "composioKeyMissingPermission": "이 Composio 키에 Orca에 필요한 권한이 빠져 있습니다."
-    },
-    "lookAroundEvery": {
-      "every4h": "오전 8시~오후 8시, 4시간마다",
-      "every2h": "오전 8시~오후 8시, 2시간마다",
-      "twiceDaily": "하루 두 번, 오전 8시와 오후 1시",
-      "mornings": "매일 아침 오전 8시"
     },
     "templateSkills": {
       "nameWithFolder": "{{name}} ({{folder}})",

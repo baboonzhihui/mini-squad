@@ -1869,26 +1869,6 @@
         "now": "Навести порядок сейчас",
         "undoStale": "С тех пор прошла более новая уборка. Просмотрите её перед отменой."
       },
-      "lookAround": {
-        "firstLook": "Первый осмотр: {{time}}",
-        "notArmed": "Первый осмотр будет через несколько часов после вашего первого разговора.",
-        "took": "заняло {{value}} мин",
-        "suggestions_one": "{{count}} предложение",
-        "suggestions_other": "{{count}} предложения",
-        "suggestions_few": "{{count}} предложения",
-        "suggestions_many": "{{count}} предложения",
-        "title": "Осмотр",
-        "onDescription": "Читает подключённые приложения и проекты, чтобы предложить следующие шаги. Только чтение: ничего не публикует и не изменяет файлы.",
-        "every": "Как часто",
-        "everyDescription": "Каждый осмотр расходует ваш тариф {{agent}}, как короткий чат.",
-        "weekdaysOnly": "Только по будням",
-        "focus": "Что искать",
-        "focusPlaceholder": "PR, ожидающие меня, вопросы в #eng, задачи со сроком на этой неделе",
-        "focusDescription": "Необязательно. Оставьте пустым, чтобы искать всё, что ждёт вас.",
-        "lastLooked": "Последний осмотр",
-        "whileRunning": "Orca должна быть запущена на этом компьютере.",
-        "looking": "Осматривается…"
-      },
       "tools": {
         "add": "Добавить инструмент",
         "sourcePlaceholder": "https://… или npx …",
@@ -29850,22 +29830,13 @@
       "empty": "Попросите {{name}} в чате выполнять что-то по расписанию или при наступлении события.",
       "tidyNightAfter": "Каждую ночь после {{from}} или как только компьютер выйдет из сна",
       "tidyWeekAfter": "Раз в неделю после {{from}} или как только компьютер выйдет из сна",
-      "dueNow": "Сейчас",
       "lastNeededSignIn": "Последний запуск прерван, требуется вход",
-      "lookAroundSettings": "Настройки осмотра",
-      "lookFirst": "После вашего первого чата · затем {{every}}",
       "needsSignIn": "Требуется вход",
       "runsEvery": "Запускается {{every}}",
-      "stopped": "Остановлен",
       "tidySettings": "Настройки уборки памяти",
       "tidyUp": "Уборка памяти",
-      "every4hWindow": "с {{from}} до {{to}}, каждые 4 часа",
-      "every2hWindow": "с {{from}} до {{to}}, каждые 2 часа",
-      "twiceDailyAt": "дважды в день, {{first}} и {{second}}",
-      "morningsAt": "каждое утро в {{time}}",
       "today": "Сегодня в {{time}}",
-      "tomorrow": "Завтра в {{time}}",
-      "weekdays": "по будням, {{schedule}}"
+      "tomorrow": "Завтра в {{time}}"
     },
     "palette": {
       "description": "Поиск ботов, чатов, терминалов, рабочих пространств, задач, настроек и действий",
@@ -29886,11 +29857,7 @@
       "scopedStatus_few": "Показаны только боты. Найдено {{count}} результата.",
       "scopedStatus_many": "Показаны только боты. Найдено {{count}} результата.",
       "sidebarSearchLabel": "Поиск ботов, рабочих пространств и вкладок браузера",
-      "section": "Боты",
-      "upNext_one": "{{count}} новое предложение",
-      "upNext_other": "{{count}} нового предложения",
-      "upNext_few": "{{count}} нового предложения",
-      "upNext_many": "{{count}} нового предложения"
+      "section": "Боты"
     },
     "templates": {
       "browse": "Просмотреть шаблоны",
@@ -32176,12 +32143,6 @@
         "title": "Помечать элементы устаревшими через",
         "shortTitle": "Устаревают через"
       },
-      "lookAroundShort": {
-        "every2h": "2 ч",
-        "every4h": "4 ч",
-        "mornings": "По утрам",
-        "twiceDaily": "Дважды в день"
-      },
       "memoryFiles_one": "{{count}} файл",
       "memoryFiles_other": "{{count}} файла",
       "memoryFiles_few": "{{count}} файла",
@@ -32370,24 +32331,8 @@
       "sharedWith": "Доступ предоставлен: {{names}}"
     },
     "upNext": {
-      "looked": "Осмотрелся {{time}}",
-      "lookedYesterday": "Осмотрелся вчера {{time}}",
-      "lookNow": "Осмотреться сейчас",
-      "start": "Начать",
-      "dismiss": "Скрыть",
       "hostOffline": "Компьютер {{bot}} не в сети",
-      "title": "Предложения",
-      "lookNowRunning": "Уже осматривается.",
-      "lookNowPaused": "Включите бота, чтобы он осмотрелся.",
-      "lookNowFailed": "Не удалось начать осмотр. Повторите попытку.",
-      "startFailed": "Этого предложения больше нет в списке.",
-      "newSuggestions_one": "{{count}} новое предложение · нажмите, чтобы посмотреть",
-      "newSuggestions_other": "{{count}} нового предложения · нажмите, чтобы посмотреть",
-      "newSuggestions_few": "{{count}} нового предложения · нажмите, чтобы посмотреть",
-      "newSuggestions_many": "{{count}} нового предложения · нажмите, чтобы посмотреть",
-      "lookingShort": "Осматривается",
-      "newCount": "Новых: {{count}}",
-      "newSuggestions": "Новых предложений: {{count}} · нажмите, чтобы посмотреть"
+      "newCount": "Новых: {{count}}"
     },
     "webhooks": {
       "hookCount": "Хуков: {{count}}",
@@ -32604,18 +32549,6 @@
       "reading": "Знакомлюсь с вашей конфигурацией…",
       "read": "Знакомство с вашей конфигурацией"
     },
-    "lookSteps": {
-      "slackThread": "обсуждение в Slack",
-      "slackChannel": "канал Slack",
-      "reading": "Читаю: {{place}}",
-      "read": "Прочитано: {{place}}",
-      "checking": "Проверяю: {{place}}",
-      "checked": "Проверено: {{place}}",
-      "lookingUp": "Ищу: {{query}}",
-      "lookedUp": "Поиск выполнен: {{query}}",
-      "checkingConnections": "Проверка подключений",
-      "checkedConnections": "Подключения проверены"
-    },
     "waits": {
       "cancel": "Отмена",
       "cancelNamed": "Отменить ожидание {{name}}",
@@ -32623,11 +32556,6 @@
       "until": "До {{time}}"
     },
     "failures": {
-      "lookUnfinished": "Последний осмотр не завершился.",
-      "lookTimedOut": "Последний осмотр остановлен через {{minutes}} мин.",
-      "lookInterrupted": "Orca остановилась во время последнего осмотра.",
-      "lookCouldNotStart": "Последний осмотр не удалось запустить.",
-      "lookAsleep": "Последний осмотр пропущен, потому что этот компьютер был в спящем режиме.",
       "tidyUpUnfinished": "Последняя уборка не завершилась.",
       "tidyUpTimedOut": "Последняя уборка остановлена через {{minutes}} мин.",
       "tidyUpCouldNotStart": "Последнюю уборку не удалось запустить.",
@@ -33116,10 +33044,8 @@
       "active": "Активен",
       "off": "Выкл.",
       "none": "Нет",
-      "yesterdayAt": "вчера {{time}}",
       "today": "сегодня",
       "yesterday": "вчера",
-      "lastLooked": "последний просмотр {{when}}",
       "lastTidied": "последнее упорядочивание {{when}}",
       "toolsFrom": "{{count}} из {{agent}}",
       "toolsMore": "ещё {{count}} из {{agent}}",
@@ -33161,12 +33087,6 @@
       "copyHowToAsk": "Копировать {{text}}",
       "forOnHost": "для {{name}} на {{host}}",
       "for": "для {{name}}"
-    },
-    "lookAroundEvery": {
-      "every4h": "Каждые 4 часа, с 8:00 до 20:00",
-      "every2h": "Каждые 2 часа, с 8:00 до 20:00",
-      "twiceDaily": "Дважды в день, в 8:00 и 13:00",
-      "mornings": "Каждое утро в 8:00"
     },
     "templateSkills": {
       "nameWithFolder": "{{name}} ({{folder}})",

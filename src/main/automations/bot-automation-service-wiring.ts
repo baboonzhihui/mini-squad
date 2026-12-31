@@ -3,7 +3,7 @@ import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import type { AutomationService } from './automation-service'
 import type { AutomationBotLauncher } from './launch/automation-launch'
 import { runtimeBotAutomationSessions } from '../bots/bot-automation-sessions'
-import { bindLookAroundToAutomations } from '../bots/bot-look-around-runtime'
+import { bindBotsToAutomations } from '../bots/bot-automation-ticks'
 import { bindGoogleTriggersToAutomations } from '../google/google-trigger-runtime'
 import { runtimeBotRunResults } from '../bots/bot-run-results'
 import { runtimeBotRunRefusals, runtimeBotRunsNotLaunched } from '../bots/bot-could-not-finish'
@@ -79,7 +79,7 @@ export function botAutomationServiceOptions(runtime: OrcaRuntimeService) {
   }
 }
 
-/** Bots' waits, Look around and Google triggers, on the runtime's scheduler. */
+/** Bots' waits, Tidy-up and Google triggers, on the runtime's scheduler. */
 export function bindBotAutomations(
   service: AutomationService,
   store: Store,
@@ -88,6 +88,6 @@ export function bindBotAutomations(
   service.once = runtimeBotWaits(runtime)
   runtime.inAutomationLane = (automationId, operation) =>
     service.runInAutomationLane(automationId, operation)
-  bindLookAroundToAutomations(service, runtime)
+  bindBotsToAutomations(service, runtime)
   bindGoogleTriggersToAutomations(service, store, runtime)
 }
