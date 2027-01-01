@@ -4,6 +4,7 @@ import { createRequire } from 'node:module'
 import { availableParallelism, totalmem } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { withHeavyCommandSlot } from '../../preflight/heavy-commands/heavy-command-slot.mjs'
 import {
   readPinnedBunVersion,
   resolvePinnedBunExecutable
@@ -189,6 +190,60 @@ export function typecheckBatches(projects, { compiler, bunConcurrency, memoryByt
   )
 }
 
+// Measured on Windows (bun) to reserve by actual peak instead of flat 4/7 GiB estimates.
+const BUN_PROJECT_MEMORY_MIB = {
+  'config/tsconfig.node.json': { reserveMiB: 3072, rampMs: 26_000 },
+  'config/tsconfig.tc.web.json': { reserveMiB: 2048, rampMs: 10_000 },
+  'config/tsconfig.cli.json': { reserveMiB: 640, rampMs: 2_000 },
+  'config/tsconfig.tc.bot-evals.json': { reserveMiB: 1024, rampMs: 10_000 },
+  'src/packages/process-host/tsconfig.test.json': { reserveMiB: 512, rampMs: 5_000 },
+  'mobile/tsconfig.json': { reserveMiB: 2048, rampMs: 15_000 },
+  'mobile/tsconfig.test.json': { reserveMiB: 3072, rampMs: 20_000 }
+}
+
+export function estimateTypecheckSlot(
+  projects,
+  { compiler, bunConcurrency = 2, memoryBytes = totalmem(), parallelism = availableParallelism() }
+) {
+  const batches = typecheckBatches(projects, { compiler, bunConcurrency, memoryBytes, parallelism })
+  const projectReserveMiB = (project) => {
+    if (compiler === 'bun') {
+      return BUN_PROJECT_MEMORY_MIB[project.config]?.reserveMiB ?? project.heapGib * 1024
+    }
+    return compiler === 'tsrs' ? 7 * 1024 : project.heapGib * 1024
+  }
+  const projectRampMs = (project) =>
+    compiler === 'bun' ? (BUN_PROJECT_MEMORY_MIB[project.config]?.rampMs ?? 15_000) : 26_000
+  let reserveMiB = 0
+  if (compiler === 'bun' || compiler === 'tsrs') {
+    const concurrency = Math.max(0, ...batches.map((batch) => batch.length))
+    reserveMiB = projects
+      .map(projectReserveMiB)
+      .sort((a, b) => b - a)
+      .slice(0, concurrency)
+      .reduce((sum, value) => sum + value, 0)
+  } else {
+    reserveMiB = Math.max(
+      0,
+      ...batches.map((batch) => batch.reduce((sum, project) => sum + projectReserveMiB(project), 0))
+    )
+  }
+  const rampMs = Math.max(0, ...projects.map(projectRampMs))
+  const label =
+    projects.length === TYPECHECK_PROJECTS.length &&
+    projects.every((project, index) => project.config === TYPECHECK_PROJECTS[index].config)
+      ? 'pnpm tc'
+      : `pnpm tc (${projects
+          .map((project) =>
+            project.config
+              .split('/')
+              .at(-1)
+              ?.replace(/\.json$/, '')
+          )
+          .join(', ')})`
+  return { label, reserveMiB, rampMs }
+}
+
 // Uncapped tsrs runs ~40 threads on 24 cores; 8 checkers matched its wall time with 16% less CPU under load.
 export const TSRS_DEFAULT_CHECKERS = 8
 
@@ -316,7 +371,13 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     root: repoRoot,
     resolveBunExecutable: resolveTypecheckBunExecutable
   })
-  const failures = await runTypecheckProjects({ ...options, ...selection })
+  const estimate = estimateTypecheckSlot(options.projects, {
+    compiler: selection.compiler,
+    bunConcurrency: options.bunConcurrency
+  })
+  const failures = await withHeavyCommandSlot({ root: repoRoot, ...estimate }, () =>
+    runTypecheckProjects({ ...options, ...selection })
+  )
   if (failures.length > 0) {
     for (const failure of failures) {
       console.error(failure.message ?? failure)

@@ -23,6 +23,29 @@ const UNSCOPED_OPTIONS = new Set(['-w', '--watch', '--dir', '-r', '--root', '--r
 
 export const RUN_ARGS_ENV = 'ORCA_VITEST_RUN_ARGS'
 
+/** Explicit positive integer `--maxWorkers` / `--max-workers` before `--`, or null. */
+export function parseMaxWorkersOption(args) {
+  let result = null
+  for (let index = 0; index < args.length; index += 1) {
+    const arg = args[index]
+    if (arg === '--') {
+      break
+    }
+    const match = /^--max-?workers=(.+)$/i.exec(arg)
+    if (match) {
+      const value = Number(match[1])
+      result = Number.isInteger(value) && value > 0 ? value : null
+      continue
+    }
+    if (/^--max-?workers$/i.test(arg) && index + 1 < args.length) {
+      const value = Number(args[index + 1])
+      result = Number.isInteger(value) && value > 0 ? value : null
+      index += 1
+    }
+  }
+  return result
+}
+
 /** Positional filters of a one-shot `vitest run`, or undefined when it may select any file. */
 export function parseRunFilters(args) {
   if (args[0] !== 'run') {

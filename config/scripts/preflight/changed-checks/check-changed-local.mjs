@@ -1,8 +1,113 @@
 import { execFileSync } from 'node:child_process'
-import { availableParallelism, freemem } from 'node:os'
-import { join } from 'node:path'
+import { join, basename } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { resolveGitCommonDir } from '../../electron-installation/shared-dist-cache/shared-electron-dist-cache.mjs'
+import {
+  acquireHeavyCommandSlot,
+  createVitestSlotChooser,
+  defaultVitestMaxWorkers
+} from '../heavy-commands/heavy-command-slot.mjs'
+import {
+  estimateTypecheckSlot,
+  MOBILE_TYPECHECK_PROJECTS,
+  TYPECHECK_PROJECTS
+} from '../../typecheck/project-execution/run-typecheck-projects-in-parallel.mjs'
+import { supportsTsrs } from '../../typecheck/project-execution/tsrs-typecheck-compiler.mjs'
+
+export { workerCount } from '../heavy-commands/heavy-command-slot.mjs'
+
+export function typecheckHeavySlot(projectConfigs, labelPrefix = 'check:changed typecheck') {
+  const all = [...TYPECHECK_PROJECTS, ...MOBILE_TYPECHECK_PROJECTS]
+  const selected = projectConfigs
+    .map((config) => all.find((project) => project.config === config))
+    .filter(Boolean)
+  if (selected.length === 0) {
+    return undefined
+  }
+  const compiler = supportsTsrs() ? 'tsrs' : 'bun'
+  const estimate = estimateTypecheckSlot(selected, { compiler })
+  const names = projectConfigs.map((config) => basename(config, '.json')).join(', ')
+  return {
+    label: `${labelPrefix} (${names})`,
+    reserveMiB: estimate.reserveMiB,
+    rampMs: estimate.rampMs
+  }
+}
+
+export function unitTestHeavySlot({ useRelated, maxWorkers, explicitFileCount }) {
+  return {
+    label: useRelated ? 'check:changed unit tests (related)' : 'check:changed unit tests',
+    chooseNeed: createVitestSlotChooser({
+      explicitMaxWorkers: maxWorkers ? Number(maxWorkers) : null,
+      explicitFileCount,
+      maxWorkers: defaultVitestMaxWorkers()
+    })
+  }
+}
+
+export function extraCheckHeavySlot(checkName) {
+  return checkName === 'e2e-typecheck-ratchet'
+    ? { label: `check:changed ${checkName}`, reserveMiB: 2048, rampMs: 15_000 }
+    : undefined
+}
+
+export async function runTaskWithHeavySlot(
+  task,
+  { root, env, runProcess: execute, stepTimeoutMs, onFailure }
+) {
+  const runProcess = (spec) => execute({ ...spec, maxOutputBytes: Infinity })
+  const failures = []
+  const timeoutMs = stepTimeoutMs || null
+  let slot = null
+  let stepEnv = env
+  let startedAt = performance.now()
+  try {
+    if (task.heavySlot && !env?.CI) {
+      // Wait time for memory must not count against the step's own timeout.
+      slot = await acquireHeavyCommandSlot({ root, ...task.heavySlot, env })
+      stepEnv = { ...env, ...slot.env }
+    }
+    startedAt = performance.now()
+    for (const steps of task.groups ?? [task.steps]) {
+      for (const { program, args, label = args?.[0], independent, run } of steps) {
+        let output
+        try {
+          const result = await (run
+            ? run({ root, env: stepEnv, runProcess, timeoutMs, slot })
+            : runProcess({ program, args, cwd: root, env: stepEnv, timeoutMs }))
+          if (result.code === 0 && !result.timedOut) {
+            continue
+          }
+          output = result.stdout + result.stderr
+          if (result.timedOut) {
+            output += `\nTimed out after ${stepTimeoutMs / 60_000} min; pass --timeout=<minutes> to extend.`
+          }
+          output ||= `exited with code ${result.code}`
+        } catch (error) {
+          output = error.message ?? String(error)
+        }
+        const failure = [label, output].filter(Boolean).join('\n')
+        failures.push(failure)
+        onFailure?.(failure)
+        if (!independent) {
+          break
+        }
+      }
+    }
+  } catch (error) {
+    const failure = [task.name, error.message ?? String(error)].filter(Boolean).join('\n')
+    failures.push(failure)
+    onFailure?.(failure)
+  } finally {
+    slot?.release()
+  }
+  return {
+    task,
+    ok: failures.length === 0,
+    output: failures.join('\n'),
+    elapsed: `${((performance.now() - startedAt) / 1000).toFixed(1)}s`
+  }
+}
 
 export function branchStart(root) {
   const git = (...args) =>
@@ -28,28 +133,6 @@ export function branchStart(root) {
   } catch {
     return null
   }
-}
-
-export function workerCount(free = freemem(), cpus = availableParallelism()) {
-  return Math.max(0, Math.min(Math.max(1, cpus - 1), Math.floor((free / 1024 ** 2 - 3072) / 800)))
-}
-
-export async function testWorkers(timeoutMs) {
-  const start = performance.now()
-  let count = workerCount()
-  if (!count) {
-    console.log('Waiting for 800 MiB of test memory above the 3 GiB reserve…')
-  }
-  while (!count) {
-    if (timeoutMs && performance.now() - start >= timeoutMs) {
-      throw new Error(
-        'Timed out waiting for free test memory. Close other programs or set --maxWorkers=<n>.'
-      )
-    }
-    await delay(2000)
-    count = workerCount()
-  }
-  return String(count)
 }
 
 export async function inCheckQueue(root, run) {
