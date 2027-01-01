@@ -31619,6 +31619,7 @@
         "checked": "Ejecutó comprobaciones",
         "changed_one": "Cambió {{count}} archivo",
         "changed_other": "Cambió {{count}} archivos",
+        "changed_many": "Cambió {{count}} archivos",
         "longCommand": "Este comando lleva {{minutes}} minutos",
         "quiet": "Sin novedades desde hace {{minutes}} minutos",
         "openChat": "Ver sus pasos",

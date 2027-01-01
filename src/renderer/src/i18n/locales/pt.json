@@ -31015,6 +31015,7 @@
         "checked": "Executou verificações",
         "changed_one": "Alterou {{count}} arquivo",
         "changed_other": "Alterou {{count}} arquivos",
+        "changed_many": "Alterou {{count}} arquivos",
         "longCommand": "Este comando está em execução há {{minutes}} minutos",
         "quiet": "Nada de novo há {{minutes}} minutos",
         "openChat": "Ver as etapas",
