@@ -15,7 +15,7 @@ import {
 import path from 'node:path'
 import process from 'node:process'
 import { setTimeout as delay } from 'node:timers/promises'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
 import { withHeavyCommandSlot } from '../../preflight/heavy-commands/heavy-command-slot.mjs'
 
@@ -24,9 +24,38 @@ const workDir = path.join(projectRoot, '.cache', 'hidden-app')
 const statePath = path.join(workDir, 'server.json')
 const builtPath = path.join(projectRoot, '.cache', 'hidden-app-built.json')
 const START_TIMEOUT_MS = 90_000
-const BUILD_RESERVE_MIB = 4500
-// Measured: parallel CLI + electron-vite e2e build peaked around 26s (of 27s) on Windows.
-const BUILD_RAMP_MS = 26_000
+export const HIDDEN_APP_BUILD_LABEL = 'pnpm app:hidden build'
+// Measured on Windows: combined tree peaked at 4270 MiB WS / 4694 MiB private (27.5s);
+// electron-vite alone peaked at 4369 MiB WS / 4742 MiB private; free memory dropped 5133 MiB.
+export const BUILD_RESERVE_MIB = 5200
+export const BUILD_RAMP_MS = 28_000
+
+export function chooseHiddenAppBuildSlot({ availableMiB, maxAdmissibleMiB, activeSlots }) {
+  // Never run two hidden-app builds at once across worktrees, even when free memory is plentiful.
+  if (activeSlots.some((slot) => slot.label === HIDDEN_APP_BUILD_LABEL)) {
+    return {
+      admit: false,
+      needMiB: BUILD_RESERVE_MIB,
+      reserveMiB: BUILD_RESERVE_MIB,
+      rampMs: BUILD_RAMP_MS
+    }
+  }
+  if (activeSlots.length === 0 && BUILD_RESERVE_MIB > maxAdmissibleMiB) {
+    return {
+      admit: true,
+      needMiB: BUILD_RESERVE_MIB,
+      reserveMiB: BUILD_RESERVE_MIB,
+      rampMs: BUILD_RAMP_MS
+    }
+  }
+  const effectiveNeedMiB = Math.min(BUILD_RESERVE_MIB, Math.max(1, maxAdmissibleMiB))
+  return {
+    admit: availableMiB >= effectiveNeedMiB,
+    needMiB: effectiveNeedMiB,
+    reserveMiB: BUILD_RESERVE_MIB,
+    rampMs: BUILD_RAMP_MS
+  }
+}
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -98,9 +127,8 @@ async function buildIfStale() {
   await withHeavyCommandSlot(
     {
       root: projectRoot,
-      label: 'pnpm app:hidden build',
-      reserveMiB: BUILD_RESERVE_MIB,
-      rampMs: BUILD_RAMP_MS
+      label: HIDDEN_APP_BUILD_LABEL,
+      chooseNeed: chooseHiddenAppBuildSlot
     },
     async (slot) => {
       if (!isBuildStale()) {
@@ -232,7 +260,9 @@ async function main() {
   }
 }
 
-main().catch((error) => {
-  console.error(error instanceof Error ? error.message : error)
-  process.exitCode = 1
-})
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((error) => {
+    console.error(error instanceof Error ? error.message : error)
+    process.exitCode = 1
+  })
+}
