@@ -65,7 +65,8 @@ export const BotGroupTurnSchema = lazyZodSchema(() =>
     answer: z.string().optional(),
     /** The members its reply named, saved as their hand-offs were reserved: a replay wakes none. */
     handedOff: z.array(z.string()).optional(),
-    /** The members it sent peer requests to: its @mentions of them wake no second turn. */
+    /** The members this turn woke to act (a handoff or question, or an item added/reassigned with
+     *  wake); status notices are omitted so a later @mention still wakes them. */
     mailed: z.array(z.string()).optional(),
     frozenItems: z
       .array(z.custom<AgentJournalRenderItem>(isAdmissibleAgentJournalRenderItem))
