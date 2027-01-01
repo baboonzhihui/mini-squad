@@ -17,6 +17,7 @@ import { defineMethod, type RpcContext } from '../core'
 import { addItem } from './bots-items-add'
 import { admitBotItemFiles } from './bots-items-bot-files'
 import { BotItemError } from '../../../bots/bot-item-error'
+import { botItemGroupAuthority } from '../../../bots/bot-group-room-chat'
 import { closeFinishedBotChat } from '../../../bots/bot-finished-chat-close'
 import { assertBotItemSetInput, assertBotItemVersion } from '../../../bots/bot-items-edits'
 import { assertBotItemAttach, assertBotItemOwnerWrite } from '../../../bots/bot-items-tables'
@@ -56,6 +57,7 @@ const SET = defineMethod({
   params: BotItemsSet,
   handler: async (params, context) => {
     const writer = writerOf(params, context)
+    const groupAuthority = botItemGroupAuthority(context.runtime, writer)
     const store = context.runtime.botItems.store()
     const item = await resolveItem(store, params.item)
     const { expectedVersion, title, description, doneMeans, status, note, reason, force } = params
@@ -67,11 +69,20 @@ const SET = defineMethod({
     if (params.files?.length || expectedVersion !== undefined || closing) {
       // Refuse stale/invalid writes before admitting files or calling GitHub. The transaction checks again.
       assertBotItemSetInput({ ...params, comment, ask })
-      assertBotItemOwnerWrite(item, writer.actor, status)
+      assertBotItemOwnerWrite(item, writer.actor, status, groupAuthority)
       assertBotItemVersion(item, expectedVersion)
     }
     const closeGuard = closing
-      ? await checkBotItemCloseGuard({ context, writer, item, to: status, note, reason, force })
+      ? await checkBotItemCloseGuard({
+          context,
+          writer,
+          item,
+          to: status,
+          note,
+          reason,
+          force,
+          groupAuthority
+        })
       : {}
     // With an ask, the files go under its own context; its comment is the host's rendering of it.
     const words = ask ? (ask.context ?? '') : (comment ?? '')
@@ -122,7 +133,7 @@ const SET = defineMethod({
     const defined = Object.fromEntries(
       Object.entries(changes).filter(([, value]) => value !== undefined)
     )
-    const outcome = await store.set(item.uid, defined, writer.actor)
+    const outcome = await store.set(item.uid, defined, writer.actor, Date.now(), groupAuthority)
     const result = await writeResult(context, outcome, writer)
     if (closing && !outcome.unchanged) {
       void closeFinishedBotChat(context.runtime, item.ownerBotId, item.chatId, 'task').catch(
@@ -143,11 +154,12 @@ const COMMENT = defineMethod({
   params: BotItemsComment,
   handler: async (params, context) => {
     const writer = writerOf(params, context)
+    const groupAuthority = botItemGroupAuthority(context.runtime, writer)
     const store = context.runtime.botItems.store()
     const item = await resolveItem(store, params.item)
     const isMaker = item.ownerBotId !== writer.bot.id && item.madeBy?.botId === writer.bot.id
     if (params.files?.length && !isMaker && item.ownerBotId !== writer.bot.id) {
-      assertBotItemOwnerWrite(item, writer.actor)
+      assertBotItemOwnerWrite(item, writer.actor, undefined, groupAuthority)
     }
     // Validate a `--for` maker's destination before admitting files so a closed chat claims nothing.
     const makerChat = isMaker ? await requireMakerCommentChat(context.runtime, item) : undefined
@@ -160,7 +172,7 @@ const COMMENT = defineMethod({
     )
     const outcome = isMaker
       ? await commentAsMaker(context, writer, item, text, images, makerChat)
-      : await store.comment(item.uid, text, writer.actor, images)
+      : await store.comment(item.uid, text, writer.actor, images, Date.now(), groupAuthority)
     return writeResult(context, outcome, writer)
   }
 })
@@ -178,10 +190,20 @@ export async function closeBotItem(
   to: 'done' | 'canceled'
 ) {
   const writer = writerOf(params, context)
+  const groupAuthority = botItemGroupAuthority(context.runtime, writer)
   const store = context.runtime.botItems.store()
   const item = await resolveItem(store, params.item)
   const { note, reason, force } = params
-  const guard = await checkBotItemCloseGuard({ context, writer, item, to, note, reason, force })
+  const guard = await checkBotItemCloseGuard({
+    context,
+    writer,
+    item,
+    to,
+    note,
+    reason,
+    force,
+    groupAuthority
+  })
   const actsFor = await closingChatActsFor(context, writer, item.uid)
   const options = {
     ...(force ? { force: true } : {}),
@@ -195,7 +217,8 @@ export async function closeBotItem(
     writer.actor,
     actsFor,
     Date.now(),
-    options
+    options,
+    groupAuthority
   )
   const result = await writeResult(context, outcome, writer)
   if (!outcome.unchanged) {

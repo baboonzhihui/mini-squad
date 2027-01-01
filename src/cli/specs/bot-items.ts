@@ -147,7 +147,8 @@ export const BOT_ITEM_COMMAND_SPECS: CommandSpec[] = [
     positionalArgs: ['id'],
     notes: [
       ...ITEM_NOTES,
-      'Assign to another bot (--to bot:<name>, waking it) or owner (--to owner, no wake); never a worker.'
+      'Assign to another bot (--to bot:<name>, waking it) or owner (--to owner, no wake); never a worker.',
+      'In a group, members may reassign another member’s open item (unless assigned to the owner) to a current group member, and a tech lead may edit, comment on, close or reassign any item in that group.'
     ]
   },
   {

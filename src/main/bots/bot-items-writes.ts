@@ -10,7 +10,11 @@ import type { BotRequestAsker } from '../../shared/bots/bot-acts-for'
 import { runWaitingCheckBacks } from './bot-item-waiting-check-back-sql'
 import { BotItemError } from './bot-item-error'
 import { assertBotItemVersion, BotItemsEdits } from './bot-items-edits'
-import { assertBotItemAttach } from './bot-items-tables'
+import {
+  assertBotItemAttach,
+  assertBotItemCommentAllowed,
+  assertBotItemReassignAllowed
+} from './bot-item-write-auth'
 import {
   assertBotItemText,
   assertCheckedLinksUnchanged,
@@ -20,6 +24,7 @@ import {
   uniqueBotItemLinks,
   type BotItemBotActor,
   type BotItemCloseOptions,
+  type BotItemGroupAuthority,
   type BotItemLinkInput,
   type BotItemOwnerActor,
   type BotItemWriteOutcome
@@ -42,7 +47,8 @@ export class BotItemsWrites extends BotItemsEdits {
     commentText: string,
     actor: BotItemBotActor,
     images: readonly BotItemCommentImage[] = [],
-    now = Date.now()
+    now = Date.now(),
+    groupAuthority?: BotItemGroupAuthority
   ): BotItemWriteOutcome {
     assertBotItemText('text', commentText)
     if (!commentText.trim() && images.length === 0) {
@@ -50,15 +56,7 @@ export class BotItemsWrites extends BotItemsEdits {
     }
     return this.transaction(() => {
       const item = this.requireItem(uid)
-      const maker = actor.botId !== item.ownerBotId && actor.botId === item.madeBy?.botId
-      // The bot that made it with `--for` comments too, through its caller's bot request, which is
-      // the comment's mail.
-      if (actor.botId !== item.ownerBotId && !maker) {
-        throw new BotItemError(
-          'not_owner',
-          `Item ${item.number} belongs to another bot. Read it, or ask its bot.`
-        )
-      }
+      const maker = assertBotItemCommentAllowed(item, actor, groupAuthority)
       const mail = !maker && mailsItemChat(item, actor)
       const data = { text: commentText, ...(images.length > 0 ? { images } : {}) }
       const eventId = this.appendEvent(uid, 'commented', actor, data, mail, now)
@@ -75,12 +73,13 @@ export class BotItemsWrites extends BotItemsEdits {
     /** Whom the closing chat acts for, kept on the close. */
     actsFor?: readonly BotRequestAsker[],
     now = Date.now(),
-    options?: BotItemCloseOptions
+    options?: BotItemCloseOptions,
+    groupAuthority?: BotItemGroupAuthority
   ): BotItemWriteOutcome {
     const { closeNote, forceReason } = prepareBotItemClose(to, note, options)
     return this.transaction(() => {
       const item = this.requireItem(uid)
-      this.requireOwnerWrite(item, actor)
+      this.requireOwnerWrite(item, actor, undefined, groupAuthority)
       assertCheckedLinksUnchanged(item, this.links(item.uid), options?.checkedLinks)
       this.writeStatus(uid, to, null, actor, now, closeNote)
       const data = {
@@ -258,20 +257,14 @@ export class BotItemsWrites extends BotItemsEdits {
     target: BotItemReassignTarget,
     actor: BotItemBotActor | BotItemOwnerActor,
     options: BotItemReassignOptions = {},
-    now = Date.now()
+    now = Date.now(),
+    groupAuthority?: BotItemGroupAuthority
   ): BotItemWriteOutcome & { previousOwnerBotId?: string; retryOwnerBotId?: string } {
     assertBotItemText('note', options.note)
     const note = options.note?.trim() || undefined
     return this.transaction(() => {
       const item = this.requireItem(uid)
-      if (actor.kind === 'bot') {
-        this.requireOwnerWrite(item, actor)
-      } else if (!isOpenBotItemStatus(item.status)) {
-        throw new BotItemError(
-          'item_closed',
-          `Item ${item.number} is ${item.status}; reopen it before reassigning.`
-        )
-      }
+      assertBotItemReassignAllowed(item, actor, target, groupAuthority)
       assertBotItemVersion(item, options.expectedVersion)
       const bot = target.kind === 'bot' ? target : null
       const nextChat = bot?.chatId ?? item.chatId
@@ -286,12 +279,14 @@ export class BotItemsWrites extends BotItemsEdits {
       }
       let wake = false
       if (item.reassignEvent !== null) {
-        const sql = `UPDATE item_events SET mail = 'sent' WHERE id = ? AND mail = 'owed'`
-        this.db.prepare(sql).run(item.reassignEvent)
+        this.db
+          .prepare(`UPDATE item_events SET mail = 'sent' WHERE id = ? AND mail = 'owed'`)
+          .run(item.reassignEvent)
       }
       if (!bot) {
-        const sql = `UPDATE items SET assignee_kind = 'owner', reassign_event = NULL WHERE uid = ?`
-        this.db.prepare(sql).run(uid)
+        this.db
+          .prepare(`UPDATE items SET assignee_kind = 'owner', reassign_event = NULL WHERE uid = ?`)
+          .run(uid)
       } else {
         this.endSnooze(uid, actor, now)
         if (bot.botId !== item.ownerBotId && options.fromBotFolder) {

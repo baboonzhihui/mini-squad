@@ -16,6 +16,7 @@ import {
   mailsItemChat,
   type BotItemAddInput,
   type BotItemBotActor,
+  type BotItemGroupAuthority,
   type BotItemSetInput,
   type BotItemWriteOutcome
 } from './bot-items-input'
@@ -92,20 +93,22 @@ export class BotItemsEdits extends BotItemsReads {
     uid: string,
     changes: BotItemSetInput,
     actor: BotItemBotActor,
-    now = Date.now()
+    now = Date.now(),
+    groupAuthority?: BotItemGroupAuthority
   ): BotItemWriteOutcome {
     assertBotItemSetInput(changes)
-    return this.transaction(() => this.applySet(uid, changes, actor, now))
+    return this.transaction(() => this.applySet(uid, changes, actor, now, groupAuthority))
   }
 
   private applySet(
     uid: string,
     changes: BotItemSetInput,
     actor: BotItemBotActor,
-    now: number
+    now: number,
+    groupAuthority?: BotItemGroupAuthority
   ): BotItemWriteOutcome {
     const item = this.requireItem(uid)
-    this.requireOwnerWrite(item, actor, changes.status)
+    this.requireOwnerWrite(item, actor, changes.status, groupAuthority)
     assertBotItemVersion(item, changes.expectedVersion)
     const waitNote =
       changes.status === 'waiting' ? botItemWaitText(changes.note, WAIT_WORDS) : undefined
