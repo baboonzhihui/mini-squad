@@ -31515,6 +31515,7 @@
       "groupMentionUnavailable": "Korrigiere die nicht verfügbare oder mehrdeutige Bot-Erwähnung vor dem Senden.",
       "groupReplierNotMember": "Wähle unter Antworten im Raum ein aktuelles Raummitglied.",
       "groupMailNeverStarted": "Diese Nachricht hat nie einen Durchgang gestartet.",
+      "groupHandoffRetrying": "Übergabe noch nicht zugestellt. Neuer Versuch läuft.",
       "groupRemoteUnreachable": "{{host}} war nicht erreichbar. {{detail}}",
       "groupRemoteUnreachableRetry": "{{host}} war nicht erreichbar. {{detail}} Poste erneut, um es noch einmal zu versuchen.",
       "groupRemoteCompact": "{{name}} läuft auf {{host}} und kann von hier aus nicht komprimiert werden.",

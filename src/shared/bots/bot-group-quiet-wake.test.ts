@@ -4,7 +4,7 @@ import type {
   AgentJournalTurnItem
 } from '../agent-session/journal/agent-session-journal-types'
 import type { BotGroupTurn } from './bot-group-schema'
-import { isQuietBotGroupWake } from './bot-group-quiet-wake'
+import { canHideQuietBotGroupMessage, isQuietBotGroupWake } from './bot-group-quiet-wake'
 
 const wake: BotGroupTurn = {
   operationId: 'item-wake',
@@ -161,4 +161,23 @@ it.each<[string, AgentJournalRenderItem]>([
   ]
 ])('keeps a wake visible when it has %s', (_label, row) => {
   expect(isQuietBotGroupWake(wake, [...silent, row])).toBe(false)
+})
+
+it('marks only single-turn item updates and told notices as eligible to hide', () => {
+  expect(canHideQuietBotGroupMessage({ fromItems: true, turns: [wake] })).toBe(true)
+  expect(
+    canHideQuietBotGroupMessage({
+      requester: { id: 'lead', name: 'Lead', told: true },
+      turns: [wake]
+    })
+  ).toBe(true)
+  expect(
+    canHideQuietBotGroupMessage({ requester: { id: 'lead', name: 'Lead' }, turns: [wake] })
+  ).toBe(false)
+  expect(
+    canHideQuietBotGroupMessage({
+      requester: { id: 'lead', name: 'Lead', told: true },
+      turns: [wake, { ...wake, operationId: 'second' }]
+    })
+  ).toBe(false)
 })

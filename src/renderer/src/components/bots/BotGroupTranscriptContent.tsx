@@ -9,6 +9,7 @@ import { NativeChatTranscriptColumn } from '../native-chat/NativeChatTranscriptC
 import { BOT_GROUP_TRANSCRIPT_COLUMN_CLASS } from '../native-chat/appearance/native-chat-appearance-style'
 import type { useBotTranscriptFollow } from './use-bot-transcript-follow'
 import { botGroupPeerLine } from '../../../../shared/bots/bot-group-peer-line'
+import { canHideQuietBotGroupMessage } from '../../../../shared/bots/bot-group-quiet-wake'
 import { createBotGroupTurnSidesHook } from '../../../../shared/bots/use-bot-group-turn-sides'
 import { BotGroupOwnerMessage } from './BotGroupOwnerMessage'
 import { BotGroupPeerRequestLine } from './BotGroupPeerRequestLine'
@@ -129,7 +130,7 @@ export function BotGroupTranscriptContent({
                         threadId={threadId}
                         turn={turn}
                         align={turnSides.get(turn.operationId) ?? 'left'}
-                        line={message.fromItems && message.turns.length === 1 ? message : undefined}
+                        line={canHideQuietBotGroupMessage(message) ? message : undefined}
                         detached={message.detached}
                         tabId={tabId}
                         isVisible={isVisible}

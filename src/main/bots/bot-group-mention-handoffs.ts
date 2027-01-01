@@ -3,6 +3,7 @@ import type { BotGroupMessage, BotGroupTurn } from '../../shared/bots/bot-group'
 import { startsBotGroupRequest } from '../../shared/bots/bot-group-schema'
 import { runKeyedSerializedOperation } from '../../shared/concurrency/keyed-serialized-operations'
 import { mintAgentSessionOperationId } from '../runtime/orchestration/mailbox/structured-pointer/structured-pointer-operation-id'
+import { BotFailureError } from '../../shared/bots/bot-failure-copy'
 import { isBotGroupArchived } from './bot-group-cleanup-state'
 import { groupBotAgentDisabledError, isBotAgentEnabled } from './bot-group-agent-enabled'
 import { groupHandoffBreaker } from './bot-group-handoff-breaker'
@@ -52,12 +53,15 @@ export async function handOffGroupMentions(
     }
     const bots = groups.runtime.bots.list()
     const botById = new Map(bots.map((bot) => [bot.id, bot]))
-    const named = active(turn.botId, turn.sessionId)
-      ? (await botGroupHandoffTargets(reply.full, room, bots, turn.botId)).filter(
-          ({ id }) =>
-            active(id) && !mailed.has(id) && bots.some((bot) => bot.id === id && !bot.paused)
-        )
+    const mentioned = active(turn.botId, turn.sessionId)
+      ? await botGroupHandoffTargets(reply.full, room, bots, turn.botId)
       : []
+    const unmailed = mentioned.filter(({ id }) => active(id) && !mailed.has(id))
+    const pausedNamed = unmailed.filter(({ id }) => botById.get(id)?.paused === true)
+    const named = unmailed.filter(({ id }) => {
+      const bot = botById.get(id)
+      return bot !== undefined && !bot.paused
+    })
     const enabledNamed = named.filter(({ id }) => {
       const bot = botById.get(id)
       return bot !== undefined && isBotAgentEnabled(groups.runtime, bot.agent)
@@ -93,26 +97,43 @@ export async function handOffGroupMentions(
     // none. What the cap holds back lands with it, so a crash can't lose it.
     groups.store.transaction(() => {
       saved.woken = commit()
-      if (disabledNamed.length > 0) {
-        const disabledIds = disabledNamed.map(({ id }) => id)
-        const source = groups.store.message(message.id)
-        if (source) {
-          groups.store.update({
-            ...source,
-            turns: source.turns.map((item) =>
-              item.operationId === turn.operationId
-                ? { ...item, handedOff: [...(item.handedOff ?? []), ...disabledIds] }
-                : item
-            )
-          })
+      const wokenIds = new Set(saved.woken.flatMap((line) => line.turns.map((item) => item.botId)))
+      const skippedNamed = allowed.filter(({ id }) => !wokenIds.has(id))
+      const noticeEntries = [
+        ...disabledNamed.map(({ id }) => ({
+          id,
+          refusal: groupBotAgentDisabledError(botById.get(id)!.agent)
+        })),
+        ...pausedNamed.map(({ id }) => ({
+          id,
+          refusal: new BotFailureError('groupBotPaused')
+        })),
+        ...skippedNamed.map(({ id }) => ({
+          id,
+          refusal: new BotFailureError('groupTurnInactive')
+        }))
+      ]
+      if (noticeEntries.length > 0) {
+        const notedIds = [...disabledNamed, ...pausedNamed].map(({ id }) => id)
+        if (notedIds.length > 0) {
+          const source = groups.store.message(message.id)
+          if (source) {
+            groups.store.update({
+              ...source,
+              turns: source.turns.map((item) =>
+                item.operationId === turn.operationId
+                  ? { ...item, handedOff: [...(item.handedOff ?? []), ...notedIds] }
+                  : item
+              )
+            })
+          }
         }
-        for (const { id } of disabledNamed) {
+        for (const { id, refusal } of noticeEntries) {
           const bot = botById.get(id)
           const member = room.members.find((candidate) => candidate.botId === id)
           if (!bot || !member) {
             continue
           }
-          const refusal = groupBotAgentDisabledError(bot.agent)
           groups.store.append({
             groupId,
             ...(threadId ? { threadId } : {}),
@@ -145,7 +166,7 @@ export async function handOffGroupMentions(
         arbitration &&
         holdHandoffs(groups, message, turn, held, arbitration.handoffManager(groups.runtime))
     })
-    if (named.length > 0) {
+    if (named.length > 0 || pausedNamed.length > 0) {
       groups.changed(groupId)
     }
     return { ...saved, arbitration }
@@ -177,4 +198,104 @@ export function noteGroupTurnMailed(
         : turn
     )
   })
+}
+
+/** Leaves one visible room notice when retrying a pending reply's hand-off still fails; the raw
+ *  error goes to logs only. */
+export function recordFailedHandoffRetry(
+  groups: BotGroupRuntime,
+  message: BotGroupMessage,
+  turn: BotGroupTurn,
+  error: unknown
+): void {
+  console.warn('[bot-groups] could not retry a group hand-off', turn.operationId, error)
+  const noticeId = `handoff-failed:${turn.operationId}`
+  if (groups.store.message(noticeId)) {
+    return
+  }
+  const refusal = new BotFailureError('groupHandoffRetrying')
+  const { groupId, threadId } = message
+  groups.store.append({
+    groupId,
+    ...(threadId ? { threadId } : {}),
+    rootRequestId: message.rootRequestId ?? message.id,
+    rootSequence: message.rootSequence ?? message.sequence,
+    id: noticeId,
+    author: { kind: 'bot', id: turn.botId, name: turn.botName },
+    requester: { id: turn.botId, name: turn.botName, told: true },
+    text: refusal.message,
+    createdAt: Date.now(),
+    turns: [
+      {
+        operationId: mintAgentSessionOperationId(Date.now()),
+        botId: turn.botId,
+        botName: turn.botName,
+        avatar: turn.avatar,
+        ...(turn.avatarColor ? { avatarColor: turn.avatarColor } : {}),
+        ...(turn.avatarOutfit ? { avatarOutfit: turn.avatarOutfit } : {}),
+        agent: turn.agent,
+        sessionId: turn.sessionId,
+        error: refusal.message,
+        failure: refusal.data.botFailure
+      }
+    ]
+  })
+  groups.changed(groupId)
+}
+
+/** Hides a previous retry failure notice once the pending hand-off actually settles. */
+export function clearFailedHandoffRetry(
+  groups: BotGroupRuntime,
+  message: BotGroupMessage,
+  turn: BotGroupTurn
+): void {
+  const noticeId = `handoff-failed:${turn.operationId}`
+  const notice = groups.store.message(noticeId)
+  const existing = notice?.turns[0]
+  if (!notice || !existing || existing.failure === undefined) {
+    return
+  }
+  const at = Date.now()
+  const { error: _error, failure: _failure, ...clean } = existing
+  groups.store.update({
+    ...notice,
+    text: '',
+    turns: [
+      {
+        ...clean,
+        reply: null,
+        outcome: 'success',
+        frozenItems: [
+          {
+            itemId: `${noticeId}:turn`,
+            sequence: 1,
+            revision: 1,
+            observedAt: at,
+            body: {
+              kind: 'turn',
+              turnId: `${noticeId}:turn`,
+              state: 'completed',
+              outcome: 'success',
+              userItemId: `${noticeId}:prompt`,
+              startedAt: at,
+              completedAt: at
+            }
+          },
+          {
+            itemId: `${noticeId}:reply`,
+            sequence: 2,
+            revision: 1,
+            observedAt: at,
+            turnScope: { kind: 'turn', turnItemId: `${noticeId}:turn` },
+            body: {
+              kind: 'message',
+              role: 'assistant',
+              blocks: [{ type: 'text', text: 'NO_REPLY' }]
+            }
+          }
+        ]
+      }
+    ]
+  })
+  groups.changed(message.groupId)
 }

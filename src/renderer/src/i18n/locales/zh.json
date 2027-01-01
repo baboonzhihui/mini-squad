@@ -32903,6 +32903,7 @@
       "groupMentionUnavailable": "群里没有 @ 的这个成员，请检查成员名称后再发送",
       "groupReplierNotMember": "请在“房间回复”中选择一位当前的房间成员",
       "groupMailNeverStarted": "这封邮件从未开始一轮对话",
+      "groupHandoffRetrying": "交接没有送到，正在重试。",
       "groupRemoteUnreachable": "无法连接 {{host}}。{{detail}}",
       "groupRemoteUnreachableRetry": "无法连接 {{host}}。{{detail}} 重新发布即可重试",
       "groupRemoteCompact": "{{name}} 在 {{host}} 上运行，不能在这里压缩",

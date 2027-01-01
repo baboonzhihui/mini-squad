@@ -2,7 +2,7 @@
 // right, so the first bot after one starts on the left and later bots alternate.
 import type * as React from 'react'
 import type { AgentJournalRenderItem } from '../agent-session/journal/agent-session-journal-types'
-import { isQuietBotGroupWake } from './bot-group-quiet-wake'
+import { canHideQuietBotGroupMessage, isQuietBotGroupWake } from './bot-group-quiet-wake'
 import type { BotGroupRoomRow } from './bot-group-room-order'
 
 export type BotGroupTurnSide = 'left' | 'right'
@@ -25,7 +25,7 @@ function drawsNothing(
   turn: BotGroupRoomRow['turns'][number],
   sessions: RoomSessions
 ): boolean {
-  if (!row.detached && !(row.fromItems && row.turns.length === 1)) {
+  if (!row.detached && !canHideQuietBotGroupMessage(row)) {
     return false
   }
   const items =

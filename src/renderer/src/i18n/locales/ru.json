@@ -32737,6 +32737,7 @@
       "groupMentionUnavailable": "Исправьте недоступное или неоднозначное упоминание бота перед отправкой.",
       "groupReplierNotMember": "Выберите текущего участника комнаты в разделе «Ответы в комнате».",
       "groupMailNeverStarted": "Это письмо так и не запустило ход.",
+      "groupHandoffRetrying": "Передача ещё не доставлена. Повторяем попытку.",
       "groupRemoteUnreachable": "Не удалось связаться с {{host}}. {{detail}}",
       "groupRemoteUnreachableRetry": "Не удалось связаться с {{host}}. {{detail}} Опубликуйте ещё раз, чтобы повторить попытку.",
       "groupRemoteCompact": "{{name}} работает на {{host}}, поэтому сжать его контекст отсюда нельзя.",

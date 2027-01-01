@@ -31585,6 +31585,7 @@
       "groupMentionUnavailable": "Corrigez la mention de bot indisponible ou ambiguë avant d’envoyer.",
       "groupReplierNotMember": "Choisissez un membre actuel du salon dans Réponses du salon.",
       "groupMailNeverStarted": "Ce message n’a jamais lancé de tour.",
+      "groupHandoffRetrying": "Transmission pas encore remise. Nouvelle tentative en cours.",
       "groupRemoteUnreachable": "Impossible de joindre {{host}}. {{detail}}",
       "groupRemoteUnreachableRetry": "Impossible de joindre {{host}}. {{detail}} Publiez à nouveau pour réessayer.",
       "groupRemoteCompact": "{{name}} s’exécute sur {{host}} et ne peut pas être compacté d’ici.",

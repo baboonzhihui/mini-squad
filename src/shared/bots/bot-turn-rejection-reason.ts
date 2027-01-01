@@ -30,7 +30,8 @@ const SAFE_BOT_FAILURE_CODES: ReadonlySet<BotFailureCode> = new Set([
   'groupMentionAmbiguous',
   'groupMentionUnavailable',
   'groupReplierNotMember',
-  'groupMailNeverStarted'
+  'groupMailNeverStarted',
+  'groupHandoffRetrying'
 ])
 
 /** Describe a bot turn rejection that never started, using only safe coded copy. */

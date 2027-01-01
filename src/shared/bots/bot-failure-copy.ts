@@ -94,6 +94,7 @@ export const BOT_FAILURE_COPY = {
   groupMentionUnavailable: 'Correct the unavailable or ambiguous bot mention before sending.',
   groupReplierNotMember: 'Choose a current room member in Room replies.',
   groupMailNeverStarted: 'This mail never started a turn.',
+  groupHandoffRetrying: 'Hand-off not delivered yet. Retrying.',
   groupRemoteUnreachable: "Couldn't reach {{host}}. {{detail}}",
   groupRemoteUnreachableRetry: "Couldn't reach {{host}}. {{detail}} Post again to retry.",
   groupRemoteCompact: "{{name}} runs on {{host}}, so it can't be compacted from here.",

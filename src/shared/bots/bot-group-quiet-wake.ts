@@ -5,7 +5,16 @@ import { journalItemHasSideEffects } from '../agent-session/requests/tool-call-s
 import { isAskUserQuestionTool } from '../agent-status/lifecycle/agent-question-answered-intent'
 import { isQuietBotResult } from '../bot-quiet-result'
 import { withoutNativeChatVisualDirectiveLines } from '../native-chat/visuals/native-chat-visual-directive'
-import type { BotGroupTurn } from './bot-group-schema'
+import type { BotGroupMessage, BotGroupTurn } from './bot-group-schema'
+
+/** Messages eligible to hide entirely when their single turn finishes quietly (`NO_REPLY`). */
+export function canHideQuietBotGroupMessage(
+  message: Pick<BotGroupMessage, 'fromItems' | 'requester' | 'turns'>
+): boolean {
+  return (
+    message.turns.length === 1 && (message.fromItems === true || message.requester?.told === true)
+  )
+}
 
 export function isQuietBotGroupWake(
   turn: BotGroupTurn,

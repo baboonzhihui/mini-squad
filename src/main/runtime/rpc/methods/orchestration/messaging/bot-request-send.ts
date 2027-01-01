@@ -267,7 +267,10 @@ async function admitBotRequestMail(
       return blockedReceipt(admission)
     }
     const { message } = admission
-    runtimeBotGroups(runtime).noteMailed(groupScope?.operationId, target.id)
+    // Only handoffs and questions wake the recipient to act; status notices must not suppress a later @mention handoff.
+    if (purpose === 'handoff' || purpose === 'question') {
+      runtimeBotGroups(runtime).noteMailed(groupScope?.operationId, target.id)
+    }
     card.write({ messageId: message.id })
     const sent = recordReceiptForPostCommitNudge(
       args.recordMutationReceipt,
