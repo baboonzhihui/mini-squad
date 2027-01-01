@@ -29,7 +29,7 @@ function allGroupRooms(group: Pick<BotGroup, 'threads'>): (string | undefined)[]
   return [undefined, ...(group.threads ?? []).map((thread) => thread.id)]
 }
 
-function hasInFlightArbitration(groups: BotGroupRuntime, group: BotGroup): boolean {
+export function hasInFlightArbitration(groups: BotGroupRuntime, group: BotGroup): boolean {
   for (const threadId of allGroupRooms(group)) {
     for (const line of groups.store.roomMessages(group.id, threadId, 20)) {
       if (!isHold(line)) {

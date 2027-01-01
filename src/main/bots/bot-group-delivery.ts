@@ -41,6 +41,7 @@ import { sendGroupTurnInMode } from './bot-group-follow-up-delivery'
 import { resolveBotGroupProjectScope } from './bot-group-project-scope'
 import { deliverRemoteAsks } from './bot-group-remote'
 import { remoteAsksFor } from './bot-group-remote-question'
+import { withGroupMemoryAdmission } from './bot-group-memory-queue'
 
 export type SendBotGroupMessageOptions = {
   /** This host's own window sent: local dropped images are copied into the store. */
@@ -229,7 +230,9 @@ function assertTurnActive(
 
 /** Resolves to the sent body's fingerprint once the member's session took the turn. `run`: the
  *  automation run this post is, sent as that run like a run in any other chat. */
-export async function deliverTurn(
+export const deliverTurn = withGroupMemoryAdmission(deliverAdmittedTurn)
+
+async function deliverAdmittedTurn(
   groups: BotGroupRuntime,
   message: BotGroupMessage,
   turn: BotGroupTurn,
@@ -299,6 +302,7 @@ export async function deliverTurn(
   } finally {
     groups.store.delivered([turn.operationId])
     groups.deliveries.delete(turn.operationId)
+    groups.memoryQueue.touch(message.groupId)
     groups.changed(message.groupId)
   }
 }
@@ -306,10 +310,9 @@ export async function deliverTurn(
 /** At startup: a crash between reservation and native admission replays the same operation,
  *  never a fresh turn. */
 export function resumePendingGroupDeliveries(groups: BotGroupRuntime): void {
-  if (!groups.runtime.bots.enabled()) {
-    return
-  }
-  for (const { message, turn } of groups.store.pending()) {
-    void deliverTurn(groups, message, turn)
+  if (groups.runtime.bots.enabled()) {
+    for (const { message, turn } of groups.store.pending()) {
+      void deliverTurn(groups, message, turn)
+    }
   }
 }

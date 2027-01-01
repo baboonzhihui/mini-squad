@@ -14,14 +14,9 @@ import type {
 import type { CleanupSeen } from '../../shared/squad/cleanup-overview'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { botGroupRoomMembers, isBotGroupMemberSession } from '../../shared/bots/bot-group'
-import {
-  archiveBotGroup,
-  recordBotGroupActivityForItems,
-  restoreBotGroup,
-  setBotGroupKeep
-} from './bot-group-cleanup-state'
+import { archiveBotGroup, restoreBotGroup, setBotGroupKeep } from './bot-group-cleanup-state'
 
-export { recordBotGroupActivityForItems }
+export { recordBotGroupActivityForItems } from './bot-group-cleanup-state'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import { BotGroupStore } from './bot-group-store'
 import { BotGroupCodeStore } from '../runtime/orchestration/db/bot-groups/bot-group-code-db'
@@ -63,6 +58,7 @@ import { noteGroupTurnMailed } from './bot-group-mention-handoffs'
 import { botGroupRoomChat } from './bot-group-automation-run'
 import { nameBotGroupMemberChats } from './bot-group-member-chat-names'
 import type { BotChatLookup } from '../runtime/integrations/automations/runtime-automation-target'
+import { createBotGroupMemoryQueue } from './bot-group-memory-activity'
 
 const runtimes = new WeakMap<OrcaRuntimeService, BotGroupRuntime>()
 
@@ -239,6 +235,7 @@ export class BotGroupRuntime {
   readonly queues = new Map<string, Promise<void>>()
   /** Operations whose native admission is in flight. */
   readonly deliveries = new Set<string>()
+  readonly memoryQueue = createBotGroupMemoryQueue(this)
   /** Mail turns being checked for a dead attempt, last found open, or whose chat answers for them now. */
   readonly mailTurnChecks = new Map<
     string,
