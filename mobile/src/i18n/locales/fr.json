@@ -6796,7 +6796,8 @@
         "changed_other": "{{count}} fichiers modifiés",
         "longCommand": "Cette commande tourne depuis {{minutes}} minutes",
         "quiet": "Rien de nouveau depuis {{minutes}} minutes"
-      }
+      },
+      "waitingForMemory": "En attente que l’ordinateur se libère"
     },
     "templates": {
       "title": "Modèles de bots",

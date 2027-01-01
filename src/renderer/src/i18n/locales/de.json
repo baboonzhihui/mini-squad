@@ -2146,7 +2146,10 @@
       "queueFollowUps": "Folgenachrichten bei laufender Bot-Aufgabe einreihen",
       "queueFollowUpsDescription": "Wenn aktiviert, wartet deine Nachricht, bis der Bot fertig ist. Sonst liest er sie beim nächsten Schritt.",
       "memoryAlreadySaved": "Diese Erinnerung ist bereits gespeichert.",
-      "memoryNoFact": "Gib zuerst ein paar Wörter ein."
+      "memoryNoFact": "Gib zuerst ein paar Wörter ein.",
+      "groupMemoryReserve": "Arbeitsspeicher, der für dich frei bleibt",
+      "groupMemoryReserveDescription": "Wird der freie Arbeitsspeicher knapp, warten weitere Gruppenchats und starten von selbst, sobald sie an der Reihe sind. Mindestens eine Gruppe arbeitet immer weiter, und deine eigenen Nachrichten starten sofort.",
+      "groupMemoryReserveUnit": "GB"
     },
     "windowMaterial": {
       "description": "Was hinter durchscheinenden Terminals angezeigt wird. Erfordert einen Neustart.",
@@ -30874,7 +30877,9 @@
         "quiet": "Seit {{minutes}} Minuten nichts Neues",
         "openChat": "Schritte ansehen",
         "stop": "Stoppen"
-      }
+      },
+      "waitingForMemory": "Wartet, bis der Computer wieder Luft hat",
+      "waitingForMemoryHint": "Der freie Arbeitsspeicher ist knapp und eine andere Gruppe arbeitet noch. Der Start erfolgt von selbst, sobald diese Gruppe an der Reihe ist."
     },
     "googleSetup": {
       "receipt": {

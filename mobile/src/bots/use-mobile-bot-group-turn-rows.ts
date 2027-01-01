@@ -164,9 +164,11 @@ export function deriveMobileBotGroupTurnHeader({
   const pendingLabel = membershipEnded
     ? t('bots.groups.memberRemoved', 'Member removed')
     : waiting
-      ? queued
-        ? t('chat.queuedMessages.queuedState', 'Queued')
-        : t('bots.groups.starting', 'Starting…')
+      ? turn.waitingForMemory
+        ? t('bots.groups.waitingForMemory', 'Waiting for the computer to free up')
+        : queued
+          ? t('chat.queuedMessages.queuedState', 'Queued')
+          : t('bots.groups.starting', 'Starting…')
       : turn.error
         ? t('bots.groups.notStarted', 'Not started')
         : savedEnded

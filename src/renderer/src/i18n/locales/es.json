@@ -1232,7 +1232,10 @@
       "queueFollowUps": "Poner los mensajes en cola mientras el bot trabaja",
       "queueFollowUpsDescription": "Si activas esta opción, el mensaje espera a que el bot termine. Si la desactivas, el bot lo lee en el siguiente paso.",
       "memoryAlreadySaved": "Ese dato ya está en la memoria.",
-      "memoryNoFact": "Escribe algunas palabras primero."
+      "memoryNoFact": "Escribe algunas palabras primero.",
+      "groupMemoryReserve": "Memoria que se deja libre para ti",
+      "groupMemoryReserveDescription": "Cuando queda poca memoria libre, los siguientes chats de grupo esperan su turno y empiezan solos. Siempre hay al menos un grupo trabajando y tus mensajes empiezan de inmediato.",
+      "groupMemoryReserveUnit": "GB"
     },
     "windowMaterial": {
       "description": "Lo que se ve detrás de los terminales translúcidos. Requiere reiniciar.",
@@ -31618,7 +31621,9 @@
         "quiet": "Sin novedades desde hace {{minutes}} minutos",
         "openChat": "Ver sus pasos",
         "stop": "Detener"
-      }
+      },
+      "waitingForMemory": "Esperando a que el equipo se libere",
+      "waitingForMemoryHint": "Queda poca memoria libre y otro grupo sigue trabajando. Empezará solo cuando le toque."
     },
     "import": {
       "nudgeOne": "Hemos encontrado un bot en {{app}}.",

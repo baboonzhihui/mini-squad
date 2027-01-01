@@ -80,7 +80,7 @@ it('keeps pending handoffs across restart, skips stopped turns and delivers each
     endMemoryQueuedTurns(groups, 'groupBotPaused', (message) => message.id === 'paused')
     await expect(canceled).resolves.toBeUndefined()
     await expect(pausedDelivery).resolves.toBeUndefined()
-    expect(groups.store.message('stopped')?.turns[0]?.failure?.code).toBe('groupTurnInactive')
+    expect(groups.store.message('stopped')?.turns[0]?.outcome).toBe('cancellation')
     expect(groups.store.message('paused')?.turns[0]?.failure?.code).toBe('groupBotPaused')
     expect(delivered).toEqual(['running', 'direct'])
     db.close()

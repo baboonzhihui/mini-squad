@@ -1180,7 +1180,10 @@
       "queueFollowUps": "봇이 작업하는 동안 후속 메시지를 대기열에 추가",
       "queueFollowUpsDescription": "켜면 봇이 현재 작업을 마친 후 새 메시지를 처리합니다. 끄면 다음 단계에서 처리합니다.",
       "memoryAlreadySaved": "이미 메모리에 있는 내용입니다.",
-      "memoryNoFact": "먼저 내용을 입력하세요."
+      "memoryNoFact": "먼저 내용을 입력하세요.",
+      "groupMemoryReserve": "나를 위해 비워 둘 메모리",
+      "groupMemoryReserveDescription": "여유 메모리가 부족하면 뒤의 그룹 채팅은 차례를 기다렸다가 자동으로 시작합니다. 최소 한 그룹은 항상 작업을 계속하며, 직접 보낸 메시지는 바로 시작합니다.",
+      "groupMemoryReserveUnit": "GB"
     },
     "windowMaterial": {
       "description": "반투명 터미널 뒤에 보이는 것을 정합니다. 다시 시작해야 합니다.",
@@ -31121,7 +31124,9 @@
         "quiet": "{{minutes}}분 동안 새 동작이 없습니다",
         "openChat": "과정 보기",
         "stop": "중지"
-      }
+      },
+      "waitingForMemory": "컴퓨터에 여유가 생기기를 기다리는 중",
+      "waitingForMemoryHint": "여유 메모리가 부족하고 다른 그룹이 작업 중입니다. 차례가 되면 자동으로 시작합니다."
     },
     "import": {
       "nudgeOne": "{{app}}에서 봇을 찾았습니다.",

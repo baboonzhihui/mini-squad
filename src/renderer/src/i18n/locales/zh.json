@@ -1437,7 +1437,10 @@
       },
       "noDiscordBots": "还没有接入 Discord 的 bot",
       "noTelegramBots": "还没有接入 Telegram 的 bot",
-      "noLarkBots": "还没有接入飞书 / Lark 的 bot"
+      "noLarkBots": "还没有接入飞书 / Lark 的 bot",
+      "groupMemoryReserve": "给自己留多少内存",
+      "groupMemoryReserveDescription": "空闲内存不够时，后面的群聊先排队，轮到了自动开始。至少总有一个群在干活，你直接发的消息马上开始。",
+      "groupMemoryReserveUnit": "GB"
     },
     "automaticUpdates": {
       "title": "自动更新",
@@ -31746,7 +31749,9 @@
       "archiveUnread": "没读到这个群的待办和代码情况。归档不会改动它们",
       "archiveRestorable": "之后可以随时从“已归档”里恢复",
       "mergeAndArchive": "合并并归档",
-      "archiveOnly": "只归档"
+      "archiveOnly": "只归档",
+      "waitingForMemory": "在等电脑空出来",
+      "waitingForMemoryHint": "空闲内存不够，别的群还在干活，轮到会自动开始。"
     },
     "settingsView": {
       "project": "项目",

@@ -6388,7 +6388,8 @@
         "longCommand": "This command has run for {{minutes}} minutes",
         "quiet": "Nothing new for {{minutes}} minutes"
       },
-      "restoreMenu": "Restore group"
+      "restoreMenu": "Restore group",
+      "waitingForMemory": "Waiting for the computer to free up"
     },
     "templates": {
       "squad-pm": {
