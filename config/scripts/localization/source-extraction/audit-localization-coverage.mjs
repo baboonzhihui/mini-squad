@@ -498,7 +498,7 @@ function parseArgs(argv) {
     format: 'summary',
     includeNativeDialogFields: false,
     outputPath: null,
-    pendingPath: null,
+    pendingPath: /** @type {string | null} */ (null),
     sourceRoots: []
   }
 
