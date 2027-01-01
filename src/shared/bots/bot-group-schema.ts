@@ -170,6 +170,7 @@ export const BotGroupMessageSchema = lazyZodSchema(() =>
     asking: z.string().min(1).optional().catch(undefined),
     /** This mail wake can post its finished reply separately from the wake line. */
     mailFollowUp: z.literal(true).optional(),
+    backgroundCheckWake: z.literal(true).optional(),
     /** On a post an automation's run made, served as its owner's: the run, shown as its run row. */
     automationRun: AutomationRunMessageSchema.optional().catch(undefined),
     /** Beside `automationRun`: where the run's words came from and who did its event, so a hand-off

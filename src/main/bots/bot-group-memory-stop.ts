@@ -8,6 +8,7 @@ export function endMemoryQueuedTurns(
   code: 'groupTurnInactive' | 'groupBotPaused' | 'groupArchived',
   matches: (message: BotGroupMessage, turn: BotGroupTurn) => boolean
 ): void {
+  groups.backgroundChecks.cancel(matches)
   const affected = new Set<string>()
   for (const { message, turn } of groups.store.pending()) {
     if (groups.memoryQueue.has(turn.operationId) && matches(message, turn)) {

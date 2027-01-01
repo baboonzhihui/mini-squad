@@ -31,6 +31,13 @@ export function botTurnEnded(
   const room = groups?.store.memberOf(sessionId)
   if (room) {
     groups?.memoryQueue.touch(room.group.id)
+    if (ended?.outcome !== 'cancellation') {
+      void groups?.backgroundChecks
+        .ended(sessionId, turnId)
+        .catch((error: unknown) =>
+          console.warn('[bot-groups] could not record a running background check', error)
+        )
+    }
   }
   void import('../runtime/rpc/methods/orchestration/messaging/bot-request-outcome')
     .then(({ settleBotRequestTurn }) => settleBotRequestTurn(runtime, sessionId, turnId, ended))

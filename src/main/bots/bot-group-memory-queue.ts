@@ -150,7 +150,10 @@ type AdmittedTurn = (
 
 export function withGroupMemoryAdmission(deliver: AdmittedTurn): AdmittedTurn {
   return async (groups, message, turn, run) => {
-    if (message.author.kind === 'owner' && !message.automationRun && !run) {
+    if (
+      message.backgroundCheckWake ||
+      (message.author.kind === 'owner' && !message.automationRun && !run)
+    ) {
       return deliver(groups, message, turn, run)
     }
     const { memoryQueue } = groups

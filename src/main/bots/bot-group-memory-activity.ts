@@ -6,6 +6,7 @@ import type { BotGroupRuntime } from './bot-group-runtime'
 import { collectHostMemory } from '../memory/host-memory'
 import { BotGroupMemoryQueue } from './bot-group-memory-queue'
 import type { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
+import { isHostShuttingDown } from '../startup/quit/host-shutdown-state'
 
 export function createBotGroupMemoryQueue(
   groups: BotGroupRuntime,
@@ -18,7 +19,7 @@ export function createBotGroupMemoryQueue(
     availableMemory: async () => (await collectHostMemory()).availableMemory,
     reserveGb: () => normalizeGroupMemoryReserveGb(store?.getSettings().groupMemoryReserveGb),
     changed: (groupId) => groups.runtime.notifyBotGroupsChanged([groupId]),
-    current: () => current,
+    current: () => current && !isHostShuttingDown(),
     pending: (operationId) => groups.store.pendingContext(operationId) !== null
   })
   const unwatch = store?.onSettingsChanged?.((updates) => {
@@ -42,6 +43,9 @@ export async function activeGroupsForMemory(groups: BotGroupRuntime): Promise<Se
         groups.deliveries.has(turn.operationId) ? [message.groupId] : []
       )
   )
+  for (const groupId of groups.backgroundChecks.activeGroups(Date.now())) {
+    active.add(groupId)
+  }
   const host = getStructuredAgentSessionHost()
   await Promise.all(
     groups.store.listing().map(async (group) => {

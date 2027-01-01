@@ -20,9 +20,6 @@ export { recordBotGroupActivityForItems } from './bot-group-cleanup-state'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import { BotGroupStore } from './bot-group-store'
 import { BotGroupCodeStore } from '../runtime/orchestration/db/bot-groups/bot-group-code-db'
-import { migrateBotGroupHomes } from './bot-group-home-migration'
-import { settleStoredRoomMail } from './bot-group-remote-answers'
-import { settleInterruptedArbitrations } from './bot-group-handoff-hold'
 import {
   type CreateBotGroupInput,
   createBotGroup,
@@ -32,7 +29,6 @@ import {
 } from './bot-group-membership'
 import {
   assertGroupQueuedMessageAllowed,
-  readBotGroup,
   resumePendingGroupDeliveries,
   sendBotGroupMessage,
   type SendBotGroupMessageOptions
@@ -40,7 +36,7 @@ import {
 import { readBotGroupTurnRows } from './bot-group-turn-rows'
 import { stopBotGroup } from './bot-group-stop'
 import type { BotGroupTranscript } from '../../shared/bots/bot-group-transcript'
-import { readBotGroupReplies } from './bot-group-transcript-read'
+import { readBotGroup, readBotGroupReplies } from './bot-group-transcript-read'
 import { renameBotGroupThread } from './bot-group-thread-rename'
 import { pausedBotChatHoldsMail } from './bot-paused-mail'
 import {
@@ -59,6 +55,8 @@ import { botGroupRoomChat } from './bot-group-automation-run'
 import { nameBotGroupMemberChats } from './bot-group-member-chat-names'
 import type { BotChatLookup } from '../runtime/integrations/automations/runtime-automation-target'
 import { createBotGroupMemoryQueue } from './bot-group-memory-activity'
+import { BotGroupBackgroundChecks } from './bot-group-background-checks'
+export { startBotGroupsSoon } from './bot-group-startup'
 
 const runtimes = new WeakMap<OrcaRuntimeService, BotGroupRuntime>()
 
@@ -195,36 +193,6 @@ export function assertNotBotGroupHomeFolderWorkspace(
   }
 }
 
-export function startBotGroupsSoon(runtime: OrcaRuntimeService, isCurrent: () => boolean): void {
-  setTimeout(() => {
-    // A database closed before this ran (shutdown, tests) has nothing left to start.
-    const warn = (error: unknown) => console.warn('[bot-groups] start was cut short', error)
-    try {
-      if (isCurrent()) {
-        const groups = runtimeBotGroups(runtime)
-        groups.store.migrateCleanupActivityTimers(Date.now())
-        settleStoredRoomMail(groups)
-        settleInterruptedArbitrations(groups)
-        void import('./bot-group-copy')
-          .then(({ resumeGroupCode }) => resumeGroupCode(groups))
-          .catch(warn)
-        void import('./bot-group-latest')
-          .then(({ resumeBotGroupReplies }) => resumeBotGroupReplies(groups, isCurrent))
-          .catch(warn)
-        void migrateBotGroupHomes(groups)
-          .catch(warn)
-          .then(() => groups.resumePending())
-          .catch(warn)
-          // Chats made before member chats were named after their room.
-          .then(() => nameBotGroupMemberChats(groups, undefined, { kept: true }))
-          .catch(warn)
-      }
-    } catch (error) {
-      warn(error)
-    }
-  }, 0).unref?.()
-}
-
 /** One host's group rooms: the store plus the per-room queue and in-flight deliveries. */
 export class BotGroupRuntime {
   readonly store: BotGroupStore
@@ -236,6 +204,7 @@ export class BotGroupRuntime {
   /** Operations whose native admission is in flight. */
   readonly deliveries = new Set<string>()
   readonly memoryQueue: ReturnType<typeof createBotGroupMemoryQueue>
+  readonly backgroundChecks: BotGroupBackgroundChecks
   /** Mail turns being checked for a dead attempt, last found open, or whose chat answers for them now. */
   readonly mailTurnChecks = new Map<
     string,
@@ -247,6 +216,7 @@ export class BotGroupRuntime {
     this.store = new BotGroupStore(orchestration)
     this.code = new BotGroupCodeStore(orchestration)
     this.memoryQueue = createBotGroupMemoryQueue(this, orchestration)
+    this.backgroundChecks = new BotGroupBackgroundChecks(this, orchestration)
   }
 
   /** The groups as the sidebar lists them, each with the code it works in. */

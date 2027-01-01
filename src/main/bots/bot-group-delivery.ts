@@ -32,7 +32,6 @@ import { structuredAgentSessionCompactBody } from '../native-chat/agent-session-
 import { assertBotRunWanted, botRunAdmission, type BotRunFields } from './bot-run-message-body'
 import { requireGroupBots } from './bot-group-require-bots'
 import type { BotGroupRuntime } from './bot-group-runtime'
-export { readBotGroup } from './bot-group-transcript-read'
 import { reserveGroupTurns } from './bot-group-turn-reservation'
 import { groupOperationTurn, isGroupTurnStopped } from './bot-group-stopped-turn'
 import { readBotGroupRoster } from './bot-group-roster'
@@ -164,7 +163,6 @@ export async function sendBotGroupMessage(
       )
     }
   }
-  // Marks its asks in flight before any reader can see the post.
   void deliverRemoteAsks(groups, message, remoteBodies)
   groups.changed(message.groupId)
   for (const turn of message.turns.filter(({ error }) => !error)) {
@@ -267,6 +265,7 @@ async function deliverAdmittedTurn(
           message,
           original,
           botName: turn.botName,
+          agent: turn.agent,
           roomName: group.name,
           members: await readBotGroupRoster(groups, room, turn.botId),
           remoteMemberNames: group.remoteMembers?.map((member) => member.name),
