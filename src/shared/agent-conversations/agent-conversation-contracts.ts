@@ -48,6 +48,14 @@ type AgentReadEntryBody =
   | { kind: 'approval' | 'question'; text: string; pending: boolean }
   | { kind: 'error'; text: string; reason?: string; resumesAt?: string; resetsAt?: string }
 
+export type AgentReadFailureNotice = {
+  /** Position in `entries` where the omitted failure warning occurred (0..entries.length). */
+  atIndex: number
+  reason: string
+  resumesAt?: string
+  resetsAt?: string
+}
+
 export type AgentReadResult = {
   orcaSessionId: string
   kind: AgentConversationKind
@@ -60,6 +68,8 @@ export type AgentReadResult = {
    *  `working`; check `orca agent show`. */
   state?: AgentStatusState
   entries: AgentReadEntry[]
+  /** Structured failure rows omitted from `entries` (such as usage-limit warnings) for AI readers. */
+  failureNotices?: AgentReadFailureNotice[]
   /** Conversation content was omitted or an entry was shortened. */
   limited: boolean
 }

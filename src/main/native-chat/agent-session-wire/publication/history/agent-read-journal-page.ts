@@ -1,5 +1,11 @@
-import type { AgentReadEntry } from '../../../../../shared/agent-conversations/agent-conversation-contracts'
-import { describeAgentFailure } from '../../../../../shared/agent-conversations/agent-failure-reason'
+import type {
+  AgentReadEntry,
+  AgentReadFailureNotice
+} from '../../../../../shared/agent-conversations/agent-conversation-contracts'
+import {
+  describeAgentFailure,
+  isFailureStatusItem
+} from '../../../../../shared/agent-conversations/agent-failure-reason'
 import { agentChatEntryOf } from '../../../../../shared/agent-conversations/agent-chat-entries'
 import {
   AGENT_SESSION_HISTORY_MAX_LIMIT,
@@ -19,6 +25,7 @@ import {
 
 export type AgentReadJournalPage = {
   entries: AgentReadEntry[]
+  failureNotices?: AgentReadFailureNotice[]
   limited: boolean
   state?: AgentStatusState
 }
@@ -57,10 +64,20 @@ export async function readAgentJournalPage(
         item.body.resolution.state === 'pending'
     )
   )
-  return { entries: shown.entries, limited: shown.limited, ...(state ? { state } : {}) }
+  return {
+    entries: shown.entries,
+    ...(shown.failureNotices.length > 0 ? { failureNotices: shown.failureNotices } : {}),
+    limited: shown.limited,
+    ...(state ? { state } : {})
+  }
 }
 
-type ShownEntries = { entries: AgentReadEntry[]; limited: boolean; newest?: AgentJournalRenderItem }
+type ShownEntries = {
+  entries: AgentReadEntry[]
+  failureNotices: AgentReadFailureNotice[]
+  limited: boolean
+  newest?: AgentJournalRenderItem
+}
 
 function pageEntries(
   items: readonly AgentJournalRenderItem[],
@@ -71,13 +88,27 @@ function pageEntries(
 ): ShownEntries {
   const page = new PageBudget(limit)
   const newestFirst: AgentReadEntry[] = []
+  const noticesNewestFirst: {
+    fromEnd: number
+    reason: string
+    resumesAt?: string
+    resetsAt?: string
+  }[] = []
   let newest: AgentJournalRenderItem | undefined
   let omitted = false
-  const shown = (limited: boolean): ShownEntries => ({
-    entries: newestFirst.toReversed(),
-    limited,
-    ...(newest ? { newest } : {})
-  })
+  const shown = (limited: boolean): ShownEntries => {
+    const entries = newestFirst.toReversed()
+    const failureNotices = noticesNewestFirst.toReversed().map(({ fromEnd, ...notice }) => ({
+      atIndex: entries.length - fromEnd,
+      ...notice
+    }))
+    return {
+      entries,
+      failureNotices,
+      limited,
+      ...(newest ? { newest } : {})
+    }
+  }
   for (const item of items.toReversed()) {
     const entry = entryOf(item, waiting, context)
     if (entry) {
@@ -87,6 +118,21 @@ function pageEntries(
       newestFirst.push(entry)
       newest ??= item
       omitted ||= entry.shortened === true
+    } else if (
+      item.body.kind === 'status' &&
+      isFailureStatusItem(item) &&
+      noticesNewestFirst.length < limit
+    ) {
+      // Usage-limit rows are warning-toned so orca agent read keeps omitting them from entries.
+      noticesNewestFirst.push({
+        fromEnd: newestFirst.length,
+        ...describeAgentFailure({
+          failure: 'failure' in item.body ? item.body.failure : undefined,
+          agent: context.agent,
+          usageLimitContinue: context.usageLimitContinue,
+          turnItemId: item.turnScope?.kind === 'turn' ? item.turnScope.turnItemId : undefined
+        })
+      })
     }
     if (isAgentSessionContextClear(item.body)) {
       return shown(omitted)

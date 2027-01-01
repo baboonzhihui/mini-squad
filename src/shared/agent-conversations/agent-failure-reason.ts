@@ -2,7 +2,8 @@
 import type { AgentSessionStatusSummary } from '../agent-session/agent-session-wire'
 import {
   readAgentSessionFailureFact,
-  type AgentSessionFailureFact
+  type AgentSessionFailureFact,
+  type AgentSessionFailureKind
 } from '../agent-session/failures/agent-session-failure'
 import { agentSessionFailureSentence } from '../agent-session/failures/agent-session-failure-words'
 import { formatUsageLimitResetClock } from '../agent-session/failures/agent-session-usage-limit'
@@ -129,13 +130,32 @@ export function describeAgentFailure({
   }
 }
 
-/** Find the last error status row in a turn's journal items and describe its structured failure. */
+// Status rows carrying these facts are progress/context notices, not turn failures.
+const NON_TERMINAL_FAILURE_KINDS: ReadonlySet<AgentSessionFailureKind> = new Set([
+  'providerRetrying',
+  'sessionRestoredWithHistory'
+])
+
+/** True for error rows and warning rows carrying a terminal failure fact (such as usage limits). */
+export function isFailureStatusItem(item: AgentJournalRenderItem): boolean {
+  if (item.body.kind !== 'status') {
+    return false
+  }
+  const rawFailure = 'failure' in item.body ? item.body.failure : undefined
+  const fact = readAgentSessionFailureFact(rawFailure)
+  if (fact) {
+    return !NON_TERMINAL_FAILURE_KINDS.has(fact.kind)
+  }
+  return item.body.tone === 'error'
+}
+
+/** Find the last failure status row (including usage-limit warnings) in a turn's journal items. */
 export function lastErrorRowFailure(
   items: readonly AgentJournalRenderItem[]
 ): { failure: unknown; turnItemId?: string } | null {
   for (let index = items.length - 1; index >= 0; index -= 1) {
     const item = items[index]
-    if (item.body.kind === 'status' && item.body.tone === 'error') {
+    if (item.body.kind === 'status' && isFailureStatusItem(item)) {
       return {
         failure: 'failure' in item.body ? item.body.failure : undefined,
         ...(item.turnScope?.kind === 'turn' ? { turnItemId: item.turnScope.turnItemId } : {})
@@ -143,6 +163,74 @@ export function lastErrorRowFailure(
     }
   }
   return null
+}
+
+/** Replace raw error text and splice warning-toned failure notices into chat entries for squad_read. */
+export function sanitizeSquadReadChatResult(result: unknown): unknown {
+  if (
+    !result ||
+    typeof result !== 'object' ||
+    !('source' in result) ||
+    result.source !== 'chat' ||
+    !('entries' in result) ||
+    !Array.isArray(result.entries)
+  ) {
+    return result
+  }
+  const notices =
+    'failureNotices' in result && Array.isArray(result.failureNotices) ? result.failureNotices : []
+  const byIndex = new Map<number, Record<string, unknown>[]>()
+  for (const notice of notices) {
+    if (!notice || typeof notice !== 'object') {
+      continue
+    }
+    const reason =
+      'reason' in notice && typeof notice.reason === 'string'
+        ? notice.reason
+        : GENERIC_FAILURE_REASON
+    const rawIndex =
+      'atIndex' in notice && typeof notice.atIndex === 'number' && Number.isInteger(notice.atIndex)
+        ? notice.atIndex
+        : result.entries.length
+    const clamped = Math.max(0, Math.min(result.entries.length, rawIndex))
+    const entry: Record<string, unknown> = {
+      kind: 'error',
+      text: reason,
+      reason,
+      ...('resumesAt' in notice && typeof notice.resumesAt === 'string'
+        ? { resumesAt: notice.resumesAt }
+        : {}),
+      ...('resetsAt' in notice && typeof notice.resetsAt === 'string'
+        ? { resetsAt: notice.resetsAt }
+        : {})
+    }
+    const bucket = byIndex.get(clamped) ?? []
+    bucket.push(entry)
+    byIndex.set(clamped, bucket)
+  }
+  const entries: unknown[] = []
+  for (let index = 0; index <= result.entries.length; index += 1) {
+    const inserted = byIndex.get(index)
+    if (inserted) {
+      entries.push(...inserted)
+    }
+    if (index < result.entries.length) {
+      const entry: unknown = result.entries[index]
+      if (entry && typeof entry === 'object' && 'kind' in entry && entry.kind === 'error') {
+        const reason =
+          'reason' in entry && typeof entry.reason === 'string'
+            ? entry.reason
+            : GENERIC_FAILURE_REASON
+        entries.push({ ...entry, text: reason, reason })
+      } else {
+        entries.push(entry)
+      }
+    }
+  }
+  const rest = Object.fromEntries(
+    Object.entries(result).filter(([key]) => key !== 'failureNotices')
+  )
+  return { ...rest, entries }
 }
 
 /** Describe a bot turn rejection that never started, using only safe coded copy. */
