@@ -10,6 +10,7 @@ import {
   botGroupTurnHasSavedEnd,
   type BotGroupTurn
 } from '../../../src/shared/bots/bot-group'
+import { isBotPausedFailureCode } from '../../../src/shared/bots/bot-failure-copy'
 import type { Translate } from '../i18n/mobile-i18n'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import { groupTurnRows } from './bot-group-operations'
@@ -171,7 +172,12 @@ export function deriveMobileBotGroupTurnHeader({
           ? t('chat.queuedMessages.queuedState', 'Queued')
           : t('bots.groups.starting', 'Starting…')
       : turn.error
-        ? t('bots.groups.notStarted', 'Not started')
+        ? isBotPausedFailureCode(turn.failure?.code)
+          ? // The notice under the row says it; '' also keeps an unstarted turn from reading as worked.
+            settledClock || working
+            ? undefined
+            : ''
+          : t('bots.groups.notStarted', 'Not started')
         : savedEnded
           ? t('session.agentChildRow.ended', 'Ended')
           : undefined
