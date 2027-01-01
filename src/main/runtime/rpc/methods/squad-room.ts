@@ -5,7 +5,7 @@ import type { BotItemWriter } from './bots-items-caller'
 import { closeBotItem } from './bots-items-write-methods'
 import { writeResult, writerOf } from './bots-items-write-support'
 import { defineMethod, InvalidArgumentError, type RpcContext } from '../core'
-import { startGroupChanges } from '../../../bots/bot-group-copy'
+import { findGroupCopy, startGroupChanges } from '../../../bots/bot-group-copy'
 import { groupChangesStartText, groupMergeText } from '../../../bots/bot-group-changes-text'
 import { mergeGroupChanges, type MergeAsker } from '../../../bots/bot-group-merge'
 import { mergeQuestion, readMergeAnswer } from '../../../bots/bot-group-merge-question'
@@ -99,6 +99,23 @@ export const SQUAD_ROOM_METHODS = [
     params: SquadRoomParams,
     handler: async (params, context) => {
       const { groups, groupId, writer } = roomOf(params, context)
+      if (params.check) {
+        const handle = await findGroupCopy(groups, groups.store.get(groupId))
+        if (
+          !handle ||
+          !(await groups.finalChecks.report(
+            handle,
+            groupId,
+            params.check.head,
+            params.check.result
+          ))
+        ) {
+          throw new InvalidArgumentError(
+            'This room has no complete check assigned for that commit at its current checkout.'
+          )
+        }
+        return { text: `Recorded the complete check as ${params.check.result}.` }
+      }
       const outcome = await mergeGroupChanges(groups, groupId, askerFor(context, writer))
       return { outcome, text: groupMergeText(outcome) }
     }

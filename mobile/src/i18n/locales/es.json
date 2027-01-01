@@ -6798,7 +6798,8 @@
         "changed_other": "Cambió {{count}} archivos",
         "longCommand": "Este comando lleva {{minutes}} minutos",
         "quiet": "Sin novedades desde hace {{minutes}} minutos"
-      }
+      },
+      "waitingForMemory": "Esperando a que el equipo se libere"
     },
     "templates": {
       "title": "Plantillas de bots",

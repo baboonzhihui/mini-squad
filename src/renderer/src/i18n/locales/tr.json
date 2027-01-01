@@ -2152,7 +2152,10 @@
       "memoryAlreadySaved": "Bu bilgi zaten bellekte.",
       "memoryNoFact": "Önce birkaç kelime yazın.",
       "askRemoveAccess": "Erişimi kaldırmadan önce sor",
-      "askRemoveAccessDescription": "Bir botu paylaştığınız biri erişimini kaybetmeden önce onay iste."
+      "askRemoveAccessDescription": "Bir botu paylaştığınız biri erişimini kaybetmeden önce onay iste.",
+      "groupMemoryReserve": "Sizin için boş bırakılacak bellek",
+      "groupMemoryReserveDescription": "Boş bellek azaldığında sonraki grup sohbetleri sırasını bekler ve kendiliğinden başlar. En az bir grup her zaman çalışmaya devam eder, gönderdiğiniz mesajlar hemen başlar.",
+      "groupMemoryReserveUnit": "GB"
     },
     "automaticUpdates": {
       "title": "Otomatik güncellemeler",
@@ -29909,6 +29912,8 @@
       "stop": "Kurulumu durdur"
     },
     "groups": {
+      "backgroundCheckWake": "Squad, {{bot}} adlı ajandan arka plan kontrolünün sonucunu okumasını istedi",
+      "finalCheckWake": "Squad, {{bot}} adlı ajandan tam kontrolü çalıştırmasını istedi",
       "handoffsPaused": "{{count}} devirden sonra duraklatıldı. Devam etmek için yanıtlayın.",
       "openSourceIssue": "{{name}} issue'sunu aç",
       "openSourcePr": "{{name}} pull request'ini aç",
@@ -30053,7 +30058,9 @@
         "quiet": "{{minutes}} dakikadır yeni bir şey yok",
         "openChat": "Adımlarını gör",
         "stop": "Durdur"
-      }
+      },
+      "waitingForMemory": "Bilgisayarın boşalması bekleniyor",
+      "waitingForMemoryHint": "Boş bellek az ve başka bir grup hâlâ çalışıyor. Sırası gelince kendiliğinden başlar."
     },
     "host": {
       "botWorkspaceUnavailable": "Bu ajanın çalışma alanı şu anda burada kullanılamıyor, bu yüzden sayfa orada açılamıyor.",

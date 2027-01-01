@@ -23,7 +23,14 @@ export function readBotGroup(
   settleDeadGroupMailTurns(groups, messages)
   return {
     group,
-    messages: presentPageAnswers(messages).map(presentBotGroupPageMessage),
+    messages: presentPageAnswers(messages).map((message) =>
+      presentBotGroupPageMessage({
+        ...message,
+        turns: message.turns.map((turn) =>
+          groups.memoryQueue.has(turn.operationId) ? { ...turn, waitingForMemory: true } : turn
+        )
+      })
+    ),
     hasEarlier:
       messages.length > 0 &&
       groups.store.roomMessages(groupId, threadId, 1, messages[0].sequence).length > 0

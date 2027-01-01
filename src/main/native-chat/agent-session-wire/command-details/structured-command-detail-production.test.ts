@@ -412,6 +412,7 @@ describe('a quiet, already-credited reader and a real membership writer', () => 
       queues: new Map(),
       code: { shown: () => ({}) },
       changed: () => {},
+      finalChecks: { groupRetired: () => {} },
       runtime: {
         ensureStructuredAgentSessionHost: async () => {
           throw new Error('no host in this test')

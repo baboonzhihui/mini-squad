@@ -7144,7 +7144,8 @@
         "changed_other": "{{count}} dosya değiştirdi",
         "longCommand": "Bu komut {{minutes}} dakikadır çalışıyor",
         "quiet": "{{minutes}} dakikadır yeni bir şey yok"
-      }
+      },
+      "waitingForMemory": "Bilgisayarın boşalması bekleniyor"
     },
     "templates": {
       "title": "Bot şablonları",

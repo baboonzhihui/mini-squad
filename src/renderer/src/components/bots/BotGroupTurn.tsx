@@ -11,6 +11,7 @@ import { BotGroupTurnRejection } from './BotGroupTurnRejection'
 import { botGroupTurnProgress } from '../../../../shared/bots/bot-group-turn-progress'
 import { openGroupTurnMemberChat } from './bot-group-member-chat'
 import { Button } from '@/components/ui/button'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/class-names'
 import { BotAvatarTile } from './BotAvatar'
 import type { NativeChatTranscriptRowContext } from '../native-chat/messages/rows/NativeChatTranscriptRow'
@@ -213,13 +214,15 @@ export const BotGroupTurn = memo(function BotGroupTurn({
   const pendingLabel = membershipEnded
     ? t('bots.groups.memberRemoved', 'Member removed')
     : waiting
-      ? queued
-        ? t('components.native-chat.queuedMessages.queued', 'Queued')
-        : submission?.dispatchState === 'unknown'
-          ? t('bots.groups.deliveryUnconfirmed', 'Delivery unconfirmed')
-          : submission?.handoverRecorded && !submission.handedOverAt
-            ? t('components.native-chat.queuedMessages.queued', 'Queued')
-            : t('bots.groups.starting', 'Starting…')
+      ? turn.waitingForMemory
+        ? t('bots.groups.waitingForMemory', 'Waiting for the computer to free up')
+        : queued
+          ? t('components.native-chat.queuedMessages.queued', 'Queued')
+          : submission?.dispatchState === 'unknown'
+            ? t('bots.groups.deliveryUnconfirmed', 'Delivery unconfirmed')
+            : submission?.handoverRecorded && !submission.handedOverAt
+              ? t('components.native-chat.queuedMessages.queued', 'Queued')
+              : t('bots.groups.starting', 'Starting…')
       : showRejection
         ? pausedStop
           ? undefined
@@ -302,7 +305,21 @@ export const BotGroupTurn = memo(function BotGroupTurn({
                 {turn.botName}
               </span>
             </button>
-            {pendingLabel ? (
+            {waiting && !membershipEnded && turn.waitingForMemory ? (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span tabIndex={0} className="text-xs text-chat-foreground-faint">
+                    {pendingLabel}
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent side="top" sideOffset={4}>
+                  {t(
+                    'bots.groups.waitingForMemoryHint',
+                    'Free memory is low and another group is still working. This starts by itself when its turn comes.'
+                  )}
+                </TooltipContent>
+              </Tooltip>
+            ) : pendingLabel ? (
               <span className="text-xs text-chat-foreground-faint">{pendingLabel}</span>
             ) : null}
             <div className="flex items-center gap-0.5 opacity-0 transition-opacity group-hover/turn:opacity-100 group-focus-within/turn:opacity-100">

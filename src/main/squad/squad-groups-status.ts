@@ -21,7 +21,7 @@ type MemberItems = {
 export function squadGroupStatus(
   groupId: string,
   members: readonly MemberItems[],
-  live: Pick<SquadGroupStatus, 'workingBotIds'> & {
+  live: Pick<SquadGroupStatus, 'workingBotIds' | 'waitingForMemory'> & {
     hold: ReturnType<typeof openHandoffHold>
     lastPostAt: number | null
   },
@@ -63,6 +63,7 @@ export function squadGroupStatus(
     paused: live.hold?.state === 'waiting',
     ...(live.hold?.state === 'waiting' ? { pausedNote: live.hold.text } : {}),
     ...(live.hold?.state === 'judging' ? { judging: true as const } : {}),
+    ...(live.waitingForMemory ? { waitingForMemory: true } : {}),
     workingBotIds: live.workingBotIds,
     lastActivityAt: activity.length > 0 ? Math.max(...activity) : null
   }
@@ -106,6 +107,7 @@ export async function readSquadGroupsStatus(
         await Promise.all(members.map((bot) => memberItems(runtime, bot, chatIds))),
         {
           hold: openHandoffHold(groups, group),
+          ...(groups.memoryQueue.hasGroup(group.id) ? { waitingForMemory: true } : {}),
           workingBotIds: members
             .filter((bot) =>
               rooms.some((room) =>

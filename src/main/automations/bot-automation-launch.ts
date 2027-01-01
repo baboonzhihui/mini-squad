@@ -282,6 +282,7 @@ export function createBotAutomationDispatcher(
       ...(automationRun ? { automationRun } : {}),
       messageId: automationRunOperationId(run, 'run-message'),
       beforeDelivery: gate.open,
+      waitingForMemory: gate.waitingForMemory,
       admitted: (send) => gate.accept(launchFor(send))
     }
     // A new conversation that never opened has no chat to show why: the bot's Chat does.
@@ -318,12 +319,11 @@ export function createBotAutomationDispatcher(
                 })
     } catch (error) {
       // The run already took this launch: its turn watch reports the refused send.
-      if (handedOff) {
-        throw error
+      if (!handedOff) {
+        turns.dispose()
       }
-      turns.dispose()
       // A withdrawn run already failed and its owner already heard; its chat gets no card.
-      if (!gate.open()) {
+      if (handedOff || !gate.open()) {
         throw error
       }
       results.couldNotStart(

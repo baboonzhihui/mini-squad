@@ -103,6 +103,22 @@ export function BotGroupPeerRequestLine({
     }
   }
 
+  if (message.backgroundCheckWake || message.finalCheckWake) {
+    return (
+      <p data-group-peer-request className="text-center text-xs text-chat-foreground-faint">
+        {message.backgroundCheckWake
+          ? t(
+              'bots.groups.backgroundCheckWake',
+              'Squad asked {{bot}} to read the background check result',
+              { bot: message.turns[0]?.botName ?? '' }
+            )
+          : t('bots.groups.finalCheckWake', 'Squad asked {{bot}} to run the complete check', {
+              bot: message.turns[0]?.botName ?? ''
+            })}
+      </p>
+    )
+  }
+
   if (hold) {
     return (
       <BotGroupHoldRow

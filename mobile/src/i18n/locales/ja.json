@@ -6607,7 +6607,8 @@
         "changed_other": "{{count}} 個のファイルを変更",
         "longCommand": "このコマンドは {{minutes}} 分間実行中です",
         "quiet": "{{minutes}} 分間、新しい動きがありません"
-      }
+      },
+      "waitingForMemory": "コンピューターが空くのを待っています"
     },
     "templates": {
       "title": "ボットテンプレート",

@@ -97,7 +97,7 @@ export function selectOrchestrationPointerMessageIds(
 }
 
 export function selectOrchestrationPointerBatch(
-  input: PointerSelection
+  input: PointerSelection & { excludeIds?: readonly string[] }
 ): OrchestrationPointerBatch {
   if (hasUnfilteredOrchestrationWaiter(input.waiters)) {
     return { messages: [], heldDeliveryId: undefined }
@@ -105,7 +105,7 @@ export function selectOrchestrationPointerBatch(
   const held = input.db.getOutstandingMailboxDelivery?.(input.mailboxHandle)
   return {
     messages: input.db.getUndeliveredUnreadMessages(input.mailboxHandle, undefined, {
-      ...pointerExclusions(input, held?.messageIds),
+      ...pointerExclusions(input, [...(held?.messageIds ?? []), ...(input.excludeIds ?? [])]),
       newestFirst: input.newestFirst,
       limit: ORCHESTRATION_DELIVERY_BATCH_LIMIT
     }),

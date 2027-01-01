@@ -6798,7 +6798,8 @@
         "changed_other": "Alterou {{count}} arquivos",
         "longCommand": "Este comando está em execução há {{minutes}} minutos",
         "quiet": "Nada de novo há {{minutes}} minutos"
-      }
+      },
+      "waitingForMemory": "Aguardando o computador ficar livre"
     },
     "templates": {
       "title": "Modelos de bots",

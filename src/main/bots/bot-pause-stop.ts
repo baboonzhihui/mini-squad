@@ -10,12 +10,17 @@ import { recordTurnError } from './bot-group-delivery'
 import { loadedBotGroups } from './bot-group-runtime'
 import { pausedBotOfChat } from './bot-paused-mail'
 import { cancelBotSessionTurn } from './bot-session-cancel'
+import { endMemoryQueuedTurns } from './bot-group-memory-stop'
 
 /** Stops every running, starting or prompting chat and group seat of `bot`. Workers go on. */
 export async function stopPausedBot(
   runtime: OrcaRuntimeService,
   bot: Pick<Bot, 'id'>
 ): Promise<void> {
+  const groups = loadedBotGroups(runtime)
+  if (groups) {
+    endMemoryQueuedTurns(groups, 'groupBotPaused', (_message, turn) => turn.botId === bot.id)
+  }
   const host = getStructuredAgentSessionHost()
   if (!host) {
     return

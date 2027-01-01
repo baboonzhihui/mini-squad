@@ -1842,7 +1842,10 @@
       "connectorOnlyYou": "僅你自己",
       "memorySource": "來自 {{source}}",
       "memoryAlreadySaved": "這條已經在記憶裡了",
-      "memoryNoFact": "請先輸入一些文字"
+      "memoryNoFact": "請先輸入一些文字",
+      "groupMemoryReserve": "替自己保留多少記憶體",
+      "groupMemoryReserveDescription": "可用記憶體不足時，後面的群組聊天會先排隊，輪到了自動開始。至少總有一個群組在工作，你直接傳送的訊息會立刻開始。",
+      "groupMemoryReserveUnit": "GB"
     },
     "windowMaterial": {
       "description": "半透明終端機後方顯示的內容。需要重新啟動。",
@@ -30368,6 +30371,8 @@
       "until": "直到 {{time}}"
     },
     "groups": {
+      "backgroundCheckWake": "Squad 已請 {{bot}} 讀取背景檢查結果",
+      "finalCheckWake": "Squad 已請 {{bot}} 執行完整檢查",
       "needsYou": "· 需要你",
       "stopCouldNotBeConfirmed": "無法確認是否已停止。",
       "useEachBotSNativeSessionForCommands": "指令請使用各機器人的原生工作階段。",
@@ -30512,7 +30517,9 @@
         "quiet": "已經 {{minutes}} 分鐘沒有新動作",
         "openChat": "看過程",
         "stop": "停止"
-      }
+      },
+      "waitingForMemory": "正在等電腦空出來",
+      "waitingForMemoryHint": "可用記憶體不足，其他群組仍在工作，輪到時會自動開始。"
     },
     "googleSetup": {
       "receipt": {

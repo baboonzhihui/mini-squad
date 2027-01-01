@@ -16,8 +16,9 @@ export const SQUAD_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['squad', 'room', 'merge'],
     summary: "Merge your group's committed work into the branch its copy was made from",
-    usage: 'orca squad room merge [--json]',
-    allowedFlags: [...GLOBAL_FLAGS],
+    usage:
+      'orca squad room merge [--check-head <commit> --check-result <passed|failed|skipped>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'check-head', 'check-result'],
     notes: [
       'The first run asks the owner; run it again once they agreed.',
       "A conflict changes neither side: settle it in the group's copy, commit, and run it again."

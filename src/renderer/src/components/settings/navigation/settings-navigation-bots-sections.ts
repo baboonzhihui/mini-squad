@@ -7,6 +7,7 @@ import {
   BOTS_SETTINGS_SECTION_ID,
   botSettingsSectionId
 } from '@/components/settings/bots/bot-settings-section-ids'
+import { getBotGroupMemoryReserveSearchEntry } from '../bots/bot-group-memory-reserve-search'
 import type { SettingsNavigationBuildOptions } from './settings-navigation-build-options'
 import { getWorkspaceCleanupSettingsSearchParts } from '../workspace-cleanup/workspace-cleanup-settings-search'
 
@@ -41,6 +42,7 @@ export function buildBotsPageSettingsSections({
             'On, a message you send while a bot is working waits until it finishes. Off, the bot picks it up at its next step.'
           )
         },
+        getBotGroupMemoryReserveSearchEntry(),
         getWorkspaceCleanupSettingsSearchParts().botWorkspaces
       ],
       group: 'ai'

@@ -48,8 +48,9 @@ function room(queued: string) {
       ...group,
       members: [{ ...group.members[0]!, stoppedThroughSequence: line.sequence }]
     })
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: item mail's narrowing reads only the room store.
-  const groups = { store } as unknown as BotGroupRuntime
+  const runtime = { getOrchestrationDb: () => ({ getMessageById: () => undefined }) }
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: item mail's narrowing reads the room store and looks its mail up.
+  const groups = { store, runtime } as unknown as BotGroupRuntime
   return { groups, stop }
 }
 

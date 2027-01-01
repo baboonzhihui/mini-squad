@@ -1,5 +1,5 @@
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
-import { botGroupRoomOfSession, markBotGroupRoomUnread } from './bot-group-runtime'
+import { botGroupRoomOfSession, loadedBotGroups, markBotGroupRoomUnread } from './bot-group-runtime'
 import type { BotGroupRoomOfSession } from '../runtime/agent-session/lifecycle/structured-agent-session-mobile-attention'
 import type { BotRecentChatsSection } from './bot-recent-chats'
 import type { BotTurnNoteRead } from './bot-active-work'
@@ -27,6 +27,18 @@ export function botTurnEnded(
   turnId: string,
   ended?: TurnEndedVerdict
 ): void {
+  const groups = loadedBotGroups(runtime)
+  const room = groups?.store.memberOf(sessionId)
+  if (room) {
+    groups?.memoryQueue.touch(room.group.id)
+    if (ended?.outcome !== 'cancellation') {
+      void groups?.backgroundChecks
+        .ended(sessionId, turnId)
+        .catch((error: unknown) =>
+          console.warn('[bot-groups] could not record a running background check', error)
+        )
+    }
+  }
   void import('../runtime/rpc/methods/orchestration/messaging/bot-request-outcome')
     .then(({ settleBotRequestTurn }) => settleBotRequestTurn(runtime, sessionId, turnId, ended))
     .catch((error: unknown) => console.warn('[bots] could not settle a bot request turn', error))
