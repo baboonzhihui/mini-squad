@@ -7394,7 +7394,11 @@
         "snoozedBare": "отложил(а) это",
         "unsnoozed": "вернул(а) это из отложенных",
         "snoozeEnded": "Возвращено из отложенных досрочно",
-        "replyingTo": "Ответ на: {{question}}. Перейти к вопросу"
+        "replyingTo": "Ответ на: {{question}}. Перейти к вопросу",
+        "reassignedFrom": "передал(а) это от {{from}}:",
+        "reassignedTo": "передал(а) это:",
+        "you": "Вы",
+        "anotherAgent": "Другой агент"
       },
       "comment": {
         "replyingTo": "Ответ на:",

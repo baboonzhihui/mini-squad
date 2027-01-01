@@ -8,7 +8,8 @@ import {
   Link,
   Pencil,
   Play,
-  Plus
+  Plus,
+  UserRoundPen
 } from 'lucide-react-native'
 import { MobileAgentIcon } from '../../components/icons/MobileAgentIcon'
 import { TUI_AGENT_DISPLAY_NAMES } from '../../../../src/shared/agent-launch/catalog/tui-agent-display-names'
@@ -60,6 +61,8 @@ export function MobileBotItemActivityIcon({ entry, size }: { entry: LineEntry; s
       return <AlarmClock size={size} color={colors.textMuted} />
     case 'unsnoozed':
       return <AlarmClockOff size={size} color={colors.textMuted} />
+    case 'reassigned':
+      return <UserRoundPen size={size} color={colors.textMuted} />
     case 'status': {
       const status = BOT_ITEM_STATUSES.find((value) => value === event.data.to)
       return status ? <MobileBotItemStatusIcon status={status} /> : null

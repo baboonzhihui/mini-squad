@@ -12,7 +12,9 @@ export function botItemActorName(
   item: BotItem,
   t: Translate,
   viewer?: Pick<Bot, 'shareViewer'>,
-  viewerAccountId?: string | null
+  viewerAccountId?: string | null,
+  /** Bots by id, to name one that is neither the item's bot nor its maker. */
+  botNames?: ReadonlyMap<string, string>
 ): string {
   const you = t('bots.items.activity.you', 'You')
   switch (event.actor.kind) {
@@ -31,8 +33,11 @@ export function botItemActorName(
       if (event.actor.botId === item.owner.botId) {
         return item.owner.name ?? ''
       }
-      return event.actor.botId === item.madeBy?.botId
-        ? (item.madeBy.name ?? '')
-        : t('bots.items.activity.anotherAgent', 'Another agent')
+      return (
+        botNames?.get(event.actor.botId) ??
+        (event.actor.botId === item.madeBy?.botId
+          ? (item.madeBy.name ?? '')
+          : t('bots.items.activity.anotherAgent', 'Another agent'))
+      )
   }
 }

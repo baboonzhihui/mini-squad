@@ -7182,7 +7182,11 @@
         "retry": "重試",
         "discard": "放棄",
         "mayHaveArrived": "可能已送達。",
-        "replyingTo": "回覆：{{question}}。前往該問題"
+        "replyingTo": "回覆：{{question}}。前往該問題",
+        "reassignedFrom": "將此事項從 {{from}} 轉交給",
+        "reassignedTo": "將此事項轉交給",
+        "you": "你",
+        "anotherAgent": "另一個代理"
       },
       "comment": {
         "offline": "{{host}} 已離線。你的留言會保留，恢復連線後即可再次留言。",

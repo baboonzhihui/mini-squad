@@ -10,6 +10,10 @@ import { botItemActorName } from '../../../../src/shared/bots/bot-item-actor-nam
 import type { Bot } from '../../../../src/shared/bot-types'
 import { linkedWaitsOnly } from '../../../../src/shared/automations/item-wait-events'
 import type { BotItem, BotItemEvent } from '../../../../src/shared/bots/bot-items'
+import {
+  botItemEventAssignee,
+  isSameBotItemActorAssignee
+} from '../../../../src/shared/bots/bot-item-schema'
 import { intlLocaleFor } from '../../i18n/ui-intl-locale'
 import { useMobileTranslation, useMobileUiLocale } from '../../i18n/use-mobile-translation'
 import { useThemedStyles } from '../../theme/themed-styles'
@@ -59,16 +63,18 @@ function FieldChange({ by, field, change }: { by: string; field: string; change:
 export function MobileBotItemEventLine({
   event,
   item,
-  viewer
+  viewer,
+  botNames
 }: {
   event: BotItemEvent
   item: BotItem
   viewer?: Pick<Bot, 'shareViewer'>
+  botNames?: ReadonlyMap<string, string>
 }): React.JSX.Element | null {
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
   const intlLocale = intlLocaleFor(useMobileUiLocale())
-  const by = botItemActorName(event, item, t, viewer)
+  const by = botItemActorName(event, item, t, viewer, undefined, botNames)
   const { data } = event
   switch (event.kind) {
     case 'commented':
@@ -154,8 +160,32 @@ export function MobileBotItemEventLine({
           {t('bots.items.activity.unsnoozed', 'unsnoozed this')}
         </Text>
       )
-    case 'reassigned':
-      return null
+    case 'reassigned': {
+      const assignee = (value: unknown): string => {
+        const to = botItemEventAssignee(value)
+        return !to
+          ? ''
+          : to.kind === 'owner'
+            ? (viewer?.shareViewer?.ownerName ?? t('bots.items.activity.you', 'You'))
+            : (to.botId && botNames?.get(to.botId)) ||
+              to.name ||
+              t('bots.items.activity.anotherAgent', 'Another agent')
+      }
+      const from = isSameBotItemActorAssignee(event.actor, botItemEventAssignee(data.from))
+        ? ''
+        : assignee(data.from)
+      const note = str(data.note)
+      return (
+        <Text style={styles.line}>
+          <Text style={styles.actor}>{by}</Text>{' '}
+          {from
+            ? t('bots.items.activity.reassignedFrom', 'reassigned this from {{from}} to', { from })
+            : t('bots.items.activity.reassignedTo', 'reassigned this to')}{' '}
+          <Text style={styles.actor}>{assignee(data.to)}</Text>
+          {note ? `: ${note}` : null}
+        </Text>
+      )
+    }
   }
 }
 

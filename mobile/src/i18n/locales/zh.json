@@ -7136,7 +7136,11 @@
         "retry": "重试",
         "discard": "放弃",
         "mayHaveArrived": "可能已送达",
-        "replyingTo": "回复：{{question}}。转到该问题"
+        "replyingTo": "回复：{{question}}。转到该问题",
+        "reassignedFrom": "将此事项从 {{from}} 转交给",
+        "reassignedTo": "将此事项转交给",
+        "you": "你",
+        "anotherAgent": "另一个智能体"
       },
       "comment": {
         "offline": "{{host}} 已离线。你的评论已保留，它恢复连接后即可再次评论",

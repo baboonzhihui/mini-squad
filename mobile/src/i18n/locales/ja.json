@@ -7167,7 +7167,11 @@
         "retry": "再試行",
         "discard": "破棄",
         "mayHaveArrived": "届いている可能性があります。",
-        "replyingTo": "返信先: {{question}}。質問へ移動"
+        "replyingTo": "返信先: {{question}}。質問へ移動",
+        "reassignedFrom": "この項目を {{from}} から次に引き継ぎました：",
+        "reassignedTo": "この項目を次に引き継ぎました：",
+        "you": "あなた",
+        "anotherAgent": "別の Agent"
       },
       "comment": {
         "offline": "{{host}} はオフラインです。コメントは保持され、オンラインに戻ると「コメント」を再び使えます。",

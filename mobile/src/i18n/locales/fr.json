@@ -7368,7 +7368,11 @@
         "retry": "Réessayer",
         "discard": "Abandonner",
         "mayHaveArrived": "Peut-être reçu.",
-        "replyingTo": "Réponse à : {{question}}. Aller à la question"
+        "replyingTo": "Réponse à : {{question}}. Aller à la question",
+        "reassignedFrom": "a transféré ceci de {{from}} à",
+        "reassignedTo": "a transféré ceci à",
+        "you": "Vous",
+        "anotherAgent": "Un autre agent"
       },
       "comment": {
         "offline": "{{host}} est hors ligne. Votre commentaire est conservé ; Commenter fonctionnera de nouveau à son retour.",

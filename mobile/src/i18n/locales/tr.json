@@ -7642,7 +7642,11 @@
         "snoozedBare": "bunu erteledi",
         "unsnoozed": "bunun ertelemesini kaldırdı",
         "snoozeEnded": "Erteleme süresi dolmadan geri getirildi",
-        "replyingTo": "Yanıtlanan soru: {{question}}. Soruya git"
+        "replyingTo": "Yanıtlanan soru: {{question}}. Soruya git",
+        "reassignedFrom": "bunu {{from}} tarafından şuna devretti:",
+        "reassignedTo": "bunu şuna devretti:",
+        "you": "Siz",
+        "anotherAgent": "Başka bir ajan"
       },
       "comment": {
         "replyingTo": "Şunu yanıtlıyor:",
