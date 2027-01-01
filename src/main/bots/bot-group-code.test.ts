@@ -132,6 +132,25 @@ it('merges only after the owner’s yes, and asks again for work committed since
   expect(readFileSync(join(path, 'more.txt'), 'utf8')).toBe('unseen')
 })
 
+it('replaces a declined merge confirmation directly with a fresh one after new commits', async () => {
+  const { path, groups, start } = project()
+  const { copy } = await start(A)
+  commit(copy.path, 'work.txt', 'first')
+
+  const asker = owner({ state: 'no', said: 'wait' }, { state: 'yes' })
+  expect(await mergeGroupChanges(groups, A, asker)).toEqual({ kind: 'asked', question: 'merge' })
+  commit(copy.path, 'work.txt', 'second')
+
+  // New commit after decline: clears the declined ask and posts one fresh formal confirmation immediately.
+  expect(await mergeGroupChanges(groups, A, asker)).toEqual({ kind: 'asked', question: 'merge' })
+  expect(asker.asked).toEqual(['merge', 'merge'])
+
+  // Owner picks yes: next call merges with no second confirmation.
+  expect(await mergeGroupChanges(groups, A, asker)).toEqual({ kind: 'merged', target: 'main' })
+  expect(asker.asked).toEqual(['merge', 'merge'])
+  expect(readFileSync(join(path, 'work.txt'), 'utf8')).toBe('second')
+})
+
 it('lets a group settle one conflict, and asks its owner at the second', async () => {
   const { path, groups, start } = project()
   const { copy } = await start(A)

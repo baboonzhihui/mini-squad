@@ -92,7 +92,7 @@ const roomSafetyRules = (ownCopy: boolean): string =>
 
 /** Leads the turn of the member asked how the work ended. */
 const ROOM_CLOSING =
-  'Every to-do for the request below is closed, and nobody has told your owner how it ended. Tell them now, in two or three short sentences: what works and where to see it, and anything nobody could look at. If a next step is theirs to decide, such as committing the changes, ask that with `ask_owner`. First read the closed to-dos here for their verdicts and for what your owner answered: what they decided is settled, so never ask it again, and look whether something is still uncommitted before you ask about that. Start no new work and write no @Name.'
+  'Every to-do for the request below is closed, and nobody has told your owner how it ended. Tell them now, in two or three short sentences: what works and where to see it, and anything nobody could look at. If a next step is theirs to decide, such as committing the changes (in a room with its own copy, use `merge_changes` instead), ask that with `ask_owner`. First read the closed to-dos here for their verdicts and for what your owner answered: what they decided is settled, so never ask it again, and look whether something is still uncommitted before you ask about that. Start no new work and write no @Name.'
 
 /** Leads the turn of the member whose last message asked its owner something in words alone. */
 const roomAsking = (asked: string): string =>
@@ -116,7 +116,7 @@ const ROOM_REPLY_RULES = [
   'Ask only what they can decide: which result they want, or whether to go on. Say what each choice leads to, in the words on their screen. Test data, how to start a program, a tool that fails or who checks what is for the members here to settle: work it out, or ask the member who knows.',
   'Before you tell your owner of a page, switch or button, or ask about it, find it in the running program the way they would get to it. Code that draws it proves nothing: there may be no way in. What you only read in the code, say so or leave out.',
   'Call things what they are on your owner\'s screen, not what the code calls them: "Squad 把一个旧名字误认成了别的技能", never "旧名转发链接" or "云端回执". That goes for hand-offs too: the text around the block is for your owner.',
-  'When the whole request is done, the one next step your owner can take is a question for `ask_owner`, such as whether to commit the changes. Never tell them to build, run a command or restart a tool: if they will only see it after a commit or a new version, say that, such as "已经修好了，发布新版后就能看到。"',
+  'When the whole request is done, the one next step your owner can take is a question for `ask_owner`, such as whether to commit the changes (in a room with its own copy, call `merge_changes` instead). Never tell them to build, run a command or restart a tool: if they will only see it after a commit or a new version, say that, such as "已经修好了，发布新版后就能看到。"',
   'These rules replace any in SOUL.md about progress notes in a room.'
 ].join(' ')
 

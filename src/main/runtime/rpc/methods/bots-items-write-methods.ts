@@ -4,43 +4,32 @@ import {
   BotItemsCancel,
   BotItemsComment,
   BotItemsDone,
-  BotItemsLink,
   BotItemsSet
 } from '../../../../shared/rpc-contract/bots-items-params'
 
 import { botItemAskAdvice } from '../../../../shared/bots/bot-item-ask-advice'
-import {
-  dispatchStarterBotId,
-  linksOutsideLinkedChains
-} from '../../../bots/bot-item-dispatch-facts'
 import { defineMethod, type RpcContext } from '../core'
 import { addItem } from './bots-items-add'
 import { admitBotItemFiles } from './bots-items-bot-files'
 import { BotItemError } from '../../../bots/bot-item-error'
+import { isBotGroupMemberSession } from '../../../../shared/bots/bot-group'
+import {
+  GROUP_MERGE_ASK_REFUSAL,
+  looksLikeGroupMergeQuestion
+} from '../../../../shared/bots/bot-group-merge-ask-guard'
 import { botItemGroupAuthority } from '../../../bots/bot-group-room-chat'
+import { resolveBotGroupProjectScope } from '../../../bots/bot-group-project-scope'
+import { runtimeBotGroups } from '../../../bots/bot-group-runtime'
 import { closeFinishedBotChat } from '../../../bots/bot-finished-chat-close'
 import { assertBotItemSetInput, assertBotItemVersion } from '../../../bots/bot-items-edits'
-import { assertBotItemAttach, assertBotItemOwnerWrite } from '../../../bots/bot-items-tables'
-import {
-  assertBotItemLinkRoom,
-  linkWords,
-  type BotItemLinkInput
-} from '../../../bots/bot-items-input'
-import type { OrchestrationDb } from '../../orchestration/db/orchestration-db'
-import type { Bot } from '../../../../shared/bot-types'
-import type { Automation } from '../../../../shared/automations/automation-definition'
-import { itemWaitFacts, type ItemWaitFacts } from '../../../../shared/automations/item-wait-events'
+import { assertBotItemOwnerWrite } from '../../../bots/bot-items-tables'
 import { commentAsMaker, requireMakerCommentChat } from './bots-items-maker-comment'
 import { runtimeChatHost } from '../../../external-conversations/external-conversation-chat'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { closingChatActsFor } from './bots-items-close-acts-for'
 import { checkBotItemCloseGuard } from './bots-items-close-guard'
-import {
-  parseWritableItemLink,
-  resolveItem,
-  writeResult,
-  writerOf
-} from './bots-items-write-support'
+import { BOT_ITEMS_LINK_METHOD } from './bots-items-link-method'
+import { resolveItem, writeResult, writerOf } from './bots-items-write-support'
 
 const ADD = defineMethod({
   name: 'bots.items.add',
@@ -57,6 +46,20 @@ const SET = defineMethod({
   params: BotItemsSet,
   handler: async (params, context) => {
     const writer = writerOf(params, context)
+    if (params.ask && isBotGroupMemberSession(writer.sessionId)) {
+      const groups = runtimeBotGroups(context.runtime)
+      const found = groups.store.memberOf(writer.sessionId)
+      if (
+        found &&
+        resolveBotGroupProjectScope(context.runtime, found.group)?.way.kind === 'copy' &&
+        looksLikeGroupMergeQuestion(params.ask.questions)
+      ) {
+        throw new BotItemError('invalid_argument', GROUP_MERGE_ASK_REFUSAL)
+      }
+    }
+    if (params.check) {
+      return null
+    }
     const groupAuthority = botItemGroupAuthority(context.runtime, writer)
     const store = context.runtime.botItems.store()
     const item = await resolveItem(store, params.item)
@@ -154,6 +157,20 @@ const COMMENT = defineMethod({
   params: BotItemsComment,
   handler: async (params, context) => {
     const writer = writerOf(params, context)
+    if (params.ask && isBotGroupMemberSession(writer.sessionId)) {
+      const groups = runtimeBotGroups(context.runtime)
+      const found = groups.store.memberOf(writer.sessionId)
+      if (
+        found &&
+        resolveBotGroupProjectScope(context.runtime, found.group)?.way.kind === 'copy' &&
+        looksLikeGroupMergeQuestion(params.ask.questions)
+      ) {
+        throw new BotItemError('invalid_argument', GROUP_MERGE_ASK_REFUSAL)
+      }
+    }
+    if (params.check) {
+      return null
+    }
     const groupAuthority = botItemGroupAuthority(context.runtime, writer)
     const store = context.runtime.botItems.store()
     const item = await resolveItem(store, params.item)
@@ -245,73 +262,4 @@ const CANCEL = defineMethod({
   handler: (params, context) => closeBotItem(context, params, 'canceled')
 })
 
-const LINK = defineMethod({
-  name: 'bots.items.link',
-  permission: 'workspace',
-  share: 'not-shared',
-  params: BotItemsLink,
-  handler: async (params, context) => {
-    const writer = writerOf(params, context)
-    const store = context.runtime.botItems.store()
-    const item = await resolveItem(store, params.item)
-    const db = context.runtime.getOrchestrationDb()
-    const requested = params.refs.map((ref) => parseWritableItemLink(ref, item.number))
-    const startedBy: Record<string, string | null> =
-      item.ownerBotId === writer.bot.id
-        ? {}
-        : startersOf(db, requested, context.runtime.bots.list())
-    // Every worker named is checked, one already linked too, so a mixed call fails whole.
-    assertBotItemAttach(item, writer.actor, requested, (id) => startedBy[id] ?? null)
-    // A step of a follow-up chain the item already links is that worker again: no second link.
-    const held = await store.links(item.uid)
-    const links = linksOutsideLinkedChains(db, held, requested)
-    if (params.check) {
-      // The write's own bound, so nothing is created that can't link.
-      const fresh = links.filter((l) => !held.some((h) => h.kind === l.kind && h.ref === l.ref))
-      assertBotItemLinkRoom(held.length, new Set(fresh.map(linkWords)).size)
-      return null
-    }
-    const outcome = await store.link(
-      item.uid,
-      links,
-      writer.actor,
-      startedBy,
-      Date.now(),
-      linkedAutomationFacts(context.runtime, links)
-    )
-    return writeResult(context, outcome, writer)
-  }
-})
-
-/** Each linked automation's name and triggers, kept on the item for when it is gone. */
-function linkedAutomationFacts(
-  runtime: { showAutomation: (id: string) => Pick<Automation, 'id' | 'name' | 'on'> },
-  links: readonly BotItemLinkInput[]
-): ItemWaitFacts[] {
-  return links.flatMap((link) => {
-    if (link.kind !== 'automation') {
-      return []
-    }
-    try {
-      return [itemWaitFacts(runtime.showAutomation(link.ref))]
-    } catch {
-      // Already gone: the link keeps only its id, as before.
-      return []
-    }
-  })
-}
-
-/** Who started each worker named, read only for a link to someone else's item. */
-function startersOf(
-  db: OrchestrationDb,
-  links: readonly BotItemLinkInput[],
-  bots: readonly Bot[]
-): Record<string, string | null> {
-  return Object.fromEntries(
-    links.flatMap((link) =>
-      link.kind === 'dispatch' ? [[link.ref, dispatchStarterBotId(db, link.ref, bots)]] : []
-    )
-  )
-}
-
-export const BOT_ITEMS_WRITE_METHODS = [ADD, SET, COMMENT, DONE, CANCEL, LINK]
+export const BOT_ITEMS_WRITE_METHODS = [ADD, SET, COMMENT, DONE, CANCEL, BOT_ITEMS_LINK_METHOD]
