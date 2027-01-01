@@ -101,7 +101,7 @@ export function WorktreeVisibilityDialogBody({
     <>
       <div className="flex min-w-0 items-baseline gap-2 px-5 pt-4 pr-12">
         <DialogTitle className="shrink-0">
-          {t('auto.components.sidebar.WorktreeVisibilityDialog.83a5ba8dd1', 'External worktrees')}
+          {t('auto.components.sidebar.WorktreeVisibilityDialog.83a5ba8dd1', 'Non-Squad worktrees')}
         </DialogTitle>
         <DialogDescription className="min-w-0">
           <span className="block truncate">
@@ -177,7 +177,7 @@ export function WorktreeVisibilityDialogBody({
                 )
               : t(
                   'auto.components.sidebar.WorktreeVisibilityDialog.noneFound',
-                  'No external worktrees found'
+                  'No non-Squad worktrees found'
                 )}
           </p>
         ) : null}

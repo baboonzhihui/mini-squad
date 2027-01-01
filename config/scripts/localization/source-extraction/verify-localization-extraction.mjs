@@ -7,6 +7,10 @@ import { pathToFileURL } from 'node:url'
 import { collectSourceFiles } from '../catalog-validation/verify-localization-catalog.mjs'
 
 const EN_CATALOG_PATH = path.join('src', 'renderer', 'src', 'i18n', 'locales', 'en.json')
+export const UNREFERENCED_BASELINE_PATH = path.join(
+  'config',
+  'localization-unreferenced-baseline.json'
+)
 const PLACEHOLDER_RE = /\{\{[^}]+\}\}/g
 // Extraction misses keys held in data structures or passed as variables, so any literal naming a key keeps it.
 // Scoped to src/ so only changes that trigger this check can change its verdict.
@@ -62,13 +66,38 @@ function collapseCountOnlyKeys(extracted, english) {
   return extracted
 }
 
+// One-way brand rename tolerance: standalone `Orca` in source matches `Squad` in en.json.
+// Case-sensitive so lowercase `orca` commands and `orca.yaml` still catch drift.
+function normalizeExpectedBrand(value) {
+  return value.replace(/\bOrca\b/g, 'Squad')
+}
+
+function hasEnglishEntry(english, key, extractedValue) {
+  if (english.has(key)) {
+    return true
+  }
+  if (!key.endsWith('_other')) {
+    return false
+  }
+  const base = key.slice(0, -'_other'.length)
+  // i18next falls back from `x_other` to `x` when en.json defines string `x` and `x_one`.
+  return (
+    !PLURAL_SUFFIX_RE.test(base) &&
+    english.has(base) &&
+    english.has(`${base}_one`) &&
+    english.get(base) === extractedValue
+  )
+}
+
 export function compareExtraction(extractedCatalog, englishCatalog) {
   const english = flattenCatalog(englishCatalog)
   const extracted = collapseCountOnlyKeys(flattenCatalog(extractedCatalog), english)
   const dynamicDefaults = [...extracted.entries()]
     .filter(([, value]) => value.length === 0)
     .map(([key]) => key)
-  const missingFromEnglish = [...extracted.keys()].filter((key) => !english.has(key))
+  const missingFromEnglish = [...extracted.entries()]
+    .filter(([key, value]) => !hasEnglishEntry(english, key, value))
+    .map(([key]) => key)
   const orphans = [...english.keys()].filter((key) => !extracted.has(key))
   const fallbackDrift = []
   const placeholderMismatches = []
@@ -78,7 +107,8 @@ export function compareExtraction(extractedCatalog, englishCatalog) {
     if (
       extractedValue.length === 0 ||
       englishValue === undefined ||
-      englishValue === extractedValue
+      englishValue === extractedValue ||
+      englishValue === normalizeExpectedBrand(extractedValue)
     ) {
       continue
     }
@@ -129,6 +159,23 @@ export function findUnreferencedKeys(orphans, extracted, { literals, dynamicPref
     const base = key.replace(PLURAL_SUFFIX_RE, '')
     return base === key || !isNamed(base)
   })
+}
+
+export function evaluateUnreferencedBaseline(unreferenced, baselineKeys) {
+  const baselineSet = new Set(baselineKeys)
+  const unreferencedSet = new Set(unreferenced)
+  const newUnreferenced = unreferenced.filter((key) => !baselineSet.has(key))
+  const staleBaseline = [...baselineSet].filter((key) => !unreferencedSet.has(key)).sort()
+  return { newUnreferenced, staleBaseline }
+}
+
+export async function readUnreferencedBaseline(root = process.cwd()) {
+  const raw = await fs.readFile(path.join(root, UNREFERENCED_BASELINE_PATH), 'utf8')
+  const parsed = JSON.parse(raw)
+  if (!Array.isArray(parsed) || !parsed.every((entry) => typeof entry === 'string')) {
+    throw new Error(`${UNREFERENCED_BASELINE_PATH} must be a JSON array of key strings.`)
+  }
+  return parsed
 }
 
 function printKeys(label, keys) {
@@ -192,17 +239,34 @@ export async function main(root = process.cwd()) {
   const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'orca-i18next-extraction-'))
 
   try {
-    const [extractedCatalog, englishCatalog, keyEvidence] = await Promise.all([
+    const [extractedCatalog, englishCatalog, keyEvidence, baselineKeys] = await Promise.all([
       extractToTemporaryCatalog(root, tempDir),
       fs.readFile(path.join(root, EN_CATALOG_PATH), 'utf8').then(JSON.parse),
-      collectSourceKeyEvidence(root)
+      collectSourceKeyEvidence(root),
+      readUnreferencedBaseline(root)
     ])
     const result = compareExtraction(extractedCatalog, englishCatalog)
     const unreferenced = findUnreferencedKeys(result.orphans, result.extracted, keyEvidence)
+    const { newUnreferenced, staleBaseline } = evaluateUnreferencedBaseline(
+      unreferenced,
+      baselineKeys
+    )
 
     console.log(
-      `Extracted ${result.extracted.size} keys; ${result.dynamicDefaults.length} dynamic defaults are report-only, ${result.orphans.length} existing English entries are not statically referenced (${unreferenced.length} named nowhere in source), and ${result.fallbackDrift.length} inline defaults differ from en.json.`
+      `Extracted ${result.extracted.size} keys; ${result.dynamicDefaults.length} dynamic defaults are report-only, ${result.orphans.length} existing English entries are not statically referenced (${unreferenced.length} named nowhere in source, ${newUnreferenced.length} new beyond ${baselineKeys.length} baselined), and ${result.fallbackDrift.length} inline defaults differ from en.json.`
     )
+
+    if (staleBaseline.length > 0) {
+      console.log(
+        `${staleBaseline.length} key(s) in ${UNREFERENCED_BASELINE_PATH} are now referenced or removed and can be pruned:`
+      )
+      for (const key of staleBaseline.slice(0, 20)) {
+        console.log(`  ${key}`)
+      }
+      if (staleBaseline.length > 20) {
+        console.log(`  ...and ${staleBaseline.length - 20} more`)
+      }
+    }
 
     let failed = false
     if (result.missingFromEnglish.length > 0 || result.placeholderMismatches.length > 0) {
@@ -214,10 +278,10 @@ export async function main(root = process.cwd()) {
       printFallbackDrift(result.fallbackDrift, result.extracted, result.english)
       failed = true
     }
-    if (unreferenced.length > 0) {
+    if (newUnreferenced.length > 0) {
       printKeys(
-        'Catalog keys no source references. Delete them from every locale catalog and config/scripts/locale-*-overrides.*, then run `pnpm sync:localization-runtime-catalog`',
-        unreferenced
+        'New catalog keys no source references. Delete them from every locale catalog and config/scripts/locale-*-overrides.*, then run `pnpm sync:localization-runtime-catalog`',
+        newUnreferenced
       )
       failed = true
     }

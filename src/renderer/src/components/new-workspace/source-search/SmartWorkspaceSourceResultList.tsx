@@ -123,7 +123,7 @@ export function SmartWorkspaceSourceResultList({
                 <p className="mt-0.5 text-muted-foreground">
                   {t(
                     'auto.components.new.workspace.SmartWorkspaceNameField.linearLoginUnreadableBody',
-                    'Unable to read saved Linear login. Reconnect Linear on the Tasks page.'
+                    'Unable to read saved Linear login. Reconnect it in Tasks.'
                   )}
                 </p>
               </>
