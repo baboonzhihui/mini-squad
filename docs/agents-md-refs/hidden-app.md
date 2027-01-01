@@ -17,7 +17,7 @@ A project's hidden test launcher can use this protocol:
 
 1. Listen only on IPv4 loopback, `127.0.0.1`. Generate a random token of at least 24 URL-safe characters.
 2. In that worktree's Git directory (`git rev-parse --absolute-git-dir`), create a private `squad-windows/<unique-name>.json` containing `{ "port": 12345, "token": "…" }`. Delete the registration on exit.
-3. Accept HTTP POST requests with `Authorization: Bearer <token>`. Reply to `{"kind":"ping"}` with `pong` and the response header `X-Orca-Window-Token: <token>`. Use HTTP keep-alive so Squad can send `{"kind":"stop"}` over that same authenticated connection. Reject an invalid token, and close only the test window owned by this launcher on stop.
+3. Accept HTTP POST requests with `Authorization: Bearer <token>`. Reply to `{"kind":"ping"}` with `pong` and the response header `X-Orca-Window-Token: <token>`. Use HTTP keep-alive so Squad can send `{"kind":"stop"}` over that same authenticated connection. Reject an invalid token and reply `stopped` after the launcher's own window exits.
 
 ## Use the seeded app
 

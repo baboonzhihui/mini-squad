@@ -24,7 +24,7 @@ function sendWindowCommand(
   agent: Agent,
   command: 'ping' | 'stop',
   expectedSocket?: Socket
-): Promise<{ body: string; socket: Socket } | null> {
+): Promise<{ body: string; socket: Socket } | 'missing' | 'different' | 'retry'> {
   const { port, token } = registration
   return new Promise((resolve) => {
     const req = request(
@@ -39,7 +39,7 @@ function sendWindowCommand(
       (response) => {
         const socket = response.socket
         if (response.statusCode !== 200 || response.headers['x-orca-window-token'] !== token) {
-          resolve(null)
+          resolve(response.statusCode >= 500 ? 'retry' : 'different')
           response.destroy()
           return
         }
@@ -48,19 +48,21 @@ function sendWindowCommand(
         response.on('data', (chunk: string) => {
           body += chunk
           if (body.length > 32) {
-            resolve(null)
+            resolve('different')
             response.destroy()
           }
         })
-        response.once('error', () => resolve(null))
+        response.once('error', () => resolve('retry'))
         response.once('end', () => resolve({ body, socket }))
       }
     )
-    req.once('error', () => resolve(null))
+    req.once('error', (error) =>
+      resolve('code' in error && error.code === 'ECONNREFUSED' ? 'missing' : 'retry')
+    )
     req.once('socket', (socket) => {
       if (expectedSocket && socket !== expectedSocket) {
         req.destroy()
-        resolve(null)
+        resolve('retry')
       } else {
         req.end(JSON.stringify({ kind: command }))
       }
@@ -84,8 +86,14 @@ async function closeRegistration(file: string): Promise<void> {
       const agent = new Agent({ keepAlive: true, maxSockets: 1 })
       try {
         const ping = await sendWindowCommand(parsed.data, agent, 'ping')
-        if (ping?.body === 'pong') {
-          await sendWindowCommand(parsed.data, agent, 'stop', ping.socket)
+        if (ping === 'retry') {
+          return
+        }
+        if (typeof ping !== 'string' && ping.body === 'pong') {
+          const stopped = await sendWindowCommand(parsed.data, agent, 'stop', ping.socket)
+          if (stopped === 'retry' || (typeof stopped !== 'string' && stopped.body !== 'stopped')) {
+            return
+          }
         }
       } finally {
         agent.destroy()
@@ -146,7 +154,7 @@ export class BotGroupHiddenWindows {
   }
 
   stop(groupId: string): void {
-    this.cancelTimer(groupId)
+    this.schedule(groupId)
     const path = this.path(groupId)
     if (path) {
       void closeGroupHiddenWindows(path).catch((error: unknown) =>

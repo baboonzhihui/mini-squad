@@ -1,6 +1,8 @@
 // Holds the hidden app for `pnpm app:hidden`: launches it, fills it, and runs what the command sends.
 // It runs code on request, so it answers only on this computer and only to the token beside its port.
 import { execFileSync, spawn } from 'node:child_process'
+import { once } from 'node:events'
+import { finished } from 'node:stream/promises'
 import { randomBytes, timingSafeEqual } from 'node:crypto'
 import {
   createWriteStream,
@@ -180,15 +182,39 @@ async function main() {
   app.stdout.pipe(log)
   app.stderr.pipe(log)
   let registration
-  process.once('exit', () => {
+  const unregister = () => {
     if (registration) {
       rmSync(registration, { force: true })
     }
-    if (app.exitCode === null && app.signalCode === null) {
-      app.kill()
+  }
+  const appRunning = () => app.pid && app.exitCode === null && app.signalCode === null
+  const stopApp = () => {
+    if (!appRunning()) {
+      return
+    }
+    if (process.platform === 'win32') {
+      execFileSync('taskkill.exe', ['/PID', String(app.pid), '/T', '/F'], {
+        windowsHide: true,
+        stdio: 'ignore'
+      })
+    } else {
+      app.kill('SIGTERM')
+    }
+  }
+  let quitting
+  const appClosed = once(app, 'close')
+  process.once('exit', () => {
+    try {
+      stopApp()
+    } finally {
+      unregister()
     }
   })
-  app.once('exit', () => process.exit(0))
+  app.once('exit', () => {
+    if (!quitting) {
+      process.exit(0)
+    }
+  })
   const page = await connect(debugPort)
   page.setDefaultTimeout(10_000)
   const cdp = await page.context().newCDPSession(page)
@@ -200,15 +226,48 @@ async function main() {
       mobile: false
     })
   await size(1500, 950)
-  let quitting = false
-  const quit = () => {
-    if (quitting) {
-      return
+  const stop = async () => {
+    const force =
+      process.platform === 'win32'
+        ? undefined
+        : setTimeout(() => {
+            if (appRunning()) {
+              app.kill('SIGKILL')
+            }
+          }, 5_000).unref()
+    try {
+      try {
+        stopApp()
+      } catch (error) {
+        // Taskkill can return an error if a child exited while it walked the tree.
+        const closed = await Promise.race([
+          appClosed.then(() => true),
+          delay(1_000).then(() => false)
+        ])
+        if (!closed) {
+          throw error
+        }
+      }
+      await appClosed
+      await finished(log)
+      unregister()
+      rmSync(path.join(workDir, 'server.json'), { force: true })
+    } finally {
+      clearTimeout(force)
     }
-    quitting = true
-    void cdp.send('Browser.close').catch(() => app.kill())
-    setTimeout(() => app.kill(), 1_500).unref()
   }
+  const quit = () =>
+    (quitting ??= stop().catch((error) => {
+      quitting = undefined
+      throw error
+    }))
+  const idleQuit = () =>
+    void quit().then(
+      () => process.exit(0),
+      () => process.exit(1)
+    )
+  process.once('SIGTERM', idleQuit)
+  process.once('SIGINT', idleQuit)
   const rpc = async (method, params) => {
     const answer = await page.evaluate((call) => window.api.runtime.call(call), { method, params })
     if (!answer.ok) {
@@ -231,7 +290,7 @@ async function main() {
   }
   const { bots, group } = await seed(rpc)
 
-  let idle = setTimeout(quit, IDLE_MS)
+  let idle = setTimeout(idleQuit, IDLE_MS)
   const handle = async ({ kind, name, script }) => {
     if (kind === 'ping') {
       return 'pong'
@@ -240,8 +299,9 @@ async function main() {
       return shot(name)
     }
     if (kind === 'stop') {
-      setTimeout(quit, 50)
-      return 'stopping'
+      await quit()
+      setTimeout(() => process.exit(0), 100).unref()
+      return 'stopped'
     }
     const given = { page, rpc, shot, size, settings, bots, group, repo }
     const run = new AsyncFunction(...Object.keys(given), script)
@@ -257,7 +317,7 @@ async function main() {
     }
     response.setHeader('x-orca-window-token', token)
     clearTimeout(idle)
-    idle = setTimeout(quit, IDLE_MS)
+    idle = setTimeout(idleQuit, IDLE_MS)
     const parts = []
     request.on('data', (part) => parts.push(part))
     request.on('end', () => {

@@ -9,7 +9,7 @@ import { closeGroupHiddenWindows } from './bot-group-hidden-windows'
 
 const token = 'a-realistic-test-registration-token'
 
-async function windowServer(authenticate: boolean) {
+async function windowServer(authenticate: boolean, hangs = false) {
   const commands: string[] = []
   const server = createServer((request, response) => {
     request.setEncoding('utf8')
@@ -20,10 +20,13 @@ async function windowServer(authenticate: boolean) {
     request.on('end', () => {
       const command = (JSON.parse(body) as { kind: string }).kind
       commands.push(command)
+      if (hangs) {
+        return
+      }
       if (authenticate && request.headers.authorization === `Bearer ${token}`) {
         response.setHeader('X-Orca-Window-Token', token)
       }
-      response.end(command === 'ping' ? 'pong' : 'stopping')
+      response.end(command === 'ping' ? 'pong' : 'stopped')
     })
   })
   server.listen(0, '127.0.0.1')
@@ -41,10 +44,11 @@ function git(cwd: string, ...args: string[]): string {
 
 it('sends stop only to the checked-out worktree’s authenticated hidden test window', async () => {
   const root = await mkdtemp(join(tmpdir(), 'orca-hidden-window-test-'))
-  const [own, sibling, unrelated] = await Promise.all([
+  const [own, sibling, unrelated, hanging] = await Promise.all([
     windowServer(true),
     windowServer(true),
-    windowServer(false)
+    windowServer(false),
+    windowServer(true, true)
   ])
   try {
     git(root, 'init', '-q', '-b', 'main')
@@ -74,18 +78,21 @@ it('sends stop only to the checked-out worktree’s authenticated hidden test wi
       writeFile(join(ownRecords, 'app.json'), JSON.stringify({ port: own.port, token })),
       writeFile(join(ownRecords, 'stale.json'), JSON.stringify({ port: unrelated.port, token })),
       writeFile(join(ownRecords, 'broken.json'), '{ port: broken'),
+      writeFile(join(ownRecords, 'waiting.json'), JSON.stringify({ port: hanging.port, token })),
       writeFile(join(siblingRecords, 'app.json'), JSON.stringify({ port: sibling.port, token }))
     ])
     await closeGroupHiddenWindows(first)
     expect(own.commands).toEqual(['ping', 'stop'])
     expect(unrelated.commands).toEqual(['ping'])
     expect(sibling.commands).toEqual([])
-    expect(await readdir(ownRecords)).toEqual([])
+    expect(hanging.commands).toEqual(['ping'])
+    expect(await readdir(ownRecords)).toEqual(['waiting.json'])
     expect(await readdir(siblingRecords)).toEqual(['app.json'])
   } finally {
     own.close()
     sibling.close()
     unrelated.close()
+    hanging.close()
     await rm(root, { recursive: true, force: true, maxRetries: 5 })
   }
 })
