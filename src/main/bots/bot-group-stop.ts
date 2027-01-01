@@ -62,6 +62,9 @@ export function stopBotGroup(
     )
     groups.memoryQueue.touch(groupId)
     groups.changed(group.id)
+    if (!botId && !threadId) {
+      groups.hiddenWindows.stop(groupId)
+    }
     const host = await requireStructuredHost(groups.runtime)
     const stopped = previous.members.filter(stopping)
     const cancelled = await Promise.all(

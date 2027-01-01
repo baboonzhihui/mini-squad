@@ -2,7 +2,14 @@
 // It runs code on request, so it answers only on this computer and only to the token beside its port.
 import { execFileSync, spawn } from 'node:child_process'
 import { randomBytes, timingSafeEqual } from 'node:crypto'
-import { createWriteStream, existsSync, mkdirSync, realpathSync, writeFileSync } from 'node:fs'
+import {
+  createWriteStream,
+  existsSync,
+  mkdirSync,
+  realpathSync,
+  rmSync,
+  writeFileSync
+} from 'node:fs'
 import { createServer } from 'node:http'
 import { createRequire } from 'node:module'
 import path from 'node:path'
@@ -172,20 +179,16 @@ async function main() {
   const log = createWriteStream(path.join(workDir, 'app.log'))
   app.stdout.pipe(log)
   app.stderr.pipe(log)
-  const quit = () => {
-    if (process.platform === 'win32') {
-      // The app's own helpers go with it.
-      try {
-        execFileSync('taskkill', ['/PID', String(app.pid), '/T', '/F'], { stdio: 'ignore' })
-      } catch {
-        // Already gone.
-      }
-    } else {
+  let registration
+  process.once('exit', () => {
+    if (registration) {
+      rmSync(registration, { force: true })
+    }
+    if (app.exitCode === null && app.signalCode === null) {
       app.kill()
     }
-    process.exit(0)
-  }
-  app.on('exit', () => process.exit(0))
+  })
+  app.once('exit', () => process.exit(0))
   const page = await connect(debugPort)
   page.setDefaultTimeout(10_000)
   const cdp = await page.context().newCDPSession(page)
@@ -197,6 +200,15 @@ async function main() {
       mobile: false
     })
   await size(1500, 950)
+  let quitting = false
+  const quit = () => {
+    if (quitting) {
+      return
+    }
+    quitting = true
+    void cdp.send('Browser.close').catch(() => app.kill())
+    setTimeout(() => app.kill(), 1_500).unref()
+  }
   const rpc = async (method, params) => {
     const answer = await page.evaluate((call) => window.api.runtime.call(call), { method, params })
     if (!answer.ok) {
@@ -243,6 +255,7 @@ async function main() {
       response.writeHead(403).end()
       return
     }
+    response.setHeader('x-orca-window-token', token)
     clearTimeout(idle)
     idle = setTimeout(quit, IDLE_MS)
     const parts = []
@@ -256,13 +269,19 @@ async function main() {
         )
     })
   })
-  server.listen(0, '127.0.0.1', () =>
-    writeFileSync(
-      path.join(workDir, 'server.json'),
-      JSON.stringify({ port: server.address().port, token }),
-      { mode: 0o600 }
-    )
-  )
+  server.listen(0, '127.0.0.1', () => {
+    const gitDir = execFileSync('git', ['rev-parse', '--absolute-git-dir'], {
+      cwd: projectRoot,
+      encoding: 'utf8',
+      windowsHide: true
+    }).trim()
+    const directory = path.join(gitDir, 'squad-windows')
+    mkdirSync(directory, { recursive: true, mode: 0o700 })
+    registration = path.join(directory, `hidden-app-${randomBytes(8).toString('hex')}.json`)
+    const state = JSON.stringify({ port: server.address().port, token })
+    writeFileSync(registration, state, { mode: 0o600, flag: 'wx' })
+    writeFileSync(path.join(workDir, 'server.json'), state, { mode: 0o600 })
+  })
 }
 
 main().catch((error) => {

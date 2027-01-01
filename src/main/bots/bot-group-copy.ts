@@ -23,6 +23,7 @@ import { hasActiveBotGroupMembers, isBotGroupArchived } from './bot-group-cleanu
 import { groupCopySetupDone, prepareGroupCopy } from './bot-group-copy-setup'
 import { botGroupProjectWay, resolveBotGroupRepo } from './bot-group-project-scope'
 import type { BotGroupRuntime } from './bot-group-runtime'
+import { closeGroupHiddenWindows } from './bot-group-hidden-windows'
 
 export type GroupChangesStart =
   | { kind: 'no-project' }
@@ -212,6 +213,7 @@ export function dropSavedGroupCopy(groups: BotGroupRuntime, groupId: string): Pr
       if (!handle) {
         return copy === undefined
       }
+      await closeGroupHiddenWindows(handle.worktreePath)
       const removal = await copies.removeIfSaved(handle)
       if (!removal.removed) {
         console.warn('[bot-groups] kept a group’s copy', groupId, removal)

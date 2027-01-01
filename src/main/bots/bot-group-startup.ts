@@ -29,6 +29,9 @@ export function startBotGroupsSoon(runtime: OrcaRuntimeService, isCurrent: () =>
             groups.resumePending()
             groups.backgroundChecks.schedule()
             groups.finalChecks.schedule()
+            for (const { id } of groups.store.listing()) {
+              groups.hiddenWindows.schedule(id)
+            }
           }
         })
         .catch(warn)

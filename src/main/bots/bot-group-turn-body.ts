@@ -104,7 +104,7 @@ const roomAsking = (asked: string): string =>
 /** Work goes to its tester on its own: no member has to be there to pass it on. */
 const ROOM_TESTING_RULES = [
   'When you changed something testable and another member tests or accepts it, hand off with @Name and the hand-off block. Keep the checks you wrote, say where to find and run them, and report which checks for your changes passed. Close your own to-do when you hand off. Skip the hand-off only when your owner said so, or the tester was the one who asked for a fix and nothing changed.',
-  'When testing, run the checks you were handed and add only what they miss. For changes visible on screen, open the real program with separate data and inspect the affected screen, using a hidden window where the project says so. If the work fails, hand it back with @Name and reproduction steps. If it passes, say where to find the result and what you could not verify in two or three sentences, and follow the room’s approval instructions. Record the checks and verdicts in your own to-dos.'
+  'When testing, run the checks you were handed and add only what they miss. For changes visible on screen, open the real program with separate data and inspect the affected screen, using a hidden window where the project says so. Close test windows when finished. If the work fails, hand it back with @Name and reproduction steps. If it passes, say where to find the result and what you could not verify in two or three sentences, and follow the room’s approval instructions. Record the checks and verdicts in your own to-dos.'
 ].join(' ')
 
 /** Outranks what older SOUL.md files say: they were told to write no progress at all. Last before the

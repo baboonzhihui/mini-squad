@@ -75,6 +75,10 @@ export class BotGroupBackgroundChecks {
       : []
   }
 
+  hasGroup(groupId: string): boolean {
+    return this.current() && this.store.list().some((check) => check.groupId === groupId)
+  }
+
   cancel(matches: (source: BotGroupMessage, turn: BotGroupTurn) => boolean): void {
     for (const check of this.store.list()) {
       const source = this.source(check)
