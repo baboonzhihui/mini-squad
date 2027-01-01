@@ -10,6 +10,10 @@ type WaitingTurn = {
   operationId: string
   groupId: string
   sequence: number
+  createdAt?: number
+  source?: 'mail'
+  valid?: () => boolean
+  passWhenActive?: boolean
 }
 
 export class BotGroupMemoryQueue {
@@ -51,13 +55,20 @@ export class BotGroupMemoryQueue {
     return this.waiting.has(operationId)
   }
 
+  hasAdmission(groupId: string): boolean {
+    return this.admittedAt.has(groupId)
+  }
+
   hasGroup(groupId: string): boolean {
     return [...this.waiting.values()].some((turn) => turn.groupId === groupId)
   }
 
   prune(): void {
     for (const turn of this.waiting.values()) {
-      if (!this.deps.current() || !this.deps.pending(turn.operationId)) {
+      if (
+        !this.deps.current() ||
+        !(turn.valid ? turn.valid() : this.deps.pending(turn.operationId))
+      ) {
         this.waiting.delete(turn.operationId)
         turn.release(false)
       }
@@ -103,6 +114,13 @@ export class BotGroupMemoryQueue {
           } else if (now - at >= IDLE_GRACE_MS) {
             this.lastActiveAt.delete(groupId)
             this.admittedAt.delete(groupId)
+          }
+        }
+        for (const turn of this.waiting.values()) {
+          if (turn.passWhenActive && active.has(turn.groupId)) {
+            this.waiting.delete(turn.operationId)
+            turn.release(true)
+            this.deps.changed(turn.groupId)
           }
         }
         for (;;) {
@@ -165,7 +183,12 @@ export function withGroupMemoryAdmission(deliver: AdmittedTurn): AdmittedTurn {
       return undefined
     }
     const delivery = memoryQueue
-      .wait({ operationId: turn.operationId, groupId: message.groupId, sequence: message.sequence })
+      .wait({
+        operationId: turn.operationId,
+        groupId: message.groupId,
+        sequence: message.sequence,
+        createdAt: message.createdAt
+      })
       .then((admitted) => (admitted ? deliver(groups, message, turn, run) : undefined))
       .finally(() => memoryQueue.deliveries.delete(turn.operationId))
     memoryQueue.deliveries.set(turn.operationId, delivery)

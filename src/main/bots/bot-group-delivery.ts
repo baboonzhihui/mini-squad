@@ -305,13 +305,3 @@ async function deliverAdmittedTurn(
     groups.changed(message.groupId)
   }
 }
-
-/** At startup: a crash between reservation and native admission replays the same operation,
- *  never a fresh turn. */
-export function resumePendingGroupDeliveries(groups: BotGroupRuntime): void {
-  if (groups.runtime.bots.enabled()) {
-    for (const { message, turn } of groups.store.pending()) {
-      void deliverTurn(groups, message, turn)
-    }
-  }
-}

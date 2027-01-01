@@ -31,3 +31,20 @@ it('normalizes invalid and out-of-range reserves', () => {
     3, 3, 3, 1, 8, 64
   ])
 })
+
+it('lets the oldest room proceed when all active rooms are waiting for their own next member', () => {
+  const active = new Set(['first', 'later'])
+  expect(nextGroupWithMemory({ ...input, availableMemory: 0, active })).toBe('first')
+  expect(nextGroupWithMemory({ ...input, availableMemory: 0, active: new Set(['first']) })).toBe(
+    'first'
+  )
+  expect(
+    nextGroupWithMemory({
+      ...input,
+      waiting: [input.waiting[0]!],
+      availableMemory: 0,
+      active,
+      admittedAt: new Map([['first', 99_000]])
+    })
+  ).toBeUndefined()
+})

@@ -2,6 +2,7 @@ import { BotFailureError } from '../../shared/bots/bot-failure-copy'
 import type { BotGroupMessage, BotGroupTurn } from '../../shared/bots/bot-group'
 import { recordTurnError } from './bot-group-turn-error'
 import type { BotGroupRuntime } from './bot-group-runtime'
+import { memoryMailId } from './bot-group-memory-mail'
 
 export function endMemoryQueuedTurns(
   groups: BotGroupRuntime,
@@ -11,13 +12,19 @@ export function endMemoryQueuedTurns(
   groups.backgroundChecks.cancel(matches)
   const affected = new Set<string>()
   for (const { message, turn } of groups.store.pending()) {
-    if (groups.memoryQueue.has(turn.operationId) && matches(message, turn)) {
+    const mailId = memoryMailId(turn.operationId)
+    if ((mailId || groups.memoryQueue.has(turn.operationId)) && matches(message, turn)) {
       if (code === 'groupTurnInactive') {
         recordTurnStopped(groups, message.id, turn.operationId)
       } else {
         recordTurnError(groups, message.id, turn.operationId, new BotFailureError(code))
       }
       groups.store.delivered([turn.operationId])
+      const db = groups.runtime.getOrchestrationDb()
+      const mail = mailId && db.getMessageById(mailId)
+      if (mail) {
+        db.markAsDelivered([mail.id], mail.to_handle)
+      }
       affected.add(message.groupId)
     }
   }

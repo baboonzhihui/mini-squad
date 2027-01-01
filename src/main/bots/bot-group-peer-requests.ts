@@ -18,6 +18,7 @@ import { assertGroupBotAgentEnabled } from './bot-group-agent-enabled'
 import { requireBotGroupMember } from './bot-group-roster'
 import type { BotGroupRuntime } from './bot-group-runtime'
 import type { BotActingTurn } from './bot-request-asker'
+import { finishGroupMailAdmission, memoryMailId } from './bot-group-memory-mail'
 import {
   mailRoot,
   mailTurnRan,
@@ -119,45 +120,11 @@ export function assertGroupPeerScope(groups: BotGroupRuntime, scope: GroupPeerSc
   }
 }
 
-const rootActive = (group: BotGroup, member: BotGroupMember, root: BotGroupPeerScope) =>
+export const rootActive = (group: BotGroup, member: BotGroupMember, root: BotGroupPeerScope) =>
   root.id === group.id &&
   activeAt(group, root.sourceSessionId, root.rootSequence) &&
   activeAt(group, root.targetSessionId, root.rootSequence) &&
   root.rootSequence > (member.stoppedThroughSequence ?? 0)
-
-/** Narrows a member's mail to the earliest active group request, so one notice never mixes
- *  requests. Mail of a stopped or retired request comes back as ended, for the caller to retire;
- *  a worker report that arrived before its worker was recorded is neither, and waits for it. */
-export function narrowGroupMailBatch<
-  T extends Pick<MessageRow, 'id' | 'thread_id' | 'from_handle' | 'reply_to'>
->(groups: BotGroupRuntime, sessionId: string, messages: T[]): { messages: T[]; ended: string[] } {
-  const found = groups.store.memberOf(sessionId)
-  if (!found) {
-    return { messages, ended: [] }
-  }
-  if (isBotGroupArchived(found.group)) {
-    return { messages: [], ended: messages.map((mail) => mail.id) }
-  }
-  const live: { mail: T; root: BotGroupPeerScope }[] = []
-  const ended: string[] = []
-  for (const mail of messages) {
-    const root = mailRoot(groups, found.group.id, found.member, mail)
-    if (root && rootActive(found.group, found.member, root)) {
-      live.push({ mail, root })
-    } else if (root) {
-      ended.push(mail.id)
-    }
-  }
-  const earliest = live.toSorted(
-    (left, right) => left.root.rootSequence - right.root.rootSequence
-  )[0]
-  return {
-    messages: live.flatMap(({ mail, root }) =>
-      root.rootRequestId === earliest?.root.rootRequestId ? [mail] : []
-    ),
-    ended
-  }
-}
 
 /** Records a peer request's or owned worker's mail as the receiving member's turn, refusing mail
  *  that no active group request accounts for. */
@@ -172,7 +139,7 @@ export function reserveGroupMailTurn(
   if (!found) {
     throw new Error('This bot is no longer a group member.')
   }
-  const { group, member, threadId } = found
+  const { group, member } = found
   if (isBotGroupArchived(group)) {
     throw new BotFailureError('groupArchived')
   }
@@ -195,6 +162,17 @@ export function reserveGroupMailTurn(
   ) {
     throw new Error('This mail is outside the active group request; it was not delivered.')
   }
+  reserveGroupMailLine(groups, found, input.operationId, mails, first)
+}
+
+export function reserveGroupMailLine(
+  groups: BotGroupRuntime,
+  found: { group: BotGroup; member: BotGroupMember; threadId?: string },
+  operationId: string,
+  mails: MessageRow[],
+  first: BotGroupPeerScope
+): void {
+  const { group, member, threadId } = found
   const ownRequest = ownRequestMail(first, member)
   const fromItems = ownRequest === 'items'
   const asker = first.sourceSessionId === member.sessionId
@@ -204,8 +182,8 @@ export function reserveGroupMailTurn(
     (asker &&
       first.targetSessionId === member.sessionId &&
       mails.every((mail) => mail.type === 'worker_done' || peerAskTurn(groups, mail) !== null))
-  const replay = groups.store.operationMessage(input.operationId)
-  if (replay?.turns.some((turn) => turn.operationId === input.operationId)) {
+  const replay = groups.store.operationMessage(operationId)
+  if (replay?.turns.some((turn) => turn.operationId === operationId)) {
     if (mailFollowUp && !replay.mailFollowUp) {
       groups.store.update({ ...replay, mailFollowUp: true })
     }
@@ -214,7 +192,7 @@ export function reserveGroupMailTurn(
   // One room line per mail and member, whatever id carries it: the lane mints a new id when an
   // attempt is refused, withdrawn or too old to reuse, and the line follows to the attempt that
   // runs. Mail that comes back after its turn ran gets the next line of its own.
-  const mailKey = `mail:${member.sessionId}:${notice.messages.map(({ messageId }) => messageId).join(',')}`
+  const mailKey = `mail:${member.sessionId}:${mails.map(({ id }) => id).join(',')}`
   let id = mailKey
   let line = groups.store.message(id)
   for (let index = 2; line && mailTurnRan(line.turns[0]); index += 1) {
@@ -222,10 +200,16 @@ export function reserveGroupMailTurn(
     line = groups.store.message(id)
   }
   if (line) {
+    if (memoryMailId(operationId)) {
+      return
+    }
     if (mailFollowUp && !line.mailFollowUp) {
       groups.store.update({ ...line, mailFollowUp: true })
     }
-    groups.store.retarget(id, input.operationId)
+    groups.store.transaction(() => {
+      groups.store.retarget(id, operationId)
+      mails.forEach(({ id }) => finishGroupMailAdmission(groups, id))
+    })
     groups.changed(group.id)
     return
   }
@@ -244,42 +228,47 @@ export function reserveGroupMailTurn(
   const told = mails.every((mail) => mail.type === 'status')
   const answeredBy =
     asker && first.targetSessionId !== member.sessionId ? botOf(first.targetSessionId) : undefined
-  groups.store.append({
-    id,
-    groupId: group.id,
-    ...(threadId ? { threadId } : {}),
-    author: { kind: 'bot', id: bot.id, name: bot.name },
-    // Room history for the other members; the room line itself renders from the fields below.
-    text: fromItems
-      ? `${bot.name} read a change to its items: ${mails.map((mail) => mail.subject).join('; ')}`
-      : requester
-        ? `${requester.name} ${told ? 'told' : 'asked'} ${bot.name}`
-        : answeredBy
-          ? `${bot.name} read ${answeredBy.name}'s reply`
-          : `${bot.name} followed up`,
-    createdAt: Date.now(),
-    ...(fromItems ? { fromItems: true as const } : {}),
-    ...(mailFollowUp ? { mailFollowUp: true as const } : {}),
-    ...(ownRequest === 'reports' ? { fromReports: true as const } : {}),
-    ...(ownRequest ? {} : { rootRequestId: first.rootRequestId, rootSequence: first.rootSequence }),
-    ...(requester
-      ? { requester: { id: requester.id, name: requester.name, ...(told ? { told: true } : {}) } }
-      : {}),
-    ...(answeredBy ? { answeredBy: { id: answeredBy.id, name: answeredBy.name } } : {}),
-    turns: [
-      {
-        operationId: input.operationId,
-        botId: bot.id,
-        botName: bot.name,
-        avatar: bot.avatar,
-        ...(bot.avatarColor ? { avatarColor: bot.avatarColor } : {}),
-        ...(bot.avatarOutfit ? { avatarOutfit: bot.avatarOutfit } : {}),
-        agent: bot.agent,
-        sessionId: member.sessionId,
-        mailbox: true
-      }
-    ]
-  })
+  groups.store.append(
+    {
+      id,
+      groupId: group.id,
+      ...(threadId ? { threadId } : {}),
+      author: { kind: 'bot', id: bot.id, name: bot.name },
+      // Room history for the other members; the room line itself renders from the fields below.
+      text: fromItems
+        ? `${bot.name} read a change to its items: ${mails.map((mail) => mail.subject).join('; ')}`
+        : requester
+          ? `${requester.name} ${told ? 'told' : 'asked'} ${bot.name}`
+          : answeredBy
+            ? `${bot.name} read ${answeredBy.name}'s reply`
+            : `${bot.name} followed up`,
+      createdAt: Date.now(),
+      ...(fromItems ? { fromItems: true as const } : {}),
+      ...(mailFollowUp ? { mailFollowUp: true as const } : {}),
+      ...(ownRequest === 'reports' ? { fromReports: true as const } : {}),
+      ...(ownRequest
+        ? {}
+        : { rootRequestId: first.rootRequestId, rootSequence: first.rootSequence }),
+      ...(requester
+        ? { requester: { id: requester.id, name: requester.name, ...(told ? { told: true } : {}) } }
+        : {}),
+      ...(answeredBy ? { answeredBy: { id: answeredBy.id, name: answeredBy.name } } : {}),
+      turns: [
+        {
+          operationId,
+          botId: bot.id,
+          botName: bot.name,
+          avatar: bot.avatar,
+          ...(bot.avatarColor ? { avatarColor: bot.avatarColor } : {}),
+          ...(bot.avatarOutfit ? { avatarOutfit: bot.avatarOutfit } : {}),
+          agent: bot.agent,
+          sessionId: member.sessionId,
+          mailbox: true
+        }
+      ]
+    },
+    memoryMailId(operationId) ? new Map([[operationId, '']]) : undefined
+  )
   groups.store.recordActivity(group.id, Date.now())
   groups.changed(group.id)
 }
@@ -297,3 +286,5 @@ export async function liveGroupOperation(
   }
   return turnGroupOperation(groups, sessionId, await host.journalReads(sessionId), turnItemId)
 }
+
+export { narrowGroupMailBatch } from './bot-group-mail-batch'

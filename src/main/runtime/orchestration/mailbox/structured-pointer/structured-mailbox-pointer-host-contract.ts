@@ -68,7 +68,7 @@ export type StructuredMailOwner = {
   narrowBatch: (
     sessionId: string,
     messages: MessageRow[]
-  ) => { messages: MessageRow[]; ended: string[] }
+  ) => { messages: MessageRow[]; ended: string[]; held?: string[] }
   beforeSend: (input: Parameters<StructuredMailboxPointerHost['send']>[0]) => void
   /** The session takes no mail now (a paused bot's chat): it stays unread, and waiting cards stay queued. */
   mailHeld: (sessionId: string) => boolean

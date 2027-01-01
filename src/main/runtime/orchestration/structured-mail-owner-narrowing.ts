@@ -27,10 +27,14 @@ export function selectOwnedMail(
     return []
   }
   const waiters = deps.getMessageWaiters(selection.mailboxHandle)
+  const excluded = new Set<string>()
   for (;;) {
-    const selected = selectOrchestrationPointerBatch({ ...selection, waiters }).messages.filter(
-      offerable
-    )
+    const page = selectOrchestrationPointerBatch({
+      ...selection,
+      waiters,
+      excludeIds: [...excluded]
+    }).messages
+    const selected = page.filter(offerable)
     const narrowed = deps.host.narrowBatch?.(sessionId, selected) ?? {
       messages: selected,
       ended: []
@@ -38,10 +42,14 @@ export function selectOwnedMail(
     if (narrowed.ended.length > 0) {
       selection.db.markAsDelivered(narrowed.ended, selection.mailboxHandle)
     }
-    // Retired mail is progress: look past it; anything else waits for its own edge.
-    if (narrowed.ended.length === 0 || narrowed.messages.length > 0) {
+    if (
+      narrowed.messages.length > 0 ||
+      page.length === 0 ||
+      (narrowed.ended.length === 0 && !narrowed.held?.length)
+    ) {
       return narrowed.messages
     }
+    page.forEach(({ id }) => excluded.add(id))
   }
 }
 
@@ -65,5 +73,9 @@ export function ownerAdjustedOwed(
     return owed
   }
   const rows = messageIds.flatMap((messageId) => db.getMessageById(messageId) ?? [])
-  return rows.length > 0 && narrow(sessionId, rows).ended.length === rows.length ? 'stale' : owed
+  const narrowed = rows.length > 0 ? narrow(sessionId, rows) : undefined
+  if (narrowed?.ended.length === rows.length) {
+    return 'stale'
+  }
+  return narrowed?.held?.length ? 'unavailable' : owed
 }
