@@ -4,11 +4,10 @@ import { useCallback, useSyncExternalStore } from 'react'
 import { showBotItem } from '@/components/bots/items/use-bot-items'
 import { onBotsChanged } from '@/lib/bots-changed-window-event'
 import {
-  botItemAskNeedsEarlier,
+  botItemAskChangeConcerns,
+  readBotItemThroughAsks,
   type BotItemAskRead
 } from '../../../../../shared/bots/bot-item-ask-state'
-import { botItemsNoticeParts } from '../../../../../shared/bots/bot-items-notice-parts'
-import type { BotChangeScope } from '../../../../../shared/bots/bot-change-scope'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 
 const KEPT_READS = 200
@@ -27,24 +26,6 @@ type Entry = {
 
 const entries = new Map<string, Entry>()
 
-async function readThrough(entry: Entry): Promise<BotItemAskRead> {
-  const bot = { hostId: entry.hostId, id: entry.botId }
-  const page = await showBotItem(bot, entry.uid, { newest: true })
-  const { item } = page
-  let { events, earlierCursor } = page
-  const closed = item.status === 'done' || item.status === 'canceled'
-  while (
-    !closed &&
-    earlierCursor &&
-    [...entry.asks].some((ask) => botItemAskNeedsEarlier(events, ask))
-  ) {
-    const earlier = await showBotItem(bot, entry.uid, { newest: true, before: earlierCursor })
-    events = [...earlier.events, ...events]
-    earlierCursor = earlier.earlierCursor
-  }
-  return { item, events }
-}
-
 async function refresh(entry: Entry): Promise<void> {
   if (entry.reading) {
     entry.again = true
@@ -54,7 +35,11 @@ async function refresh(entry: Entry): Promise<void> {
   do {
     entry.again = false
     try {
-      entry.read = await readThrough(entry)
+      const bot = { hostId: entry.hostId, id: entry.botId }
+      entry.read = await readBotItemThroughAsks(
+        (before) => showBotItem(bot, entry.uid, { newest: true, before }),
+        entry.asks
+      )
       entry.listeners.forEach((listener) => listener())
     } catch (error: unknown) {
       // The last good read stands; the next change or reconnect reads again.
@@ -62,18 +47,6 @@ async function refresh(entry: Entry): Promise<void> {
     }
   } while (entry.again)
   entry.reading = false
-}
-
-function concerns(scope: BotChangeScope | undefined, { botId, uid }: Entry): boolean {
-  if (botId) {
-    return botItemsNoticeParts(scope, botId)?.includes(uid) ?? true
-  }
-  // No owner known: only a notice naming every changed bot's items can rule this one out.
-  const named = scope?.itemUids
-  if (!named || !scope.botIds?.every((id) => named[id])) {
-    return true
-  }
-  return Object.values(named).some((uids) => uids.includes(uid))
 }
 
 function trim(): void {
@@ -118,7 +91,7 @@ function subscribe(entry: Entry, askId: string | undefined, listener: () => void
   if (first) {
     entry.stop = onBotsChanged(
       (_host, scope) => {
-        if (concerns(scope, entry)) {
+        if (botItemAskChangeConcerns(scope, entry.uid, entry.botId)) {
           void refresh(entry)
         }
       },

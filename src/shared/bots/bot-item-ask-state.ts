@@ -1,5 +1,7 @@
 // Where a question a chat still shows stands now, from its item's newest read.
+import { botChangeConcerns, type BotChangeScope } from './bot-change-scope'
 import { botItemHostWaitingAsk, botItemQuestionPairing } from './bot-item-question-answers'
+import { botItemsNoticeParts } from './bot-items-notice-parts'
 import { parseBotItemEventId, type BotItem, type BotItemEvent } from './bot-items'
 
 /** `ended`: the bot asked something else or moved on, so this one needs no answer. */
@@ -72,10 +74,41 @@ export function botItemAskState(
   return proseState(item, events, askId)
 }
 
-/** Whether the pages read so far stop short of the ask, so an earlier one is needed. */
-export function botItemAskNeedsEarlier(
-  events: readonly BotItemEvent[],
-  askId: string | undefined
+/** Reads the item's newest page, then earlier ones until every ask a row shows is loaded. */
+export async function readBotItemThroughAsks(
+  readPage: (before?: string) => Promise<BotItemAskRead & { earlierCursor?: string }>,
+  asks: ReadonlySet<string>
+): Promise<BotItemAskRead> {
+  const page = await readPage()
+  const { item } = page
+  let { events, earlierCursor } = page
+  // A closed item says its own state, whatever is loaded.
+  const closed = item.status === 'done' || item.status === 'canceled'
+  const missing = (ask: string) => !events.some((event) => event.id === ask)
+  while (!closed && earlierCursor && [...asks].some(missing)) {
+    const earlier = await readPage(earlierCursor)
+    events = [...earlier.events, ...events]
+    earlierCursor = earlier.earlierCursor
+  }
+  return { item, events }
+}
+
+/** Whether a `botsChanged` notice can change the item. */
+export function botItemAskChangeConcerns(
+  scope: BotChangeScope | undefined,
+  uid: string,
+  botId?: string
 ): boolean {
-  return askId !== undefined && !events.some((event) => event.id === askId)
+  if (botId) {
+    return botItemsNoticeParts(scope, botId)?.includes(uid) ?? true
+  }
+  // No owner known: only a notice naming every changed bot's items can rule this one out.
+  if (!botChangeConcerns(scope, { kinds: ['items'] })) {
+    return false
+  }
+  const named = scope?.itemUids
+  if (!named || !scope.botIds?.every((id) => named[id])) {
+    return true
+  }
+  return Object.values(named).some((uids) => uids.includes(uid))
 }
