@@ -193,4 +193,36 @@ describe('real provider usage-limit rows flow into group and direct squad_read',
       reason: GENERIC_NOT_STARTED_REASON
     })
   })
+
+  it('ignores sessionBackendChanged and sessionNotRestored warning rows after a real error row', () => {
+    const errorItem = renderItem('e1', {
+      kind: 'status',
+      tone: 'error',
+      ...agentSessionFailureWords(agentSessionFailureFact('providerResponseFailed'), {
+        agentName: 'Antigravity',
+        surface: 'row'
+      })
+    })
+    const switchedItem = renderItem('w1', {
+      kind: 'status',
+      tone: 'warning',
+      ...agentSessionFailureWords(agentSessionFailureFact('sessionBackendChanged'), {
+        agentName: 'Antigravity',
+        surface: 'row'
+      })
+    })
+    const notRestoredItem = renderItem('w2', {
+      kind: 'status',
+      tone: 'warning',
+      ...agentSessionFailureWords(agentSessionFailureFact('sessionNotRestored'), {
+        agentName: 'Antigravity',
+        surface: 'row'
+      })
+    })
+
+    expect(isFailureStatusItem(switchedItem)).toBe(false)
+    expect(isFailureStatusItem(notRestoredItem)).toBe(false)
+    const picked = lastErrorRowFailure([errorItem, switchedItem, notRestoredItem])
+    expect(picked?.failure).toMatchObject({ kind: 'providerResponseFailed' })
+  })
 })

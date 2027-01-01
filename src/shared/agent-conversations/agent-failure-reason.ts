@@ -2,8 +2,7 @@
 import type { AgentSessionStatusSummary } from '../agent-session/agent-session-wire'
 import {
   readAgentSessionFailureFact,
-  type AgentSessionFailureFact,
-  type AgentSessionFailureKind
+  type AgentSessionFailureFact
 } from '../agent-session/failures/agent-session-failure'
 import {
   agentSessionFailureSentence,
@@ -135,23 +134,16 @@ export function describeAgentFailure({
   }
 }
 
-// Status rows carrying these facts are progress/context notices, not turn failures.
-const NON_TERMINAL_FAILURE_KINDS: ReadonlySet<AgentSessionFailureKind> = new Set([
-  'providerRetrying',
-  'sessionRestoredWithHistory'
-])
-
-/** True for error rows and warning rows carrying a terminal failure fact (such as usage limits). */
+/** True for error rows and usage-limit warning rows; session/retry notices never count as failures. */
 export function isFailureStatusItem(item: AgentJournalRenderItem): boolean {
   if (item.body.kind !== 'status') {
     return false
   }
-  const rawFailure = 'failure' in item.body ? item.body.failure : undefined
-  const fact = readAgentSessionFailureFact(rawFailure)
-  if (fact) {
-    return !NON_TERMINAL_FAILURE_KINDS.has(fact.kind)
+  if (item.body.tone === 'error') {
+    return true
   }
-  return item.body.tone === 'error'
+  const rawFailure = 'failure' in item.body ? item.body.failure : undefined
+  return readAgentSessionFailureFact(rawFailure)?.kind === 'usageLimitReached'
 }
 
 /** Find the last failure status row (including usage-limit warnings) in a turn's journal items. */
