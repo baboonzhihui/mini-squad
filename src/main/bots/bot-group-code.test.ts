@@ -36,7 +36,8 @@ function project(openItems = 0) {
   git(path, 'config', 'user.email', 'test@example.com')
   git(path, 'config', 'core.autocrlf', 'false')
   commit(path, 'shared.txt', 'one\n')
-  const db = new OrchestrationDb(join(root, 'orchestration.db'))
+  const databasePath = join(root, 'orchestration.db')
+  let db = new OrchestrationDb(databasePath)
   onTestFinished(() => {
     db.close()
     rmSync(root, { recursive: true, force: true, maxRetries: 5 })
@@ -90,7 +91,12 @@ function project(openItems = 0) {
     await vi.waitFor(() => expect(by.code.get(id).copy?.setup.state).toBe('none'), 20_000)
     return made
   }
-  return { path, db, groups, runtime, items, start }
+  const reopen = () => {
+    db.close()
+    db = new OrchestrationDb(databasePath)
+    return { groups: new BotGroupRuntime(runtime), db }
+  }
+  return { path, db, groups, runtime, items, start, reopen }
 }
 
 /** The owner's answers in turn; asking past the last one waits. */
@@ -162,6 +168,33 @@ it.each(['one after the other', 'at the same time'] as const)(
     })
   }
 )
+
+it('restores the owed complete check and assigns it to the merged room when its peer drops out', async () => {
+  const { start, groups, path, runtime, reopen } = project(1)
+  const first = await start(A)
+  const second = await start(B)
+  commit(first.copy.path, 'first.txt', 'first')
+  commit(second.copy.path, 'second.txt', 'second')
+  const approval = owner({ state: 'yes' })
+  await mergeGroupChanges(groups, A, approval)
+  expect(await mergeGroupChanges(groups, A, approval)).toMatchObject({ check: 'deferred' })
+  const { groups: restored, db } = reopen()
+  const store = new GroupFinalCheckStore(db.db)
+  const head = git(path, 'rev-parse', 'main')
+  expect(store.get(path, 'main')).toMatchObject({ head, groupId: A, state: 'waiting' })
+  restored.store.archive(B, Date.now())
+  Object.assign(runtime.bots, {
+    list: () => [{ id: 'bot', name: 'Tester', avatar: null, agent: 'claude' }]
+  })
+  restored.finalChecks.schedule()
+  await vi.waitFor(
+    () => {
+      expect(store.get(path, 'main')).toMatchObject({ head, groupId: A, state: 'assigned' })
+      expect(restored.store.message(`complete-check:${A}:${head}`)?.turns[0]?.botId).toBe('bot')
+    },
+    { timeout: 22_000, interval: 100 }
+  )
+}, 45_000)
 
 it('lets a group settle one conflict, and asks its owner at the second', async () => {
   const { path, groups, start } = project()
