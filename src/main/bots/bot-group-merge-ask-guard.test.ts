@@ -50,6 +50,45 @@ describe('looksLikeGroupMergeQuestion', () => {
     expect(
       looksLikeGroupMergeQuestion([
         {
+          prompt: '待办转交改好了，要合并到项目里吗？',
+          options: [{ label: '合并' }, { label: '先不合并' }]
+        }
+      ])
+    ).toBe(true)
+    expect(
+      looksLikeGroupMergeQuestion([
+        {
+          prompt: '四处都改好了，群聊消息区也看过，现在合并吗？',
+          options: [{ label: '合并' }, { label: '先不合并' }]
+        }
+      ])
+    ).toBe(true)
+    expect(
+      looksLikeGroupMergeQuestion([
+        {
+          prompt: '要合并到 main 吗？',
+          options: [{ label: '是' }, { label: '否' }]
+        }
+      ])
+    ).toBe(true)
+    expect(
+      looksLikeGroupMergeQuestion([
+        {
+          prompt: '要合并到 main 吗？'
+        }
+      ])
+    ).toBe(true)
+    expect(
+      looksLikeGroupMergeQuestion([
+        {
+          prompt: '验收通过，要把代码合并进项目吗？',
+          options: [{ label: '合并' }, { label: '再看看' }]
+        }
+      ])
+    ).toBe(true)
+    expect(
+      looksLikeGroupMergeQuestion([
+        {
           prompt: '用哪种颜色？',
           options: [{ label: '蓝色' }, { label: '绿色' }]
         },
@@ -75,6 +114,22 @@ describe('looksLikeGroupMergeQuestion', () => {
         {
           prompt: '两个列表要合并显示吗？',
           options: [{ label: '合并' }, { label: '先不合并' }]
+        }
+      ])
+    ).toBe(false)
+    expect(
+      looksLikeGroupMergeQuestion([
+        {
+          prompt: '两个列表要合并吗？',
+          options: [{ label: '合并' }, { label: '先不合并' }]
+        }
+      ])
+    ).toBe(false)
+    expect(
+      looksLikeGroupMergeQuestion([
+        {
+          prompt: '要把这两个待办合并成一条吗？',
+          options: [{ label: '合并' }, { label: '保持两条' }]
         }
       ])
     ).toBe(false)

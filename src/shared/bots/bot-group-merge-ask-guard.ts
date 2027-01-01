@@ -11,33 +11,31 @@ type MergeAskQuestionLike = {
 
 const MERGE_WORD = /合并|合入|\bmerge\b/iu
 const EXPLICIT_CODE_TARGET =
-  /主分支|当前分支|分支|代码副本|工作区副本|改动合并|合并回|合入|合并到\s*(?:main|master|dev|develop|release)\b|\b(?:into|to)\s+(?:main|master|dev|develop|release)\b|\b(?:this|the)\s+(?:group'?s?\s+)?(?:branch|changes|copy|work)\b/iu
-const NON_CODE_TARGET =
-  /列表|按钮|单元格|表格|字段|菜单|卡片|页面|标签|栏目|弹窗|文案|文档|目录|文件|数据|记录|配置|待办|群组|群聊|消息|\b(?:list|lists|button|buttons|cell|cells|table|tables|column|columns|field|fields|menu|card|page|tab|tabs|item|items|record|records|config|todo|todos|pr|prs)\b/iu
-const YES_MERGE_OPTION = /合并|合入|\bmerge\b/iu
-const NON_CODE_OPTION =
-  /合并显示|合并成|合并单元格|合并列表|\bmerge\s+(?:into\s+one|together|cells|rows|lists|tables|two)\b/iu
-const NO_MERGE_OPTION =
-  /先不|暂不|暂时不|稍后|不合并|先留|留在这|留着|别合|不要合|\b(?:not\s+yet|don['’]t\s+merge|do\s+not\s+merge|hold\s+off|wait|later|keep\s+(?:it\s+|them\s+)?(?:in\s+(?:this|the)\s+(?:group|branch|copy)|on\s+(?:this|the)\s+branch))\b/iu
+  /(?:合并|合入)(?:到|进|回)\s*(?:项目|仓库|主分支|当前分支|分支|代码库|main|master|dev|develop|release)|(?:代码|改动|提交|分支|工作区|这个群|本群).{0,8}(?:合并|合入)|(?:合并|合入)(?:代码|改动|分支|工作区|这个群|本群)|\bmerge\b[^?]{0,30}\b(?:into|to|back\s+into)\s+(?:main|master|dev|develop|release|the\s+project|the\s+repo(?:sitory)?|the\s+main\s+branch|base\s+branch)\b|\bmerge\s+(?:this|the)\s+(?:group'?s?\s+)?(?:branch|changes|copy|work|commits)\b|\b(?:this|the)\s+(?:group'?s?\s+)?(?:branch|changes|copy|work|commits)\b[^?]{0,20}\bmerge\b/iu
+const NON_CODE_NOUN =
+  '(?:列表|按钮|单元格|表格|字段|菜单|卡片|页面|标签|栏目|弹窗|文案|文档|目录|文件|数据|记录|配置|待办|群组|群聊|消息|样式|组件|接口|lists?|buttons?|cells?|tables?|columns?|fields?|menus?|cards?|pages?|tabs?|items?|records?|configs?|todos?|prs?)'
+const NON_CODE_MERGE_OBJECT = new RegExp(
+  `${NON_CODE_NOUN}\\s*(?:要|一起|的)?(?:合并|合入)|(?:合并|合入)\\s*(?:这|那)?(?:[一两二三四五六七八九十\\d]+\\s*[个条项行列表张组处])?\\s*${NON_CODE_NOUN}|合并显示|合并成|\\bmerge\\s+(?:(?:these|those|the|both|two|\\d+)\\s+)*${NON_CODE_NOUN}\\b|\\bmerge\\s+(?:into\\s+one|together)\\b`,
+  'iu'
+)
+const STANDALONE_MERGE_OPTION =
+  /^(?:(?:现在|直接|立刻|立即)\s*)?(?:合并|合入)(?:(?:到|进|回)\s*\S+)?(?:吧)?$|^merge(?:\s+now|\s+(?:into|to)\s+\S+)?$/iu
 
-/** True when any question asks whether to merge this group's changes/branch with merge vs. defer options. */
+/** True when any question asks whether to merge this group's changes/branch instead of calling `merge_changes`. */
 export function looksLikeGroupMergeQuestion(questions: readonly MergeAskQuestionLike[]): boolean {
   return questions.some(({ prompt, options }) => {
     if (!MERGE_WORD.test(prompt)) {
       return false
     }
-    if (NON_CODE_TARGET.test(prompt) && !EXPLICIT_CODE_TARGET.test(prompt)) {
+    if (EXPLICIT_CODE_TARGET.test(prompt)) {
+      return true
+    }
+    if (NON_CODE_MERGE_OBJECT.test(prompt)) {
       return false
     }
-    if (!options || options.length < 2) {
+    if (!options || options.length === 0) {
       return false
     }
-    const labels = options.map((option) => option.label.trim())
-    const hasYes = labels.some(
-      (label) =>
-        YES_MERGE_OPTION.test(label) && !NO_MERGE_OPTION.test(label) && !NON_CODE_OPTION.test(label)
-    )
-    const hasNo = labels.some((label) => NO_MERGE_OPTION.test(label))
-    return hasYes && hasNo
+    return options.some((option) => STANDALONE_MERGE_OPTION.test(option.label.trim()))
   })
 }
