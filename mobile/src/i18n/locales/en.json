@@ -3506,6 +3506,7 @@
       "startNewChat": "Start a new chat to continue.",
       "tryAgain": "Try again.",
       "requestLimit": "Orca hit a request limit.",
+      "botPaused": "This bot is paused.",
       "agentNotInstalled": "The agent in this chat isn’t installed. Install it in Settings → AI providers, or pick another agent."
     },
     "workerAutoClose": {

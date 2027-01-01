@@ -4112,6 +4112,7 @@
       "waitForStart": "Warten, bis der Agent vollständig gestartet ist.",
       "waitForTurn": "Warten, bis der Agent fertig geantwortet hat, oder ihn stoppen.",
       "waitMoment": "Einen Moment warten.",
+      "botPaused": "Dieser Bot ist pausiert.",
       "agentNotInstalled": "Der Agent dieses Chats ist nicht installiert. Installiere ihn unter Einstellungen → KI-Anbieter oder wähle einen anderen."
     },
     "workerAutoClose": {

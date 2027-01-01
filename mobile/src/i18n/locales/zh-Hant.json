@@ -4098,6 +4098,7 @@
       "waitForStart": "請等待代理程式完成啟動。",
       "waitForTurn": "請等待代理程式完成回覆，或將其停止。",
       "waitMoment": "請稍候。",
+      "botPaused": "這個機器人已暫停",
       "agentNotInstalled": "這個聊天的引擎沒有安裝。請在「設定 → AI 提供商」裡安裝，或換個引擎。"
     },
     "workerAutoClose": {

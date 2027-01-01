@@ -4076,6 +4076,7 @@
       "waitForStart": "请等待智能体完成启动",
       "waitForTurn": "请等待智能体完成回复，或将其停止",
       "waitMoment": "请稍候",
+      "botPaused": "这个机器人已暂停",
       "agentNotInstalled": "这个聊天的引擎没有安装。请在“设置 → AI 提供商”里安装，或换个引擎。"
     },
     "workerAutoClose": {

@@ -4230,6 +4230,7 @@
       "waitForStart": "Attendez que l'agent ait fini de démarrer.",
       "waitForTurn": "Attendez que l'agent ait fini de répondre, ou arrêtez-le.",
       "waitMoment": "Patientez un instant.",
+      "botPaused": "Ce bot est en pause.",
       "agentNotInstalled": "L’agent de cette discussion n’est pas installé. Installez-le dans Réglages → Fournisseurs d’IA ou choisissez-en un autre."
     },
     "workerAutoClose": {

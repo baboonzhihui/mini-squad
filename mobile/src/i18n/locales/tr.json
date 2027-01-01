@@ -4112,6 +4112,7 @@
       "waitForTurn": "Ajanın yanıtını tamamlamasını bekleyin veya durdurun.",
       "waitMoment": "Biraz bekleyin.",
       "mailOwnerUnconfirmed": "Orca bu mesajın hâlâ bu sohbet için olduğunu doğrulayamadı.",
+      "botPaused": "Bu bot duraklatıldı.",
       "agentNotInstalled": "Bu sohbetin ajanı yüklü değil. Ayarlar → Yapay zekâ sağlayıcıları’ndan yükleyin veya başka bir ajan seçin."
     },
     "workerAutoClose": {
