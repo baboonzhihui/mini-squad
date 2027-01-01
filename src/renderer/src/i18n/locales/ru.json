@@ -31414,6 +31414,8 @@
       "stop": "Остановить настройку"
     },
     "groups": {
+      "backgroundCheckWake": "Squad попросил {{bot}} прочитать результат фоновой проверки",
+      "finalCheckWake": "Squad попросил {{bot}} выполнить полную проверку",
       "needsYou": "· Ждёт вас",
       "stopCouldNotBeConfirmed": "Не удалось подтвердить остановку.",
       "useEachBotSNativeSessionForCommands": "Использовать для команд собственную сессию каждого бота.",

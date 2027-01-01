@@ -163,6 +163,7 @@ export async function sendBotGroupMessage(
       )
     }
   }
+  // Marks its asks in flight before any reader can see the post.
   void deliverRemoteAsks(groups, message, remoteBodies)
   groups.changed(message.groupId)
   for (const turn of message.turns.filter(({ error }) => !error)) {
@@ -254,7 +255,9 @@ async function deliverAdmittedTurn(
     beforeRun()
     // A hand-off serves the person's post it continues, whose words and images it carries.
     const original =
-      (message.mentioned && message.rootRequestId && groups.store.message(message.rootRequestId)) ||
+      ((message.mentioned || message.backgroundCheckWake) &&
+        message.rootRequestId &&
+        groups.store.message(message.rootRequestId)) ||
       message
     const group = groups.store.get(message.groupId)
     const room = groups.store.room(message.groupId, message.threadId)

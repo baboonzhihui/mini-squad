@@ -9,6 +9,7 @@ import { narrowGroupMailBatch, reserveGroupMailTurn } from './bot-group-peer-req
 import { runtimeBotGroups } from './bot-group-runtime'
 import { endMemoryQueuedTurns } from './bot-group-memory-stop'
 import { BOT_ITEM_MAIL_SENDER } from '../../shared/bots/bot-item-mail-sender'
+import { groupAutomationReservation, sendBotGroupAutomationRun } from './bot-group-automation-run'
 
 vi.mock('../memory/host-memory', () => ({
   collectHostMemory: async () => ({ availableMemory: 0 })
@@ -22,6 +23,58 @@ const TURN = {
   agent: 'claude',
   sessionId: SESSION
 } as const
+const RUN = {
+  runId: 'run-1',
+  automation: { id: 'auto-1', name: 'Check', enabled: true, nextRunAt: 0, schedule: null },
+  trigger: 'manual',
+  instructionsLength: 9
+} as const
+
+it('reports that an automation was stopped while it waited for memory', async () => {
+  const { groups } = room()
+  await groups.memoryQueue.wait({
+    operationId: 'busy',
+    groupId: 'other-room',
+    sequence: 1,
+    valid: () => true
+  })
+  const original = groups.store.message('post-1')!
+  groups.store.update({
+    ...original,
+    turns: original.turns.map((turn) => ({ ...turn, reply: null }))
+  })
+  const send = sendBotGroupAutomationRun(
+    groups,
+    groups.runtime.bots.list()[0]!,
+    SESSION,
+    'Run check',
+    {
+      messageId: 'automation-check'
+    }
+  )
+  const failure = expect(send).rejects.toThrow(
+    'The group automation was stopped before it started.'
+  )
+  await vi.waitFor(() => expect(groups.memoryQueue.has('automation-check')).toBe(true))
+  endMemoryQueuedTurns(
+    groups,
+    'groupTurnInactive',
+    (_message, turn) => turn.operationId === 'automation-check'
+  )
+  await failure
+  const reservation = () =>
+    groupAutomationReservation(groups.runtime, 'automation-check', 'run-1')?.error
+  const post = groups.store.operationMessage('automation-check')!
+  groups.store.update({ ...post, automationRun: RUN })
+  expect(reservation()).toBe('The group automation was stopped before it started.')
+  // A Stop of a turn that did run ends it without this reason.
+  groups.store.update({
+    ...post,
+    automationRun: RUN,
+    turns: [{ ...TURN, operationId: 'automation-check', reply: null, outcome: 'cancellation' }]
+  })
+  expect(reservation()).toBeUndefined()
+})
 
 let directory: string
 let db: OrchestrationDb
@@ -37,7 +90,12 @@ function open() {
       { id: 'bot-1', name: 'Writer', avatar: null, agent: 'claude' }
     ]
   }
-  const runtime = { getOrchestrationDb: () => db, bots, notifyBotGroupsChanged: () => {} }
+  const runtime = {
+    getOrchestrationDb: () => db,
+    getExistingOrchestrationDb: () => db,
+    bots,
+    notifyBotGroupsChanged: () => {}
+  }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: room reads and recovery only use the runtime ports above.
   const groups = runtimeBotGroups(runtime as unknown as OrcaRuntimeService)
   return { store: groups.store, groups }

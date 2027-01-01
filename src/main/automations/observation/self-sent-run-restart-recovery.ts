@@ -14,6 +14,7 @@ import {
 import type { AutomationRunReceipt } from '../launch/automation-run-receipt'
 import { structuredQueuePauses } from '../../native-chat/agent-session-wire/delivery/structured-agent-session-queued-pause'
 import { queuePauseHolding } from '../../native-chat/agent-session-journal/queued-messages/queued-message-pause'
+import { groupAutomationReservation } from '../../bots/bot-group-automation-run'
 
 /** The chat holding a self-sent run's prompt when Orca quit before saving that chat, found by the
  *  prompt's run-derived id; null when none holds it (the run can't be confirmed, as for any run). */
@@ -23,7 +24,8 @@ export async function selfSentRunReceipt(
 ): Promise<AutomationRunReceipt | null> {
   const messageId = automationRunOperationId(run, 'run-message')
   const records = await runtime.openAgentSessionRecordStore()
-  const [sessionId] = await records.chatsHoldingMessage(messageId)
+  const [heldBy] = await records.chatsHoldingMessage(messageId)
+  const sessionId = heldBy ?? groupAutomationReservation(runtime, messageId, run.id)?.sessionId
   const workspaceId = sessionId && records.getConversation(sessionId)?.location.workspaceId
   return sessionId && workspaceId
     ? { kind: 'chat', sessionId, workspaceId, messageId, accepted: true }

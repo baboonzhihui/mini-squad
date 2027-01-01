@@ -18,7 +18,7 @@ import { deliverWoken, reserveHandoffTurns } from './bot-group-handoff-wake'
 import { isBotAgentEnabled } from './bot-group-agent-enabled'
 import type { BotGroupRuntime } from './bot-group-runtime'
 
-const RECHECK_MS = 15_000
+const RECHECK_MS = 60_000
 export type GroupFinalCheckAssignment = 'deferred' | 'complete' | { head: string }
 
 const targetHead = (handle: Pick<TempWorktreeHandle, 'repoPath' | 'targetBranch'>) =>
@@ -79,6 +79,7 @@ export class BotGroupFinalChecks {
       (await this.atCheckedHead(handle, head))
     ) {
       this.store.put({ ...check, state: 'assigned' })
+      this.schedule()
       return { head }
     }
     this.schedule()
@@ -108,13 +109,19 @@ export class BotGroupFinalChecks {
     })
   }
 
-  schedule(): void {
-    if (this.current() && !this.checking && !this.timer && this.store.waiting().length > 0) {
+  schedule(delay = RECHECK_MS): void {
+    if (this.current() && !this.checking && !this.timer && this.store.outstanding().length > 0) {
       this.timer = setTimeout(() => {
         this.timer = undefined
         void this.reconcile()
-      }, RECHECK_MS).unref()
+      }, delay).unref()
     }
+  }
+
+  groupRetired(): void {
+    clearTimeout(this.timer)
+    this.timer = undefined
+    this.schedule(0)
   }
 
   private current(): boolean {
@@ -160,7 +167,7 @@ export class BotGroupFinalChecks {
     }
     this.checking = true
     try {
-      for (const check of this.store.waiting()) {
+      for (const check of this.store.outstanding()) {
         await this.locked({ repoPath: check.repoPath, targetBranch: check.target }, () =>
           this.reconcileBranch(check)
         ).catch((error: unknown) =>
@@ -178,30 +185,55 @@ export class BotGroupFinalChecks {
       return
     }
     const check = this.store.get(snapshot.repoPath, snapshot.target)
-    if (check?.state !== 'waiting') {
+    if (!check || (check.state !== 'waiting' && check.state !== 'assigned')) {
       return
     }
-    const prior = this.groups.store.listing().find(({ id }) => id === check.groupId)
-    if (!prior || isBotGroupArchived(prior) || (await this.otherChangesRemain(check))) {
+    const rooms = new Map(
+      this.groups.store
+        .listing()
+        .filter((group) => !isBotGroupArchived(group))
+        .map((group) => [group.id, group])
+    )
+    if (check.state === 'assigned' && rooms.has(check.groupId)) {
       return
     }
-    const handle = await copies.findOfGroup(check.repoPath, check.groupId)
-    if (!handle || !this.current()) {
+    const candidates = (await copies.list(check.repoPath))
+      .flatMap((handle) => {
+        const group = handle.groupId && rooms.get(handle.groupId)
+        return group && handle.targetBranch === check.target ? [{ group, handle }] : []
+      })
+      .sort(
+        (a, b) =>
+          Number(b.group.id === check.groupId) - Number(a.group.id === check.groupId) ||
+          b.handle.createdAt - a.handle.createdAt
+      )
+    if (!this.current()) {
       return
     }
-    await copies.restoreFolder(handle)
-    await copies.catchUp(handle)
-    const head = await targetHead(handle)
-    if (!(await this.atCheckedHead(handle, head)) || !this.current()) {
+    const first = candidates[0]
+    if (!first) {
+      this.store.remove(check.repoPath, check.target)
       return
     }
-    await runKeyedSerializedOperation(this.groups.queues, prior.id, async () => {
-      const line = await this.reserveWake(prior, { ...check, head })
+    const head = await targetHead(first.handle)
+    if (await this.otherChangesRemain({ ...check, head })) {
+      return
+    }
+    for (const { group, handle } of candidates) {
+      await copies.restoreFolder(handle)
+      await copies.catchUp(handle)
+      if (!this.current() || !(await this.atCheckedHead(handle, head))) {
+        continue
+      }
+      const line = await runKeyedSerializedOperation(this.groups.queues, group.id, () =>
+        this.reserveWake(group, { ...check, groupId: group.id, head })
+      )
       if (line) {
         this.groups.changed(line.groupId)
         deliverWoken(this.groups, [line])
+        return
       }
-    })
+    }
   }
 
   private async reserveWake(
@@ -242,7 +274,8 @@ export class BotGroupFinalChecks {
           {
             id,
             groupId: group.id,
-            author: { kind: 'bot', id: bot.id, name: bot.name },
+            author: { kind: 'bot', id: 'orca:squad', name: 'Squad' },
+            finalCheckWake: true,
             text: finalCheckInstructions(check.head),
             createdAt: Date.now(),
             turns

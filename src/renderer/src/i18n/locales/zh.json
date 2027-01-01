@@ -31545,6 +31545,8 @@
       "openRoom": "打开群聊"
     },
     "groups": {
+      "backgroundCheckWake": "Squad 已请 {{bot}} 读取后台检查结果",
+      "finalCheckWake": "Squad 已请 {{bot}} 运行完整检查",
       "openMemberChat": "打开 {{name}} 在本群的对话",
       "needsYou": "· 需要你",
       "stopCouldNotBeConfirmed": "无法确认是否已停止",

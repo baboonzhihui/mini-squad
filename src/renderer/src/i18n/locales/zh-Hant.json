@@ -30371,6 +30371,8 @@
       "until": "直到 {{time}}"
     },
     "groups": {
+      "backgroundCheckWake": "Squad 已請 {{bot}} 讀取背景檢查結果",
+      "finalCheckWake": "Squad 已請 {{bot}} 執行完整檢查",
       "needsYou": "· 需要你",
       "stopCouldNotBeConfirmed": "無法確認是否已停止。",
       "useEachBotSNativeSessionForCommands": "指令請使用各機器人的原生工作階段。",

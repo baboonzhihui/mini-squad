@@ -30610,6 +30610,8 @@
       "until": "{{time}} まで"
     },
     "groups": {
+      "backgroundCheckWake": "Squad が {{bot}} にバックグラウンドチェックの結果確認を依頼しました",
+      "finalCheckWake": "Squad が {{bot}} に全体チェックの実行を依頼しました",
       "needsYou": "· 対応が必要",
       "stopCouldNotBeConfirmed": "停止を確認できませんでした。",
       "useEachBotSNativeSessionForCommands": "コマンドには各ボットのネイティブセッションを使用します。",

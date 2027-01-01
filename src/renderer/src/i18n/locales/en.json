@@ -31044,6 +31044,8 @@
       "openRoom": "Open group chat"
     },
     "groups": {
+      "backgroundCheckWake": "Squad asked {{bot}} to read the background check result",
+      "finalCheckWake": "Squad asked {{bot}} to run the complete check",
       "openMemberChat": "Open {{name}}'s chat in this group",
       "needsYou": "· Needs you",
       "stopCouldNotBeConfirmed": "Stop could not be confirmed.",

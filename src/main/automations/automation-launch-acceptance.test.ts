@@ -204,6 +204,7 @@ function groupRoom(): BotGroupRuntime {
   return {
     queues: new Map(),
     deliveries: new Set(),
+    memoryQueue: { deliveries: new Map(), wait: async () => true, touch: () => {} },
     changed: () => {},
     code: { get: () => ({}), shown: () => ({}) },
     runtime: {

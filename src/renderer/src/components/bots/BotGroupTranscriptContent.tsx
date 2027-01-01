@@ -103,7 +103,9 @@ export function BotGroupTranscriptContent({
             const showPeerBanner =
               !message.detached &&
               !ownerRows.has(message.id) &&
-              botGroupPeerLine(message).kind === 'paused'
+              (message.backgroundCheckWake ||
+                message.finalCheckWake ||
+                botGroupPeerLine(message).kind === 'paused')
             return (
               <div key={message.id} className="space-y-4 empty:hidden">
                 {message.detached ? null : ownerRows.has(message.id) ? (

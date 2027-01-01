@@ -280,7 +280,7 @@ export class BotGroupBackgroundChecks {
           threadId,
           rootRequestId,
           rootSequence: message.rootSequence ?? message.sequence,
-          author: { kind: 'bot', id: turn.botId, name: turn.botName },
+          author: { kind: 'bot', id: 'orca:squad', name: 'Squad' },
           text: 'Your background check is no longer running. Read its saved output and exit status and continue the room request. If the result is missing or incomplete, rerun the check.',
           createdAt: Date.now(),
           turns,

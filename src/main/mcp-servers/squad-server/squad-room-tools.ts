@@ -20,7 +20,7 @@ export function registerSquadRoomTools(server: McpServer, team: SquadTeam): void
     'merge_changes',
     {
       description:
-        "Merge your group's finished, checked and committed work into the project's branch. The first call asks your owner; call it again once they agreed. When assigned the complete check, record the result with check_head and check_result.",
+        "Merge your group's finished, checked and committed work into the project's branch. The first call asks your owner; call it again once they agreed. Never merge the group's branch any other way. When assigned the complete check, record the result with check_head and check_result.",
       inputSchema: {
         check_head: z
           .string()

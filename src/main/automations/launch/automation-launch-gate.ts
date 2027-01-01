@@ -22,14 +22,21 @@ export type AutomationLaunchGate = {
   /** The agent took the prompt: a step limit that runs out after this records this launch instead
    *  of failing the run, so optional lookups after acceptance never decide its outcome. */
   accept(launch: AutomationLaunch): void
+  /** Suspends the step limit until the returned callback reports the wait is over. */
+  waitingForMemory(sessionId: string): () => void
 }
 
 /** `stillWaiting` is read synchronously; a throw counts as no longer waiting. */
-export function createAutomationLaunchGate(
-  stillWaiting: () => boolean
-): AutomationLaunchGate & { withdraw(): void; accepted(): AutomationLaunch | null } {
+export function createAutomationLaunchGate(stillWaiting: () => boolean): AutomationLaunchGate & {
+  withdraw(): void
+  accepted(): AutomationLaunch | null
+  memoryWait: Promise<string>
+  memoryWaitOver: Promise<void>
+} {
   const controller = new AbortController()
   let accepted: AutomationLaunch | null = null
+  const memoryWait = Promise.withResolvers<string>()
+  const memoryWaitOver = Promise.withResolvers<void>()
   const withdraw = (): void => {
     if (!controller.signal.aborted) {
       controller.abort(new AutomationLaunchWithdrawnError())
@@ -62,6 +69,14 @@ export function createAutomationLaunchGate(
     accept: (launch) => {
       accepted ??= launch
     },
-    accepted: () => accepted
+    accepted: () => accepted,
+    memoryWait: memoryWait.promise,
+    memoryWaitOver: memoryWaitOver.promise,
+    waitingForMemory: (sessionId) => {
+      if (open()) {
+        memoryWait.resolve(sessionId)
+      }
+      return () => memoryWaitOver.resolve()
+    }
   }
 }

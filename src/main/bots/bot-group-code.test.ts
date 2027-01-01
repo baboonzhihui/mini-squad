@@ -186,7 +186,7 @@ it('restores the owed complete check and assigns it to the merged room when its 
   Object.assign(runtime.bots, {
     list: () => [{ id: 'bot', name: 'Tester', avatar: null, agent: 'claude' }]
   })
-  restored.finalChecks.schedule()
+  restored.finalChecks.groupRetired()
   await vi.waitFor(
     () => {
       expect(store.get(path, 'main')).toMatchObject({ head, groupId: A, state: 'assigned' })
@@ -194,6 +194,35 @@ it('restores the owed complete check and assigns it to the merged room when its 
     },
     { timeout: 22_000, interval: 100 }
   )
+}, 45_000)
+
+it('transfers an assigned complete check after archive, then clears it when both rooms are gone', async () => {
+  const { groups, start, db, path, runtime } = project()
+  const first = await start(A)
+  await start(B)
+  commit(first.copy.path, 'first.txt', 'first')
+  const approval = owner({ state: 'yes' })
+  await mergeGroupChanges(groups, A, approval)
+  expect(await mergeGroupChanges(groups, A, approval)).toMatchObject({
+    check: { head: git(path, 'rev-parse', 'main') }
+  })
+  const store = new GroupFinalCheckStore(db.db)
+  Object.assign(runtime.bots, {
+    list: () => [{ id: 'bot', name: 'Tester', avatar: null, agent: 'claude' }]
+  })
+  await groups.archive(A)
+  await vi.waitFor(
+    () => expect(store.get(path, 'main')).toMatchObject({ groupId: B, state: 'assigned' }),
+    { timeout: 12_000, interval: 100 }
+  )
+  const head = git(path, 'rev-parse', 'main')
+  expect(groups.store.message(`complete-check:${B}:${head}`)).toMatchObject({
+    author: { kind: 'bot', id: 'orca:squad' },
+    finalCheckWake: true
+  })
+  groups.store.deleteGroup(B)
+  groups.finalChecks.groupRetired()
+  await vi.waitFor(() => expect(store.get(path, 'main')).toBeNull())
 }, 45_000)
 
 it('lets a group settle one conflict, and asks its owner at the second', async () => {

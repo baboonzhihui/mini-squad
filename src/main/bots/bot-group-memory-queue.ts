@@ -182,6 +182,7 @@ export function withGroupMemoryAdmission(deliver: AdmittedTurn): AdmittedTurn {
     if (groups.store.pendingContext(turn.operationId) === null) {
       return undefined
     }
+    const waitEnded = run?.waitingForMemory?.(turn.sessionId)
     const delivery = memoryQueue
       .wait({
         operationId: turn.operationId,
@@ -189,7 +190,10 @@ export function withGroupMemoryAdmission(deliver: AdmittedTurn): AdmittedTurn {
         sequence: message.sequence,
         createdAt: message.createdAt
       })
-      .then((admitted) => (admitted ? deliver(groups, message, turn, run) : undefined))
+      .then((admitted) => {
+        waitEnded?.()
+        return admitted ? deliver(groups, message, turn, run) : undefined
+      })
       .finally(() => memoryQueue.deliveries.delete(turn.operationId))
     memoryQueue.deliveries.set(turn.operationId, delivery)
     return delivery

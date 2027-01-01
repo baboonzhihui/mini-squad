@@ -30734,6 +30734,8 @@
       "until": "Bis {{time}}"
     },
     "groups": {
+      "backgroundCheckWake": "Squad hat {{bot}} gebeten, das Ergebnis der Hintergrundprüfung zu lesen",
+      "finalCheckWake": "Squad hat {{bot}} gebeten, die vollständige Prüfung auszuführen",
       "needsYou": "· Braucht dich",
       "stopCouldNotBeConfirmed": "Das Stoppen konnte nicht bestätigt werden.",
       "useEachBotSNativeSessionForCommands": "Nutze für Befehle die native Sitzung des jeweiligen Bots.",

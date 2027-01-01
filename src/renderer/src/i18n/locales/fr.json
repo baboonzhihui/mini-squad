@@ -31041,6 +31041,8 @@
       "until": "Jusqu’à {{time}}"
     },
     "groups": {
+      "backgroundCheckWake": "Squad a demandé à {{bot}} de lire le résultat de la vérification en arrière-plan",
+      "finalCheckWake": "Squad a demandé à {{bot}} de lancer la vérification complète",
       "needsYou": "· A besoin de vous",
       "stopCouldNotBeConfirmed": "L’arrêt n’a pas pu être confirmé.",
       "useEachBotSNativeSessionForCommands": "Utiliser la session native de chaque bot pour les commandes.",

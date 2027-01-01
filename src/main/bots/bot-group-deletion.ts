@@ -62,6 +62,7 @@ export async function deleteBotGroupUnlocked(
     }
   }
   groups.store.deleteGroup(groupId)
+  groups.finalChecks.groupRetired()
   groups.untrackHomeFolderId?.(group.folderWorkspaceId)
   publishMembershipRevocation(members)
   groups.changed()

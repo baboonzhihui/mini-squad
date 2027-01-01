@@ -10,6 +10,7 @@ import { BotGroupRuntime } from './bot-group-runtime'
 import { endMemoryQueuedTurns } from './bot-group-memory-stop'
 import { CodexBackgroundTaskTracker } from '../codex/structured/background-work/codex-background-task-tracker'
 import { journalSubmission } from './bot-journal-submission.test-fixture'
+import { botGroupTurnBody } from './bot-group-turn-body'
 
 const commandRecord = (childWorkId: string) => ({
   childWorkId,
@@ -221,6 +222,24 @@ it.each(['restart', 'native wake', 'stop', 'codex'] as const)(
               ? ['background-check:check:codex-command%3Aprimary%3Acheck-task']
               : []
       )
+      if (mode === 'restart') {
+        const body = botGroupTurnBody({
+          botName: 'Scout',
+          roomName: 'Test Room',
+          members: [],
+          context: '[]',
+          message: wakes[0]!,
+          original: groups.store.message('post')!
+        })
+        expect(body.memorySource).toBe('Squad check notice in Test Room')
+        expect(body.blocks).toContainEqual(
+          expect.objectContaining({
+            text: expect.stringMatching(
+              /Squad check notice \(room message [\s\S]+Original human instruction \(room message post\):\nCheck the branch/
+            )
+          })
+        )
+      }
       expect(new BotGroupBackgroundCheckStore(db.db).list().map(({ taskId }) => taskId)).toEqual(
         mode === 'codex' ? ['codex-command:primary:dev-server'] : []
       )

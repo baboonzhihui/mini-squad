@@ -216,6 +216,7 @@ describe('bot deletion & group cleanup invariants', () => {
       queues: new Map(),
       code: { shown: () => ({}) },
       changed: noop,
+      finalChecks: { groupRetired: () => {} },
       untrackHomeFolderId: noop,
       runtime
     })
@@ -482,6 +483,7 @@ describe('bot deletion & group cleanup invariants', () => {
       queues: new Map(),
       code: { shown: () => ({}) },
       changed: vi.fn(),
+      finalChecks: { groupRetired: () => {} },
       untrackHomeFolderId: vi.fn(),
       runtime
     })

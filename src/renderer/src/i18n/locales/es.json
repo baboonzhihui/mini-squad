@@ -31478,6 +31478,8 @@
       "until": "Límite: {{time}}"
     },
     "groups": {
+      "backgroundCheckWake": "Squad pidió a {{bot}} que leyera el resultado de la comprobación en segundo plano",
+      "finalCheckWake": "Squad pidió a {{bot}} que ejecutara la comprobación completa",
       "needsYou": "· Te necesita",
       "stopCouldNotBeConfirmed": "No se pudo confirmar la detención.",
       "useEachBotSNativeSessionForCommands": "Usa la sesión nativa de cada bot para los comandos.",

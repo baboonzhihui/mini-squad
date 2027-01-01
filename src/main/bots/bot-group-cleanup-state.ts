@@ -224,6 +224,7 @@ export function archiveBotGroup(groups: BotGroupRuntime, groupId: string, now = 
       throw new BotFailureError('groupBusyCannotArchive')
     }
     const archived = groups.store.archive(groupId, now)
+    groups.finalChecks.groupRetired()
     endMemoryQueuedTurns(groups, 'groupArchived', (message) => message.groupId === groupId)
     groups.changed(groupId)
     return archived

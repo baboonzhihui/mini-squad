@@ -40,7 +40,9 @@ function recordTurnStopped(groups: BotGroupRuntime, messageId: string, operation
     groups.store.update({
       ...current,
       turns: current.turns.map((item) =>
-        item.operationId === operationId ? { ...item, reply: null, outcome: 'cancellation' } : item
+        item.operationId === operationId
+          ? { ...item, reply: null, outcome: 'cancellation', stoppedBeforeStart: true }
+          : item
       )
     })
   }

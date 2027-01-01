@@ -14,6 +14,35 @@ import { deliverTurn } from './bot-group-delivery'
 import type { BotGroupRuntime } from './bot-group-runtime'
 import { reserveGroupTurns } from './bot-group-turn-reservation'
 import type { BotRunSend } from './bot-run-turn-watch'
+import { BotGroupStore } from './bot-group-store'
+import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { BotGroupTurn } from '../../shared/bots/bot-group'
+
+const stoppedBeforeStart = (turn: BotGroupTurn | undefined): string | undefined =>
+  turn?.stoppedBeforeStart ? 'The group automation was stopped before it started.' : turn?.error
+
+/** A room's durable reservation can precede the native chat receipt during a restart. */
+export function groupAutomationReservation(
+  runtime: OrcaRuntimeService,
+  operationId: string,
+  runId: string
+) {
+  const db = runtime.getExistingOrchestrationDb?.()
+  if (!db) {
+    return null
+  }
+  const store = new BotGroupStore(db)
+  const message = store.operationMessage(operationId)
+  const turn = message?.turns.find((candidate) => candidate.operationId === operationId)
+  if (message?.automationRun?.runId !== runId || !turn) {
+    return null
+  }
+  return {
+    sessionId: turn.sessionId,
+    pending: store.pendingContext(operationId) !== null,
+    error: stoppedBeforeStart(turn)
+  }
+}
 
 export function botLeftGroupRoom(botName: string): string {
   return `${botName} is no longer a member of that group room, so the automation can't run there. Edit it to run somewhere else.`
@@ -126,5 +155,5 @@ function groupOf(groups: BotGroupRuntime, bot: Bot, sessionId: string): string {
 }
 
 function turnError(groups: BotGroupRuntime, message: BotGroupMessage): string | undefined {
-  return groups.store.message(message.id)?.turns[0]?.error
+  return stoppedBeforeStart(groups.store.message(message.id)?.turns[0])
 }

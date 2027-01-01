@@ -30,11 +30,17 @@ export class GroupFinalCheckStore {
     return row ? CheckSchema.parse(JSON.parse(String(row.record))) : null
   }
 
-  waiting(): GroupFinalCheck[] {
+  outstanding(): GroupFinalCheck[] {
     return this.db
-      .prepare("SELECT record FROM bot_group_final_checks WHERE state = 'waiting'")
+      .prepare("SELECT record FROM bot_group_final_checks WHERE state IN ('waiting', 'assigned')")
       .all()
       .map(({ record }) => CheckSchema.parse(JSON.parse(String(record))))
+  }
+
+  remove(repoPath: string, target: string): void {
+    this.db
+      .prepare('DELETE FROM bot_group_final_checks WHERE branch = ?')
+      .run(groupFinalCheckKey(repoPath, target))
   }
 
   put(check: GroupFinalCheck): void {

@@ -71,7 +71,7 @@ export function groupMergeText(outcome: GroupMergeOutcome): string {
           : outcome.check === 'complete'
             ? 'This merged commit already has a complete-check assignment or result.'
             : finalCheckInstructions(outcome.check.head)
-      return `Merged into ${outcome.target}. This room keeps its copy at the merged code. ${check}`
+      return `Merged into ${outcome.target}. This room keeps its copy, now at the merged code, for its next work. Tell your owner it is merged. ${check}`
     }
   }
 }

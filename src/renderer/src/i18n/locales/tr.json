@@ -29912,6 +29912,8 @@
       "stop": "Kurulumu durdur"
     },
     "groups": {
+      "backgroundCheckWake": "Squad, {{bot}} adlı ajandan arka plan kontrolünün sonucunu okumasını istedi",
+      "finalCheckWake": "Squad, {{bot}} adlı ajandan tam kontrolü çalıştırmasını istedi",
       "handoffsPaused": "{{count}} devirden sonra duraklatıldı. Devam etmek için yanıtlayın.",
       "openSourceIssue": "{{name}} issue'sunu aç",
       "openSourcePr": "{{name}} pull request'ini aç",

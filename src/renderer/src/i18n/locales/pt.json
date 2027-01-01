@@ -30874,6 +30874,8 @@
       "mentionLine": "Mencione <code>@{{name}}</code> em um canal ou DM."
     },
     "groups": {
+      "backgroundCheckWake": "Squad pediu a {{bot}} para ler o resultado da verificação em segundo plano",
+      "finalCheckWake": "Squad pediu a {{bot}} para executar a verificação completa",
       "handoffsPaused": "Pausado após {{count}} repasses. Responda para continuar.",
       "openSourceIssue": "Abrir a issue {{name}}",
       "openSourcePr": "Abrir o pull request {{name}}",
