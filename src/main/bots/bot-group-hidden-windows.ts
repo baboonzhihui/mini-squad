@@ -39,7 +39,7 @@ function sendWindowCommand(
       (response) => {
         const socket = response.socket
         if (response.statusCode !== 200 || response.headers['x-orca-window-token'] !== token) {
-          resolve(response.statusCode >= 500 ? 'retry' : 'different')
+          resolve((response.statusCode ?? 500) >= 500 ? 'retry' : 'different')
           response.destroy()
           return
         }
