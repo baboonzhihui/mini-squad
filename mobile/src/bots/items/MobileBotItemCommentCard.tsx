@@ -81,6 +81,7 @@ export function MobileBotItemCommentCard({
   ref,
   onShowQuestion,
   onShowLive,
+  botNames,
   flash,
   sent,
   asking = false
@@ -112,6 +113,7 @@ export function MobileBotItemCommentCard({
   sent?: BotItemSentAnswers | null
   /** The docked answer card asks this comment's open lines now. */
   asking?: boolean
+  botNames?: ReadonlyMap<string, string>
 }) {
   const colors = useMobileColors()
   const styles = useThemedStyles(stylesSheet)
@@ -121,7 +123,7 @@ export function MobileBotItemCommentCard({
   const prose = useBotItemProse()
   const shape = botItemQuestionShape(event.data)
   const text = mobileBotItemCommentWords({ ...event.data, text: entry.beside ?? shape.body })
-  const name = botItemActorName(event, item, t, viewer)
+  const name = botItemActorName(event, item, t, viewer, undefined, botNames)
   return (
     <View ref={ref} style={styles.card}>
       {flash ? <CommentFlash key={flash.at} still={flash.still} end={flash.end} /> : null}

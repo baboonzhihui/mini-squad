@@ -2,7 +2,7 @@
 // agent's question with its question lines), and one muted line per other event between them; comments
 // sent from the box that the host's read doesn't show yet come last, as sent. A reply's quote shows its
 // question: scrolled to the middle and briefly lit, as the desktop's comment box does (a tap has no focus ring).
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Pressable, Text, View, type HostInstance } from 'react-native'
 import { ChevronDown } from 'lucide-react-native'
 import {
@@ -25,6 +25,7 @@ import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import { pressedStyle } from '../../theme/mobile-theme'
 import { useReduceMotion } from '../../platform/accessibility/use-reduced-motion'
 import type { MobileBotAvatarSource } from '../host-bot-row-facts'
+import { useHostBotsListing } from '../host-bot-store'
 import { MobileBotTextButton } from '../MobileBotTextButton'
 import {
   botItemFoldedAskSummary,
@@ -82,6 +83,8 @@ export function MobileBotItemActivity({
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
   const time = useMobileMessageTime()
+  const hostBots = useHostBotsListing(item.owner.botId)
+  const botNames = useMemo(() => new Map(hostBots.map((bot) => [bot.id, bot.name])), [hostBots])
   const still = useReduceMotion() === true
   const cards = useRef(new Map<string, HostInstance>())
   const [flash, setFlash] = useState<{ id: string; at: number } | null>(null)
@@ -180,7 +183,12 @@ export function MobileBotItemActivity({
             {entry.kind === 'worker' ? (
               <MobileBotItemWorkerLine entry={entry} actor={botName} />
             ) : (
-              <MobileBotItemEventLine event={entry.event} item={item} viewer={viewer} />
+              <MobileBotItemEventLine
+                event={entry.event}
+                item={item}
+                viewer={viewer}
+                botNames={botNames}
+              />
             )}
           </View>
           <Text style={styles.meta} accessibilityLabel={time.full(entry.at)}>
@@ -213,6 +221,7 @@ export function MobileBotItemActivity({
     return (
       <MobileBotItemCommentCard
         viewer={viewer}
+        botNames={botNames}
         key={entry.key}
         item={item}
         // A reply already sent for this question answers it, before the host's read says so.

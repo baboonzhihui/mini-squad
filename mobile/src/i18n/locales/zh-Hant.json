@@ -6520,6 +6520,7 @@
       "remoteOnComputer": "請在 {{host}} 上的 Orca 中新增或移除其他電腦上的機器人。",
       "handoffsPaused": "移交 {{count}} 次後已暫停。回覆即可繼續。",
       "continuedInNextMessage": "已在你的下一則訊息中繼續",
+      "failedWithoutReply": "發生錯誤，沒有回覆",
       "holdJudging": "{{name}}判斷中",
       "holdManyDetail": "已自動交接 {{count}} 次，正在看要不要繼續。",
       "holdRepeatedDetail": "最近幾次交接的內容幾乎一樣，正在看要不要繼續。",
@@ -7182,7 +7183,11 @@
         "retry": "重試",
         "discard": "放棄",
         "mayHaveArrived": "可能已送達。",
-        "replyingTo": "回覆：{{question}}。前往該問題"
+        "replyingTo": "回覆：{{question}}。前往該問題",
+        "reassignedFrom": "將此事項從 {{from}} 轉交給",
+        "reassignedTo": "將此事項轉交給",
+        "you": "你",
+        "anotherAgent": "另一個代理"
       },
       "comment": {
         "offline": "{{host}} 已離線。你的留言會保留，恢復連線後即可再次留言。",

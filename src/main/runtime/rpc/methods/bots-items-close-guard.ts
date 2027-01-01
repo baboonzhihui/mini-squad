@@ -3,7 +3,11 @@ import {
   assertBotItemCloseAllowed,
   inspectBotItemCloseGuard
 } from '../../../bots/bot-item-close-guard'
-import { assertBotItemCloseForceArgs, linkWords } from '../../../bots/bot-items-input'
+import {
+  assertBotItemCloseForceArgs,
+  linkWords,
+  type BotItemGroupAuthority
+} from '../../../bots/bot-items-input'
 import type { BotItemRecord } from '../../../bots/bot-items-schema'
 import { assertBotItemOwnerWrite } from '../../../bots/bot-items-tables'
 import type { RpcContext } from '../core'
@@ -17,10 +21,11 @@ export async function checkBotItemCloseGuard(args: {
   note?: string
   reason?: string
   force?: boolean
+  groupAuthority?: BotItemGroupAuthority
 }): Promise<{ checkedLinks?: string[] }> {
-  const { context, writer, item, to, note, reason, force } = args
+  const { context, writer, item, to, note, reason, force, groupAuthority } = args
   context.signal?.throwIfAborted()
-  assertBotItemOwnerWrite(item, writer.actor, to)
+  assertBotItemOwnerWrite(item, writer.actor, to, groupAuthority)
   assertBotItemCloseForceArgs({ to, note, reason, force })
   if (force) {
     return {}

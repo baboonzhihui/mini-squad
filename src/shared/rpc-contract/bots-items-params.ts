@@ -71,7 +71,9 @@ export const BotItemsSet = lazyZodSchema(() =>
     /** With needs-you: the comment's body (`--comment`), its question lines (`--ask`) and quick replies (`--option`). */
     ask: BotItemAskSchema.optional(),
     /** Attached to the comment `comment` or `ask` writes. */
-    files: Files
+    files: Files,
+    /** Only checks whether this `ask` is allowed, writing nothing. */
+    check: z.boolean().optional()
   })
 )
 

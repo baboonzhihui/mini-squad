@@ -211,7 +211,7 @@ describe('MobileBotGroupTurn ended turns', () => {
       makeTurn({ operationId: 'op-3', outcome: 'failure', durationMs: 8_000, reply: null })
     )
     expect(collectText(failed)).toContain('Failed after 8s')
-    expect(collectText(failed)).toContain('Ended without a reply')
+    expect(collectText(failed)).toContain('Failed without a reply')
     expect(collectText(failed)).not.toContain('Starting…')
     expect(hasStopButton(failed)).toBe(false)
 

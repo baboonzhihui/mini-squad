@@ -50,7 +50,7 @@ export function mergeGroupChanges(
     if (!handle) {
       return { kind: 'nothing', why: way?.kind === 'in-place' ? 'in-place' : 'no-copy' }
     }
-    const answered = await settleAsk(groups, groupId, asker)
+    const answered = await settleAsk(groups, groupId, handle, asker)
     if (answered) {
       return answered
     }
@@ -131,6 +131,7 @@ function saveMerge(
 async function settleAsk(
   groups: BotGroupRuntime,
   groupId: string,
+  handle: TempWorktreeHandle,
   asker: MergeAsker
 ): Promise<GroupMergeOutcome | null> {
   const ask = groups.code.get(groupId).merge?.ask
@@ -151,7 +152,11 @@ async function settleAsk(
   if (answer.state !== 'dropped') {
     await asker.settle(ask)
   }
-  return answer.state === 'no' ? { kind: 'declined', said: answer.said } : null
+  // If new commits landed after a decline, fall through and send a fresh formal confirmation.
+  if (answer.state === 'no' && (await isApproved(handle, ask.head))) {
+    return { kind: 'declined', said: answer.said }
+  }
+  return null
 }
 
 const headOf = (handle: TempWorktreeHandle): Promise<string> =>

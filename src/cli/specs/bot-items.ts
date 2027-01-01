@@ -48,7 +48,7 @@ export const BOT_ITEM_COMMAND_SPECS: CommandSpec[] = [
     usage:
       'orca bot item set <id> [--expected-version <n>] [--title <text>] [--description <markdown>] [--done-means <text>] [--status planned|in-progress|waiting|needs-you|done|canceled] [--comment <text> [--file <path>]...] [--ask <question> [--option <label>[ | <detail>]]... [--recommended <n>] [--multi]]... [--note <why>] [--reason <why>] [--force] [--json]',
     repeatableFlags: ['ask', 'option', 'recommended', 'file'],
-    booleanFlags: [...BOT_ITEM_ASK_BOOLEAN_FLAGS, 'force'],
+    booleanFlags: [...BOT_ITEM_ASK_BOOLEAN_FLAGS, 'force', 'check'],
     allowedFlags: [
       ...WRITE_FLAGS,
       'id',
@@ -64,6 +64,7 @@ export const BOT_ITEM_COMMAND_SPECS: CommandSpec[] = [
       'reason',
       'reason-file',
       'force',
+      'check',
       'comment',
       'comment-file',
       'ask',
@@ -147,7 +148,8 @@ export const BOT_ITEM_COMMAND_SPECS: CommandSpec[] = [
     positionalArgs: ['id'],
     notes: [
       ...ITEM_NOTES,
-      'Assign to another bot (--to bot:<name>, waking it) or owner (--to owner, no wake); never a worker.'
+      'Assign to another bot (--to bot:<name>, waking it) or owner (--to owner, no wake); never a worker.',
+      'In a group, members may reassign another member’s open item (unless assigned to the owner) to a current group member, and a tech lead may edit, comment on, close or reassign any item in that group.'
     ]
   },
   {

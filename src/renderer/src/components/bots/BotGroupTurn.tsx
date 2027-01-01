@@ -22,6 +22,7 @@ import { botFallback } from '../../../../shared/bots/bot-avatar-fallback'
 import {
   botGroupSavedTurnNoReplyKind,
   botGroupSavedTurnStatus,
+  botGroupTurnEndFields,
   botGroupTurnHasSavedEnd,
   readBotGroupDisplayTurn,
   type BotGroupMessage,
@@ -30,6 +31,7 @@ import {
 import type { BotGroupSession } from './BotGroupSessionReader'
 import type { NativeChatTurnStatus } from '../../../../shared/native-chat/transcript/turns/native-chat-turn-status'
 import { botGroupPeerLine } from '../../../../shared/bots/bot-group-peer-line'
+import { formatAgentTypeLabel } from '../../../../shared/agent-status/presentation/agent-type-label'
 
 import { BotGroupTranscriptOwner, type useBotGroupFileContexts } from './BotGroupTranscriptOwner'
 import {
@@ -39,6 +41,7 @@ import {
 import { useRecheckNativeChatFileLinksWhenSettled } from '../native-chat/links/actions/use-native-chat-file-link-existence'
 import { NativeChatLinkProviders } from '../native-chat/links/actions/NativeChatLinkProviders'
 import { NativeChatBotAnswerContext } from '../native-chat/messages/rows/native-chat-bot-answer-context'
+import { NativeChatNoUsageLimitDockContext } from '../native-chat/messages/notices/native-chat-no-usage-limit-dock-context'
 import type { CommentMarkdownLinkClickHandler } from '@/components/comment-markdown/comment-markdown-element-renderers'
 import { routeNativeChatHref } from '../../../../shared/native-chat/file-access/native-chat-href-routing'
 import type { BotGroupRoomLinks } from './use-bot-group-room-links'
@@ -194,6 +197,7 @@ export const BotGroupTurn = memo(function BotGroupTurn({
   )
   const context: NativeChatTranscriptRowContext = {
     runtimeContext: files?.runtimeContext,
+    agentName: formatAgentTypeLabel(turn.agent),
     expandSignal: false,
     revealedDiff: null,
     taskListPredecessors: new Map(),
@@ -230,7 +234,9 @@ export const BotGroupTurn = memo(function BotGroupTurn({
     working || showRejection
       ? null
       : botGroupSavedTurnNoReplyKind(
-          settledLifecycle && !continued ? { reply: null, outcome: status.verdict } : turn
+          settledLifecycle && !continued
+            ? { reply: null, outcome: botGroupTurnEndFields(settledLifecycle).outcome }
+            : turn
         )
   const endLabel =
     endKind === 'stopped'
@@ -241,9 +247,11 @@ export const BotGroupTurn = memo(function BotGroupTurn({
         ? null
         : endKind === 'no-reply'
           ? t('components.native-chat.subagents.noReply', 'Ended without a reply')
-          : endKind === 'continued'
-            ? t('bots.groups.continuedInNextMessage', 'Continued with your next message')
-            : null
+          : endKind === 'failed'
+            ? t('bots.groups.failedWithoutReply', 'Failed without a reply')
+            : endKind === 'continued'
+              ? t('bots.groups.continuedInNextMessage', 'Continued with your next message')
+              : null
   if (quiet) {
     return null
   }
@@ -356,7 +364,9 @@ export const BotGroupTurn = memo(function BotGroupTurn({
               ) : null}
               {rows.length > 0 ? (
                 <NativeChatBotAnswerContext value>
-                  <NativeChatTranscriptRowStack slots={rows} context={context} />
+                  <NativeChatNoUsageLimitDockContext value>
+                    <NativeChatTranscriptRowStack slots={rows} context={context} />
+                  </NativeChatNoUsageLimitDockContext>
                 </NativeChatBotAnswerContext>
               ) : null}
               {handoffPayload ? (

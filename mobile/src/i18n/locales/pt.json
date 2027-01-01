@@ -6699,6 +6699,7 @@
       "remoteOnComputer": "Adicione ou remova bots de outros computadores no Orca em {{host}}.",
       "handoffsPaused": "Pausado após {{count}} repasses. Responda para continuar.",
       "continuedInNextMessage": "Continuou com a sua próxima mensagem",
+      "failedWithoutReply": "Falhou sem resposta",
       "holdJudging": "{{name}} está decidindo",
       "holdManyDetail": "{{count}} repasses automáticos até agora. Verificando se vale continuar.",
       "holdRepeatedDetail": "Os últimos repasses diziam quase a mesma coisa. Verificando se vale continuar.",
@@ -7368,7 +7369,11 @@
         "retry": "Tentar novamente",
         "discard": "Descartar",
         "mayHaveArrived": "Pode ter chegado.",
-        "replyingTo": "Respondendo a: {{question}}. Ir para a pergunta"
+        "replyingTo": "Respondendo a: {{question}}. Ir para a pergunta",
+        "reassignedFrom": "reatribuiu isto de {{from}} para",
+        "reassignedTo": "reatribuiu isto para",
+        "you": "Você",
+        "anotherAgent": "Outro agente"
       },
       "comment": {
         "offline": "{{host}} está offline. Seu comentário fica guardado; Comentar volta a funcionar quando ele voltar.",

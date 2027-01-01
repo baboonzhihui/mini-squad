@@ -18,6 +18,15 @@ export type BotItemBotActor = Extract<BotItemActor, { kind: 'bot' }>
 
 export type BotItemOwnerActor = Extract<BotItemActor, { kind: 'owner' }>
 
+/** Group-room authority computed on the host from the caller's verified current member chat. */
+export type BotItemGroupAuthority = {
+  role: 'lead' | 'member'
+  /** Lineage root chat IDs for every room and thread in this group, including formerSessionIds. */
+  chatIds: readonly string[]
+  /** Current member bot IDs in this group. */
+  memberBotIds: readonly string[]
+}
+
 export type BotItemLinkInput = { kind: BotItemLinkKind; ref: string }
 
 export type BotItemCloseOptions = {

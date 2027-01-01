@@ -3,6 +3,10 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
 import { BOT_ITEM_ASK_LIMITS as LIMITS } from '../../../shared/bots/bot-item-ask'
+import {
+  GROUP_MERGE_ASK_REFUSAL,
+  looksLikeGroupMergeQuestion
+} from '../../../shared/bots/bot-group-merge-ask-guard'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import type { SquadTeam } from './squad-team-tools'
 
@@ -97,7 +101,7 @@ export function registerSquadAskTool(server: McpServer, team: SquadTeam): void {
     'ask_owner',
     {
       description:
-        "Ask your owner to decide something. It shows above their message box with your options as buttons and stays there until they answer; the answer wakes you. The only way to ask them: a question in your message is easily missed. When the answer comes, act on it and finish the to-do it is on. Ask again on the same to-do to replace a question they haven't answered.",
+        "Ask your owner to decide something. It shows above their message box with your options as buttons and stays there until they answer; the answer wakes you. The only way to ask them: a question in your message is easily missed. When the answer comes, act on it and finish the to-do it is on. Ask again on the same to-do to replace a question they haven't answered. To ask whether to merge a group's own code copy, call `merge_changes` directly instead.",
       inputSchema: {
         questions: z.array(Question).min(1).max(LIMITS.questions),
         why: z
@@ -123,7 +127,30 @@ export function registerSquadAskTool(server: McpServer, team: SquadTeam): void {
           ...(why?.trim() ? [`--comment=${why}`] : []),
           ...questionFlags(questions)
         ])
+      const checkMergeAsk = async (): Promise<ReturnType<SquadTeam['run']> | null> => {
+        if (
+          !looksLikeGroupMergeQuestion(
+            questions.map(({ question, options }) => ({ prompt: question, options }))
+          )
+        ) {
+          return null
+        }
+        const checked = await team.run([
+          'bot',
+          'item',
+          'set',
+          '--id=_',
+          '--status=needs-you',
+          '--check',
+          ...questionFlags(questions)
+        ])
+        return checked.ok ? null : checked
+      }
       const askOnItsOwn = async (): ReturnType<SquadTeam['run']> => {
+        const refused = await checkMergeAsk()
+        if (refused) {
+          return refused
+        }
         const waiting = await team.run([
           'bot',
           'item',
@@ -150,6 +177,9 @@ export function registerSquadAskTool(server: McpServer, team: SquadTeam): void {
         return result
       }
       const onTodo = todo ? await ask(todo) : null
+      if (onTodo && !onTodo.ok && onTodo.text.includes(GROUP_MERGE_ASK_REFUSAL)) {
+        return { isError: true, content: [{ type: 'text', text: onTodo.text }] }
+      }
       // One already closed, or another member's, takes no question.
       const asked = onTodo?.ok ? onTodo : await askOnItsOwn()
       const text = asked.ok
