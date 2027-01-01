@@ -13,6 +13,7 @@ import {
 } from '../../shared/agent-session/identity/orca-session-address'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { readAgentSessionRecordStore } from '../runtime/orchestration/addressing/session-lineage/structured-session-lineage'
+import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { botTurns } from './bot-automation-sessions'
 import { isBotAgentEnabled } from './bot-group-agent-enabled'
 import { retireMembers, startMembers } from './bot-group-membership'
@@ -24,7 +25,7 @@ import {
 } from './bot-side-chat-handover'
 
 /** `groupId`'s members of `botIds` on their bots' current agents; run inside the room queue. One
- *  still at work, or owed a worker's report, keeps its chat until a later call. */
+ *  still at work, awaiting an in-chat answer, or owed a worker's report, keeps its chat until a later call. */
 export async function settleMemberAgents(
   groups: BotGroupRuntime,
   groupId: string,
@@ -32,6 +33,7 @@ export async function settleMemberAgents(
 ): Promise<BotGroup> {
   await groups.runtime.ensureStructuredAgentSessionHost().catch(() => undefined)
   const records = readAgentSessionRecordStore()
+  const host = getStructuredAgentSessionHost()
   let group = groups.store.get(groupId)
   const pending = new Set(groups.store.pending().map(({ turn }) => turn.sessionId))
   for (const bot of groups.runtime.bots.list().filter(({ id }) => botIds.includes(id))) {
@@ -48,6 +50,7 @@ export async function settleMemberAgents(
           provider !== bot.agent &&
           !pending.has(sessionId) &&
           !botTurns.running(sessionId) &&
+          host?.readStatusSummary(sessionId)?.awaitsAnswer !== true &&
           owesNothing(groups.runtime, bot, sessionId)
         )
       })
@@ -55,7 +58,45 @@ export async function settleMemberAgents(
       group = await replaceMembers(groups, group, bot, stale)
     }
   }
+  await moveFormerRoomItems(groups, group)
   return group
+}
+
+/** Moves open items from each room's former member sessions to its current member chats; retries on later calls if a previous move failed. */
+async function moveFormerRoomItems(groups: BotGroupRuntime, group: BotGroup): Promise<void> {
+  const rooms = [group, ...(group.threads ?? [])].filter(
+    (room) => (room.formerSessionIds?.length ?? 0) > 0
+  )
+  if (rooms.length === 0 || !groups.runtime.botItems?.existingStore) {
+    return
+  }
+  try {
+    const store = await groups.runtime.botItems.existingStore()
+    if (!store) {
+      return
+    }
+    const root = (sessionId: string) => groups.runtime.botItems.chatRootOf(sessionId)
+    const changed: { uid: string; ownerBotId: string }[] = []
+    for (const room of rooms) {
+      const fromRoots = [...new Set((room.formerSessionIds ?? []).map(root).filter(Boolean))]
+      for (const member of room.members) {
+        const toRoot = root(member.sessionId)
+        const sources = fromRoots.filter((id) => id !== toRoot)
+        if (sources.length === 0) {
+          continue
+        }
+        const moved = await store.moveOpenChats(member.botId, sources, toRoot)
+        for (const uid of moved.uids) {
+          changed.push({ uid, ownerBotId: member.botId })
+        }
+      }
+    }
+    if (changed.length > 0) {
+      groups.runtime.botItems.changed(changed)
+    }
+  } catch (error) {
+    console.warn('[bot-groups] could not move open items to replaced member chats', error)
+  }
 }
 
 function owesNothing(runtime: OrcaRuntimeService, bot: Bot, sessionId: string): boolean {

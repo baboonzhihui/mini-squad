@@ -66,7 +66,8 @@ const OP_MARK_REACH: Record<BotItemsOp, BotItemMarkReach> = {
   waitEnded: 'all',
   waitingCheckBacks: 'all',
   forgetBot: 'all',
-  forgetChats: 'all'
+  forgetChats: 'all',
+  moveOpenChats: 'all'
 }
 
 /** Fixed, so the guard holds no entry per item or bot: two items sharing a slot only cost a prune a retry. */

@@ -162,6 +162,39 @@ export class BotItemsStore extends BotItemsOwner {
     })
   }
 
+  /** Atomically moves a bot's open items from retired room chats to its current chat without adding events or mail. */
+  moveOpenChats(
+    botId: string,
+    fromChatIds: readonly string[],
+    toChatId: string
+  ): { movedItems: number; uids: string[] } {
+    if (this.readOnly || !toChatId) {
+      return { movedItems: 0, uids: [] }
+    }
+    const sources = [...new Set(fromChatIds.filter((id) => id.length > 0 && id !== toChatId))]
+    if (sources.length === 0) {
+      return { movedItems: 0, uids: [] }
+    }
+    return this.transaction(() => {
+      const rows = this.db
+        .prepare(
+          `SELECT uid FROM items
+           WHERE owner_bot_id = ?
+             AND chat_id IN (SELECT value FROM json_each(?))
+             AND status NOT IN ('done', 'canceled')`
+        )
+        .all(botId, JSON.stringify(sources))
+      if (rows.length === 0) {
+        return { movedItems: 0, uids: [] }
+      }
+      const uids = rows.map((row) => String(row.uid))
+      this.db
+        .prepare('UPDATE items SET chat_id = ? WHERE uid IN (SELECT value FROM json_each(?))')
+        .run(toChatId, JSON.stringify(uids))
+      return { movedItems: uids.length, uids }
+    })
+  }
+
   shrinkMemory(): void {
     if (!this.db.isTransaction) {
       try {

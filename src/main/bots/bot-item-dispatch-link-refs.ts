@@ -58,6 +58,7 @@ const OP_LINK_BEHAVIOR: Record<BotItemsOp, BotItemsDispatchLinkBehavior> = {
   markMailSent: 'write',
   forgetBot: 'write',
   forgetChats: 'write',
+  moveOpenChats: 'write',
   // Writes that insert rows into item_links
   add: 'add',
   link: 'link',
