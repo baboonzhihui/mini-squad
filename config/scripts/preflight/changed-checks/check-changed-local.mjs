@@ -11,7 +11,7 @@ import {
   estimateTypecheckSlot,
   MOBILE_TYPECHECK_PROJECTS,
   TYPECHECK_PROJECTS
-} from '../../typecheck/project-execution/run-typecheck-projects-in-parallel.mjs'
+} from '../../typecheck/project-execution/typecheck-project-plan.mjs'
 import { supportsTsrs } from '../../typecheck/project-execution/tsrs-typecheck-compiler.mjs'
 
 export { workerCount } from '../heavy-commands/heavy-command-slot.mjs'
