@@ -92,16 +92,22 @@ it('keeps pending handoffs across restart, skips stopped turns and delivers each
 
     db = new OrchestrationDb(path)
     groups = new BotGroupRuntime(runtime)
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
     const pending = groups.store.pending().toReversed()
     expect(pending.map(({ message }) => message.id).sort()).toEqual(['later', 'next'])
     for (const { message, turn } of pending) {
       void deliver(groups, message, turn)
       void deliver(groups, message, turn)
     }
-    await vi.waitFor(() => expect(delivered).toEqual(['running', 'direct', 'next']))
+    await vi.advanceTimersByTimeAsync(1)
+    expect(delivered).toEqual(['running', 'direct', 'next'])
     expect(groups.store.pending().map(({ message }) => message.id)).toEqual(['later'])
+    await vi.advanceTimersByTimeAsync(30_000)
+    expect(delivered).toEqual(['running', 'direct', 'next', 'later'])
+    expect(groups.store.pending()).toEqual([])
   } finally {
     db.close()
+    vi.useRealTimers()
     rmSync(directory, { recursive: true, force: true })
   }
 })
