@@ -17,12 +17,16 @@ import process from 'node:process'
 import { setTimeout as delay } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
+import { withHeavyCommandSlot } from '../../preflight/heavy-commands/heavy-command-slot.mjs'
 
 const projectRoot = path.resolve(import.meta.dirname, '../../../..')
 const workDir = path.join(projectRoot, '.cache', 'hidden-app')
 const statePath = path.join(workDir, 'server.json')
 const builtPath = path.join(projectRoot, '.cache', 'hidden-app-built.json')
 const START_TIMEOUT_MS = 90_000
+const BUILD_RESERVE_MIB = 4500
+// Measured: parallel CLI + electron-vite e2e build peaked around 26s (of 27s) on Windows.
+const BUILD_RAMP_MS = 26_000
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -66,12 +70,12 @@ function newestSource(directory) {
   return newest
 }
 
-async function build(...script) {
+async function build(script, extraEnv = {}) {
   const child = spawn(process.execPath, script, {
     cwd: projectRoot,
     stdio: ['ignore', 'ignore', 'inherit'],
     windowsHide: true,
-    env: { ...process.env, ORCA_BACKGROUND_LAUNCH: '1', VITE_EXPOSE_STORE: 'true' }
+    env: { ...process.env, ...extraEnv, ORCA_BACKGROUND_LAUNCH: '1', VITE_EXPOSE_STORE: 'true' }
   })
   const [code] = await once(child, 'exit')
   if (code !== 0) {
@@ -79,21 +83,46 @@ async function build(...script) {
   }
 }
 
-/** Only a build of this mode has the store on the page, so any other build in `out` is replaced. */
-async function buildIfStale() {
+function isBuildStale() {
   const output = path.join(projectRoot, 'out', 'main', 'index.js')
   const builtAt = existsSync(output) ? statSync(output).mtimeMs : 0
   const ours = existsSync(builtPath) ? JSON.parse(readFileSync(builtPath, 'utf8')).mtimeMs : -1
-  if (builtAt === ours && newestSource(path.join(projectRoot, 'src')) < builtAt) {
+  return builtAt !== ours || newestSource(path.join(projectRoot, 'src')) >= builtAt
+}
+
+/** Only a build of this mode has the store on the page, so any other build in `out` is replaced. */
+async function buildIfStale() {
+  if (!isBuildStale()) {
     return
   }
-  console.log('[hidden-app] building the app (about a minute)…')
-  mkdirSync(path.dirname(builtPath), { recursive: true })
-  await Promise.all([
-    build('config/scripts/cli-build/build-cli.mjs'),
-    build('config/scripts/desktop-build/execution/run-electron-vite-build.mjs', '--mode', 'e2e')
-  ])
-  writeFileSync(builtPath, JSON.stringify({ mtimeMs: statSync(output).mtimeMs }))
+  await withHeavyCommandSlot(
+    {
+      root: projectRoot,
+      label: 'pnpm app:hidden build',
+      reserveMiB: BUILD_RESERVE_MIB,
+      rampMs: BUILD_RAMP_MS
+    },
+    async (slot) => {
+      if (!isBuildStale()) {
+        return
+      }
+      const output = path.join(projectRoot, 'out', 'main', 'index.js')
+      console.log('[hidden-app] building the app (about a minute)…')
+      mkdirSync(path.dirname(builtPath), { recursive: true })
+      const results = await Promise.allSettled([
+        build(['config/scripts/cli-build/build-cli.mjs'], slot.env),
+        build(
+          ['config/scripts/desktop-build/execution/run-electron-vite-build.mjs', '--mode', 'e2e'],
+          slot.env
+        )
+      ])
+      const failure = results.find((result) => result.status === 'rejected')
+      if (failure) {
+        throw failure.reason
+      }
+      writeFileSync(builtPath, JSON.stringify({ mtimeMs: statSync(output).mtimeMs }))
+    }
+  )
 }
 
 const HELP = `The app is running hidden, on its own data. Nothing here touches the owner's Squad.

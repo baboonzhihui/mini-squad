@@ -3,7 +3,7 @@
 `pnpm app:hidden` runs the built app in a hidden window, on a profile and home of its own under `.cache/hidden-app/`. Use it to see a change in the real app: it never touches the owner's Squad, their accounts or the shared dev profile.
 
 ```bash
-pnpm app:hidden start                 # builds first when src/ is newer than out/; about a minute then, else ten seconds
+pnpm app:hidden start                 # builds first (waits for free memory) when src/ is newer than out/; about a minute then, else ten seconds
 pnpm app:hidden shot sidebar          # .cache/hidden-app/shots/sidebar.png
 pnpm app:hidden run check.js          # or `-` to read the script from stdin
 pnpm app:hidden stop                  # it also stops after 30 idle minutes

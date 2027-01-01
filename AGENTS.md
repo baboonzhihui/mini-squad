@@ -5,7 +5,7 @@
 # Checks
 
 - Gate: `pnpm check:changed` runs format, lint, typecheck and the tests your change affects. Run it once when done. Local checks start at branch creation when known. Before merging into main, run `pnpm check:changed --full` on the combined branch. Never `--no-verify`.
-- **While iterating**: run only what you touched: `pnpm test <file.test.ts> --maxWorkers=2`, `pnpm tc:node|tc:web|tc:cli`, `pnpm exec oxlint <files>`, `pnpm exec oxfmt --write <files>`. Standalone `pnpm test` and `pnpm tc:*` wait when free memory is low. Transitive tests and the full suite are CI's job ([details](.github/CONTRIBUTING.md#targeting-local-tests)).
+- **While iterating**: run only what you touched: `pnpm test <file.test.ts> --maxWorkers=2`, `pnpm tc:node|tc:web|tc:cli`, `pnpm exec oxlint <files>`, `pnpm exec oxfmt --write <files>`. Standalone `pnpm test`, `pnpm tc:*`, and `pnpm app:hidden` builds wait when free memory is low. Transitive tests and the full suite are CI's job ([details](.github/CONTRIBUTING.md#targeting-local-tests)).
 - **Commits**: start commit messages with a type such as `fix:`, `feat:`, `docs:`, `ci:`, `build:`, `perf:`, or `test:` (an optional scope like `fix(mobile):` is fine) and describe the change a user would notice, not the code that moved.
 
 # Repo Rules
