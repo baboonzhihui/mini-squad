@@ -1,5 +1,19 @@
 import type { AvatarImageAgent } from './avatar-generation/avatar-generation-contract'
 
+export const DEFAULT_GROUP_MEMORY_RESERVE_GB = 3
+export const MIN_GROUP_MEMORY_RESERVE_GB = 1
+export const MAX_GROUP_MEMORY_RESERVE_GB = 64
+
+export function normalizeGroupMemoryReserveGb(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    return DEFAULT_GROUP_MEMORY_RESERVE_GB
+  }
+  return Math.min(
+    MAX_GROUP_MEMORY_RESERVE_GB,
+    Math.max(MIN_GROUP_MEMORY_RESERVE_GB, Math.round(value))
+  )
+}
+
 /** Settings › Bots. */
 export type BotsGlobalSettings = {
   /**
@@ -13,6 +27,7 @@ export type BotsGlobalSettings = {
   skipRemoveAccessConfirm?: boolean
   /** The owner's message to a busy bot: `steer` joins its running turn, `queue` waits for it to end. Absent means steer. */
   botFollowUps?: 'steer' | 'queue'
+  groupMemoryReserveGb?: number
   /** The agent the avatar Generate tab used last; it opens on that agent while it can still run. */
   avatarGenerationAgent?: AvatarImageAgent
   /** The description that made a bot's saved picture, by `host|bot|avatar`; shown as its caption. */
