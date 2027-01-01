@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { ClaudeUsageLimits } from '../claude/structured/journal/claude-usage-limits'
 import { CodexTurnFailures } from '../codex/structured/journal/codex-turn-failures'
 import { AcpTurnFailures } from '../acp/timeline/acp-turn-failures'
-import type { AcpDialect } from '../acp/acp-dialects/acp-dialect'
+import { GENERIC_ACP_DIALECT } from '../acp/acp-dialects/acp-dialect'
 import type { AgentJournalRenderItem } from '../../shared/agent-session/journal/agent-session-journal-types'
 import {
   describeAgentFailure,
@@ -147,8 +147,7 @@ describe('real provider usage-limit rows flow into group and direct squad_read',
   })
 
   it('handles AcpTurnFailures warning row', () => {
-    const dialect = {} as AcpDialect
-    const failures = new AcpTurnFailures('s1', dialect, 'Gemini', () => 't1')
+    const failures = new AcpTurnFailures('s1', GENERIC_ACP_DIALECT, 'Gemini', () => 't1')
     const events = failures.row('t1', {
       stopReason: 'rate_limit',
       failureDetail: `Quota exceeded for ${FAKE_EMAIL}`,
