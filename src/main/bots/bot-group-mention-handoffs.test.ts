@@ -10,7 +10,10 @@ import { commentAsMaker } from '../runtime/rpc/methods/bots-items-maker-comment'
 import { setStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-host'
 import { agentSessionConversationView } from '../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
-import { agentSessionRecordFixture } from '../../shared/agent-session/lifecycle/records/agent-session-record.test-fixture'
+import {
+  agentSessionLeaseFixture,
+  agentSessionRecordFixture
+} from '../../shared/agent-session/lifecycle/records/agent-session-record.test-fixture'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import type * as BotsChats from '../runtime/rpc/methods/bots-chats'
 import type * as RecipientRouting from '../runtime/rpc/methods/orchestration/messaging/recipient-routing'
@@ -178,18 +181,24 @@ function setupRoom() {
         ? T
         : never
   )
-  const leadRecord = agentSessionRecordFixture({
-    sessionId: LEAD_A1,
-    provider: 'claude',
+  const leadSaved = agentSessionRecordFixture(agentSessionLeaseFixture({ sessionId: LEAD_A1 }))
+  const leadRecord = {
+    ...leadSaved,
     conversationName: '交接不再被吞掉',
-    location: { workspaceId: folderWorkspaceKey(bots[0]!.folderWorkspaceId) }
-  })
-  const testerRecord = agentSessionRecordFixture({
-    sessionId: TESTER_A1,
-    provider: 'claude',
+    location: {
+      ...leadSaved.location,
+      workspaceId: folderWorkspaceKey(bots[0]!.folderWorkspaceId)
+    }
+  }
+  const testerSaved = agentSessionRecordFixture(agentSessionLeaseFixture({ sessionId: TESTER_A1 }))
+  const testerRecord = {
+    ...testerSaved,
     conversationName: '交接不再被吞掉',
-    location: { workspaceId: folderWorkspaceKey(bots[1]!.folderWorkspaceId) }
-  })
+    location: {
+      ...testerSaved.location,
+      workspaceId: folderWorkspaceKey(bots[1]!.folderWorkspaceId)
+    }
+  }
   const records = new Map([
     [LEAD_A1, { record: leadRecord, view: agentSessionConversationView(leadRecord) }],
     [TESTER_A1, { record: testerRecord, view: agentSessionConversationView(testerRecord) }]
@@ -367,7 +376,7 @@ it('does not wake a second time when the same turn adds an item with wake and th
       title: '需要立即接手的待办',
       description: '请处理',
       doneMeans: '完成',
-      sessionId: LEAD_A1
+      callerSessionId: LEAD_A1
     },
     { runtime, orchestrationCaller: caller(LEAD_A1) }
   )
@@ -390,7 +399,7 @@ it('still wakes once on @mention when the same turn adds a planned item with noW
       description: '先列入计划',
       doneMeans: '完成',
       noWake: true,
-      sessionId: LEAD_A1
+      callerSessionId: LEAD_A1
     },
     { runtime, orchestrationCaller: caller(LEAD_A1) }
   )
@@ -485,7 +494,7 @@ it('leaves a notice when reserveHandoff returns fewer turns than the allowed men
 
 it('does not add a notice when the owner stopped the mentioned member', async () => {
   const { groups, post, leadTurn } = setupRoom()
-  const room = groups.store.room('room-1')
+  const room = groups.store.room('room-1', undefined)
   groups.store.put({
     ...room,
     members: room.members.map((member) =>

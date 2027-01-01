@@ -22,6 +22,7 @@ import { layout, radii, spacing, type } from '../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import { MobileBotGroupPeerRequestLine } from './MobileBotGroupPeerRequestLine'
+import { canHideQuietBotGroupMessage } from '../../../src/shared/bots/bot-group-quiet-wake'
 import { MobileBotGroupRemoteAsk } from './MobileBotGroupRemoteAsk'
 import { MobileBotGroupTurn, type MobileBotGroupSession } from './MobileBotGroupTurns'
 import { MobileUserAvatar } from './MobileUserAvatar'
@@ -101,7 +102,7 @@ export function MobileBotGroupPost({
             <MobileNativeChatMessageTime timestamp={message.createdAt} fontScale={fontScale} />
           </View>
         </>
-      ) : message.fromItems && message.turns.length === 1 ? null : (
+      ) : canHideQuietBotGroupMessage(message) ? null : (
         <MobileBotGroupPeerRequestLine
           message={message}
           fontScale={fontScale}
@@ -118,7 +119,7 @@ export function MobileBotGroupPost({
               groupId={message.groupId}
               threadId={message.threadId}
               turn={turn}
-              line={message.fromItems && message.turns.length === 1 ? message : undefined}
+              line={canHideQuietBotGroupMessage(message) ? message : undefined}
               detached={message.detached}
               client={client}
               visible={visible}
