@@ -25,7 +25,7 @@ function renderItem(
 ): AgentJournalRenderItem {
   return {
     itemId,
-    cursor: { epoch: 'e', sequence: 1 },
+    sequence: 1,
     revision: 1,
     observedAt: NOW,
     body,
@@ -99,11 +99,11 @@ describe('real provider usage-limit rows flow into group and direct squad_read',
   })
 
   it('handles CodexTurnFailures warning row', () => {
-    let captured: AgentJournalRenderItem['body'] | null = null
+    const captured: { body: AgentJournalRenderItem['body'] | null } = { body: null }
     const failures = new CodexTurnFailures({
       activeTurn: () => 't1',
       append: (_threadId, _payload, frame) => {
-        captured = frame.body
+        captured.body = frame.body
         return { accepted: true, duplicate: false }
       }
     })
@@ -126,11 +126,12 @@ describe('real provider usage-limit rows flow into group and direct squad_read',
       },
       'thread-1'
     )
-    expect(captured?.kind).toBe('status')
-    if (captured?.kind === 'status') {
-      expect(captured.tone).toBe('warning')
+    const body = captured.body
+    if (body?.kind !== 'status') {
+      throw new Error('Expected status body')
     }
-    const item = renderItem('c1', captured!)
+    expect(body.tone).toBe('warning')
+    const item = renderItem('c1', body)
     expect(isFailureStatusItem(item)).toBe(true)
     const picked = lastErrorRowFailure([item])
     const desc = describeAgentFailure({
