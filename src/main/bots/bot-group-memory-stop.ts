@@ -6,7 +6,7 @@ import { memoryMailId } from './bot-group-memory-mail'
 
 export function endMemoryQueuedTurns(
   groups: BotGroupRuntime,
-  code: 'groupTurnInactive' | 'groupBotPaused' | 'groupArchived',
+  code: 'groupTurnInactive' | 'groupBotPaused' | 'groupBotPausedNotStarted' | 'groupArchived',
   matches: (message: BotGroupMessage, turn: BotGroupTurn) => boolean
 ): void {
   groups.backgroundChecks.cancel(matches)

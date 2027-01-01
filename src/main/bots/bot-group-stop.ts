@@ -56,7 +56,7 @@ export function stopBotGroup(
     takeOverHandoffs(groups, groupId, threadId, (held) => stopping({ botId: held }))
     endMemoryQueuedTurns(
       groups,
-      paused ? 'groupBotPaused' : 'groupTurnInactive',
+      paused ? 'groupBotPausedNotStarted' : 'groupTurnInactive',
       (message, turn) =>
         message.groupId === groupId && message.threadId === threadId && stopping(turn)
     )
@@ -81,7 +81,7 @@ export function stopBotGroup(
       host,
       stopped.map(({ sessionId }) => sessionId),
       group.id,
-      paused ? 'groupBotPaused' : 'groupTurnInactive'
+      paused ? 'groupBotPausedNotStarted' : 'groupTurnInactive'
     )
     return cancelled
   })
@@ -93,7 +93,10 @@ async function returnStoppedQueuedCards(
   host: StructuredAgentSessionHost,
   sessionIds: readonly string[],
   groupId: string,
-  failureCode: 'groupTurnInactive' | 'groupBotPaused' = 'groupTurnInactive'
+  failureCode:
+    | 'groupTurnInactive'
+    | 'groupBotPaused'
+    | 'groupBotPausedNotStarted' = 'groupTurnInactive'
 ): Promise<void> {
   let returned = false
   for (const sessionId of sessionIds) {

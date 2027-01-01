@@ -1,7 +1,11 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { collectLocalizationCandidates, findNewCandidates } from './audit-localization-coverage.mjs'
+import {
+  collectLocalizationCandidates,
+  findNewCandidates,
+  summarizePendingEntries
+} from './audit-localization-coverage.mjs'
 
 const root = process.cwd()
 const scan = (file, source, options = {}) =>
@@ -76,5 +80,30 @@ describe('localization coverage audit', () => {
     expect(
       findNewCandidates(reports, [{ filePath: 'src/shared/bots/agent.ts', reason: 'agent text' }])
     ).toEqual([reports[1]])
+  })
+
+  it('counts pending-translation entries separately and flags stale entries to prune', () => {
+    const reports = [
+      { filePath: 'src/a.tsx', kind: 'jsx-text', text: '进行中', dynamic: false },
+      { filePath: 'src/b.tsx', kind: 'jsx-text', text: '新文字', dynamic: false }
+    ]
+    const pending = [
+      { filePath: 'src/a.tsx', kind: 'jsx-text', text: '进行中', dynamic: false, count: 1 },
+      { filePath: 'src/old.tsx', kind: 'jsx-text', text: '已移除', dynamic: false, count: 1 }
+    ]
+    expect(findNewCandidates(reports, pending)).toEqual([reports[1]])
+    expect(summarizePendingEntries(reports, pending)).toEqual({
+      remaining: 1,
+      stale: [
+        {
+          filePath: 'src/old.tsx',
+          kind: 'jsx-text',
+          text: '已移除',
+          dynamic: false,
+          count: 1,
+          remaining: 0
+        }
+      ]
+    })
   })
 })

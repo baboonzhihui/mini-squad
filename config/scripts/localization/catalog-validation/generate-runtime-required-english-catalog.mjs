@@ -4,7 +4,8 @@ import process from 'node:process'
 import { pathToFileURL } from 'node:url'
 
 import { collectLocalizationReferences } from './verify-localization-catalog.mjs'
-import { readLocalizationSurface } from './localization-surfaces.mjs'
+import { LOCALIZATION_SURFACES, readLocalizationSurface } from './localization-surfaces.mjs'
+import { readUnreferencedBaseline } from '../source-extraction/verify-localization-extraction.mjs'
 
 // i18next resolves CLDR plural suffixes only from catalog, never defaultValue.
 const PLURAL_SUFFIX_RE = /_(zero|one|two|few|many|other)$/
@@ -26,7 +27,12 @@ function flattenCatalogEntries(value, prefix = '', entries = new Map()) {
 // Retain catalog entries when plural-suffixed, lacking literal defaults or differing from any call-site default.
 // Catalog wins over defaults; only entries identical at every literal-default call site are redundant in the boot bundle.
 // sourceDefaulted keys have no literal call site, but every call passes English a test pins to en.json.
-export function collectRuntimeRequiredKeys(catalogEntries, references, sourceDefaulted = []) {
+export function collectRuntimeRequiredKeys(
+  catalogEntries,
+  references,
+  sourceDefaulted = [],
+  skippedKeys = new Set()
+) {
   const literalFallbacksByKey = new Map()
   const dynamicFallbackKeys = new Set()
 
@@ -42,6 +48,9 @@ export function collectRuntimeRequiredKeys(catalogEntries, references, sourceDef
 
   const required = new Set()
   for (const [key, value] of catalogEntries) {
+    if (skippedKeys.has(key)) {
+      continue
+    }
     if (PLURAL_SUFFIX_RE.test(key)) {
       required.add(key)
       continue
@@ -110,10 +119,15 @@ export async function main(root = process.cwd(), argv = process.argv.slice(2), s
   )
   const references =
     sharedReferences ?? (await collectLocalizationReferences(root, surface.sourceRoots))
+  const skippedKeys =
+    surface === LOCALIZATION_SURFACES.desktop
+      ? new Set(await readUnreferencedBaseline(root))
+      : new Set()
   const requiredKeys = collectRuntimeRequiredKeys(
     catalogEntries,
     references,
-    surface.sourceDefaultedKeys
+    surface.sourceDefaultedKeys,
+    skippedKeys
   )
   const outputPath = path.join(root, surface.runtimeRequiredPath)
   const outputLabel = path.relative(root, outputPath).split(path.sep).join('/')

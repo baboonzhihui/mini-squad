@@ -4,12 +4,13 @@ import { NATIVE_CHAT_QUOTED_FILE_REFERENCE } from '../native-chat/input/composer
 import type { BotGroup, BotGroupRemoteMember } from './bot-group-schema'
 import { botGroupCompactCommand } from './bot-group-compact-command'
 import { BotFailureError } from './bot-failure-copy'
+import { ambiguousMentionError, unavailableMentionError } from './bot-group-mention-error'
 import { botMentionNames, type MentionNamed } from './bot-mention-names'
 
 type Room = Pick<BotGroup, 'members' | 'replyMode'> & {
   remoteMembers?: readonly Pick<BotGroupRemoteMember, 'environmentId' | 'botId' | 'name'>[]
 }
-type Named = Pick<Bot, 'id'> & MentionNamed
+type Named = Pick<Bot, 'id'> & MentionNamed & Partial<Pick<Bot, 'paused'>>
 
 export type BotGroupMention = {
   start: number
@@ -223,11 +224,21 @@ function misnamesMember(text: string, mention: BotGroupMention): boolean {
  *  ASCII `@word` past the leading list stays plain text. */
 export function botGroupAudience(text: string, group: Room, bots: readonly Named[]): string[] {
   const mentions = roomMentions(text, group, bots)
-  if (mentions.some((mention) => mention.match === 'ambiguous')) {
-    throw new BotFailureError('groupMentionAmbiguous')
+  const allMembers = roomNamed(group, bots)
+  const ambiguous = mentions.filter((mention) => mention.match === 'ambiguous')
+  if (ambiguous.length > 0) {
+    throw ambiguousMentionError(
+      ambiguous.map((item) => text.slice(item.start, item.end)),
+      new Set(ambiguous.flatMap((mention) => mention.ids)),
+      allMembers
+    )
   }
-  if (mentions.some((mention) => misnamesMember(text, mention))) {
-    throw new BotFailureError('groupMentionUnavailable')
+  const unavailable = mentions.filter((mention) => misnamesMember(text, mention))
+  if (unavailable.length > 0) {
+    throw unavailableMentionError(
+      unavailable.map((item) => text.slice(item.start, item.end)),
+      allMembers
+    )
   }
   const targets = unique(mentions)
   if (targets.length > 0) {

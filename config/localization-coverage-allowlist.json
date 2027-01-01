@@ -405,5 +405,124 @@
     "dynamic": false,
     "count": 1,
     "reason": "Shape of a Telegram bot token, not prose."
+  },
+  {
+    "filePath": "src/renderer/src/app-shell/chrome/TitlebarLeftControls.tsx",
+    "kind": "jsx-attribute:aria-label",
+    "text": "squad",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/app-shell/chrome/TitlebarLeftControls.tsx",
+    "kind": "jsx-text",
+    "text": "squad",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/ai-access/ai-access-search.ts",
+    "kind": "object-property:keywords",
+    "text": "操作",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/ai-access/ai-access-search.ts",
+    "kind": "object-property:keywords",
+    "text": "测试",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/ai-access/ai-access-search.ts",
+    "kind": "object-property:keywords",
+    "text": "接入",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/ai-access/ai-access-search.ts",
+    "kind": "object-property:keywords",
+    "text": "截图",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/ai-access/ai-access-search.ts",
+    "kind": "object-property:keywords",
+    "text": "开发",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/ai-access/ai-access-search.ts",
+    "kind": "object-property:keywords",
+    "text": "ai",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/ai-access/ai-access-search.ts",
+    "kind": "object-property:keywords",
+    "text": "claude code",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/ai-access/ai-access-search.ts",
+    "kind": "object-property:keywords",
+    "text": "codex",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/ai-access/ai-access-search.ts",
+    "kind": "object-property:keywords",
+    "text": "mcp",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/ai-access/ai-access-search.ts",
+    "kind": "object-property:keywords",
+    "text": "screenshot",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/ai-access/ai-access-search.ts",
+    "kind": "object-property:keywords",
+    "text": "test",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/ai-access/ClaudeCodeConnectionRow.tsx",
+    "kind": "jsx-text",
+    "text": "Claude Code",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadBotDefinitionFields.tsx",
+    "kind": "jsx-attribute:placeholder",
+    "text": "status-brief",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerStatusPanel.tsx",
+    "kind": "jsx-attribute:title",
+    "text": "Bot",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/onboarding/landing/landing-layout.tsx",
+    "kind": "jsx-text",
+    "text": "squad",
+    "dynamic": false,
+    "count": 1
   }
 ]

@@ -5,6 +5,7 @@ import {
 } from '../../workflow/source-routing/pr-code-change-scope.mjs'
 import { listRatchetScripts } from '../../static-analysis/ratchet-runner/run-ratchets.mjs'
 import { LOCALIZATION_SURFACES } from '../../localization/catalog-validation/localization-surfaces.mjs'
+import { affectsLocalizationExtraction } from '../../localization/extraction-policy/localization-extraction-change-scope.mjs'
 
 const toInputPrefix = (value) => {
   const posix = value.split(path.sep).join('/')
@@ -166,6 +167,40 @@ export const VERIFY_CHECKS = [
     inputs: DESKTOP_LOCALIZATION_INPUTS
   },
   {
+    name: 'localization extraction',
+    args: ['config/scripts/localization/source-extraction/verify-localization-extraction.mjs'],
+    inputs: ['config/localization-unreferenced-baseline.json', 'config/i18next.config.ts'],
+    matches: (files) => affectsLocalizationExtraction(files)
+  },
+  {
+    name: 'localization runtime catalog',
+    args: [
+      'config/scripts/localization/catalog-validation/generate-runtime-required-english-catalog.mjs'
+    ],
+    inputs: [...DESKTOP_LOCALIZATION_INPUTS, 'config/localization-unreferenced-baseline.json']
+  },
+  {
+    name: 'localization coverage',
+    args: [
+      'config/scripts/localization/source-extraction/audit-localization-coverage.mjs',
+      '--check',
+      '--pending-translations',
+      'config/localization-pending-translation.json'
+    ],
+    inputs: [
+      'src/renderer/src/',
+      'src/shared/bots/',
+      'src/shared/composio/',
+      'config/localization-coverage-allowlist.json',
+      'config/localization-pending-translation.json',
+      'config/scripts/localization/source-extraction/audit-localization-coverage',
+      'config/scripts/localization/source-extraction/localization-coverage-lists',
+      'config/scripts/localization/source-extraction/localization-visible-object-keys',
+      'config/scripts/localization/source-extraction/localization-ast-queries',
+      'config/scripts/localization/source-extraction/localization-coded-copy-rules'
+    ]
+  },
+  {
     name: 'localization protected copy keys',
     args: ['config/scripts/localization/catalog-validation/protected-copy-keys.mjs'],
     inputs: [
@@ -190,6 +225,7 @@ export const VERIFY_CHECKS = [
       'src/main/startup/',
       'src/shared/worktree/',
       'config/scripts/localization/source-extraction/audit-localization-coverage',
+      'config/scripts/localization/source-extraction/localization-coverage-lists',
       'config/scripts/localization/source-extraction/localization-visible-object-keys',
       'config/scripts/localization/source-extraction/localization-ast-queries',
       'config/scripts/localization/source-extraction/localization-coded-copy-rules',
@@ -238,6 +274,7 @@ export const VERIFY_CHECKS = [
       'config/mobile-localization-coverage-allowlist.json',
       'config/scripts/audit-localization-coverage',
       'config/scripts/localization/source-extraction/audit-localization-coverage',
+      'config/scripts/localization/source-extraction/localization-coverage-lists',
       'config/scripts/localization/source-extraction/localization-visible-object-keys',
       'config/scripts/localization/source-extraction/localization-ast-queries',
       'config/scripts/localization/source-extraction/localization-coded-copy-rules'

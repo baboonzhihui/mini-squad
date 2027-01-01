@@ -449,7 +449,7 @@ it('does not wake a second time when the same turn reassigns an item to a room m
   expect(delivered).toEqual([])
 })
 
-it('leaves one groupBotPaused notice and does not wake a paused mentioned member, even on replay', async () => {
+it('leaves one groupBotPausedNotStarted notice and does not wake a paused mentioned member, even on replay', async () => {
   const { groups, post, leadTurn, bots } = setupRoom()
   bots[1] = { ...bots[1]!, paused: true }
   const notify = vi.spyOn(groups, 'changed')
@@ -469,7 +469,7 @@ it('leaves one groupBotPaused notice and does not wake a paused mentioned member
     .roomMessages('room-1', undefined, 20)
     .filter((line) => line.id === `handoff:${leadTurn.operationId}:tester`)
   expect(notices).toHaveLength(1)
-  expect(notices[0]?.turns[0]?.failure?.code).toBe('groupBotPaused')
+  expect(notices[0]?.turns[0]?.failure?.code).toBe('groupBotPausedNotStarted')
 })
 
 it('leaves a notice when reserveHandoff returns fewer turns than the allowed mentions', async () => {

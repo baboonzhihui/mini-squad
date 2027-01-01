@@ -2,7 +2,7 @@ import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { useHostBots } from '@/lib/bot-catalog'
 import { botTarget } from '@/lib/bot-hosts'
-import { readBotFailure } from '../../../../shared/bots/bot-failure-copy'
+import { isBotPausedFailureCode, readBotFailure } from '../../../../shared/bots/bot-failure-copy'
 import type { BotGroupTurn } from '../../../../shared/bots/bot-group'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { InstallAgentButton } from '../settings/ai-providers/InstallAgentButton'
@@ -22,7 +22,7 @@ export function BotGroupTurnRejection({
   const code = readBotFailure(turn.failure)?.code
   const agentDisabled = code === 'groupBotAgentDisabled'
   const bot = useHostBots(hostId, agentDisabled).find((entry) => entry.id === turn.botId)
-  if (code === 'groupBotPaused') {
+  if (isBotPausedFailureCode(code)) {
     return <p className="text-sm text-chat-foreground-faint [overflow-wrap:anywhere]">{words}</p>
   }
   return (

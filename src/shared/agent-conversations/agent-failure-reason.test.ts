@@ -118,6 +118,25 @@ describe('agent failure reason safety boundaries', () => {
 
     const paused = describeBotTurnRejection({ code: 'groupBotPaused' })
     expect(paused.reason).toBe('Paused, stopped.')
+
+    const pausedNotStarted = describeBotTurnRejection({ code: 'groupBotPausedNotStarted' })
+    expect(pausedNotStarted.reason).toBe(
+      'Paused, so it didn’t start. Resume it, then mention it again.'
+    )
+
+    const unavailable = describeBotTurnRejection({
+      code: 'groupMentionUnavailable',
+      params: { mention: '@secret-bot', members: '@private-member' }
+    })
+    expect(unavailable.reason).not.toContain('secret-bot')
+    expect(unavailable.reason).not.toContain('private-member')
+
+    const ambiguous = describeBotTurnRejection({
+      code: 'groupMentionAmbiguous',
+      params: { mention: '@secret-bot', members: '@private-a @private-b' }
+    })
+    expect(ambiguous.reason).not.toContain('secret-bot')
+    expect(ambiguous.reason).not.toContain('private-a')
   })
 
   it('falls back to the turn own reset time when the live auto-continue already expired', () => {

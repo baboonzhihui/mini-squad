@@ -19,6 +19,13 @@ import {
   isErrorMessage,
   readCatalogEnglish
 } from './localization-coded-copy-rules.mjs'
+import {
+  findNewCandidates,
+  readCoverageList,
+  summarizePendingEntries
+} from './localization-coverage-lists.mjs'
+
+export { findNewCandidates, summarizePendingEntries }
 
 const SOURCE_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.jsx', '.mts', '.cts'])
 const SKIP_PATH_PARTS = new Set(['.git', 'dist', 'node_modules', 'out', '__snapshots__', 'assets'])
@@ -491,6 +498,7 @@ function parseArgs(argv) {
     format: 'summary',
     includeNativeDialogFields: false,
     outputPath: null,
+    pendingPath: /** @type {string | null} */ (null),
     sourceRoots: []
   }
 
@@ -506,6 +514,9 @@ function parseArgs(argv) {
       options.check = true
     } else if (arg === '--allowlist') {
       options.allowlistPath = argv[index + 1] ?? options.allowlistPath
+      index += 1
+    } else if (arg === '--pending-translations') {
+      options.pendingPath = argv[index + 1] ?? null
       index += 1
     } else if (arg === '--output') {
       options.outputPath = argv[index + 1] ?? null
@@ -525,65 +536,6 @@ function parseArgs(argv) {
   return options
 }
 
-function candidateSignature(candidate) {
-  return JSON.stringify({
-    filePath: candidate.filePath,
-    kind: candidate.kind,
-    text: candidate.text,
-    dynamic: candidate.dynamic
-  })
-}
-
-function countBySignature(reports) {
-  const counts = new Map()
-  for (const report of reports) {
-    const signature = candidateSignature(report)
-    counts.set(signature, (counts.get(signature) ?? 0) + 1)
-  }
-  return counts
-}
-
-async function readAllowlist(root, allowlistPath) {
-  const absolutePath = path.resolve(root, allowlistPath)
-  const raw = await fs.readFile(absolutePath, 'utf8')
-  return JSON.parse(raw)
-}
-
-/** An entry with only a path and a reason allowlists a whole file (agent- or CLI-facing text). */
-export function findNewCandidates(reports, allowlist) {
-  const allowedFiles = new Set(
-    allowlist.filter((entry) => entry.kind === undefined).map((entry) => entry.filePath)
-  )
-  const allowedCounts = new Map(
-    allowlist.map((entry) => [
-      JSON.stringify({
-        filePath: entry.filePath,
-        kind: entry.kind,
-        text: entry.text,
-        dynamic: entry.dynamic
-      }),
-      entry.count
-    ])
-  )
-  const seenCounts = countBySignature(reports)
-  const newCandidates = []
-
-  for (const report of reports) {
-    if (allowedFiles.has(report.filePath)) {
-      continue
-    }
-    const signature = candidateSignature(report)
-    const seenCount = seenCounts.get(signature) ?? 0
-    const allowedCount = allowedCounts.get(signature) ?? 0
-    if (seenCount > allowedCount) {
-      newCandidates.push(report)
-      seenCounts.set(signature, seenCount - 1)
-    }
-  }
-
-  return newCandidates
-}
-
 export async function main(root = process.cwd(), argv = process.argv.slice(2)) {
   const options = parseArgs(argv)
   const files = []
@@ -601,14 +553,33 @@ export async function main(root = process.cwd(), argv = process.argv.slice(2)) {
   }
 
   if (options.check) {
-    const allowlist = await readAllowlist(root, options.allowlistPath)
-    const newCandidates = findNewCandidates(reports, allowlist)
+    const allowlist = await readCoverageList(root, options.allowlistPath)
+    const pending = options.pendingPath ? await readCoverageList(root, options.pendingPath) : []
+    const newCandidates = findNewCandidates(reports, [...allowlist, ...pending])
     if (newCandidates.length > 0) {
       console.error('New unlocalized UI strings were found.')
       console.error('Localize them or add a reviewed exclusion to the localization allowlist.')
       console.error('')
       console.error(formatReports(root, newCandidates))
       return 1
+    }
+    if (options.pendingPath) {
+      const { remaining, stale } = summarizePendingEntries(reports, pending)
+      console.log(
+        `Localization coverage check passed with ${reports.length - remaining} allowlisted candidates and ${remaining} pending translation.`
+      )
+      if (stale.length > 0) {
+        console.log(
+          `${stale.length} pending-translation entr${stale.length === 1 ? 'y is' : 'ies are'} no longer present and can be pruned from ${options.pendingPath}:`
+        )
+        for (const entry of stale.slice(0, 20)) {
+          console.log(`  ${entry.filePath} ${entry.kind}: ${JSON.stringify(entry.text)}`)
+        }
+        if (stale.length > 20) {
+          console.log(`  ...and ${stale.length - 20} more`)
+        }
+      }
+      return 0
     }
     console.log(`Localization coverage check passed with ${reports.length} allowlisted candidates.`)
     return 0

@@ -69,6 +69,7 @@ export const BOT_FAILURE_COPY = {
   groupRequestUnverifiable: 'The original queued group request cannot be verified.',
   groupTurnInactive: 'This group request or member is no longer active.',
   groupBotPaused: 'Paused, stopped.',
+  groupBotPausedNotStarted: 'Paused, so it didn’t start. Resume it, then mention it again.',
   groupBotUnavailable: 'This bot is paused or unavailable. No other bot was substituted.',
   groupBotAgentDisabled: '{{agent}} isn’t installed. Install it, or switch to another engine.',
   groupBotTwice: 'Choose each bot once.',
@@ -90,8 +91,9 @@ export const BOT_FAILURE_COPY = {
   // Sent only by hosts from before phones and paired windows could post to such groups.
   groupPostFromHost: 'To post in a group with bots on other computers, use {{host}}.',
   groupPeerTooOld: 'Update Squad on {{host}} to add its bots to a group.',
-  groupMentionAmbiguous: 'Correct the ambiguous bot mention before sending.',
-  groupMentionUnavailable: 'Correct the unavailable or ambiguous bot mention before sending.',
+  groupMentionAmbiguous:
+    '{{mention}} could be more than one member: {{members}}. Write the full name.',
+  groupMentionUnavailable: '{{mention}} isn’t in this group. You can mention: {{members}}',
   groupReplierNotMember: 'Choose a current room member in Room replies.',
   groupMailNeverStarted: 'This mail never started a turn.',
   groupHandoffRetrying: 'Hand-off not delivered yet. Retrying.',
@@ -138,6 +140,10 @@ const SLOT = /\{\{(\w+)\}\}/g
 
 export function isBotFailureCode(value: unknown): value is BotFailureCode {
   return typeof value === 'string' && Object.hasOwn(BOT_FAILURE_COPY, value)
+}
+
+export function isBotPausedFailureCode(code: string | undefined): boolean {
+  return code === 'groupBotPaused' || code === 'groupBotPausedNotStarted'
 }
 
 export const BOT_FAILURE_CODES: BotFailureCode[] =

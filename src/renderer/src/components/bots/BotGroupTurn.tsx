@@ -46,7 +46,7 @@ import type { CommentMarkdownLinkClickHandler } from '@/components/comment-markd
 import { routeNativeChatHref } from '../../../../shared/native-chat/file-access/native-chat-href-routing'
 import type { BotGroupRoomLinks } from './use-bot-group-room-links'
 import { type BotGroupTranscriptRows, useBotGroupTranscriptRows } from './bot-group-transcript-rows'
-import { botCodedText } from '../../../../shared/bots/bot-failure-copy'
+import { botCodedText, isBotPausedFailureCode } from '../../../../shared/bots/bot-failure-copy'
 import { isQuietBotGroupWake } from '../../../../shared/bots/bot-group-quiet-wake'
 import { BotGroupPeerRequestLine } from './BotGroupPeerRequestLine'
 import { botGroupHandoffRecipients } from '../../../../shared/bots/bot-group-handoff-recipients'
@@ -133,7 +133,7 @@ export const BotGroupTurn = memo(function BotGroupTurn({
   const queued = session?.queuedMessages.holds(turn.operationId)
   const finished = botGroupTurnHasSavedEnd(turn)
   const working = !finished && !turn.revoked && lifecycle?.state === 'running'
-  const pausedStop = turn.failure?.code === 'groupBotPaused'
+  const pausedStop = isBotPausedFailureCode(turn.failure?.code)
   const rejection =
     (turn.error === undefined ? null : botCodedText(turn.error, turn.failure, t)) ??
     (submission?.dispatchState === 'rejected' ? submission.reason : null)
