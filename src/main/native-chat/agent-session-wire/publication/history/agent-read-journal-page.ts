@@ -1,8 +1,16 @@
-import type { AgentReadEntry } from '../../../../../shared/agent-conversations/agent-conversation-contracts'
+import type {
+  AgentReadEntry,
+  AgentReadFailureNotice
+} from '../../../../../shared/agent-conversations/agent-conversation-contracts'
+import {
+  describeAgentFailure,
+  isFailureStatusItem
+} from '../../../../../shared/agent-conversations/agent-failure-reason'
 import { agentChatEntryOf } from '../../../../../shared/agent-conversations/agent-chat-entries'
 import {
   AGENT_SESSION_HISTORY_MAX_LIMIT,
-  type AgentSessionLatestTurn
+  type AgentSessionLatestTurn,
+  type AgentSessionStatusSummary
 } from '../../../../../shared/agent-session/agent-session-wire'
 import { isAgentSessionContextClear } from '../../../../../shared/agent-session/conversation-context/agent-session-context-clear'
 import type { AgentJournalRenderItem } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
@@ -17,8 +25,14 @@ import {
 
 export type AgentReadJournalPage = {
   entries: AgentReadEntry[]
+  failureNotices?: AgentReadFailureNotice[]
   limited: boolean
   state?: AgentStatusState
+}
+
+export type AgentReadJournalContext = {
+  agent?: string | null
+  usageLimitContinue?: AgentSessionStatusSummary['usageLimitContinue']
 }
 
 /** One bounded root-only history window, from one snapshot. Stop at its latest `/clear`
@@ -26,7 +40,8 @@ export type AgentReadJournalPage = {
 export async function readAgentJournalPage(
   journal: SqlAgentSessionJournal,
   request: { sessionId: string; limit: number },
-  waiting: (itemId: string) => boolean
+  waiting: (itemId: string) => boolean,
+  context: AgentReadJournalContext = {}
 ): Promise<AgentReadJournalPage> {
   const frame = await readAgentSessionHistoryFrame(
     journal,
@@ -38,7 +53,7 @@ export async function readAgentJournalPage(
     { scope: 'own-agent', acceptedUnopened: true }
   )
   const { page } = frame.result
-  const shown = pageEntries(page.items, page.hasOlder, request.limit, waiting)
+  const shown = pageEntries(page.items, page.hasOlder, request.limit, waiting, context)
   const state = journalTurnState(
     page.latestTurn,
     frame.acceptedUnopened === true,
@@ -49,28 +64,53 @@ export async function readAgentJournalPage(
         item.body.resolution.state === 'pending'
     )
   )
-  return { entries: shown.entries, limited: shown.limited, ...(state ? { state } : {}) }
+  return {
+    entries: shown.entries,
+    ...(shown.failureNotices.length > 0 ? { failureNotices: shown.failureNotices } : {}),
+    limited: shown.limited,
+    ...(state ? { state } : {})
+  }
 }
 
-type ShownEntries = { entries: AgentReadEntry[]; limited: boolean; newest?: AgentJournalRenderItem }
+type ShownEntries = {
+  entries: AgentReadEntry[]
+  failureNotices: AgentReadFailureNotice[]
+  limited: boolean
+  newest?: AgentJournalRenderItem
+}
 
 function pageEntries(
   items: readonly AgentJournalRenderItem[],
   hasOlder: boolean,
   limit: number,
-  waiting: (itemId: string) => boolean
+  waiting: (itemId: string) => boolean,
+  context: AgentReadJournalContext
 ): ShownEntries {
   const page = new PageBudget(limit)
   const newestFirst: AgentReadEntry[] = []
+  const noticesNewestFirst: {
+    fromEnd: number
+    reason: string
+    resumesAt?: string
+    resetsAt?: string
+  }[] = []
   let newest: AgentJournalRenderItem | undefined
   let omitted = false
-  const shown = (limited: boolean): ShownEntries => ({
-    entries: newestFirst.toReversed(),
-    limited,
-    ...(newest ? { newest } : {})
-  })
+  const shown = (limited: boolean): ShownEntries => {
+    const entries = newestFirst.toReversed()
+    const failureNotices = noticesNewestFirst.toReversed().map(({ fromEnd, ...notice }) => ({
+      atIndex: entries.length - fromEnd,
+      ...notice
+    }))
+    return {
+      entries,
+      failureNotices,
+      limited,
+      ...(newest ? { newest } : {})
+    }
+  }
   for (const item of items.toReversed()) {
-    const entry = entryOf(item, waiting)
+    const entry = entryOf(item, waiting, context)
     if (entry) {
       if (!page.admit(entry)) {
         return shown(true)
@@ -78,6 +118,21 @@ function pageEntries(
       newestFirst.push(entry)
       newest ??= item
       omitted ||= entry.shortened === true
+    } else if (
+      item.body.kind === 'status' &&
+      isFailureStatusItem(item) &&
+      noticesNewestFirst.length < limit
+    ) {
+      // Usage-limit rows are warning-toned so orca agent read keeps omitting them from entries.
+      noticesNewestFirst.push({
+        fromEnd: newestFirst.length,
+        ...describeAgentFailure({
+          failure: 'failure' in item.body ? item.body.failure : undefined,
+          agent: context.agent,
+          usageLimitContinue: context.usageLimitContinue,
+          turnItemId: item.turnScope?.kind === 'turn' ? item.turnScope.turnItemId : undefined
+        })
+      })
     }
     if (isAgentSessionContextClear(item.body)) {
       return shown(omitted)
@@ -117,15 +172,28 @@ function journalTurnState(
  *  too-large marker, said by Orca rather than the agent. */
 function entryOf(
   item: AgentJournalRenderItem,
-  waiting: (itemId: string) => boolean
+  waiting: (itemId: string) => boolean,
+  context: AgentReadJournalContext
 ): AgentReadEntry | null {
-  const entry: AgentReadEntry | null =
+  const raw: AgentReadEntry | null =
     item.body.kind === 'status' && item.body.presentation === 'history-item-too-large'
       ? { kind: 'message', role: 'system', text: String(item.body.text), shortened: true }
       : agentChatEntryOf(item, waiting)
-  if (!entry) {
+  if (!raw) {
     return null
   }
+  const entry: AgentReadEntry =
+    raw.kind === 'error' && item.body.kind === 'status' && item.body.tone === 'error'
+      ? {
+          ...raw,
+          ...describeAgentFailure({
+            failure: 'failure' in item.body ? item.body.failure : undefined,
+            agent: context.agent,
+            usageLimitContinue: context.usageLimitContinue,
+            turnItemId: item.turnScope?.kind === 'turn' ? item.turnScope.turnItemId : undefined
+          })
+        }
+      : raw
   const shown: AgentReadEntry = item.shortened ? { ...entry, shortened: true } : entry
   if (entryBytes(shown) <= HISTORY_PAGE_CONTENT_BUDGET_BYTES) {
     return shown

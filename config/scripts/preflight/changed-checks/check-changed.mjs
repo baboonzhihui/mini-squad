@@ -20,7 +20,14 @@ import { cmdEscapedLength, runMobileTests } from './check-changed-mobile-tests.m
 import { planChangedChecks } from './check-changed-selection.mjs'
 import { resolveOxcCliInvocation } from '../../tool-invocation/oxc-cli-invocation.mjs'
 import { resolvePnpmCliInvocation } from '../../tool-invocation/pnpm-cli-invocation.mjs'
-import { branchStart, inCheckQueue, testWorkers } from './check-changed-local.mjs'
+import {
+  branchStart,
+  extraCheckHeavySlot,
+  inCheckQueue,
+  runTaskWithHeavySlot,
+  typecheckHeavySlot,
+  unitTestHeavySlot
+} from './check-changed-local.mjs'
 
 const HEARTBEAT_MS = 60_000
 const DEFAULT_STEP_TIMEOUT_MINUTES = 30
@@ -228,6 +235,7 @@ export function buildTasks(root, plan, { files, mergeBase, maxWorkers, bun, tran
     tasks.push({
       heavy: true,
       name: `typecheck (${plan.typecheckProjects.map((config) => path.basename(config, '.json')).join(', ')})`,
+      heavySlot: typecheckHeavySlot(plan.typecheckProjects),
       steps: [
         step(node, [
           'config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs',
@@ -244,6 +252,14 @@ export function buildTasks(root, plan, { files, mergeBase, maxWorkers, bun, tran
     tasks.push({
       heavy: installed,
       name: installed ? 'mobile typecheck' : MOBILE_UNCHECKED,
+      ...(installed
+        ? {
+            heavySlot: typecheckHeavySlot(
+              ['mobile/tsconfig.json'],
+              'check:changed mobile typecheck'
+            )
+          }
+        : {}),
       steps: [
         installed
           ? step(node, [
@@ -281,11 +297,16 @@ export function buildTasks(root, plan, { files, mergeBase, maxWorkers, bun, tran
   }
   const mobileFiles = skipMobile ? [] : selectedMobile
   if (useRelated || rootFiles.length > 0 || mobileFiles.length > 0) {
-    const workers = async (timeoutMs) =>
-      `--maxWorkers=${maxWorkers ?? (process.env.CI ? '2' : await testWorkers(timeoutMs))}`
+    const workersArg = (slot) =>
+      `--maxWorkers=${maxWorkers ?? (process.env.CI ? '2' : String(slot?.meta?.workers ?? Math.max(1, availableParallelism() - 1)))}`
     const changed = new Set(process.env.CI ? [] : files)
-    const vitest = (selection) => ({
-      run: async ({ runProcess, env, timeoutMs }) =>
+    const vitest = (selection, explicitFileCount = null) => ({
+      heavySlot: unitTestHeavySlot({
+        useRelated: selection[0] === 'related',
+        maxWorkers,
+        explicitFileCount
+      }),
+      run: async ({ runProcess, env, timeoutMs, slot }) =>
         runProcess({
           program: node,
           cwd: root,
@@ -297,7 +318,7 @@ export function buildTasks(root, plan, { files, mergeBase, maxWorkers, bun, tran
             '--config',
             'config/vitest.config.ts',
             '--passWithNoTests',
-            await workers(timeoutMs)
+            workersArg(slot)
           ]
         }),
       label: `root Vitest (${selection[0]})`,
@@ -308,7 +329,12 @@ export function buildTasks(root, plan, { files, mergeBase, maxWorkers, bun, tran
       chunkMobileTestFiles(paths.map((file) => file.slice('mobile/'.length))).map((chunk) => ({
         label: 'mobile Vitest',
         independent: true,
-        run: async (context) => runMobileTests(context, chunk, await workers(context.timeoutMs))
+        heavySlot: unitTestHeavySlot({
+          useRelated: false,
+          maxWorkers,
+          explicitFileCount: chunk.length
+        }),
+        run: async (context) => runMobileTests(context, chunk, workersArg(context.slot))
       }))
     const changedMobile = mobileSteps(mobileFiles.filter((file) => changed.has(file)))
     if (changedMobile.length) {
@@ -321,19 +347,20 @@ export function buildTasks(root, plan, { files, mergeBase, maxWorkers, bun, tran
           '--runtime=node'
         ]),
         ...chunkForCommandLine(rootFiles.filter((file) => changed.has(file))).map((chunk) =>
-          vitest(['run', ...chunk])
+          vitest(['run', ...chunk], chunk.length)
         ),
         ...(useRelated
           ? [
               vitest(
                 fitsCommandLine(rootRelated)
                   ? ['related', '--run', ...rootRelated]
-                  : ['run', `--changed=${mergeBase}`]
+                  : ['run', `--changed=${mergeBase}`],
+                null
               )
             ]
           : []),
         ...chunkForCommandLine(rootFiles.filter((file) => !changed.has(file))).map((chunk) =>
-          vitest(['run', ...chunk])
+          vitest(['run', ...chunk], chunk.length)
         )
       ])
     }
@@ -400,9 +427,11 @@ export function buildTasks(root, plan, { files, mergeBase, maxWorkers, bun, tran
     }
   }
   for (const check of plan.checks) {
+    const heavySlot = extraCheckHeavySlot(check.name)
     tasks.push({
-      heavy: check.name === 'e2e-typecheck-ratchet',
+      heavy: Boolean(heavySlot),
       name: check.name,
+      ...(heavySlot ? { heavySlot } : {}),
       steps: [
         check.oxlint
           ? step(oxlint.command, [...oxlint.prefixArgs, ...check.oxlint])
@@ -417,43 +446,8 @@ function mobileInstalled(root) {
   return existsSync(path.join(root, 'mobile/node_modules/vitest/vitest.mjs'))
 }
 
-export async function runTask(task, { root, env, runProcess: execute, stepTimeoutMs, onFailure }) {
-  const startedAt = performance.now()
-  const runProcess = (spec) => execute({ ...spec, maxOutputBytes: Infinity })
-  const failures = []
-  const timeoutMs = stepTimeoutMs || null
-  for (const steps of task.groups ?? [task.steps]) {
-    for (const { program, args, label = args?.[0], independent, run } of steps) {
-      let output
-      try {
-        const result = await (run
-          ? run({ root, env, runProcess, timeoutMs })
-          : runProcess({ program, args, cwd: root, env, timeoutMs }))
-        if (result.code === 0 && !result.timedOut) {
-          continue
-        }
-        output = result.stdout + result.stderr
-        if (result.timedOut) {
-          output += `\nTimed out after ${stepTimeoutMs / 60_000} min; pass --timeout=<minutes> to extend.`
-        }
-        output ||= `exited with code ${result.code}`
-      } catch (error) {
-        output = error.message ?? String(error)
-      }
-      const failure = [label, output].filter(Boolean).join('\n')
-      failures.push(failure)
-      onFailure?.(failure)
-      if (!independent) {
-        break
-      }
-    }
-  }
-  return {
-    task,
-    ok: failures.length === 0,
-    output: failures.join('\n'),
-    elapsed: seconds(startedAt)
-  }
+export function runTask(task, options) {
+  return runTaskWithHeavySlot(task, options)
 }
 
 async function runPool(tasks, concurrency, run) {

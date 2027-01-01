@@ -1,11 +1,24 @@
 // Groups and chats as their owner runs them, for an AI the owner lets operate this Squad.
 import { randomUUID } from 'node:crypto'
-import type { BotGroup, BotGroupMessage } from '../../shared/bots/bot-group'
+import {
+  describeAgentFailure,
+  lastErrorRowFailure,
+  type AgentFailureDescription
+} from '../../shared/agent-conversations/agent-failure-reason'
+import { describeBotTurnRejection } from '../../shared/bots/bot-turn-rejection-reason'
+import {
+  isBotGroupMemberSession,
+  type BotGroup,
+  type BotGroupMessage,
+  type BotGroupTurn
+} from '../../shared/bots/bot-group'
 import type { AiGroupAction, AiUsageQuery } from '../../shared/rpc-contract/ai-access-params'
 import { readBotGroupUsage } from '../bots/bot-group-usage'
-import { runtimeBotGroups } from '../bots/bot-group-runtime'
+import { readBotGroupTurnRows } from '../bots/bot-group-turn-rows'
+import { runtimeBotGroups, type BotGroupRuntime } from '../bots/bot-group-runtime'
 import { cancelBotSessionTurn } from '../bots/bot-session-cancel'
 import { requireStructuredHost } from '../bots/bot-structured-host'
+import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 
 const DEFAULT_READ_MESSAGES = 20
@@ -40,20 +53,114 @@ function threadOf(group: BotGroup, wanted: string | undefined): string | undefin
       ).id
 }
 
-function describeMessage(message: BotGroupMessage) {
+type DescribedTurnFailure = AgentFailureDescription & { outcome?: 'failure' }
+
+function describeTurn(turn: BotGroupTurn, failureInfo?: DescribedTurnFailure) {
+  const { outcome: failureOutcome, ...details } = failureInfo ?? {}
+  return {
+    bot: turn.botName,
+    agent: turn.agent,
+    /** Its own chat, for the steps behind a reply or a turn still running. */
+    chat: turn.sessionId,
+    outcome: turn.error ? 'failure' : (failureOutcome ?? turn.outcome ?? 'running'),
+    reply: turn.answer ?? turn.reply ?? null,
+    ...details
+  }
+}
+
+function describeMessage(
+  message: BotGroupMessage,
+  failures?: ReadonlyMap<string, DescribedTurnFailure>
+) {
   return {
     from: message.author.kind === 'owner' ? 'owner' : 'bot',
     at: new Date(message.createdAt).toISOString(),
     text: message.text,
-    turns: message.turns.map((turn) => ({
-      bot: turn.botName,
-      agent: turn.agent,
-      /** Its own chat, for the steps behind a reply or a turn still running. */
-      chat: turn.sessionId,
-      outcome: turn.error ? `failed: ${turn.error}` : (turn.outcome ?? 'running'),
-      reply: turn.answer ?? turn.reply ?? null
-    }))
+    turns: message.turns.map((turn) => describeTurn(turn, failures?.get(turn.operationId)))
   }
+}
+
+async function readTurnRejection(
+  host: NonNullable<ReturnType<typeof getStructuredAgentSessionHost>>,
+  turn: BotGroupTurn
+): Promise<DescribedTurnFailure | null> {
+  if (!isBotGroupMemberSession(turn.sessionId)) {
+    return null
+  }
+  const direct = await host.reads
+    .submission(turn.sessionId, turn.operationId)
+    .catch(() => undefined)
+  const queued = direct
+    ? null
+    : await host.reads.queuedSendAnswer(turn.sessionId, turn.operationId).catch(() => null)
+  const submission = direct ?? (queued && 'submission' in queued ? queued.submission : undefined)
+  if (submission?.dispatchState !== 'rejected') {
+    return null
+  }
+  return {
+    outcome: 'failure',
+    ...describeAgentFailure({
+      failure: submission.rejection,
+      agent: turn.agent,
+      surface: 'rejection'
+    })
+  }
+}
+
+export async function describeFailedTurns(
+  groups: BotGroupRuntime,
+  groupId: string,
+  threadId: string | undefined,
+  messages: readonly BotGroupMessage[]
+): Promise<Map<string, DescribedTurnFailure>> {
+  const descriptions = new Map<string, DescribedTurnFailure>()
+  const host = getStructuredAgentSessionHost()
+  await Promise.all(
+    messages.flatMap((message) =>
+      message.turns.map(async (turn) => {
+        if (turn.error) {
+          descriptions.set(turn.operationId, describeBotTurnRejection(turn.failure))
+          return
+        }
+        if (turn.outcome === undefined && turn.reply === undefined && host) {
+          const rejected = await readTurnRejection(host, turn)
+          if (rejected) {
+            descriptions.set(turn.operationId, rejected)
+          }
+          return
+        }
+        if (turn.outcome !== 'failure') {
+          return
+        }
+        try {
+          const rows = await readBotGroupTurnRows(groups, groupId, turn.operationId, threadId)
+          const lastError = lastErrorRowFailure(rows)
+          const failure = lastError?.failure
+          const isUsageLimit =
+            typeof failure === 'object' &&
+            failure !== null &&
+            'kind' in failure &&
+            failure.kind === 'usageLimitReached'
+          const usageLimitContinue =
+            isUsageLimit && host && isBotGroupMemberSession(turn.sessionId)
+              ? await host.readUsageLimitContinue(turn.sessionId).catch(() => undefined)
+              : undefined
+          descriptions.set(
+            turn.operationId,
+            describeAgentFailure({
+              failure,
+              agent: turn.agent,
+              usageLimitContinue,
+              turnItemId: lastError?.turnItemId
+            })
+          )
+        } catch {
+          descriptions.set(turn.operationId, describeAgentFailure({ failure: undefined }))
+        }
+      })
+    )
+  )
+  return descriptions
 }
 
 export async function runAiGroupAction(runtime: OrcaRuntimeService, action: AiGroupAction) {
@@ -80,13 +187,16 @@ export async function runAiGroupAction(runtime: OrcaRuntimeService, action: AiGr
         messageId: randomUUID(),
         text: action.text
       })
-      return { sent: describeMessage(message) }
+      const failures = await describeFailedTurns(groups, group.id, undefined, [message])
+      return { sent: describeMessage(message, failures) }
     }
     case 'read': {
       const threadId = threadOf(group, action.thread)
       const { messages } = groups.read({ groupId: group.id, ...(threadId ? { threadId } : {}) })
+      const recent = messages.slice(-(action.limit ?? DEFAULT_READ_MESSAGES))
+      const failures = await describeFailedTurns(groups, group.id, threadId, recent)
       return {
-        messages: messages.slice(-(action.limit ?? DEFAULT_READ_MESSAGES)).map(describeMessage)
+        messages: recent.map((message) => describeMessage(message, failures))
       }
     }
     case 'stop': {

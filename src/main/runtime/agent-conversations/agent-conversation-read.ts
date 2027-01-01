@@ -79,6 +79,7 @@ async function readChat(
     agent: record.provider,
     source: 'chat',
     entries: page.entries,
+    ...(page.failureNotices?.length ? { failureNotices: page.failureNotices } : {}),
     limited: page.limited,
     ...(page.state ? { state: page.state } : {})
   }

@@ -9,6 +9,7 @@ import { refreshOpenStructuredAgentSessionAtRestHistory } from './structured-age
 import { hostStructuredAgentSessionCurrentWork } from '../observations/structured-agent-session-host-current-work'
 import type { AgentSessionSubscribeInput } from '../publication/subscribers/agent-session-subscribe-input'
 import type { StructuredAgentSessionClientDelivery } from '../publication/subscribers/structured-agent-session-client-delivery'
+import type { AgentSessionStatusSummary } from '../../../../shared/agent-session/agent-session-wire'
 import type { AgentSessionExecutionLocation } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import type { StructuredAttentionRead } from '../../../../shared/agent-session/view/agent-session-attention'
 import * as providerSupport from '../providers/structured-agent-session-provider-support'
@@ -46,6 +47,9 @@ type ReadContext = {
   >
   conversation: (id: string) => Promise<StructuredAgentSessionHostSession>
   publishStatus: (id: string) => void
+  readUsageLimitContinue?: (
+    id: string
+  ) => Promise<AgentSessionStatusSummary['usageLimitContinue'] | undefined>
   runtimeState: Pick<StructuredAgentSessionHostRuntimeState, 'startFlights'>
 }
 
@@ -108,16 +112,19 @@ export function createStructuredAgentSessionConversationReads(context: () => Rea
     /** Opened at rest; pending prompts wait only while the conversation can answer them. */
     agentReadPage: async (sessionId: string, limit: number): Promise<AgentReadJournalPage> => {
       const journal = await journalOf(sessionId)
-      const { deps, sessions } = context()
+      const { deps, sessions, readUsageLimitContinue } = context()
       const work = await hostStructuredAgentSessionCurrentWork(
         { store: deps.store, sessions },
         sessionId
       )
       const actionable = work ? new Set(work.actionablePromptIds()) : null
+      const usageLimitContinue = await readUsageLimitContinue?.(sessionId).catch(() => undefined)
+      const agent = deps.store.getConversation(sessionId)?.provider ?? null
       const page = await readAgentJournalPage(
         journal,
         { sessionId, limit },
-        (itemId) => actionable?.has(itemId) ?? true
+        (itemId) => actionable?.has(itemId) ?? true,
+        { agent, usageLimitContinue }
       )
       const record = deps.store.getRecord(sessionId)
       const session = sessions.get(sessionId)
@@ -198,6 +205,8 @@ export function createStructuredAgentSessionConversationReads(context: () => Rea
     },
     queuedSendAnswer: async (id: string, messageId: string) =>
       queuedSendAnswer(await journalOf(id), messageId),
+    submission: async (id: string, clientMessageId: string) =>
+      (await journalOf(id)).reads.submission(clientMessageId),
     mailObservation: async (attempt: JournalMailAttempt) =>
       (await journalOf(attempt.session_id)).reads.mailObservation(attempt),
     sendAnswer: async (id: string, messageId: string) =>

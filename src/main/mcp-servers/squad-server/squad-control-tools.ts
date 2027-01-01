@@ -2,6 +2,7 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
 import type { AiGroupAction } from '../../../shared/rpc-contract/ai-access-params'
+import { sanitizeSquadReadChatResult } from '../../../shared/agent-conversations/agent-failure-reason-sanitize'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import { answer, json, registerInputTools } from './squad-window-input-tools'
 import type { SquadCall, SquadWindows } from './squad-window-tools'
@@ -156,7 +157,7 @@ export function registerSquadControlTools(server: McpServer, windows: SquadWindo
     'squad_read',
     {
       description:
-        "Read the newest messages of a chat or a group. A group's turns name each bot's own chat, whose steps this reads too.",
+        "Read the newest messages of a chat or a group. A group's turns name each bot's own chat, whose steps this reads too. Failed turns and chat error entries include a safe reason and, for usage limits, resumesAt or resetsAt ISO timestamps.",
       inputSchema: {
         chat,
         group: group.optional(),
@@ -172,9 +173,11 @@ export function registerSquadControlTools(server: McpServer, windows: SquadWindo
         return json(
           to.room
             ? await onGroup({ kind: 'read', ...to.room, ...newest })
-            : await (
-                await getCall()
-              )('agent.read', { id: to.chat, ...newest })
+            : sanitizeSquadReadChatResult(
+                await (
+                  await getCall()
+                )('agent.read', { id: to.chat, ...newest })
+              )
         )
       })
   )

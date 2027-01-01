@@ -4,62 +4,28 @@ import { createRequire } from 'node:module'
 import { availableParallelism, totalmem } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { withHeavyCommandSlot } from '../../preflight/heavy-commands/heavy-command-slot.mjs'
 import {
   readPinnedBunVersion,
   resolvePinnedBunExecutable
 } from '../../tool-invocation/pinned-bun-executable.mjs'
 import { resolveTsrsTypecheckCommand, supportsTsrs } from './tsrs-typecheck-compiler.mjs'
+import {
+  admissibleHeapGib,
+  estimateTypecheckSlot,
+  MOBILE_TYPECHECK_PROJECTS,
+  planTypecheckBatches,
+  TYPECHECK_PROJECTS,
+  typecheckBatches
+} from './typecheck-project-plan.mjs'
 
-const BYTES_PER_GIB = 1024 ** 3
-
-// Admit by measured peak tsc heap, not cores alone: node+web exceed 16GB runners and OOM looks like lost runner rather than type error.
-export const TYPECHECK_PROJECTS = [
-  { config: 'config/tsconfig.node.json', heapGib: 7 },
-  { config: 'config/tsconfig.tc.web.json', heapGib: 6 },
-  { config: 'config/tsconfig.cli.json', heapGib: 2 },
-  { config: 'config/tsconfig.tc.bot-evals.json', heapGib: 2 },
-  // Root projects exclude workspace package tests; each runs with its package's compiler.
-  { config: 'src/packages/process-host/tsconfig.test.json', heapGib: 1 }
-]
-
-// Selected only by --project: mobile is a separate install that root checks cannot assume.
-export const MOBILE_TYPECHECK_PROJECTS = [
-  { config: 'mobile/tsconfig.json', heapGib: 2 },
-  { config: 'mobile/tsconfig.test.json', heapGib: 3 }
-]
-
-// The OS, node itself, and the runner agent need their share; the rest is what tsc may hold.
-export function admissibleHeapGib(totalBytes) {
-  return Math.max(1, (totalBytes / BYTES_PER_GIB) * 0.75)
-}
-
-// Schedule heaviest first within core/memory budgets; oversized project runs alone so small hosts still progress.
-export function planTypecheckBatches(projects, { budgetGib, parallelism }) {
-  const pending = [...projects].sort((left, right) => right.heapGib - left.heapGib)
-  const batches = []
-
-  while (pending.length > 0) {
-    const batch = []
-    let claimed = 0
-
-    for (let index = 0; index < pending.length;) {
-      const project = pending[index]
-      const admit =
-        batch.length === 0 || (batch.length < parallelism && claimed + project.heapGib <= budgetGib)
-
-      if (admit) {
-        batch.push(project)
-        claimed += project.heapGib
-        pending.splice(index, 1)
-      } else {
-        index += 1
-      }
-    }
-
-    batches.push(batch)
-  }
-
-  return batches
+export {
+  admissibleHeapGib,
+  estimateTypecheckSlot,
+  MOBILE_TYPECHECK_PROJECTS,
+  planTypecheckBatches,
+  TYPECHECK_PROJECTS,
+  typecheckBatches
 }
 
 const repoRoot = fileURLToPath(new URL('../../../..', import.meta.url))
@@ -170,23 +136,6 @@ export function selectTypecheckCompiler(
     )
   }
   return { compiler, bunExecutable }
-}
-
-export function typecheckBatches(projects, { compiler, bunConcurrency, memoryBytes, parallelism }) {
-  return planTypecheckBatches(
-    compiler === 'native'
-      ? projects
-      : projects.map((project) => ({ ...project, heapGib: compiler === 'tsrs' ? 7 : 4 })),
-    {
-      budgetGib: admissibleHeapGib(memoryBytes),
-      parallelism:
-        compiler === 'bun'
-          ? Math.min(parallelism, bunConcurrency)
-          : compiler === 'tsrs'
-            ? Math.min(parallelism, 2)
-            : parallelism
-    }
-  )
 }
 
 // Uncapped tsrs runs ~40 threads on 24 cores; 8 checkers matched its wall time with 16% less CPU under load.
@@ -316,7 +265,13 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     root: repoRoot,
     resolveBunExecutable: resolveTypecheckBunExecutable
   })
-  const failures = await runTypecheckProjects({ ...options, ...selection })
+  const estimate = estimateTypecheckSlot(options.projects, {
+    compiler: selection.compiler,
+    bunConcurrency: options.bunConcurrency
+  })
+  const failures = await withHeavyCommandSlot({ root: repoRoot, ...estimate }, () =>
+    runTypecheckProjects({ ...options, ...selection })
+  )
   if (failures.length > 0) {
     for (const failure of failures) {
       console.error(failure.message ?? failure)
