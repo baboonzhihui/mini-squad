@@ -196,7 +196,7 @@ describe('group item handover and lead permissions', () => {
       threads: [
         {
           id: 'thread-1',
-          name: 'Thread 1',
+          title: 'Thread 1',
           createdAt: 0,
           members: [
             { botId: backend.id, sessionId: BACKEND_THREAD },

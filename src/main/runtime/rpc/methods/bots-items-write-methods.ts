@@ -157,20 +157,6 @@ const COMMENT = defineMethod({
   params: BotItemsComment,
   handler: async (params, context) => {
     const writer = writerOf(params, context)
-    if (params.ask && isBotGroupMemberSession(writer.sessionId)) {
-      const groups = runtimeBotGroups(context.runtime)
-      const found = groups.store.memberOf(writer.sessionId)
-      if (
-        found &&
-        resolveBotGroupProjectScope(context.runtime, found.group)?.way.kind === 'copy' &&
-        looksLikeGroupMergeQuestion(params.ask.questions)
-      ) {
-        throw new BotItemError('invalid_argument', GROUP_MERGE_ASK_REFUSAL)
-      }
-    }
-    if (params.check) {
-      return null
-    }
     const groupAuthority = botItemGroupAuthority(context.runtime, writer)
     const store = context.runtime.botItems.store()
     const item = await resolveItem(store, params.item)

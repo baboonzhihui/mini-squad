@@ -19,9 +19,9 @@ import { BotItemsStore } from './bot-items-store'
 import type * as BotMailChat from './bot-mail-chat'
 
 const sessionCounter = vi.hoisted(() => ({ n: 0 }))
-const sessionProviders = vi.hoisted(() => new Map<string, 'claude' | 'codex'>())
+const sessionProviders = vi.hoisted(() => new Map<string, Bot['agent']>())
 const awaitingSessions = vi.hoisted(() => new Set<string>())
-const startedBotAgents = vi.hoisted(() => new Map<string, 'claude' | 'codex'>())
+const startedBotAgents = vi.hoisted(() => new Map<string, Bot['agent']>())
 
 vi.mock('./bot-chat-session', () => ({
   startBotSession: async (_runtime: unknown, bot: Bot) => {
@@ -184,7 +184,7 @@ describe('settleMemberAgents item and question handover', () => {
       threads: [
         {
           id: 'thread-1',
-          name: 'Thread 1',
+          title: 'Thread 1',
           createdAt: 0,
           members: [{ botId: botA.id, sessionId: threadA }]
         }
