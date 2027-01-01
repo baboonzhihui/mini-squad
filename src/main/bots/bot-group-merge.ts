@@ -9,6 +9,7 @@ import { findGroupCopy, withGroupCode } from './bot-group-copy'
 import type { MergeAnswer, MergeQuestionKind } from './bot-group-merge-question'
 import { resolveBotGroupProjectScope } from './bot-group-project-scope'
 import type { BotGroupRuntime } from './bot-group-runtime'
+import type { GroupFinalCheckAssignment } from './bot-group-final-checks'
 
 /** Conflicts in a row before the owner decides. */
 export const MAX_MERGE_CONFLICTS = 2
@@ -35,7 +36,7 @@ export type GroupMergeOutcome =
 /** `changed`: there are commits its owner was not shown. */
 export type GroupMergeEnd =
   | { kind: 'refused'; reason: MergeRefusal | 'changed'; message: string }
-  | { kind: 'merged'; target: string }
+  | { kind: 'merged'; target: string; check: GroupFinalCheckAssignment }
 
 export function mergeGroupChanges(
   groups: BotGroupRuntime,
@@ -58,7 +59,7 @@ export function mergeGroupChanges(
     if (refusal) {
       // A restart between the merge and its record: the approved work is already there.
       return refusal.reason === 'empty' && merge?.approvedHead
-        ? recordMerged(groups, groupId, handle)
+        ? groups.finalChecks.locked(handle, () => recordMerged(groups, groupId, handle, true))
         : { kind: 'refused', reason: refusal.reason, message: refusal.message }
     }
     if (!(await isApproved(handle, merge?.approvedHead))) {
@@ -67,9 +68,12 @@ export function mergeGroupChanges(
     if ((merge?.conflicts ?? 0) >= MAX_MERGE_CONFLICTS) {
       return putQuestion(groups, groupId, handle, asker, 'conflict')
     }
-    const result = await copies.mergeBack(handle)
-    if (result.merged) {
-      return recordMerged(groups, groupId, handle)
+    const result = await groups.finalChecks.locked(handle, async () => {
+      const merge = await copies.mergeBack(handle)
+      return merge.merged ? recordMerged(groups, groupId, handle, true) : merge
+    })
+    if ('kind' in result) {
+      return result
     }
     if (result.reason === 'conflict') {
       const conflicts = (merge?.conflicts ?? 0) + 1
@@ -103,10 +107,12 @@ export function mergeGroupForOwner(
     if (refusal) {
       return refused(refusal.reason, refusal.message)
     }
-    const result = await copies.mergeBack(handle)
-    return result.merged
-      ? { outcome: recordMerged(groups, groupId, handle), answered }
-      : refused(result.reason, result.message)
+    return groups.finalChecks.locked(handle, async () => {
+      const result = await copies.mergeBack(handle)
+      return result.merged
+        ? { outcome: await recordMerged(groups, groupId, handle, false), answered }
+        : refused(result.reason, result.message)
+    })
   })
 }
 
@@ -187,11 +193,12 @@ async function putQuestion(
   return { kind: 'asked', question: kind }
 }
 
-function recordMerged(
+async function recordMerged(
   groups: BotGroupRuntime,
   groupId: string,
-  handle: TempWorktreeHandle
-): GroupMergeEnd {
+  handle: TempWorktreeHandle,
+  canCheckNow: boolean
+): Promise<GroupMergeEnd> {
   const { copy } = groups.code.update(groupId, ({ merge: _done, ...code }) => ({
     ...code,
     // What the project folder held back when the copy was made is no news after a merge.
@@ -201,5 +208,12 @@ function recordMerged(
     groups.runtime.notifyWorktreesChanged(copy.repoId)
   }
   groups.changed()
-  return { kind: 'merged', target: handle.targetBranch }
+  const check = await groups.finalChecks
+    .merged(handle, groupId, canCheckNow)
+    .catch((error: unknown) => {
+      console.warn('[bot-groups] could not assign the complete check after merge', error)
+      groups.finalChecks.schedule()
+      return 'deferred' as const
+    })
+  return { kind: 'merged', target: handle.targetBranch, check }
 }

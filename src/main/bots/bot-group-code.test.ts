@@ -10,6 +10,7 @@ import { BOT_GROUP_CLEANUP_DAY_MS } from '../../shared/bots/bot-group-cleanup-po
 import { runBotGroupCleanupPass } from './bot-group-cleanup-pass'
 import { resumeGroupCode, setGroupDirectEdit, startGroupChanges } from './bot-group-copy'
 import { mergeGroupChanges, type MergeAsker } from './bot-group-merge'
+import { GroupFinalCheckStore } from '../runtime/orchestration/db/bot-groups/bot-group-final-checks-db'
 import type { MergeAnswer } from './bot-group-merge-question'
 import { BotGroupRuntime, runtimeBotGroups } from './bot-group-runtime'
 
@@ -125,12 +126,42 @@ it('merges only after the owner’s yes, and asks again for work committed since
   expect(await mergeGroupChanges(groups, A, asker)).toMatchObject({ kind: 'asked' })
   expect(git(path, 'rev-parse', 'main')).toBe(before)
 
-  expect(await mergeGroupChanges(groups, A, owner({ state: 'yes' }))).toEqual({
+  expect(await mergeGroupChanges(groups, A, owner({ state: 'yes' }))).toMatchObject({
     kind: 'merged',
     target: 'main'
   })
   expect(readFileSync(join(path, 'more.txt'), 'utf8')).toBe('unseen')
 })
+
+it.each(['one after the other', 'at the same time'] as const)(
+  'assigns the complete check only after both active rooms merge %s',
+  async (mode) => {
+    const { path, db, groups, start } = project(1)
+    const first = await start(A)
+    const second = await start(B)
+    commit(first.copy.path, 'first.txt', 'first')
+    commit(second.copy.path, 'second.txt', 'second')
+    const a = owner({ state: 'yes' })
+    const b = owner({ state: 'yes' })
+    await mergeGroupChanges(groups, A, a)
+    await mergeGroupChanges(groups, B, b)
+    const merged =
+      mode === 'one after the other'
+        ? [await mergeGroupChanges(groups, A, a), await mergeGroupChanges(groups, B, b)]
+        : await Promise.all([mergeGroupChanges(groups, A, a), mergeGroupChanges(groups, B, b)])
+    const head = git(path, 'rev-parse', 'main')
+    expect(merged.map((entry) => (entry.kind === 'merged' ? entry.check : entry.kind))).toContain(
+      'deferred'
+    )
+    expect(
+      merged.filter((entry) => entry.kind === 'merged' && typeof entry.check === 'object')
+    ).toHaveLength(1)
+    expect(new GroupFinalCheckStore(db.db).get(path, 'main')).toMatchObject({
+      head,
+      state: 'assigned'
+    })
+  }
+)
 
 it('lets a group settle one conflict, and asks its owner at the second', async () => {
   const { path, groups, start } = project()

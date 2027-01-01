@@ -252,7 +252,7 @@ export async function setGroupDirectEdit(
   return next
 }
 
-async function hasWorkUnderWay(groups: BotGroupRuntime, group: BotGroup): Promise<boolean> {
+export async function hasWorkUnderWay(groups: BotGroupRuntime, group: BotGroup): Promise<boolean> {
   if (await hasActiveBotGroupMembers(groups, group)) {
     return true
   }

@@ -56,6 +56,7 @@ import { nameBotGroupMemberChats } from './bot-group-member-chat-names'
 import type { BotChatLookup } from '../runtime/integrations/automations/runtime-automation-target'
 import { createBotGroupMemoryQueue } from './bot-group-memory-activity'
 import { BotGroupBackgroundChecks } from './bot-group-background-checks'
+import { BotGroupFinalChecks } from './bot-group-final-checks'
 export { startBotGroupsSoon } from './bot-group-startup'
 
 const runtimes = new WeakMap<OrcaRuntimeService, BotGroupRuntime>()
@@ -205,6 +206,7 @@ export class BotGroupRuntime {
   readonly deliveries = new Set<string>()
   readonly memoryQueue: ReturnType<typeof createBotGroupMemoryQueue>
   readonly backgroundChecks: BotGroupBackgroundChecks
+  readonly finalChecks: BotGroupFinalChecks
   /** Mail turns being checked for a dead attempt, last found open, or whose chat answers for them now. */
   readonly mailTurnChecks = new Map<
     string,
@@ -217,6 +219,7 @@ export class BotGroupRuntime {
     this.code = new BotGroupCodeStore(orchestration)
     this.memoryQueue = createBotGroupMemoryQueue(this, orchestration)
     this.backgroundChecks = new BotGroupBackgroundChecks(this, orchestration)
+    this.finalChecks = new BotGroupFinalChecks(this, orchestration)
   }
 
   /** The groups as the sidebar lists them, each with the code it works in. */

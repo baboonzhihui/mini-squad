@@ -28,6 +28,7 @@ export function startBotGroupsSoon(runtime: OrcaRuntimeService, isCurrent: () =>
           if (isCurrent()) {
             groups.resumePending()
             groups.backgroundChecks.schedule()
+            groups.finalChecks.schedule()
           }
         })
         .catch(warn)
