@@ -1,8 +1,16 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { BotItemsStore } from './bot-items-store'
+import { groupHandoffBreaker } from './bot-group-handoff-breaker'
 import { handOffGroupMentions } from './bot-group-mention-handoffs'
 import { runtimeBotGroups } from './bot-group-runtime'
+import { addItem } from '../runtime/rpc/methods/bots-items-add'
+import { BOT_ITEMS_REASSIGN_METHODS } from '../runtime/rpc/methods/bots-items-reassign-methods'
 import { commentAsMaker } from '../runtime/rpc/methods/bots-items-maker-comment'
+import { setStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
+import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-host'
+import { agentSessionConversationView } from '../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
+import { agentSessionRecordFixture } from '../../shared/agent-session/lifecycle/records/agent-session-record.test-fixture'
+import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import type * as BotsChats from '../runtime/rpc/methods/bots-chats'
 import type * as RecipientRouting from '../runtime/rpc/methods/orchestration/messaging/recipient-routing'
 import { createOrchestrationRpcHarness } from '../runtime/rpc/methods/orchestration/rpc-test-harness'
@@ -102,6 +110,7 @@ let savedSessions: Record<string, string[]>
 beforeEach(() => {
   delivered.length = 0
   acceptedSends.clear()
+  groupHandoffBreaker.reset('room-1', 'post-1')
   savedSessions = { ...sessionsOf }
   items = BotItemsStore.open(':memory:')
 })
@@ -115,6 +124,7 @@ afterEach(() => {
     delete journals[key]
   }
   items.dispose()
+  setStructuredAgentSessionHost(null)
   vi.restoreAllMocks()
   harness.cleanup()
 })
@@ -135,6 +145,85 @@ function setupRoom() {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test stub only supplies disabledTuiAgents for agent-enabled checks.
   } as unknown as ReturnType<OrcaRuntimeService['requireStore']>)
   vi.spyOn(runtime.botItems, 'store').mockReturnValue(memoryBotItemsRemote(items))
+  vi.spyOn(runtime.botItems, 'sendOwedMail').mockResolvedValue(undefined)
+  vi.spyOn(runtime.botItems, 'changed').mockImplementation(() => {})
+  vi.spyOn(runtime.botItems, 'chatRootOf').mockImplementation((id) => id)
+  vi.spyOn(runtime.botItems, 'chatTitleOf').mockReturnValue(null)
+  vi.spyOn(runtime.botItems, 'chatSource').mockReturnValue({ kind: 'thread', title: null })
+  vi.spyOn(runtime.botItems, 'views').mockImplementation(
+    async (rows) =>
+      rows.map((item) => ({
+        uid: item.uid,
+        number: item.number,
+        owner: {
+          botId: item.ownerBotId,
+          name: bots.find((bot) => bot.id === item.ownerBotId)?.name ?? item.ownerBotId
+        },
+        assignee: {
+          kind: 'bot' as const,
+          botId: item.ownerBotId,
+          name: bots.find((bot) => bot.id === item.ownerBotId)?.name ?? item.ownerBotId
+        },
+        chatId: item.chatId,
+        source: item.source,
+        title: item.title,
+        status: item.status,
+        links: [],
+        version: item.version,
+        createdAt: item.createdAt,
+        updatedAt: item.updatedAt
+        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test only reads item views returned by RPC handlers.
+      })) as unknown as ReturnType<typeof runtime.botItems.views> extends Promise<infer T>
+        ? T
+        : never
+  )
+  const leadRecord = agentSessionRecordFixture({
+    sessionId: LEAD_A1,
+    provider: 'claude',
+    conversationName: '交接不再被吞掉',
+    location: { workspaceId: folderWorkspaceKey(bots[0]!.folderWorkspaceId) }
+  })
+  const testerRecord = agentSessionRecordFixture({
+    sessionId: TESTER_A1,
+    provider: 'claude',
+    conversationName: '交接不再被吞掉',
+    location: { workspaceId: folderWorkspaceKey(bots[1]!.folderWorkspaceId) }
+  })
+  const records = new Map([
+    [LEAD_A1, { record: leadRecord, view: agentSessionConversationView(leadRecord) }],
+    [TESTER_A1, { record: testerRecord, view: agentSessionConversationView(testerRecord) }]
+  ])
+  const host = {
+    deps: {
+      store: {
+        getRecord: (id: string) => records.get(id)?.record ?? null,
+        getConversation: (id: string) => records.get(id)?.view ?? null,
+        listConversations: () => [...records.values()].map((entry) => entry.view),
+        isSessionTabVisible: () => true
+      }
+    },
+    currentWork: async () => ({
+      activeTurn: () => ({ item: { itemId: 't1' } })
+    }),
+    journalReads: async () => ({
+      operationWindow: async () => ({
+        complete: true,
+        snapshot: {
+          items: journals[LEAD_A1] ?? [],
+          submissions: [
+            {
+              clientMessageId: 'op-lead-1',
+              providerItemId: 'u1',
+              dispatchState: 'accepted'
+            }
+          ]
+        }
+      }),
+      acceptedSendOfRow: async (rowId: string) => acceptedSends.get(rowId) ?? null
+    })
+  }
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: minimal host surface for itemsWriter and liveGroupOperation.
+  setStructuredAgentSessionHost(host as unknown as StructuredAgentSessionHost)
   const seam = {
     replyTarget: () => null,
     conversationTurn: () => false
@@ -256,6 +345,88 @@ it('does not wake a second time when the same turn sends a handoff request after
       type: 'handoff',
       subject: '请接手验收',
       body: '请验收 item 1'
+    },
+    { runtime, orchestrationCaller: caller(LEAD_A1) }
+  )
+
+  await handOffGroupMentions(groups, post, leadTurn, {
+    full: SIX_FIELD_HANDOFF,
+    saved: SIX_FIELD_HANDOFF
+  })
+
+  expect(groups.store.operationMessage(leadTurn.operationId)?.turns[0]?.mailed).toEqual(['tester'])
+  expect(delivered).toEqual([])
+})
+
+it('does not wake a second time when the same turn adds an item with wake and then mentions the assignee', async () => {
+  const { runtime, groups, post, leadTurn } = setupRoom()
+  await addItem(
+    {
+      forBot: 'Tester',
+      title: '需要立即接手的待办',
+      description: '请处理',
+      doneMeans: '完成',
+      sessionId: LEAD_A1
+    },
+    { runtime, orchestrationCaller: caller(LEAD_A1) }
+  )
+
+  await handOffGroupMentions(groups, post, leadTurn, {
+    full: SIX_FIELD_HANDOFF,
+    saved: SIX_FIELD_HANDOFF
+  })
+
+  expect(groups.store.operationMessage(leadTurn.operationId)?.turns[0]?.mailed).toEqual(['tester'])
+  expect(delivered).toEqual([])
+})
+
+it('still wakes once on @mention when the same turn adds a planned item with noWake', async () => {
+  const { runtime, groups, post, leadTurn } = setupRoom()
+  await addItem(
+    {
+      forBot: 'Tester',
+      title: '计划项',
+      description: '先列入计划',
+      doneMeans: '完成',
+      noWake: true,
+      sessionId: LEAD_A1
+    },
+    { runtime, orchestrationCaller: caller(LEAD_A1) }
+  )
+
+  await handOffGroupMentions(groups, post, leadTurn, {
+    full: SIX_FIELD_HANDOFF,
+    saved: SIX_FIELD_HANDOFF
+  })
+
+  expect(groups.store.operationMessage(leadTurn.operationId)?.turns[0]?.mailed).toBeUndefined()
+  expect(delivered).toHaveLength(1)
+  expect(delivered[0]?.botName).toBe('Tester')
+})
+
+it('does not wake a second time when the same turn reassigns an item to a room member and then mentions it', async () => {
+  const { runtime, groups, post, leadTurn, writer } = setupRoom()
+  const leadItem = items.add(
+    {
+      ownerBotId: 'lead',
+      chatId: LEAD_A1,
+      source: { kind: 'thread', title: null },
+      title: '待转交的待办',
+      status: 'planned',
+      links: []
+    },
+    writer.actor
+  )
+  const reassign = BOT_ITEMS_REASSIGN_METHODS.find((m) => m.name === 'bots.items.reassign')!
+
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test calls the real RPC handler directly with its typed params.
+  await (
+    reassign.handler as (params: Record<string, unknown>, context: unknown) => Promise<unknown>
+  )(
+    {
+      item: String(items.get(leadItem.uid)!.number),
+      to: 'bot:Tester',
+      sessionId: LEAD_A1
     },
     { runtime, orchestrationCaller: caller(LEAD_A1) }
   )

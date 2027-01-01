@@ -4,6 +4,8 @@ import {
   roomChatOf,
   roomChatOfItem
 } from '../../../bots/bot-group-room-chat'
+import { isBotGroupMemberSession } from '../../../../shared/bots/bot-group'
+import { runtimeBotGroups } from '../../../bots/bot-group-runtime'
 import { botItemEventId, isOpenBotItemStatus } from '../../../../shared/bots/bot-items'
 import type { Bot } from '../../../../shared/bot-types'
 import {
@@ -94,6 +96,14 @@ async function runReassign(
   groupAuthority?: BotItemGroupAuthority
 ) {
   const { runtime } = context
+  const groups =
+    writerSessionId && isBotGroupMemberSession(writerSessionId) && target.kind === 'bot'
+      ? runtimeBotGroups(runtime)
+      : null
+  const liveOperation =
+    groups && writerSessionId
+      ? groups.captureLiveOperation(writerSessionId).catch(() => null)
+      : null
   const store = runtime.botItems.store()
   const metaOf = (id: string, fromOwner: boolean) => {
     const b = runtime.bots.list().find((e) => e.id === id)
@@ -143,6 +153,22 @@ async function runReassign(
   }
   if (out.eventId !== null && target.kind === 'bot') {
     await runtime.botItems.sendOwedMail()
+    const targetRoomChat =
+      groups && writerSessionId ? roomChatOf(runtime, writerSessionId, target.botId) : undefined
+    const woke =
+      actor.kind !== 'bot' || actor.botId !== target.botId || actor.chatId !== updated.chatId
+    if (
+      groups &&
+      liveOperation &&
+      woke &&
+      targetRoomChat &&
+      runtime.botItems.chatRootOf(targetRoomChat) === updated.chatId
+    ) {
+      const operationId = await liveOperation
+      if (operationId) {
+        groups.noteMailed(operationId, target.botId)
+      }
+    }
   }
   return { item: shown!, eventId: out.eventId === null ? null : botItemEventId(out.eventId) }
 }
