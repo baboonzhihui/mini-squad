@@ -3,6 +3,7 @@ import type { BotGroupMessage, BotGroupTurn } from '../../shared/bots/bot-group'
 import { startsBotGroupRequest } from '../../shared/bots/bot-group-schema'
 import { runKeyedSerializedOperation } from '../../shared/concurrency/keyed-serialized-operations'
 import { mintAgentSessionOperationId } from '../runtime/orchestration/mailbox/structured-pointer/structured-pointer-operation-id'
+import { BotFailureError } from '../../shared/bots/bot-failure-copy'
 import { isBotGroupArchived } from './bot-group-cleanup-state'
 import { groupBotAgentDisabledError, isBotAgentEnabled } from './bot-group-agent-enabled'
 import { groupHandoffBreaker } from './bot-group-handoff-breaker'
@@ -52,12 +53,15 @@ export async function handOffGroupMentions(
     }
     const bots = groups.runtime.bots.list()
     const botById = new Map(bots.map((bot) => [bot.id, bot]))
-    const named = active(turn.botId, turn.sessionId)
-      ? (await botGroupHandoffTargets(reply.full, room, bots, turn.botId)).filter(
-          ({ id }) =>
-            active(id) && !mailed.has(id) && bots.some((bot) => bot.id === id && !bot.paused)
-        )
+    const mentioned = active(turn.botId, turn.sessionId)
+      ? await botGroupHandoffTargets(reply.full, room, bots, turn.botId)
       : []
+    const unmailed = mentioned.filter(({ id }) => active(id) && !mailed.has(id))
+    const pausedNamed = unmailed.filter(({ id }) => botById.get(id)?.paused === true)
+    const named = unmailed.filter(({ id }) => {
+      const bot = botById.get(id)
+      return bot !== undefined && !bot.paused
+    })
     const enabledNamed = named.filter(({ id }) => {
       const bot = botById.get(id)
       return bot !== undefined && isBotAgentEnabled(groups.runtime, bot.agent)
@@ -93,26 +97,43 @@ export async function handOffGroupMentions(
     // none. What the cap holds back lands with it, so a crash can't lose it.
     groups.store.transaction(() => {
       saved.woken = commit()
-      if (disabledNamed.length > 0) {
-        const disabledIds = disabledNamed.map(({ id }) => id)
-        const source = groups.store.message(message.id)
-        if (source) {
-          groups.store.update({
-            ...source,
-            turns: source.turns.map((item) =>
-              item.operationId === turn.operationId
-                ? { ...item, handedOff: [...(item.handedOff ?? []), ...disabledIds] }
-                : item
-            )
-          })
+      const wokenIds = new Set(saved.woken.flatMap((line) => line.turns.map((item) => item.botId)))
+      const skippedNamed = allowed.filter(({ id }) => !wokenIds.has(id))
+      const noticeEntries = [
+        ...disabledNamed.map(({ id }) => ({
+          id,
+          refusal: groupBotAgentDisabledError(botById.get(id)!.agent)
+        })),
+        ...pausedNamed.map(({ id }) => ({
+          id,
+          refusal: new BotFailureError('groupBotPaused')
+        })),
+        ...skippedNamed.map(({ id }) => ({
+          id,
+          refusal: new BotFailureError('groupTurnInactive')
+        }))
+      ]
+      if (noticeEntries.length > 0) {
+        const notedIds = [...disabledNamed, ...pausedNamed].map(({ id }) => id)
+        if (notedIds.length > 0) {
+          const source = groups.store.message(message.id)
+          if (source) {
+            groups.store.update({
+              ...source,
+              turns: source.turns.map((item) =>
+                item.operationId === turn.operationId
+                  ? { ...item, handedOff: [...(item.handedOff ?? []), ...notedIds] }
+                  : item
+              )
+            })
+          }
         }
-        for (const { id } of disabledNamed) {
+        for (const { id, refusal } of noticeEntries) {
           const bot = botById.get(id)
           const member = room.members.find((candidate) => candidate.botId === id)
           if (!bot || !member) {
             continue
           }
-          const refusal = groupBotAgentDisabledError(bot.agent)
           groups.store.append({
             groupId,
             ...(threadId ? { threadId } : {}),
@@ -145,7 +166,7 @@ export async function handOffGroupMentions(
         arbitration &&
         holdHandoffs(groups, message, turn, held, arbitration.handoffManager(groups.runtime))
     })
-    if (named.length > 0) {
+    if (named.length > 0 || pausedNamed.length > 0) {
       groups.changed(groupId)
     }
     return { ...saved, arbitration }

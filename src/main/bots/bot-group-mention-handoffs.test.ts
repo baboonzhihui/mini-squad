@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { BotItemsStore } from './bot-items-store'
 import { groupHandoffBreaker } from './bot-group-handoff-breaker'
 import { handOffGroupMentions } from './bot-group-mention-handoffs'
+import * as turnReservation from './bot-group-turn-reservation'
 import { runtimeBotGroups } from './bot-group-runtime'
 import { addItem } from '../runtime/rpc/methods/bots-items-add'
 import { BOT_ITEMS_REASSIGN_METHODS } from '../runtime/rpc/methods/bots-items-reassign-methods'
@@ -438,4 +439,65 @@ it('does not wake a second time when the same turn reassigns an item to a room m
 
   expect(groups.store.operationMessage(leadTurn.operationId)?.turns[0]?.mailed).toEqual(['tester'])
   expect(delivered).toEqual([])
+})
+
+it('leaves one groupBotPaused notice and does not wake a paused mentioned member, even on replay', async () => {
+  const { groups, post, leadTurn, bots } = setupRoom()
+  bots[1] = { ...bots[1]!, paused: true }
+  const notify = vi.spyOn(groups, 'changed')
+
+  await handOffGroupMentions(groups, post, leadTurn, {
+    full: SIX_FIELD_HANDOFF,
+    saved: SIX_FIELD_HANDOFF
+  })
+  await handOffGroupMentions(groups, post, leadTurn, {
+    full: SIX_FIELD_HANDOFF,
+    saved: SIX_FIELD_HANDOFF
+  })
+
+  expect(delivered).toEqual([])
+  expect(notify).toHaveBeenCalledTimes(1)
+  const notices = groups.store
+    .roomMessages('room-1', undefined, 20)
+    .filter((line) => line.id === `handoff:${leadTurn.operationId}:tester`)
+  expect(notices).toHaveLength(1)
+  expect(notices[0]?.turns[0]?.failure?.code).toBe('groupBotPaused')
+})
+
+it('leaves a notice when reserveHandoff returns fewer turns than the allowed mentions', async () => {
+  const { groups, post, leadTurn } = setupRoom()
+  vi.spyOn(turnReservation, 'reserveGroupTurns').mockResolvedValueOnce({
+    turns: [],
+    contexts: new Map(),
+    history: [],
+    completed: new Map()
+  })
+
+  await handOffGroupMentions(groups, post, leadTurn, {
+    full: SIX_FIELD_HANDOFF,
+    saved: SIX_FIELD_HANDOFF
+  })
+
+  expect(delivered).toEqual([])
+  const notice = groups.store.message(`handoff:${leadTurn.operationId}:tester`)
+  expect(notice?.turns[0]?.failure?.code).toBe('groupTurnInactive')
+})
+
+it('does not add a notice when the owner stopped the mentioned member', async () => {
+  const { groups, post, leadTurn } = setupRoom()
+  const room = groups.store.room('room-1')
+  groups.store.put({
+    ...room,
+    members: room.members.map((member) =>
+      member.botId === 'tester' ? { ...member, stoppedThroughSequence: post.sequence } : member
+    )
+  })
+
+  await handOffGroupMentions(groups, post, leadTurn, {
+    full: SIX_FIELD_HANDOFF,
+    saved: SIX_FIELD_HANDOFF
+  })
+
+  expect(delivered).toEqual([])
+  expect(groups.store.message(`handoff:${leadTurn.operationId}:tester`)).toBeNull()
 })
