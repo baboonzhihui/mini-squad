@@ -8,12 +8,25 @@ import { BotGroupBackgroundCheckStore } from '../runtime/orchestration/db/bot-gr
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { BotGroupRuntime } from './bot-group-runtime'
 import { endMemoryQueuedTurns } from './bot-group-memory-stop'
+import { CodexBackgroundTaskTracker } from '../codex/structured/background-work/codex-background-task-tracker'
+import { journalSubmission } from './bot-journal-submission.test-fixture'
+
+const commandRecord = (childWorkId: string) => ({
+  childWorkId,
+  kind: 'command',
+  residency: 'background',
+  membership: 'live',
+  state: 'working'
+})
 
 const provider = vi.hoisted(() => ({
   running: false,
+  records: undefined as ReturnType<typeof commandRecord>[] | undefined,
+  window: vi.fn(),
   currentWork: async () =>
     provider.running
       ? {
+          working: () => true,
           activeTurn: () => ({
             item: {
               body: {
@@ -34,7 +47,8 @@ vi.mock(
     ...(await load<Record<string, unknown>>()),
     getStructuredAgentSessionHost: () => ({
       currentWork: provider.currentWork,
-      reads: { readChildWorkRecords: () => [] }
+      journalReads: async () => ({ operationWindow: provider.window }),
+      reads: { readChildWorkRecords: () => provider.records, publishStatus: () => undefined }
     })
   })
 )
@@ -45,17 +59,18 @@ vi.mock('./bot-group-handoff-wake', async (load) => ({
   deliverWoken: () => undefined
 }))
 
-it.each(['restart', 'native wake', 'stop'] as const)(
+it.each(['restart', 'native wake', 'stop', 'codex'] as const)(
   'settles a durable check after %s',
   async (mode) => {
     vi.useFakeTimers()
     provider.running = mode === 'native wake'
+    provider.records = mode === 'restart' ? undefined : []
     const directory = mkdtempSync(join(tmpdir(), 'orca-group-background-'))
     installFakeAppEnvironment({ getPath: () => directory })
     let db = new OrchestrationDb(join(directory, 'orchestration.db'))
     const ports = {
       getOrchestrationDb: () => db,
-      bots: { list: () => [{ id: 'bot' }] },
+      bots: { list: () => [{ id: 'bot', agent: mode === 'codex' ? 'codex' : 'claude' }] },
       notifyBotGroupsChanged() {}
     }
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the test uses group persistence and the ports above.
@@ -85,36 +100,130 @@ it.each(['restart', 'native wake', 'stop'] as const)(
             sessionId: 'bot-group-member-check',
             botId: 'bot',
             botName: 'Scout',
-            agent: 'claude',
+            agent: mode === 'codex' ? 'codex' : 'claude',
             avatar: null
           }
         ]
       })
-      new BotGroupBackgroundCheckStore(db.db).put({
+      const store = new BotGroupBackgroundCheckStore(db.db)
+      const seed = {
         groupId: 'room',
         sessionId: 'bot-group-member-check',
         operationId: 'check',
         turnItemId: 'launch',
-        tasks: ['command'],
+        taskId: 'command',
         startedAt: Date.now()
-      })
+      }
+      if (mode !== 'codex') {
+        store.put(seed)
+      }
       groups.backgroundChecks.schedule()
       if (mode === 'restart') {
         db.close()
         db = new OrchestrationDb(join(directory, 'orchestration.db'))
         groups = new BotGroupRuntime(runtime)
         groups.backgroundChecks.schedule()
+        await vi.advanceTimersByTimeAsync(30_000)
+        expect(new BotGroupBackgroundCheckStore(db.db).list()).toMatchObject([
+          { taskId: 'command' }
+        ])
+        expect(
+          groups.store.roomMessages('room', undefined).filter((row) => row.backgroundCheckWake)
+        ).toEqual([])
+        provider.records = []
       } else if (mode === 'stop') {
         endMemoryQueuedTurns(groups, 'groupTurnInactive', (message) => message.id === 'post')
+      } else if (mode === 'native wake') {
+        provider.window.mockResolvedValue({
+          snapshot: {
+            items: [
+              {
+                itemId: 'native',
+                body: {
+                  kind: 'turn',
+                  turnId: 'reactive',
+                  state: 'completed',
+                  originTurnItemId: 'launch'
+                }
+              }
+            ],
+            submissions: []
+          }
+        })
+        provider.records = [commandRecord('next-check')]
+        await groups.backgroundChecks.ended(seed.sessionId, 'reactive')
+        expect(store.list().map(({ taskId }) => taskId)).toEqual(['next-check'])
+        provider.records = []
+        provider.running = false
+      } else {
+        const tracker = new CodexBackgroundTaskTracker('thread')
+        for (const id of ['check-task', 'dev-server']) {
+          tracker.observe({
+            threadId: 'thread',
+            method: 'item/started',
+            params: {
+              turnId: 'turn',
+              item: {
+                id,
+                type: 'commandExecution',
+                status: 'inProgress',
+                source: 'unifiedExecStartup',
+                processId: id
+              }
+            }
+          })
+        }
+        provider.window.mockImplementationOnce(async () => {
+          tracker.observe({
+            threadId: 'thread',
+            method: 'turn/completed',
+            params: { turn: { id: 'turn', status: 'completed' } }
+          })
+          provider.records = tracker
+            .drainChildWorkEvidence(Date.now())
+            .flatMap((edge) =>
+              edge.type === 'live' && edge.child.residency === 'background'
+                ? [commandRecord(edge.child.handle.id)]
+                : []
+            )
+          return {
+            snapshot: {
+              items: [
+                {
+                  itemId: 'launch',
+                  body: { kind: 'turn', turnId: 'turn', state: 'completed', userItemId: 'prompt' }
+                },
+                { itemId: 'prompt', body: { kind: 'message', role: 'user', blocks: [] } }
+              ],
+              submissions: [
+                journalSubmission({ clientMessageId: 'check', providerItemId: 'prompt' })
+              ]
+            }
+          }
+        })
+        await groups.backgroundChecks.ended(seed.sessionId, 'turn')
+        expect(store.list().map(({ taskId }) => taskId)).toEqual([
+          'codex-command:primary:check-task',
+          'codex-command:primary:dev-server'
+        ])
+        provider.records = [commandRecord('codex-command:primary:dev-server')]
       }
       await vi.advanceTimersByTimeAsync(65_000)
       const wakes = groups.store
         .roomMessages('room', undefined)
         .filter((message) => message.backgroundCheckWake)
       expect(wakes.map(({ id }) => id)).toEqual(
-        mode === 'restart' ? ['background-check:check'] : []
+        mode === 'restart'
+          ? ['background-check:check:command']
+          : mode === 'native wake'
+            ? ['background-check:check:next-check']
+            : mode === 'codex'
+              ? ['background-check:check:codex-command%3Aprimary%3Acheck-task']
+              : []
       )
-      expect(new BotGroupBackgroundCheckStore(db.db).list()).toEqual([])
+      expect(new BotGroupBackgroundCheckStore(db.db).list().map(({ taskId }) => taskId)).toEqual(
+        mode === 'codex' ? ['codex-command:primary:dev-server'] : []
+      )
     } finally {
       db.close()
       rmSync(directory, { recursive: true, force: true })

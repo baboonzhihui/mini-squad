@@ -20,6 +20,7 @@ import { deliverWoken, reserveHandoffTurns } from './bot-group-handoff-wake'
 import { isBotGroupArchived } from './bot-group-cleanup-state'
 import { isGroupTurnStopped } from './bot-group-stopped-turn'
 import type { BotGroupRuntime } from './bot-group-runtime'
+import { requireStructuredHost } from './bot-chat-session'
 
 const WAKE_GRACE_MS = 20_000
 const CHECK_INTERVAL_MS = 5_000
@@ -27,21 +28,24 @@ const ACTIVE_LIMIT_MS = 30 * 60_000
 
 type SessionHost = NonNullable<ReturnType<typeof getStructuredAgentSessionHost>>
 
-function liveCommands(host: SessionHost, sessionId: string): Set<string> {
-  const records = host.reads.readChildWorkRecords(sessionId) ?? []
-  return new Set(
-    records.flatMap((record) => {
-      const command = record.operation?.input ?? record.description
-      return record.kind === 'command' &&
-        record.residency === 'background' &&
-        record.membership === 'live' &&
-        record.parentChildWorkId === undefined &&
-        isLiveChildWork(record) &&
-        !runsOrcaOrchestrationWait(command) &&
-        !runsOrcaOrchestrationWorkerStart(command)
-        ? [record.childWorkId]
-        : []
-    })
+function liveCommands(host: SessionHost, sessionId: string): Set<string> | undefined {
+  const records = host.reads.readChildWorkRecords(sessionId)
+  return (
+    records &&
+    new Set(
+      records.flatMap((record) => {
+        const command = record.operation?.input ?? record.description
+        return record.kind === 'command' &&
+          record.residency === 'background' &&
+          record.membership === 'live' &&
+          record.parentChildWorkId === undefined &&
+          isLiveChildWork(record) &&
+          !runsOrcaOrchestrationWait(command) &&
+          !runsOrcaOrchestrationWorkerStart(command)
+          ? [record.childWorkId]
+          : []
+      })
+    )
   )
 }
 
@@ -83,7 +87,7 @@ export class BotGroupBackgroundChecks {
     for (const check of this.store.list()) {
       const source = this.source(check)
       if (!source || matches(source.message, source.turn)) {
-        this.store.remove(check.sessionId)
+        this.store.remove(check)
       }
     }
   }
@@ -103,9 +107,8 @@ export class BotGroupBackgroundChecks {
     if (!host || !owner || !this.current()) {
       return
     }
-    const existing = this.store.list().find((check) => check.sessionId === sessionId)
-    const tasks = liveCommands(host, sessionId)
-    if (!existing && tasks.size === 0) {
+    const bot = this.groups.runtime.bots.list().find(({ id }) => id === owner.member.botId)
+    if (!bot || !botGroupCanBackgroundCheck(bot.agent)) {
       return
     }
     const { snapshot } = await (
@@ -122,38 +125,49 @@ export class BotGroupBackgroundChecks {
       if (!this.current()) {
         return
       }
-      const current = this.store.list().find((check) => check.sessionId === sessionId)
-      if (current && readAgentJournalTurn(row.body)?.originTurnItemId === current.turnItemId) {
-        if (current.tasks.every((task) => !tasks.has(task))) {
-          this.store.remove(sessionId)
+      const tasks = liveCommands(host, sessionId)
+      if (!tasks) {
+        return
+      }
+      const current = this.store.session(sessionId)
+      const origin = readAgentJournalTurn(row.body)?.originTurnItemId
+      const native = current.filter((check) => check.turnItemId === origin)
+      for (const check of native) {
+        if (!tasks.has(check.taskId)) {
+          this.store.remove(check)
         }
+      }
+      const operationId =
+        botGroupTurnOperation(
+          snapshot,
+          row.itemId,
+          undefined,
+          botGroupRoomTakesOver(this.groups, {
+            groupId: owner.group.id,
+            threadId: owner.threadId
+          })
+        ) ?? native[0]?.operationId
+      if (!operationId) {
         return
       }
-      const operationId = botGroupTurnOperation(
-        snapshot,
-        row.itemId,
-        undefined,
-        botGroupRoomTakesOver(this.groups, {
-          groupId: owner.group.id,
-          threadId: owner.threadId
-        })
-      )
-      if (current || !operationId || tasks.size === 0) {
-        return
-      }
-      const check: BotGroupBackgroundCheck = {
+      const base = {
         groupId: owner.group.id,
         sessionId,
         operationId,
-        turnItemId: row.itemId,
-        tasks: [...tasks],
+        turnItemId: native.length && origin ? origin : row.itemId,
         startedAt: Date.now()
       }
-      const source = this.source(check)
-      if (source && botGroupCanBackgroundCheck(source.turn.agent)) {
-        this.store.put(check)
-        this.schedule()
+      const tracked = new Set(current.map(({ taskId }) => taskId))
+      for (const taskId of tasks) {
+        if (!tracked.has(taskId)) {
+          const check = { ...base, taskId }
+          const source = this.source(check)
+          if (source && botGroupCanBackgroundCheck(source.turn.agent)) {
+            this.store.put(check)
+          }
+        }
       }
+      this.schedule()
     })
   }
 
@@ -200,26 +214,31 @@ export class BotGroupBackgroundChecks {
     }
     const source = this.source(check)
     if (!source) {
-      this.store.remove(check.sessionId)
+      this.store.remove(check)
       return
     }
-    const host = getStructuredAgentSessionHost()
-    const tasks = host ? liveCommands(host, check.sessionId) : new Set<string>()
-    if (check.tasks.some((task) => tasks.has(task))) {
+    const host =
+      getStructuredAgentSessionHost() ?? (await requireStructuredHost(this.groups.runtime))
+    let tasks = liveCommands(host, check.sessionId)
+    if (!tasks) {
+      await host.journalReads(check.sessionId)
+      host.reads.publishStatus(check.sessionId)
+      tasks = liveCommands(host, check.sessionId)
+    }
+    if (!this.current() || !tasks) {
+      return
+    }
+    if (tasks.has(check.taskId)) {
       if (check.readyAt !== undefined) {
         this.store.put({ ...check, readyAt: undefined })
       }
       return
     }
-    const work = await host?.currentWork(check.sessionId).catch(() => null)
+    const work = await host.currentWork(check.sessionId)
     if (!this.current() || !this.source(check)) {
       return
     }
     const running = work?.activeTurn()
-    if (running && readAgentJournalTurn(running.item.body)?.originTurnItemId === check.turnItemId) {
-      this.store.remove(check.sessionId)
-      return
-    }
     const now = Date.now()
     if (check.readyAt === undefined) {
       this.store.put({ ...check, readyAt: now + WAKE_GRACE_MS })
@@ -238,9 +257,9 @@ export class BotGroupBackgroundChecks {
     source: { message: BotGroupMessage; turn: BotGroupTurn }
   ): Promise<void> {
     const { message, turn } = source
-    const id = `background-check:${check.operationId}`
+    const id = `background-check:${check.operationId}:${encodeURIComponent(check.taskId)}`
     if (this.groups.store.message(id)) {
-      this.store.remove(check.sessionId)
+      this.store.remove(check)
       return
     }
     const { groupId, threadId } = message
@@ -269,7 +288,7 @@ export class BotGroupBackgroundChecks {
         },
         contexts
       )
-      this.store.remove(check.sessionId)
+      this.store.remove(check)
     })
     this.groups.changed(groupId)
     const wake = this.groups.store.message(id)

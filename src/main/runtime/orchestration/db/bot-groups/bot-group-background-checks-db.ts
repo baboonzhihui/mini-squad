@@ -1,15 +1,21 @@
 import { z } from 'zod'
 import type { OrchestrationDb } from '../orchestration-db'
 
-const CheckSchema = z.object({
+const CheckBase = z.object({
   groupId: z.string(),
   sessionId: z.string(),
   operationId: z.string(),
   turnItemId: z.string(),
-  tasks: z.array(z.string()),
   startedAt: z.number(),
   readyAt: z.number().optional()
 })
+const CheckSchema = CheckBase.extend({ taskId: z.string() })
+const StoredChecks = z.union([
+  z.array(CheckSchema),
+  CheckBase.extend({ tasks: z.array(z.string()) }).transform(({ tasks, ...check }) =>
+    tasks.map((taskId) => ({ ...check, taskId }))
+  )
+])
 
 export type BotGroupBackgroundCheck = z.infer<typeof CheckSchema>
 
@@ -26,17 +32,35 @@ export class BotGroupBackgroundCheckStore {
     return this.db
       .prepare('SELECT record FROM bot_group_background_checks')
       .all()
-      .map(({ record }) => CheckSchema.parse(JSON.parse(String(record))))
+      .flatMap(({ record }) => StoredChecks.parse(JSON.parse(String(record))))
+  }
+
+  session(sessionId: string): BotGroupBackgroundCheck[] {
+    const row = this.db
+      .prepare('SELECT record FROM bot_group_background_checks WHERE session_id = ?')
+      .get(sessionId)
+    return row ? StoredChecks.parse(JSON.parse(String(row.record))) : []
   }
 
   put(check: BotGroupBackgroundCheck): void {
+    const checks = this.session(check.sessionId).filter(({ taskId }) => taskId !== check.taskId)
+    this.save(check.sessionId, check.groupId, [...checks, check])
+  }
+
+  private save(sessionId: string, groupId: string, checks: BotGroupBackgroundCheck[]): void {
     this.db
       .prepare(`INSERT INTO bot_group_background_checks(session_id, group_id, record)
         VALUES (?, ?, ?) ON CONFLICT(session_id) DO UPDATE SET record = excluded.record`)
-      .run(check.sessionId, check.groupId, JSON.stringify(check))
+      .run(sessionId, groupId, JSON.stringify(checks))
   }
 
-  remove(sessionId: string): void {
+  remove(check: BotGroupBackgroundCheck): void {
+    const { sessionId, groupId } = check
+    const checks = this.session(sessionId).filter(({ taskId }) => taskId !== check.taskId)
+    if (checks.length > 0) {
+      this.save(sessionId, groupId, checks)
+      return
+    }
     this.db.prepare('DELETE FROM bot_group_background_checks WHERE session_id = ?').run(sessionId)
   }
 }
