@@ -1,11 +1,11 @@
 import { execFileSync } from 'node:child_process'
+import { availableParallelism } from 'node:os'
 import { join, basename } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { resolveGitCommonDir } from '../../electron-installation/shared-dist-cache/shared-electron-dist-cache.mjs'
 import {
   acquireHeavyCommandSlot,
-  createVitestSlotChooser,
-  defaultVitestMaxWorkers
+  createVitestSlotChooser
 } from '../heavy-commands/heavy-command-slot.mjs'
 import {
   estimateTypecheckSlot,
@@ -40,7 +40,8 @@ export function unitTestHeavySlot({ useRelated, maxWorkers, explicitFileCount })
     chooseNeed: createVitestSlotChooser({
       explicitMaxWorkers: maxWorkers ? Number(maxWorkers) : null,
       explicitFileCount,
-      maxWorkers: defaultVitestMaxWorkers()
+      // Keep check:changed's original cpus - 1 ceiling (not standalone Vitest's Windows cap of 4).
+      maxWorkers: Math.max(1, availableParallelism() - 1)
     })
   }
 }
@@ -69,12 +70,19 @@ export async function runTaskWithHeavySlot(
     }
     startedAt = performance.now()
     for (const steps of task.groups ?? [task.steps]) {
-      for (const { program, args, label = args?.[0], independent, run } of steps) {
+      for (const { program, args, label = args?.[0], independent, run, heavySlot } of steps) {
         let output
+        let stepSlot = null
+        let activeEnv = stepEnv
         try {
+          if (!slot && heavySlot && !env?.CI) {
+            // Acquire and release per Vitest step so each chunk re-reads memory and gets a fresh ramp.
+            stepSlot = await acquireHeavyCommandSlot({ root, ...heavySlot, env })
+            activeEnv = { ...env, ...stepSlot.env }
+          }
           const result = await (run
-            ? run({ root, env: stepEnv, runProcess, timeoutMs, slot })
-            : runProcess({ program, args, cwd: root, env: stepEnv, timeoutMs }))
+            ? run({ root, env: activeEnv, runProcess, timeoutMs, slot: slot ?? stepSlot })
+            : runProcess({ program, args, cwd: root, env: activeEnv, timeoutMs }))
           if (result.code === 0 && !result.timedOut) {
             continue
           }
@@ -85,6 +93,8 @@ export async function runTaskWithHeavySlot(
           output ||= `exited with code ${result.code}`
         } catch (error) {
           output = error.message ?? String(error)
+        } finally {
+          stepSlot?.release()
         }
         const failure = [label, output].filter(Boolean).join('\n')
         failures.push(failure)

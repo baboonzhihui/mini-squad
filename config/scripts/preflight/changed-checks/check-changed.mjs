@@ -28,7 +28,6 @@ import {
   typecheckHeavySlot,
   unitTestHeavySlot
 } from './check-changed-local.mjs'
-import { defaultVitestMaxWorkers } from '../heavy-commands/heavy-command-slot.mjs'
 
 const HEARTBEAT_MS = 60_000
 const DEFAULT_STEP_TIMEOUT_MINUTES = 30
@@ -298,14 +297,15 @@ export function buildTasks(root, plan, { files, mergeBase, maxWorkers, bun, tran
   }
   const mobileFiles = skipMobile ? [] : selectedMobile
   if (useRelated || rootFiles.length > 0 || mobileFiles.length > 0) {
-    const explicitFileCount =
-      !useRelated && rootFiles.length + mobileFiles.length > 0
-        ? rootFiles.length + mobileFiles.length
-        : null
     const workersArg = (slot) =>
-      `--maxWorkers=${maxWorkers ?? (process.env.CI ? '2' : String(slot?.meta?.workers ?? defaultVitestMaxWorkers()))}`
+      `--maxWorkers=${maxWorkers ?? (process.env.CI ? '2' : String(slot?.meta?.workers ?? Math.max(1, availableParallelism() - 1)))}`
     const changed = new Set(process.env.CI ? [] : files)
-    const vitest = (selection) => ({
+    const vitest = (selection, explicitFileCount = null) => ({
+      heavySlot: unitTestHeavySlot({
+        useRelated: selection[0] === 'related',
+        maxWorkers,
+        explicitFileCount
+      }),
       run: async ({ runProcess, env, timeoutMs, slot }) =>
         runProcess({
           program: node,
@@ -329,6 +329,11 @@ export function buildTasks(root, plan, { files, mergeBase, maxWorkers, bun, tran
       chunkMobileTestFiles(paths.map((file) => file.slice('mobile/'.length))).map((chunk) => ({
         label: 'mobile Vitest',
         independent: true,
+        heavySlot: unitTestHeavySlot({
+          useRelated: false,
+          maxWorkers,
+          explicitFileCount: chunk.length
+        }),
         run: async (context) => runMobileTests(context, chunk, workersArg(context.slot))
       }))
     const changedMobile = mobileSteps(mobileFiles.filter((file) => changed.has(file)))
@@ -342,19 +347,20 @@ export function buildTasks(root, plan, { files, mergeBase, maxWorkers, bun, tran
           '--runtime=node'
         ]),
         ...chunkForCommandLine(rootFiles.filter((file) => changed.has(file))).map((chunk) =>
-          vitest(['run', ...chunk])
+          vitest(['run', ...chunk], chunk.length)
         ),
         ...(useRelated
           ? [
               vitest(
                 fitsCommandLine(rootRelated)
                   ? ['related', '--run', ...rootRelated]
-                  : ['run', `--changed=${mergeBase}`]
+                  : ['run', `--changed=${mergeBase}`],
+                null
               )
             ]
           : []),
         ...chunkForCommandLine(rootFiles.filter((file) => !changed.has(file))).map((chunk) =>
-          vitest(['run', ...chunk])
+          vitest(['run', ...chunk], chunk.length)
         )
       ])
     }
@@ -377,7 +383,6 @@ export function buildTasks(root, plan, { files, mergeBase, maxWorkers, bun, tran
     tasks.push({
       heavy: true,
       name: useRelated ? 'unit tests (related)' : 'unit tests',
-      heavySlot: unitTestHeavySlot({ useRelated, maxWorkers, explicitFileCount }),
       groups
     })
   }

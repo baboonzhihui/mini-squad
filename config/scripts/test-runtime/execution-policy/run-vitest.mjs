@@ -1,8 +1,14 @@
+import { statSync } from 'node:fs'
 import os from 'node:os'
-import { resolve } from 'node:path'
+import { isAbsolute, resolve } from 'node:path'
 import { runProcess, runProcessSync, spawnProcess } from '@orca/process-host'
 import { hasNoChangedFiles } from './vitest-changed-precheck.mjs'
-import { parseMaxWorkersOption, parseRunFilters, RUN_ARGS_ENV } from './vitest-run-filters.mjs'
+import {
+  applyMaxWorkersArg,
+  parseMaxWorkersOption,
+  parseRunFilters,
+  RUN_ARGS_ENV
+} from './vitest-run-filters.mjs'
 import { localModuleCacheEnv } from '../module-cache/vitest-local-module-cache.mjs'
 import { createRunTempDirectory } from './vitest-run-temp-directory.mjs'
 import { createVitestZodBundle } from '../module-cache/vitest-zod-bundle.mjs'
@@ -24,9 +30,24 @@ const TEST_FILE_PATTERN = /\.(?:test|spec)\.[cm]?[jt]sx?$/i
 
 const FORWARDED_SIGNALS = ['SIGINT', 'SIGTERM', 'SIGHUP']
 
+function isConcreteTestFile(filter) {
+  // Bare filenames like `index.test.ts` act as substring filters in Vitest and match many files.
+  if (!isAbsolute(filter) && !filter.includes('/') && !filter.includes('\\')) {
+    return false
+  }
+  if (!TEST_FILE_PATTERN.test(filter)) {
+    return false
+  }
+  try {
+    return statSync(isAbsolute(filter) ? filter : resolve(root, filter)).isFile()
+  } catch {
+    return false
+  }
+}
+
 function explicitTestFileCount(args) {
   const filters = parseRunFilters(args)
-  if (!filters || filters.some((filter) => !TEST_FILE_PATTERN.test(filter))) {
+  if (!filters || filters.some((filter) => !isConcreteTestFile(filter))) {
     return null
   }
   return filters.length
@@ -94,12 +115,8 @@ async function runVitest() {
       })
     })
     const effectiveArgs =
-      !slot.skipped &&
-      !slot.inherited &&
-      explicitMaxWorkers === null &&
-      slot.meta?.workers &&
-      slot.meta.workers < defaultMax
-        ? [...vitestArgs, `--maxWorkers=${slot.meta.workers}`]
+      !slot.skipped && !slot.inherited && slot.meta?.shrunk && slot.meta.workers
+        ? applyMaxWorkersArg(vitestArgs, slot.meta.workers)
         : vitestArgs
     const zodBundle = createVitestZodBundle(root)
     const moduleCacheEnv = await localModuleCacheEnv(root)

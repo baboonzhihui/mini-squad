@@ -171,7 +171,7 @@ export function createVitestSlotChooser({
         needMiB: reserveMiB,
         reserveMiB,
         rampMs: VITEST_RAMP_MS,
-        meta: { workers: fit, reservedWorkers: fit }
+        meta: { workers: fit, reservedWorkers: fit, shrunk: fit < ceiling }
       }
     }
     return {

@@ -11,6 +11,10 @@ import {
   readAvailableMemoryBytes,
   RESERVE_MEMORY_MIB
 } from './heavy-command-slot.mjs'
+import {
+  applyMaxWorkersArg,
+  parseMaxWorkersOption
+} from '../../test-runtime/execution-policy/vitest-run-filters.mjs'
 
 const MODULE_URL = new URL('./heavy-command-slot.mjs', import.meta.url).href
 const MIB = 1024 ** 2
@@ -348,4 +352,27 @@ it('runs without queueing when the slot directory is read-only or permission den
       log: () => {}
     })
   ).rejects.toThrow('boom')
+})
+
+it('parses percent maxWorkers and replaces in place before -- without duplicates', () => {
+  expect(parseMaxWorkersOption(['run', '--maxWorkers=50%'], 12)).toBe(6)
+  expect(parseMaxWorkersOption(['run', '--max-workers', '25%'], 12)).toBe(3)
+  expect(applyMaxWorkersArg(['run', '--maxWorkers=50%', '--', 'a.test.ts'], 2)).toEqual([
+    'run',
+    '--maxWorkers=2',
+    '--',
+    'a.test.ts'
+  ])
+  expect(applyMaxWorkersArg(['run', '--maxWorkers', '50%', '--', 'a.test.ts'], 2)).toEqual([
+    'run',
+    '--maxWorkers=2',
+    '--',
+    'a.test.ts'
+  ])
+  expect(applyMaxWorkersArg(['run', '--', 'a.test.ts'], 2)).toEqual([
+    'run',
+    '--maxWorkers=2',
+    '--',
+    'a.test.ts'
+  ])
 })
