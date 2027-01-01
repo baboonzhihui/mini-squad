@@ -270,6 +270,7 @@ describe('bots.items.set merge ask guard', () => {
           }))
       }
     }
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: minimal runtime surface for merge ask guard tests.
     const groups = runtimeBotGroups(runtime as never)
     groups.store.put({
       id: 'room-1',
@@ -298,7 +299,9 @@ describe('bots.items.set merge ask guard', () => {
     const setMethod = BOT_ITEMS_METHODS.find((m) => m.name === 'bots.items.set')!
     const callSet = (params: Record<string, unknown>) =>
       setMethod.handler(
+        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test passes valid bots.items.set params.
         params as never,
+        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: minimal RPC context for merge ask guard tests.
         {
           runtime,
           orchestrationCaller: {
@@ -381,6 +384,7 @@ describe('bots.items.set merge ask guard', () => {
       readMemory: async () => '',
       addMemory: async () => {}
     }
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: minimal McpServer stub capturing the registered tool handler.
     registerSquadAskTool(server as never, team)
 
     const result = await handler!({

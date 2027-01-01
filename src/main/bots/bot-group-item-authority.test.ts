@@ -178,6 +178,7 @@ describe('group item handover and lead permissions', () => {
       }
     }
 
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: minimal runtime surface for group item RPC tests.
     const groups = runtimeBotGroups(runtime as never)
     groups.store.put({
       id: 'room-1',
@@ -222,7 +223,9 @@ describe('group item handover and lead permissions', () => {
     const rpc = (methodName: string, sessionId: string, params: Record<string, unknown>) => {
       const method = BOT_ITEMS_METHODS.find((m) => m.name === methodName)!
       return method.handler(
+        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test passes valid params for each named RPC method.
         params as never,
+        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: minimal RPC context for group item unit tests.
         {
           runtime,
           orchestrationCaller: {
@@ -338,6 +341,7 @@ describe('group item handover and lead permissions', () => {
     ).rejects.toThrow(/Only a bot writes items/)
 
     // In-transaction check rejects when the item moved out of the group after authority was computed.
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: minimal runtime surface for group item RPC tests.
     const authority = botItemGroupAuthority(runtime as never, {
       bot: frontend,
       sessionId: FRONTEND_MAIN
