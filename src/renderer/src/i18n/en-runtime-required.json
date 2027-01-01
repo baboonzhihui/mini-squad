@@ -1798,6 +1798,7 @@
       "groupImagesTooMany": "Group messages take up to {{max}} images.",
       "groupLocalOnly": "Groups currently support bots on this local execution host only.",
       "groupMailNeverStarted": "This mail never started a turn.",
+      "groupHandoffRetrying": "Hand-off not delivered yet. Retrying.",
       "groupMentionAmbiguous": "Correct the ambiguous bot mention before sending.",
       "groupMentionUnavailable": "Correct the unavailable or ambiguous bot mention before sending.",
       "groupMessageIdReused": "Message identity was already used.",

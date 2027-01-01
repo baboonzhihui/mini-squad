@@ -200,18 +200,20 @@ export function noteGroupTurnMailed(
   })
 }
 
-/** Leaves one visible room error when retrying a pending reply's hand-off still throws. */
+/** Leaves one visible room notice when retrying a pending reply's hand-off still fails; the raw
+ *  error goes to logs only. */
 export function recordFailedHandoffRetry(
   groups: BotGroupRuntime,
   message: BotGroupMessage,
   turn: BotGroupTurn,
   error: unknown
 ): void {
+  console.warn('[bot-groups] could not retry a group hand-off', turn.operationId, error)
   const noticeId = `handoff-failed:${turn.operationId}`
   if (groups.store.message(noticeId)) {
     return
   }
-  const detail = error instanceof Error ? error.message : String(error)
+  const refusal = new BotFailureError('groupHandoffRetrying')
   const { groupId, threadId } = message
   groups.store.append({
     groupId,
@@ -220,7 +222,8 @@ export function recordFailedHandoffRetry(
     rootSequence: message.rootSequence ?? message.sequence,
     id: noticeId,
     author: { kind: 'bot', id: turn.botId, name: turn.botName },
-    text: `${turn.botName} hand-off failed: ${detail}`,
+    requester: { id: turn.botId, name: turn.botName, told: true },
+    text: refusal.message,
     createdAt: Date.now(),
     turns: [
       {
@@ -232,9 +235,67 @@ export function recordFailedHandoffRetry(
         ...(turn.avatarOutfit ? { avatarOutfit: turn.avatarOutfit } : {}),
         agent: turn.agent,
         sessionId: turn.sessionId,
-        error: `Hand-off retry failed: ${detail}`
+        error: refusal.message,
+        failure: refusal.data.botFailure
       }
     ]
   })
   groups.changed(groupId)
+}
+
+/** Hides a previous retry failure notice once the pending hand-off actually settles. */
+export function clearFailedHandoffRetry(
+  groups: BotGroupRuntime,
+  message: BotGroupMessage,
+  turn: BotGroupTurn
+): void {
+  const noticeId = `handoff-failed:${turn.operationId}`
+  const notice = groups.store.message(noticeId)
+  const existing = notice?.turns[0]
+  if (!notice || !existing || existing.failure === undefined) {
+    return
+  }
+  const at = Date.now()
+  const { error: _error, failure: _failure, ...clean } = existing
+  groups.store.update({
+    ...notice,
+    text: '',
+    turns: [
+      {
+        ...clean,
+        reply: null,
+        outcome: 'success',
+        frozenItems: [
+          {
+            itemId: `${noticeId}:turn`,
+            sequence: 1,
+            revision: 1,
+            observedAt: at,
+            body: {
+              kind: 'turn',
+              turnId: `${noticeId}:turn`,
+              state: 'completed',
+              outcome: 'success',
+              userItemId: `${noticeId}:prompt`,
+              startedAt: at,
+              completedAt: at
+            }
+          },
+          {
+            itemId: `${noticeId}:reply`,
+            sequence: 2,
+            revision: 1,
+            observedAt: at,
+            turnScope: { kind: 'turn', turnItemId: `${noticeId}:turn` },
+            body: {
+              kind: 'message',
+              role: 'assistant',
+              blocks: [{ type: 'text', text: 'NO_REPLY' }]
+            }
+          }
+        ]
+      }
+    ]
+  })
+  groups.changed(message.groupId)
 }

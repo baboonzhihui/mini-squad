@@ -17,7 +17,11 @@ import { runtimeBotGroups, type BotGroupRuntime } from './bot-group-runtime'
 import { askForClosing } from './bot-group-closing'
 import { settleFinishingGroup } from './bot-group-copy'
 import { askWhatWasOnlyWritten } from './bot-group-unasked'
-import { handOffGroupMentions, recordFailedHandoffRetry } from './bot-group-mention-handoffs'
+import {
+  clearFailedHandoffRetry,
+  handOffGroupMentions,
+  recordFailedHandoffRetry
+} from './bot-group-mention-handoffs'
 import { settleContinuedGroupTurns } from './bot-group-continued-turns'
 import { botGroupRoomTakesOver } from './bot-group-follow-up-delivery'
 
@@ -213,6 +217,7 @@ async function settleReply(
           full: finished.full,
           saved: finished.text
         })
+        clearFailedHandoffRetry(groups, message, turn)
       } catch (error) {
         recordFailedHandoffRetry(groups, message, turn, error)
         throw error

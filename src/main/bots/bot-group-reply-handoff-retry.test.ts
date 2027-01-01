@@ -5,6 +5,10 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { AgentJournalRenderItem } from '../../shared/agent-session/journal/agent-session-journal-types'
 import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import {
+  canHideQuietBotGroupMessage,
+  isQuietBotGroupWake
+} from '../../shared/bots/bot-group-quiet-wake'
 import { groupHandoffBreaker } from './bot-group-handoff-breaker'
 import { noteBotGroupMemberReply, resumeBotGroupReplies } from './bot-group-latest'
 import type * as MentionHandoffs from './bot-group-mention-handoffs'
@@ -169,26 +173,6 @@ function openRoom() {
       }
     ]
   })
-  // Reserve a mailFollowUp wake row for the session so reserveReplyIntent persists the turn intent.
-  groups.store.append({
-    id: 'mail:wake-1',
-    groupId: 'room-1',
-    author: { kind: 'bot', id: 'lead', name: 'Lead' },
-    text: 'Earlier worker report',
-    createdAt: 1,
-    mailFollowUp: true,
-    turns: [
-      {
-        operationId: 'op-mail-1',
-        botId: 'lead',
-        botName: 'Lead',
-        avatar: null,
-        agent: 'claude',
-        sessionId: LEAD_SESSION,
-        mailbox: true
-      }
-    ]
-  })
   return { runtime, groups }
 }
 
@@ -234,7 +218,7 @@ it('does not wake again on restart when the turn was already marked handedOff', 
   expect(groups.store.pendingReplyIntents(0)).toEqual([])
 })
 
-it('leaves a visible notice when retrying a failed handoff still fails', async () => {
+it('leaves one coded retrying notice without internal error text, and clears it once a later retry succeeds', async () => {
   const { runtime, groups } = openRoom()
   handoffHook.failAlways = true
 
@@ -242,13 +226,65 @@ it('leaves a visible notice when retrying a failed handoff still fails', async (
     'handoff boom'
   )
 
-  const owner = { live: true }
-  handoffHook.onCall = () => {
-    owner.live = false
+  for (let i = 0; i < 2; i += 1) {
+    const owner = { live: true }
+    handoffHook.onCall = () => {
+      owner.live = false
+    }
+    await resumeBotGroupReplies(groups, () => owner.live, false)
   }
-  await resumeBotGroupReplies(groups, () => owner.live, false)
 
   expect(delivered).toEqual([])
-  const notice = groups.store.message('handoff-failed:op-1')
-  expect(notice?.turns[0]?.error).toContain('handoff boom')
+  const notices = groups.store
+    .roomMessages('room-1', undefined, 20)
+    .filter((line) => line.id === 'handoff-failed:op-1')
+  expect(notices).toHaveLength(1)
+  expect(notices[0]?.turns[0]?.failure?.code).toBe('groupHandoffRetrying')
+  expect(notices[0]?.turns[0]?.error).not.toContain('handoff boom')
+
+  // Later retry succeeds: the failure notice is cleared so it no longer shows as failed.
+  handoffHook.failAlways = false
+  handoffHook.onCall = null
+  await resumeBotGroupReplies(groups, () => true, false)
+
+  expect(delivered).toEqual(['Tester'])
+  const cleared = groups.store.message('handoff-failed:op-1')!
+  expect(cleared.turns[0]?.error).toBeUndefined()
+  expect(cleared.turns[0]?.failure).toBeUndefined()
+  expect(canHideQuietBotGroupMessage(cleared)).toBe(true)
+  expect(isQuietBotGroupWake(cleared.turns[0]!, cleared.turns[0]!.frozenItems ?? [])).toBe(true)
+})
+
+it('delivers a pending reply handoff once after reopening the database before handoff ran', async () => {
+  const { groups } = openRoom()
+  // Persist the reply intent as if the process stopped after saving the intent and before waking.
+  groups.store.reserveReplyIntent({
+    sessionId: LEAD_SESSION,
+    turnId: 'native-turn-1',
+    groupId: 'room-1',
+    threadId: undefined,
+    after: 1,
+    reply: groups.store.reserveReplyOrder(),
+    endedAt: 20
+  })
+  db.close()
+
+  db = new OrchestrationDb(join(directory, 'orchestration.db'))
+  const bots = [
+    { id: 'lead', name: 'Lead', folder: 'lead', avatar: null, agent: 'claude' },
+    { id: 'tester', name: 'Tester', folder: 'tester', avatar: null, agent: 'claude' }
+  ]
+  const reopened = runtimeBotGroups({
+    getOrchestrationDb: () => db,
+    bots: { assertEnabled: () => {}, enabled: () => true, list: () => bots, systemBot: () => null },
+    requireStore: () => ({ getSettings: () => ({ disabledTuiAgents: [] }) }),
+    notifyBotGroupsChanged: () => {}
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: tests only exercise the runtime ports below.
+  } as unknown as OrcaRuntimeService)
+  await resumeBotGroupReplies(reopened, () => true, false)
+  await resumeBotGroupReplies(reopened, () => true, false)
+
+  expect(delivered).toEqual(['Tester'])
+  expect(reopened.store.pendingReplyIntents(0)).toEqual([])
+  expect(reopened.store.message('post-1')?.turns[0]?.handedOff).toEqual(['tester'])
 })
