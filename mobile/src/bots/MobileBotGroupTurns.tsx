@@ -1,5 +1,7 @@
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { useMemo } from 'react'
+import { formatAgentTypeLabel } from '../../../src/shared/agent-status/presentation/agent-type-label'
+import { MobileNativeChatNoticeContext } from '../session/native-chat/transcript/notices/mobile-native-chat-notice-context'
 import { Pressable, Text, View } from 'react-native'
 import { folderWorkspaceKey } from '../../../src/shared/workspace/identity/workspace-scope'
 import { useMobileNativeChatVisualRenderer } from '../session/native-chat/visual/MobileNativeChatVisual'
@@ -150,6 +152,11 @@ export function MobileBotGroupTurn({
   const conversation = useMemo(
     () => ({ surfaceId: turn.operationId, sessionId: turn.sessionId }),
     [turn.operationId, turn.sessionId]
+  )
+  // A usage-limit row names the agent, as in its own chat.
+  const noticeView = useMemo(
+    () => ({ hostName: null, agentName: formatAgentTypeLabel(turn.agent) }),
+    [turn.agent]
   )
   const identity = useMemo(
     () => ({
@@ -302,18 +309,20 @@ export function MobileBotGroupTurn({
                   {noReplyLabel}
                 </Text>
               ) : null}
-              {shown.map((message) => (
-                <MobileNativeChatMessage
-                  key={message.id}
-                  message={message}
-                  receipt={receipts.get(message.id)}
-                  awaiting={working}
-                  fontScale={fontScale}
-                  activeTurnIsWorking={working}
-                  mayStillGrow={working}
-                  withoutMeta
-                />
-              ))}
+              <MobileNativeChatNoticeContext.Provider value={noticeView}>
+                {shown.map((message) => (
+                  <MobileNativeChatMessage
+                    key={message.id}
+                    message={message}
+                    receipt={receipts.get(message.id)}
+                    awaiting={working}
+                    fontScale={fontScale}
+                    activeTurnIsWorking={working}
+                    mayStillGrow={working}
+                    withoutMeta
+                  />
+                ))}
+              </MobileNativeChatNoticeContext.Provider>
               {progress ? (
                 <MobileBotGroupTurnProgress progress={progress} fontScale={fontScale} />
               ) : null}

@@ -31025,6 +31025,7 @@
       "openSourceIssue": "이슈 {{name}} 열기",
       "openSourcePr": "풀 리퀘스트 {{name}} 열기",
       "continuedInNextMessage": "다음 메시지에서 이어서 답변함",
+      "failedWithoutReply": "오류가 발생하여 답장이 없습니다",
       "holdJudging": "{{name}} 판단 중",
       "holdManyDetail": "자동 인계가 {{count}}회 이루어졌습니다. 계속할지 확인하고 있습니다.",
       "holdRepeatedDetail": "최근 인계 내용이 거의 같습니다. 계속할지 확인하고 있습니다.",

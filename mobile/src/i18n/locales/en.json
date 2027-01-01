@@ -6272,6 +6272,7 @@
       "peerFollowedUp": "{{bot}} followed up",
       "handoffsPaused": "Paused after {{count}} hand-offs. Reply to continue.",
       "continuedInNextMessage": "Continued with your next message",
+      "failedWithoutReply": "Failed without a reply",
       "holdJudging": "{{name}} is deciding",
       "holdManyDetail": "{{count}} automatic hand-offs so far. It is checking whether to go on.",
       "holdRepeatedDetail": "The last hand-offs said nearly the same thing. It is checking whether to go on.",
@@ -7101,7 +7102,11 @@
         "retry": "Retry",
         "discard": "Discard",
         "mayHaveArrived": "May have arrived.",
-        "replyingTo": "Replying to: {{question}}. Go to the question"
+        "replyingTo": "Replying to: {{question}}. Go to the question",
+        "reassignedFrom": "reassigned this from {{from}} to",
+        "reassignedTo": "reassigned this to",
+        "you": "You",
+        "anotherAgent": "Another agent"
       },
       "comment": {
         "offline": "{{host}} is offline. Your comment is kept; Comment works again when it’s back.",

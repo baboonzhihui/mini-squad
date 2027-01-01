@@ -25,6 +25,8 @@ import {
 
 export const EMPTY_EXPANDED_KEYS = new Set<string>()
 
+const drawEveryUsageLimitNotice = (): boolean => true
+
 /** The dialogue with its hand-off block taken out for the card, so its fields show once. */
 function withoutHandoffBlock(messages: NativeChatMessage[]): {
   shown: NativeChatMessage[]
@@ -128,7 +130,9 @@ export function useBotGroupTurnTranscript({
         isWorking: scope.working,
         lifecycleWorking: scope.working,
         subagentHeads,
-        botAnswers: true
+        botAnswers: true,
+        // A room has no usage-limit card above its composer.
+        usageLimitNoticeDraws: drawEveryUsageLimitNotice
       }),
     [
       scopeMessages,
@@ -141,10 +145,13 @@ export function useBotGroupTurnTranscript({
       subagentHeads
     ]
   )
-  // Hide subagent trace slots and turn-duration bars inside group chat bubbles.
+  // Hide subagent trace slots and turn-duration bars inside group chat bubbles; a row left with
+  // only its bar would draw an empty bubble and keep the turn's end from being said.
   const rows = useMemo(
     () =>
-      slots.flatMap((slot) => (slot.kind === 'message' ? [{ ...slot, status: undefined }] : [])),
+      slots.flatMap((slot) =>
+        slot.kind === 'message' && slot.drawsMessage ? [{ ...slot, status: undefined }] : []
+      ),
     [slots]
   )
   return { messages, handoffPayload, subagentKey, openSubagent: scope.open, rows }

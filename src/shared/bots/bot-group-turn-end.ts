@@ -14,7 +14,7 @@ export type BotGroupSavedTurnStatus =
   | { workedSeconds: number; verdict?: AgentTurnOutcome }
   | { ended: true }
 
-export type BotGroupSavedTurnNoReplyKind = 'stopped' | 'no-reply' | 'continued'
+export type BotGroupSavedTurnNoReplyKind = 'stopped' | 'failed' | 'no-reply' | 'continued'
 
 /** Extract persisted end fields from a settled journal turn row. */
 export function botGroupTurnEndFields(
@@ -75,6 +75,9 @@ export function botGroupSavedTurnNoReplyKind(
   }
   if (turn.continuedBy !== undefined) {
     return 'continued'
+  }
+  if (turn.outcome === 'failure') {
+    return 'failed'
   }
   return turn.outcome === 'cancellation' ||
     turn.outcome === 'superseded' ||

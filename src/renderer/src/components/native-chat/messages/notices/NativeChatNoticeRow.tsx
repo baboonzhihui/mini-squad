@@ -1,6 +1,10 @@
 import { useContext } from 'react'
 import { NativeChatGoalCheckNotice } from './NativeChatGoalCheckNotice'
 import { NativeChatInSubagentSheet } from '../../subagents/native-chat-subagent-sheet-context'
+import {
+  NativeChatNoUsageLimitDockContext,
+  nativeChatRoomUsageLimitText
+} from './native-chat-no-usage-limit-dock-context'
 import { BotTidyUpLine } from '@/components/bots/BotTidyUpLine'
 import { BotTurnedOffLine } from '@/components/bots/BotTurnedOffLine'
 import { nativeChatBotCard } from '../../native-chat-bot-cards'
@@ -92,6 +96,7 @@ export function NativeChatNoticeRow({
   useTranslation()
   const inSubagentSheet = useContext(NativeChatInSubagentSheet)
   const orcaStopView = useNativeChatOrcaStopView()
+  const noUsageLimitDock = useContext(NativeChatNoUsageLimitDockContext)
 
   if (block.presentation === NATIVE_CHAT_GOAL_CHECK_SUMMARY) {
     return <NativeChatGoalCheckNotice text={block.text} />
@@ -264,23 +269,26 @@ export function NativeChatNoticeRow({
         { continueAvailable, remoteHost },
         sayNativeChatOrcaStopTranslated
       )
-    : nativeChatFailureNoticeText({
-        text: block.text,
-        failure,
-        agentName,
-        hostAgentName,
-        hostLabel,
-        remoteHost,
-        wslDistro,
-        t
-      })
+    : noUsageLimitDock && failure?.kind === 'usageLimitReached'
+      ? nativeChatRoomUsageLimitText(failure, agentName)
+      : nativeChatFailureNoticeText({
+          text: block.text,
+          failure,
+          agentName,
+          hostAgentName,
+          hostLabel,
+          remoteHost,
+          wslDistro,
+          t
+        })
   const failureDetail = agentSessionFailureDetailText(failure)
   // The dock's card says the chat's current stop, and a past one leaves only Antigravity's sign-in
   // offer; a current notice the card is not saying (e.g. a /compact's) keeps its full row.
-  // Mixed-block system messages and subagent sheets (no dock card) keep their full text and details.
+  // Mixed-block system messages, subagent sheets and rooms (no dock card) keep their full text.
   if (
     suppressUsageLimitRow &&
     !inSubagentSheet &&
+    !noUsageLimitDock &&
     block.orcaStop === undefined &&
     failure?.kind === 'usageLimitReached' &&
     block.usageLimitTurnItemId !== nativeChatTranscriptUsageLimitTurnItemId(orcaStopView)

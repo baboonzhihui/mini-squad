@@ -218,7 +218,7 @@ export function registerSquadTeamTools(server: McpServer, team: SquadTeam): void
     'update_todos',
     {
       description:
-        'Add, edit, comment on, finish, cancel or reassign to-dos, several in one call. Adding one for another bot, or reassigning it, wakes that bot; an add with `wake` false does not.',
+        'Add, edit, comment on, finish, cancel or reassign to-dos, several in one call. Adding one for another bot, or reassigning it, wakes that bot; an add with `wake` false does not. In a group, members may reassign another member’s open to-do (unless assigned to the owner) to a current group member, and a tech lead may edit, comment on, close or reassign any to-do in that group.',
       inputSchema: { changes: z.array(TodoChange).min(1).max(MAX_BATCH) }
     },
     ({ changes }) => runAll(team, changes.map(todoCommand))

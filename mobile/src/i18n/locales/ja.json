@@ -6520,6 +6520,7 @@
       "remoteOnComputer": "他のコンピュータのボットは、{{host}} の Orca で追加または削除してください。",
       "handoffsPaused": "引き継ぎを {{count}} 回行ったため一時停止しました。続けるには返信してください。",
       "continuedInNextMessage": "次のメッセージで続行しました",
+      "failedWithoutReply": "エラーが発生し、返信はありませんでした",
       "holdJudging": "{{name}}が判断中です",
       "holdManyDetail": "自動の引き継ぎが {{count}} 回になりました。続けるかどうかを確認しています。",
       "holdRepeatedDetail": "直近の引き継ぎの内容がほぼ同じでした。続けるかどうかを確認しています。",
@@ -7167,7 +7168,11 @@
         "retry": "再試行",
         "discard": "破棄",
         "mayHaveArrived": "届いている可能性があります。",
-        "replyingTo": "返信先: {{question}}。質問へ移動"
+        "replyingTo": "返信先: {{question}}。質問へ移動",
+        "reassignedFrom": "この項目を {{from}} から次に引き継ぎました：",
+        "reassignedTo": "この項目を次に引き継ぎました：",
+        "you": "あなた",
+        "anotherAgent": "別の Agent"
       },
       "comment": {
         "offline": "{{host}} はオフラインです。コメントは保持され、オンラインに戻ると「コメント」を再び使えます。",

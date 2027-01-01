@@ -30778,6 +30778,7 @@
       "openSourceIssue": "Issue {{name}} öffnen",
       "openSourcePr": "Pull Request {{name}} öffnen",
       "continuedInNextMessage": "Mit deiner nächsten Nachricht fortgesetzt",
+      "failedWithoutReply": "Fehlgeschlagen, keine Antwort",
       "holdJudging": "{{name}} entscheidet gerade",
       "holdManyDetail": "Bisher {{count}} automatische Übergaben. Es wird geprüft, ob es weitergehen soll.",
       "holdRepeatedDetail": "Die letzten Übergaben waren fast gleich. Es wird geprüft, ob es weitergehen soll.",

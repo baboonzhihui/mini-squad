@@ -1402,7 +1402,7 @@ const ORCA_CLI_ITEMS_REFERENCE_MARKDOWN = [
   "",
   "- Use `ORCA bot item comment <n> --text '...'` for a frozen head, verdict, worker result or answer to item mail. Repeat `--file <path>` for screenshots, logs or reports. Outside Items name the work by its actual title, linking as `[title](item:<n>)` per the Link as line. Never invent a title or give only a number.",
   "- Report a promised result where the worker report says the work started and in each thread folded into the item. If the report omits the item, use the links on the item you associated with that worker. Never infer a destination from comments. Follow Orca's delivery note. If no chat or thread still needs an answer, finish with only `NO_REPLY`.",
-  "- Close your own items once done means is met with `ORCA bot item done <n>`, or drop with `ORCA bot item cancel <n> --reason '...'`. An open PR, live worker or active wait blocks closure. Wait for it or use `--force --reason '...'` only for intentional closure.",
+  "- Close your own items once done means is met with `ORCA bot item done <n>`, or drop with `ORCA bot item cancel <n> --reason '...'`. An open PR, live worker or active wait blocks closure. Wait for it or use `--force --reason '...'` only for intentional closure. In a group, members may reassign another member’s open item (unless assigned to the owner) to a current group member, and a tech lead may edit, comment on, close or reassign any item in that group.",
   "",
   "## Recall",
   "",

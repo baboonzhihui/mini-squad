@@ -31084,6 +31084,7 @@
       "openSourceIssue": "Ouvrir l’issue {{name}}",
       "openSourcePr": "Ouvrir la pull request {{name}}",
       "continuedInNextMessage": "Poursuivi avec votre message suivant",
+      "failedWithoutReply": "Échec sans réponse",
       "holdJudging": "{{name}} est en train de décider",
       "holdManyDetail": "{{count}} transferts automatiques jusqu’ici. Vérification en cours pour savoir s’il faut continuer.",
       "holdRepeatedDetail": "Les derniers transferts disaient presque la même chose. Vérification en cours pour savoir s’il faut continuer.",

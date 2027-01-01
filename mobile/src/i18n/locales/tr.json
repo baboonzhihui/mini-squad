@@ -7011,6 +7011,7 @@
       },
       "handoffsPaused": "{{count}} devirden sonra duraklatıldı. Devam etmek için yanıtlayın.",
       "continuedInNextMessage": "Sonraki mesajınızla devam etti",
+      "failedWithoutReply": "Hata oluştu, yanıt yok",
       "holdJudging": "{{name}} karar veriyor",
       "holdManyDetail": "Şu ana kadar {{count}} otomatik devir yapıldı. Devam edilip edilmeyeceğine bakılıyor.",
       "holdRepeatedDetail": "Son devirler neredeyse aynı şeyi söylüyordu. Devam edilip edilmeyeceğine bakılıyor.",
@@ -7642,7 +7643,11 @@
         "snoozedBare": "bunu erteledi",
         "unsnoozed": "bunun ertelemesini kaldırdı",
         "snoozeEnded": "Erteleme süresi dolmadan geri getirildi",
-        "replyingTo": "Yanıtlanan soru: {{question}}. Soruya git"
+        "replyingTo": "Yanıtlanan soru: {{question}}. Soruya git",
+        "reassignedFrom": "bunu {{from}} tarafından şuna devretti:",
+        "reassignedTo": "bunu şuna devretti:",
+        "you": "Siz",
+        "anotherAgent": "Başka bir ajan"
       },
       "comment": {
         "replyingTo": "Şunu yanıtlıyor:",

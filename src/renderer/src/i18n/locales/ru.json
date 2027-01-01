@@ -31431,6 +31431,7 @@
       "openSourceIssue": "Открыть issue {{name}}",
       "openSourcePr": "Открыть pull request {{name}}",
       "continuedInNextMessage": "Продолжено в вашем следующем сообщении",
+      "failedWithoutReply": "Ошибка, ответа нет",
       "holdJudging": "{{name}} принимает решение",
       "holdManyDetail": "Автоматических передач: {{count}}. Идёт проверка, стоит ли продолжать.",
       "holdRepeatedDetail": "Последние передачи почти не отличались. Идёт проверка, стоит ли продолжать.",

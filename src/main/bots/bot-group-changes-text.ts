@@ -55,7 +55,7 @@ export function groupMergeText(outcome: GroupMergeOutcome): string {
     case 'waiting':
       return 'Your owner has not answered yet. Nothing is merged. End your turn; their answer wakes you.'
     case 'declined':
-      return `Your owner did not agree to merge${outcome.said ? `: ${JSON.stringify(outcome.said)}` : ''}. Nothing was merged. Do what they said, and call this again only when they want it merged.`
+      return `Your owner did not agree to merge${outcome.said ? `: ${JSON.stringify(outcome.said)}` : ''}. Nothing was merged. Do what they said; once changes are committed and checked, or if they later say to merge, call \`merge_changes\` directly so it asks them formally — never ask whether to merge with \`ask_owner\`.`
     case 'refused':
       return outcome.reason === 'conflict'
         ? `${outcome.message}\nKeep what both sides meant to do, repeat only the checks affected by the changes in this room, then call \`merge_changes\` again; your owner's approval still applies.`

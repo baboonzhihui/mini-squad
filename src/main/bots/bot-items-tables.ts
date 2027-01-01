@@ -9,7 +9,21 @@ import {
 import { botFailure, botFailureEnglish } from '../../shared/bots/bot-failure-copy'
 import { BotItemError } from './bot-item-error'
 import { BOT_ITEM_OWNER_VIEWER, botItemAuthorViewer } from './bot-item-author'
-import { assertBotItemLinkRoom, linkWords, type BotItemLinkInput } from './bot-items-input'
+import {
+  assertBotItemLinkRoom,
+  linkWords,
+  type BotItemGroupAuthority,
+  type BotItemLinkInput
+} from './bot-items-input'
+import { assertBotItemOwnerWrite } from './bot-item-write-auth'
+
+export {
+  assertBotItemAttach,
+  assertBotItemCommentAllowed,
+  assertBotItemOwnerWrite,
+  assertBotItemReassignAllowed,
+  assertBotItemReassignPreflight
+} from './bot-item-write-auth'
 import {
   hasKeptWaitingAsks,
   keepWaitingAsksQuietly,
@@ -182,9 +196,10 @@ export class BotItemsTables {
   protected requireOwnerWrite(
     item: BotItemRecord,
     actor: BotItemActor,
-    reopenTo?: BotItemStatus
+    reopenTo?: BotItemStatus,
+    groupAuthority?: BotItemGroupAuthority
   ): void {
-    assertBotItemOwnerWrite(item, actor, reopenTo)
+    assertBotItemOwnerWrite(item, actor, reopenTo, groupAuthority)
     if (isOpenBotItemStatus(item.status)) {
       return
     }
@@ -294,60 +309,5 @@ export class BotItemsTables {
     for (const link of fresh.values()) {
       insert.run(uid, link.kind, link.ref, eventId)
     }
-  }
-}
-
-/** The owner-write rules readable from the item alone: its bot's, and open unless this reopens it. */
-export function assertBotItemOwnerWrite(
-  item: BotItemRecord,
-  actor: BotItemActor,
-  reopenTo?: BotItemStatus
-): void {
-  if (actor.kind === 'bot' && actor.botId !== item.ownerBotId) {
-    throw new BotItemError(
-      'not_owner',
-      `Item ${item.number} belongs to another bot. Read it, or ask its bot.`
-    )
-  }
-  assertBotItemOpen(item, reopenTo)
-}
-
-/** Links on an open item: any agent attaches its own work (workers it started, PRs, URLs, files) to
- *  any item here; only the item's own agent links another's workers. `startedBy` names a Dispatch's
- *  starting agent, read only for a link by someone else. */
-export function assertBotItemAttach(
-  item: BotItemRecord,
-  actor: BotItemActor,
-  links: readonly BotItemLinkInput[],
-  startedBy: (dispatchId: string) => string | null
-): void {
-  if (actor.kind === 'bot' && actor.botId !== item.ownerBotId) {
-    const other = links.find(
-      (link) => link.kind === 'dispatch' && startedBy(link.ref) !== actor.botId
-    )
-    if (other) {
-      throw new BotItemError(
-        'not_owner',
-        `Item ${item.number} belongs to another bot: link only workers you started, not dispatch:${other.ref}.`
-      )
-    }
-    if (!isOpenBotItemStatus(item.status)) {
-      throw new BotItemError('item_closed', `Item ${item.number} is closed. Ask its bot.`)
-    }
-    return
-  }
-  assertBotItemOpen(item)
-}
-
-function assertBotItemOpen(item: BotItemRecord, reopenTo?: BotItemStatus): void {
-  if (isOpenBotItemStatus(item.status)) {
-    return
-  }
-  const closed = item.status === 'done' ? 'done' : 'canceled'
-  if (reopenTo !== 'planned' && reopenTo !== 'working') {
-    throw new BotItemError(
-      'item_closed',
-      `Item ${item.number} is ${closed}; reopen it with \`--status planned\` or \`--status in-progress\`, or comment on it.`
-    )
   }
 }

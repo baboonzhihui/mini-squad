@@ -156,6 +156,16 @@ export const BOT_ITEM_HANDLERS: Record<string, CommandHandler> = {
     }
     const ask = botItemAskFromFlags(ctx, BOT_ITEM_ASK_BOOLEAN_FLAGS)
     const comment = await readTextOrFileFlag(flags, cwd, 'comment', false)
+    if (flags.has('check')) {
+      await callBots(ctx.client, 'bots.items.set', {
+        ...callerChat(),
+        item: itemId(flags),
+        check: true,
+        ...(status ? { status: statusFlag(status) } : {}),
+        ...(ask ? botItemAskParams(ask, comment) : optional('comment', comment))
+      })
+      return
+    }
     await write(ctx, 'bots.items.set', {
       item: itemId(flags),
       ...(expectedVersion === undefined ? {} : { expectedVersion }),

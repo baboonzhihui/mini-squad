@@ -7002,6 +7002,7 @@
       "remoteOnComputer": "다른 컴퓨터의 봇은 {{host}}의 Orca에서 추가하거나 제거하세요.",
       "handoffsPaused": "인계 {{count}}회 후 일시 중지되었습니다. 계속하려면 답장하세요.",
       "continuedInNextMessage": "다음 메시지에서 이어서 답변함",
+      "failedWithoutReply": "오류가 발생하여 답장이 없습니다",
       "holdJudging": "{{name}} 판단 중",
       "holdManyDetail": "자동 인계가 {{count}}회 이루어졌습니다. 계속할지 확인하고 있습니다.",
       "holdRepeatedDetail": "최근 인계 내용이 거의 같습니다. 계속할지 확인하고 있습니다.",
@@ -7654,7 +7655,11 @@
         "retry": "다시 시도",
         "discard": "버리기",
         "mayHaveArrived": "전달되었을 수 있습니다.",
-        "replyingTo": "답장 대상: {{question}}. 질문으로 이동"
+        "replyingTo": "답장 대상: {{question}}. 질문으로 이동",
+        "reassignedFrom": "이 항목을 {{from}}에서 다음으로 넘김:",
+        "reassignedTo": "이 항목을 다음으로 넘김:",
+        "you": "나",
+        "anotherAgent": "다른 에이전트"
       },
       "comment": {
         "offline": "{{host}}이(가) 오프라인입니다. 작성한 댓글은 유지되며, 다시 연결되면 댓글을 남길 수 있습니다.",
