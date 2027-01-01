@@ -17,7 +17,7 @@ import { runtimeBotGroups, type BotGroupRuntime } from './bot-group-runtime'
 import { askForClosing } from './bot-group-closing'
 import { settleFinishingGroup } from './bot-group-copy'
 import { askWhatWasOnlyWritten } from './bot-group-unasked'
-import { handOffGroupMentions } from './bot-group-mention-handoffs'
+import { handOffGroupMentions, recordFailedHandoffRetry } from './bot-group-mention-handoffs'
 import { settleContinuedGroupTurns } from './bot-group-continued-turns'
 import { botGroupRoomTakesOver } from './bot-group-follow-up-delivery'
 
@@ -186,6 +186,7 @@ async function settleReply(
   const turn = message?.turns.find(
     (candidate) => candidate.operationId === operationId && candidate.sessionId === sessionId
   )
+  const handoffOnly = restoring && message !== null && !message.mailFollowUp
   if (
     !operationId ||
     !ended ||
@@ -194,7 +195,7 @@ async function settleReply(
     !turn ||
     message.groupId !== groupId ||
     message.threadId !== threadId ||
-    (restoring && !message.mailFollowUp)
+    (handoffOnly && turn.handedOff !== undefined)
   ) {
     return false
   }
@@ -205,6 +206,20 @@ async function settleReply(
     : null
   // Guard quiet wakes so a NO_REPLY marker is never saved as visible reply text when rows age out.
   const finished = rawFinished && !isQuietBotResult(rawFinished.text) ? rawFinished : null
+  if (handoffOnly) {
+    if (finished) {
+      try {
+        await handOffGroupMentions(groups, message, turn, {
+          full: finished.full,
+          saved: finished.text
+        })
+      } catch (error) {
+        recordFailedHandoffRetry(groups, message, turn, error)
+        throw error
+      }
+    }
+    return true
+  }
   const at = Math.max(1, finished?.completedAt ?? row?.observedAt ?? endedAt)
   const anchor =
     finished && message.mailFollowUp

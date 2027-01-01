@@ -1,0 +1,254 @@
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import type { AgentJournalRenderItem } from '../../shared/agent-session/journal/agent-session-journal-types'
+import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
+import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import { groupHandoffBreaker } from './bot-group-handoff-breaker'
+import { noteBotGroupMemberReply, resumeBotGroupReplies } from './bot-group-latest'
+import type * as MentionHandoffs from './bot-group-mention-handoffs'
+import { runtimeBotGroups } from './bot-group-runtime'
+
+const delivered = vi.hoisted(() => [] as string[])
+const handoffHook = vi.hoisted(() => ({
+  failOnce: false,
+  failAlways: false,
+  calls: 0,
+  onCall: null as (() => void) | null
+}))
+const snapshot = vi.hoisted(() => ({
+  value: {
+    items: [] as AgentJournalRenderItem[],
+    submissions: [] as {
+      clientMessageId: string
+      providerItemId: string
+      dispatchState: 'accepted'
+    }[]
+  }
+}))
+
+vi.mock('./bot-chat-session', () => ({
+  requireStructuredHost: async () => ({
+    journalReads: async () => ({
+      operationWindow: async () => ({ complete: true, snapshot: snapshot.value })
+    })
+  })
+}))
+vi.mock('./bot-group-delivery', () => ({
+  deliverTurn: async (_groups: unknown, _line: unknown, turn: { botName: string }) => {
+    delivered.push(turn.botName)
+  }
+}))
+vi.mock('./bot-group-completed-replies', () => ({ completedGroupReplies: async () => new Map() }))
+vi.mock('./bot-group-mention-handoffs', async (load) => {
+  const actual = await load<typeof MentionHandoffs>()
+  return {
+    ...actual,
+    handOffGroupMentions: async (...args: Parameters<typeof actual.handOffGroupMentions>) => {
+      handoffHook.calls += 1
+      handoffHook.onCall?.()
+      if (handoffHook.failAlways) {
+        throw new Error('handoff boom')
+      }
+      if (handoffHook.failOnce) {
+        handoffHook.failOnce = false
+        throw new Error('transient handoff failure')
+      }
+      return actual.handOffGroupMentions(...args)
+    }
+  }
+})
+
+const LEAD_SESSION = 'bot-group-member-lead'
+const TESTER_SESSION = 'bot-group-member-tester'
+
+let directory: string
+let db: OrchestrationDb
+
+beforeEach(() => {
+  delivered.length = 0
+  handoffHook.failOnce = false
+  handoffHook.failAlways = false
+  handoffHook.calls = 0
+  handoffHook.onCall = null
+  directory = mkdtempSync(join(tmpdir(), 'orca-handoff-retry-'))
+  db = new OrchestrationDb(join(directory, 'orchestration.db'))
+  groupHandoffBreaker.reset('room-1', 'post-1')
+  snapshot.value = {
+    items: [
+      {
+        itemId: 'turn-1',
+        revision: 1,
+        sequence: 1,
+        observedAt: 20,
+        body: {
+          kind: 'turn',
+          turnId: 'native-turn-1',
+          state: 'completed',
+          userItemId: 'prompt-1',
+          startedAt: 5,
+          completedAt: 20,
+          outcome: 'success'
+        }
+      },
+      {
+        itemId: 'prompt-1',
+        revision: 1,
+        sequence: 2,
+        observedAt: 5,
+        turnScope: { kind: 'turn', turnItemId: 'turn-1' },
+        body: { kind: 'message', role: 'user', blocks: [{ type: 'text', text: 'Ship it' }] }
+      },
+      {
+        itemId: 'reply-1',
+        revision: 1,
+        sequence: 3,
+        observedAt: 20,
+        turnScope: { kind: 'turn', turnItemId: 'turn-1' },
+        body: {
+          kind: 'message',
+          role: 'assistant',
+          blocks: [{ type: 'text', text: 'Done. @Tester please verify.' }]
+        }
+      }
+    ],
+    submissions: [
+      { clientMessageId: 'op-1', providerItemId: 'prompt-1', dispatchState: 'accepted' }
+    ]
+  }
+})
+
+afterEach(() => {
+  db.close()
+  rmSync(directory, { recursive: true, force: true })
+})
+
+function openRoom() {
+  const bots = [
+    { id: 'lead', name: 'Lead', folder: 'lead', avatar: null, agent: 'claude' },
+    { id: 'tester', name: 'Tester', folder: 'tester', avatar: null, agent: 'claude' }
+  ]
+  const ports = {
+    getOrchestrationDb: () => db,
+    bots: { assertEnabled: () => {}, enabled: () => true, list: () => bots, systemBot: () => null },
+    requireStore: () => ({ getSettings: () => ({ disabledTuiAgents: [] }) }),
+    notifyBotGroupsChanged: () => {}
+  }
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: tests only exercise the runtime ports above.
+  const runtime = ports as unknown as OrcaRuntimeService
+  const groups = runtimeBotGroups(runtime)
+  groups.store.put({
+    id: 'room-1',
+    name: 'Release',
+    hostId: 'local',
+    revision: 1,
+    folder: '/work/release',
+    folderWorkspaceId: 'folder:release',
+    createdAt: 0,
+    members: [
+      { botId: 'lead', sessionId: LEAD_SESSION },
+      { botId: 'tester', sessionId: TESTER_SESSION }
+    ],
+    replyMode: { kind: 'mentions' }
+  })
+  groups.store.append({
+    id: 'post-1',
+    groupId: 'room-1',
+    author: { kind: 'owner' },
+    text: 'Ship it',
+    createdAt: 0,
+    turns: [
+      {
+        operationId: 'op-1',
+        botId: 'lead',
+        botName: 'Lead',
+        avatar: null,
+        agent: 'claude',
+        sessionId: LEAD_SESSION
+      }
+    ]
+  })
+  // Reserve a mailFollowUp wake row for the session so reserveReplyIntent persists the turn intent.
+  groups.store.append({
+    id: 'mail:wake-1',
+    groupId: 'room-1',
+    author: { kind: 'bot', id: 'lead', name: 'Lead' },
+    text: 'Earlier worker report',
+    createdAt: 1,
+    mailFollowUp: true,
+    turns: [
+      {
+        operationId: 'op-mail-1',
+        botId: 'lead',
+        botName: 'Lead',
+        avatar: null,
+        agent: 'claude',
+        sessionId: LEAD_SESSION,
+        mailbox: true
+      }
+    ]
+  })
+  return { runtime, groups }
+}
+
+it('retries a failed mention handoff once from a pending reply intent', async () => {
+  const { runtime, groups } = openRoom()
+  handoffHook.failOnce = true
+
+  await expect(noteBotGroupMemberReply(runtime, LEAD_SESSION, 'native-turn-1')).rejects.toThrow(
+    'transient handoff failure'
+  )
+  expect(delivered).toEqual([])
+  expect(groups.store.pendingReplyIntents(0)).toMatchObject([{ turnId: 'native-turn-1' }])
+
+  await resumeBotGroupReplies(groups, () => true, false)
+
+  expect(delivered).toEqual(['Tester'])
+  expect(groups.store.pendingReplyIntents(0)).toEqual([])
+  expect(groups.store.message('post-1')?.turns[0]?.handedOff).toEqual(['tester'])
+})
+
+it('does not wake again on restart when the turn was already marked handedOff', async () => {
+  const { runtime, groups } = openRoom()
+  await noteBotGroupMemberReply(runtime, LEAD_SESSION, 'native-turn-1')
+  expect(delivered).toEqual(['Tester'])
+  expect(groups.store.message('post-1')?.turns[0]?.handedOff).toEqual(['tester'])
+
+  delivered.length = 0
+  handoffHook.calls = 0
+  groups.store.reserveReplyIntent({
+    sessionId: LEAD_SESSION,
+    turnId: 'native-turn-1',
+    groupId: 'room-1',
+    threadId: undefined,
+    after: 1,
+    reply: groups.store.reserveReplyOrder(),
+    endedAt: 20
+  })
+
+  await resumeBotGroupReplies(groups, () => true, false)
+
+  expect(delivered).toEqual([])
+  expect(handoffHook.calls).toBe(0)
+  expect(groups.store.pendingReplyIntents(0)).toEqual([])
+})
+
+it('leaves a visible notice when retrying a failed handoff still fails', async () => {
+  const { runtime, groups } = openRoom()
+  handoffHook.failAlways = true
+
+  await expect(noteBotGroupMemberReply(runtime, LEAD_SESSION, 'native-turn-1')).rejects.toThrow(
+    'handoff boom'
+  )
+
+  const owner = { live: true }
+  handoffHook.onCall = () => {
+    owner.live = false
+  }
+  await resumeBotGroupReplies(groups, () => owner.live, false)
+
+  expect(delivered).toEqual([])
+  const notice = groups.store.message('handoff-failed:op-1')
+  expect(notice?.turns[0]?.error).toContain('handoff boom')
+})
