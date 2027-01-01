@@ -6699,6 +6699,7 @@
       "remoteOnComputer": "Añade o quita bots de otros equipos desde Orca en {{host}}.",
       "handoffsPaused": "En pausa tras {{count}} traspasos. Responde para continuar.",
       "continuedInNextMessage": "Continuó con tu siguiente mensaje",
+      "failedWithoutReply": "Falló sin respuesta",
       "holdJudging": "{{name}} está decidiendo",
       "holdManyDetail": "{{count}} traspasos automáticos hasta ahora. Está comprobando si conviene seguir.",
       "holdRepeatedDetail": "Los últimos traspasos decían casi lo mismo. Está comprobando si conviene seguir.",

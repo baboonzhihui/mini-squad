@@ -30410,6 +30410,7 @@
       "openSourceIssue": "開啟議題 {{name}}",
       "openSourcePr": "開啟提取要求 {{name}}",
       "continuedInNextMessage": "已在你的下一則訊息中繼續",
+      "failedWithoutReply": "發生錯誤，沒有回覆",
       "holdJudging": "{{name}}判斷中",
       "holdManyDetail": "已自動交接 {{count}} 次，正在看要不要繼續。",
       "holdRepeatedDetail": "最近幾次交接的內容幾乎一樣，正在看要不要繼續。",

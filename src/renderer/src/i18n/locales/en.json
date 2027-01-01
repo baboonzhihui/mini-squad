@@ -31098,6 +31098,7 @@
       "openSourceIssue": "Open issue {{name}}",
       "openSourcePr": "Open pull request {{name}}",
       "continuedInNextMessage": "Continued with your next message",
+      "failedWithoutReply": "Failed without a reply",
       "holdJudging": "{{name}} is deciding",
       "holdManyDetail": "{{count}} automatic hand-offs so far. It is checking whether to go on.",
       "holdRepeatedDetail": "The last hand-offs said nearly the same thing. It is checking whether to go on.",

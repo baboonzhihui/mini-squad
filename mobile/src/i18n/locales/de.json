@@ -6533,6 +6533,7 @@
       "remoteOnComputer": "Füge Bots von anderen Computern in Orca auf {{host}} hinzu oder entferne sie.",
       "handoffsPaused": "Nach {{count}} Übergaben pausiert. Antworte, um fortzufahren.",
       "continuedInNextMessage": "Mit deiner nächsten Nachricht fortgesetzt",
+      "failedWithoutReply": "Fehlgeschlagen, keine Antwort",
       "holdJudging": "{{name}} entscheidet gerade",
       "holdManyDetail": "Bisher {{count}} automatische Übergaben. Es wird geprüft, ob es weitergehen soll.",
       "holdRepeatedDetail": "Die letzten Übergaben waren fast gleich. Es wird geprüft, ob es weitergehen soll.",

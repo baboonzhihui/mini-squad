@@ -30875,6 +30875,7 @@
       "openSourceIssue": "Abrir a issue {{name}}",
       "openSourcePr": "Abrir o pull request {{name}}",
       "continuedInNextMessage": "Continuou com a sua próxima mensagem",
+      "failedWithoutReply": "Falhou sem resposta",
       "holdJudging": "{{name}} está decidindo",
       "holdManyDetail": "{{count}} repasses automáticos até agora. Verificando se vale continuar.",
       "holdRepeatedDetail": "Os últimos repasses diziam quase a mesma coisa. Verificando se vale continuar.",

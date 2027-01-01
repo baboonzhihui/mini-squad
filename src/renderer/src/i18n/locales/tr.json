@@ -29913,6 +29913,7 @@
       "openSourceIssue": "{{name}} issue'sunu aç",
       "openSourcePr": "{{name}} pull request'ini aç",
       "continuedInNextMessage": "Sonraki mesajınızla devam etti",
+      "failedWithoutReply": "Hata oluştu, yanıt yok",
       "holdJudging": "{{name}} karar veriyor",
       "holdManyDetail": "Şu ana kadar {{count}} otomatik devir yapıldı. Devam edilip edilmeyeceğine bakılıyor.",
       "holdRepeatedDetail": "Son devirler neredeyse aynı şeyi söylüyordu. Devam edilip edilmeyeceğine bakılıyor.",

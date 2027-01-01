@@ -30649,6 +30649,7 @@
       "openSourceIssue": "Issue {{name}} を開く",
       "openSourcePr": "プルリクエスト {{name}} を開く",
       "continuedInNextMessage": "次のメッセージで続行しました",
+      "failedWithoutReply": "エラーが発生し、返信はありませんでした",
       "holdJudging": "{{name}}が判断中です",
       "holdManyDetail": "自動の引き継ぎが {{count}} 回になりました。続けるかどうかを確認しています。",
       "holdRepeatedDetail": "直近の引き継ぎの内容がほぼ同じでした。続けるかどうかを確認しています。",

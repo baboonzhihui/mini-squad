@@ -7002,6 +7002,7 @@
       "remoteOnComputer": "다른 컴퓨터의 봇은 {{host}}의 Orca에서 추가하거나 제거하세요.",
       "handoffsPaused": "인계 {{count}}회 후 일시 중지되었습니다. 계속하려면 답장하세요.",
       "continuedInNextMessage": "다음 메시지에서 이어서 답변함",
+      "failedWithoutReply": "오류가 발생하여 답장이 없습니다",
       "holdJudging": "{{name}} 판단 중",
       "holdManyDetail": "자동 인계가 {{count}}회 이루어졌습니다. 계속할지 확인하고 있습니다.",
       "holdRepeatedDetail": "최근 인계 내용이 거의 같습니다. 계속할지 확인하고 있습니다.",

@@ -6699,6 +6699,7 @@
       "remoteOnComputer": "Ajoutez ou retirez des bots d’autres ordinateurs dans Orca sur {{host}}.",
       "handoffsPaused": "En pause après {{count}} transferts. Répondez pour continuer.",
       "continuedInNextMessage": "Poursuivi avec votre message suivant",
+      "failedWithoutReply": "Échec sans réponse",
       "holdJudging": "{{name}} est en train de décider",
       "holdManyDetail": "{{count}} transferts automatiques jusqu’ici. Vérification en cours pour savoir s’il faut continuer.",
       "holdRepeatedDetail": "Les derniers transferts disaient presque la même chose. Vérification en cours pour savoir s’il faut continuer.",

@@ -31599,6 +31599,7 @@
       "openSourceIssue": "打开议题 {{name}}",
       "openSourcePr": "打开拉取请求 {{name}}",
       "continuedInNextMessage": "已接着你的下一条消息继续",
+      "failedWithoutReply": "出错了，没有回复",
       "holdJudging": "{{name}}判断中",
       "holdManyDetail": "已经自动交接 {{count}} 次，正在看要不要继续。",
       "holdRepeatedDetail": "最近几次交接的内容几乎一样，正在看要不要继续。",

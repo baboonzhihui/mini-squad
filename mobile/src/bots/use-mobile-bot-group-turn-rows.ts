@@ -6,6 +6,7 @@ import type {
 import {
   botGroupSavedTurnNoReplyKind,
   botGroupSavedTurnStatus,
+  botGroupTurnEndFields,
   botGroupTurnHasSavedEnd,
   type BotGroupTurn
 } from '../../../src/shared/bots/bot-group'
@@ -211,14 +212,20 @@ export function deriveMobileBotGroupTurnNoReply({
 }): string | null {
   const settledClock = clock && clock.state !== 'running' ? clock : null
   const noReplyKind =
-    (!settledClock || turn.continuedBy !== undefined) && !turn.error && shownCount === 0
-      ? botGroupSavedTurnNoReplyKind(turn)
+    !turn.error && shownCount === 0
+      ? botGroupSavedTurnNoReplyKind(
+          settledClock && turn.continuedBy === undefined
+            ? { reply: null, outcome: botGroupTurnEndFields(settledClock).outcome }
+            : turn
+        )
       : null
   return noReplyKind === 'stopped'
     ? t('bots.groups.stoppedBeforeReply', 'Stopped before replying')
-    : noReplyKind === 'no-reply'
-      ? t('bots.groups.noReply', 'Ended without a reply')
-      : noReplyKind === 'continued'
-        ? t('bots.groups.continuedInNextMessage', 'Continued with your next message')
-        : null
+    : noReplyKind === 'failed'
+      ? t('bots.groups.failedWithoutReply', 'Failed without a reply')
+      : noReplyKind === 'no-reply'
+        ? t('bots.groups.noReply', 'Ended without a reply')
+        : noReplyKind === 'continued'
+          ? t('bots.groups.continuedInNextMessage', 'Continued with your next message')
+          : null
 }
