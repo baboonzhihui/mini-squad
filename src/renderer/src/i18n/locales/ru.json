@@ -31560,6 +31560,8 @@
         "checked": "Запустил проверки",
         "changed_one": "Изменён {{count}} файл",
         "changed_other": "Изменено файлов: {{count}}",
+        "changed_few": "Изменено файлов: {{count}}",
+        "changed_many": "Изменено файлов: {{count}}",
         "longCommand": "Команда выполняется уже {{minutes}} мин",
         "quiet": "Ничего нового уже {{minutes}} мин",
         "openChat": "Посмотреть шаги",

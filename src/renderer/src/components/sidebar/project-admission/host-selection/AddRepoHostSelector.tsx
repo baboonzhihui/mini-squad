@@ -197,7 +197,7 @@ export function AddRepoHostSelector({
                         <FilePathCursorTooltip
                           path={t(
                             'auto.components.sidebar.AddRepoHostSelector.addRemoteServerDetail',
-                            'Orca on another computer, no SSH needed.'
+                            'Squad on another computer, no SSH needed.'
                           )}
                         >
                           <button
@@ -230,7 +230,7 @@ export function AddRepoHostSelector({
                         <FilePathCursorTooltip
                           path={t(
                             'auto.components.sidebar.AddRepoHostSelector.addWslHostDetailNative',
-                            'Run an Orca server inside a WSL 2 distro.'
+                            'Run a Squad server inside a WSL 2 distro.'
                           )}
                         >
                           <button

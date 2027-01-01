@@ -429,7 +429,8 @@ export function buildTasks(root, plan, { files, mergeBase, maxWorkers, bun, tran
   for (const check of plan.checks) {
     const heavySlot = extraCheckHeavySlot(check.name)
     tasks.push({
-      heavy: Boolean(heavySlot),
+      // Only e2e-typecheck-ratchet shares the serial heavy lane; esbuild checks only queue on memory.
+      heavy: check.name === 'e2e-typecheck-ratchet',
       name: check.name,
       ...(heavySlot ? { heavySlot } : {}),
       steps: [

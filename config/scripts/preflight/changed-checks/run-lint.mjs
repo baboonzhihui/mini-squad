@@ -14,6 +14,8 @@ export const LINT_STEPS = [
   'audit:code-quality:type-aware',
   'check:code-quality:changed',
   'check:test-file-runners',
+  'verify:localization-catalog',
+  'verify:localization-protected-copy',
   'verify:startup-worktree-localization-coverage',
   'verify:mobile-localization',
   'verify:mobile-localization-coverage',
