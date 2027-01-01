@@ -205,6 +205,8 @@ export function createStructuredAgentSessionConversationReads(context: () => Rea
     },
     queuedSendAnswer: async (id: string, messageId: string) =>
       queuedSendAnswer(await journalOf(id), messageId),
+    submission: async (id: string, clientMessageId: string) =>
+      (await journalOf(id)).reads.submission(clientMessageId),
     mailObservation: async (attempt: JournalMailAttempt) =>
       (await journalOf(attempt.session_id)).reads.mailObservation(attempt),
     sendAnswer: async (id: string, messageId: string) =>

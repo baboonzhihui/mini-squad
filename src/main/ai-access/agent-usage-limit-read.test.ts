@@ -6,6 +6,7 @@ import type { AcpDialect } from '../acp/acp-dialects/acp-dialect'
 import type { AgentJournalRenderItem } from '../../shared/agent-session/journal/agent-session-journal-types'
 import {
   describeAgentFailure,
+  GENERIC_NOT_STARTED_REASON,
   isFailureStatusItem,
   lastErrorRowFailure,
   sanitizeSquadReadChatResult
@@ -174,5 +175,21 @@ describe('real provider usage-limit rows flow into group and direct squad_read',
     expect(desc.resetsAt).toBe(new Date(RESET_MS).toISOString())
     expect(desc.reason).toContain('session limit')
     expect(desc.reason).not.toContain(FAKE_EMAIL)
+  })
+
+  it('describes rejected submissions using the rejection surface without leaking raw detail', () => {
+    const desc = describeAgentFailure({
+      agent: 'claude',
+      surface: 'rejection',
+      failure: {
+        kind: 'providerExited',
+        detail: { audience: 'person', text: `raw crash for ${FAKE_EMAIL}` }
+      }
+    })
+    expect(desc.reason).not.toContain(FAKE_EMAIL)
+    expect(desc.reason).toContain('stopped before this message was sent')
+    expect(describeAgentFailure({ failure: undefined, surface: 'rejection' })).toEqual({
+      reason: GENERIC_NOT_STARTED_REASON
+    })
   })
 })

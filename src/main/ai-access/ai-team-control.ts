@@ -53,21 +53,24 @@ function threadOf(group: BotGroup, wanted: string | undefined): string | undefin
       ).id
 }
 
-function describeTurn(turn: BotGroupTurn, failureInfo?: AgentFailureDescription) {
+type DescribedTurnFailure = AgentFailureDescription & { outcome?: 'failure' }
+
+function describeTurn(turn: BotGroupTurn, failureInfo?: DescribedTurnFailure) {
+  const { outcome: failureOutcome, ...details } = failureInfo ?? {}
   return {
     bot: turn.botName,
     agent: turn.agent,
     /** Its own chat, for the steps behind a reply or a turn still running. */
     chat: turn.sessionId,
-    outcome: turn.error ? 'failure' : (turn.outcome ?? 'running'),
+    outcome: turn.error ? 'failure' : (failureOutcome ?? turn.outcome ?? 'running'),
     reply: turn.answer ?? turn.reply ?? null,
-    ...failureInfo
+    ...details
   }
 }
 
 function describeMessage(
   message: BotGroupMessage,
-  failures?: ReadonlyMap<string, AgentFailureDescription>
+  failures?: ReadonlyMap<string, DescribedTurnFailure>
 ) {
   return {
     from: message.author.kind === 'owner' ? 'owner' : 'bot',
@@ -77,19 +80,53 @@ function describeMessage(
   }
 }
 
-async function describeFailedTurns(
+async function readTurnRejection(
+  host: NonNullable<ReturnType<typeof getStructuredAgentSessionHost>>,
+  turn: BotGroupTurn
+): Promise<DescribedTurnFailure | null> {
+  if (!isBotGroupMemberSession(turn.sessionId)) {
+    return null
+  }
+  const direct = await host.reads
+    .submission(turn.sessionId, turn.operationId)
+    .catch(() => undefined)
+  const queued = direct
+    ? null
+    : await host.reads.queuedSendAnswer(turn.sessionId, turn.operationId).catch(() => null)
+  const submission = direct ?? (queued && 'submission' in queued ? queued.submission : undefined)
+  if (submission?.dispatchState !== 'rejected') {
+    return null
+  }
+  return {
+    outcome: 'failure',
+    ...describeAgentFailure({
+      failure: submission.rejection,
+      agent: turn.agent,
+      surface: 'rejection'
+    })
+  }
+}
+
+export async function describeFailedTurns(
   groups: BotGroupRuntime,
   groupId: string,
   threadId: string | undefined,
   messages: readonly BotGroupMessage[]
-): Promise<Map<string, AgentFailureDescription>> {
-  const descriptions = new Map<string, AgentFailureDescription>()
+): Promise<Map<string, DescribedTurnFailure>> {
+  const descriptions = new Map<string, DescribedTurnFailure>()
   const host = getStructuredAgentSessionHost()
   await Promise.all(
     messages.flatMap((message) =>
       message.turns.map(async (turn) => {
         if (turn.error) {
           descriptions.set(turn.operationId, describeBotTurnRejection(turn.failure))
+          return
+        }
+        if (turn.outcome === undefined && turn.reply === undefined && host) {
+          const rejected = await readTurnRejection(host, turn)
+          if (rejected) {
+            descriptions.set(turn.operationId, rejected)
+          }
           return
         }
         if (turn.outcome !== 'failure') {

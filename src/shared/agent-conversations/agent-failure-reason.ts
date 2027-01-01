@@ -5,7 +5,10 @@ import {
   type AgentSessionFailureFact,
   type AgentSessionFailureKind
 } from '../agent-session/failures/agent-session-failure'
-import { agentSessionFailureSentence } from '../agent-session/failures/agent-session-failure-words'
+import {
+  agentSessionFailureSentence,
+  type AgentSessionFailureSurface
+} from '../agent-session/failures/agent-session-failure-words'
 import { formatUsageLimitResetClock } from '../agent-session/failures/agent-session-usage-limit'
 import type { AgentJournalRenderItem } from '../agent-session/journal/agent-session-journal-types'
 import { tuiAgentDisplayName } from '../agent-launch/catalog/tui-agent-display-names'
@@ -79,6 +82,7 @@ export function describeAgentFailure({
   agent,
   usageLimitContinue,
   turnItemId,
+  surface = 'row',
   now = Date.now(),
   locale
 }: {
@@ -86,12 +90,13 @@ export function describeAgentFailure({
   agent?: string | null
   usageLimitContinue?: AgentSessionStatusSummary['usageLimitContinue']
   turnItemId?: string
+  surface?: AgentSessionFailureSurface
   now?: number
   locale?: string
 }): AgentFailureDescription {
   const safe = sanitizeAgentFailureFact(failure)
   if (!safe) {
-    return { reason: GENERIC_FAILURE_REASON }
+    return { reason: surface === 'rejection' ? GENERIC_NOT_STARTED_REASON : GENERIC_FAILURE_REASON }
   }
   const agentName = agent ? (tuiAgentDisplayName(agent) ?? agent) : undefined
   // Match the chat's live continue state only to this exact failed turn.
@@ -116,8 +121,8 @@ export function describeAgentFailure({
       : safe
   const reason =
     resumesAtMs !== undefined
-      ? `${agentSessionFailureSentence(effectiveFact, 'row', agentName ? { agentName } : {})} Resumes automatically at ${formatUsageLimitResetClock(resumesAtMs, now, locale)}.`
-      : agentSessionFailureSentence(effectiveFact, 'row', {
+      ? `${agentSessionFailureSentence(effectiveFact, surface, agentName ? { agentName } : {})} Resumes automatically at ${formatUsageLimitResetClock(resumesAtMs, now, locale)}.`
+      : agentSessionFailureSentence(effectiveFact, surface, {
           ...(agentName ? { agentName } : {}),
           ...(resetsAtMs !== undefined
             ? { usageLimitReset: (at) => formatUsageLimitResetClock(at, now, locale) }
