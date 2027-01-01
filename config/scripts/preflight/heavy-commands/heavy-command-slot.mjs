@@ -22,6 +22,7 @@ export const WORKER_MEMORY_MIB = 800
 export const VITEST_BASE_MEMORY_MIB = 800
 export const VITEST_RAMP_MS = 26_000
 export const DEFAULT_WAIT_TIMEOUT_MS = 30 * 60_000
+export const IDLE_PRESSURE_GRACE_MS = 30_000
 export const HEAVY_SLOT_ENV = 'ORCA_HEAVY_COMMAND_SLOT'
 
 const POLL_INTERVAL_MS = 1_000
@@ -348,6 +349,7 @@ export async function acquireHeavyCommandSlot({
   env = process.env,
   slotDir: explicitSlotDir,
   timeoutMs = DEFAULT_WAIT_TIMEOUT_MS,
+  idleGraceMs = IDLE_PRESSURE_GRACE_MS,
   pollIntervalMs = POLL_INTERVAL_MS,
   logIntervalMs = LOG_INTERVAL_MS,
   reserveFloorMiB = RESERVE_MEMORY_MIB,
@@ -375,6 +377,13 @@ export async function acquireHeavyCommandSlot({
       meta: decision.meta
     })
   }
+  const skipUnwritable = (error, freeBytesForChoice) => {
+    if (!isUnwritableSlotError(error)) {
+      throw error
+    }
+    log(`[memory-queue] Slot directory is not writable; running "${label}" without queueing.`)
+    return skippedChoice(freeBytesForChoice)
+  }
   if (env?.CI) {
     return skippedChoice(readFreeBytes?.())
   }
@@ -386,11 +395,7 @@ export async function acquireHeavyCommandSlot({
   try {
     inheritedToken = hasLiveInheritedSlot(slotDir, env)
   } catch (error) {
-    if (!isUnwritableSlotError(error)) {
-      throw error
-    }
-    log(`[memory-queue] Slot directory is not writable; running "${label}" without queueing.`)
-    return skippedChoice(readFreeBytes?.())
+    return skipUnwritable(error, readFreeBytes?.())
   }
   if (inheritedToken) {
     const decision = chooseNeed
@@ -413,14 +418,11 @@ export async function acquireHeavyCommandSlot({
   try {
     prepareSlotDir(slotDir)
   } catch (error) {
-    if (!isUnwritableSlotError(error)) {
-      throw error
-    }
-    log(`[memory-queue] Slot directory is not writable; running "${label}" without queueing.`)
-    return skippedChoice(readFreeBytes?.())
+    return skipUnwritable(error, readFreeBytes?.())
   }
   const coordinatorFile = join(slotDir, COORDINATOR_LOCK_NAME)
   const waitStartedAt = now()
+  let idleWaitStartedAt = null
   let lastLogAt = null
   const worktree = basename(root)
 
@@ -440,11 +442,7 @@ export async function acquireHeavyCommandSlot({
     try {
       coordinator = tryHoldLock(coordinatorFile, COORDINATOR_BUSY_MS)
     } catch (error) {
-      if (!isUnwritableSlotError(error)) {
-        throw error
-      }
-      log(`[memory-queue] Slot directory is not writable; running "${label}" without queueing.`)
-      return skippedChoice(sampledFreeBytes ?? readFreeBytes?.())
+      return skipUnwritable(error, sampledFreeBytes ?? readFreeBytes?.())
     }
     if (coordinator) {
       try {
@@ -492,6 +490,23 @@ export async function acquireHeavyCommandSlot({
           }
         }
 
+        let fallbackReason = null
+        if (decision.admit || activeSlots.length > 0) {
+          idleWaitStartedAt = null
+        } else {
+          idleWaitStartedAt ??= currentTime
+          // When no other check is holding a slot, admit one in minimal mode after the grace wait.
+          if (currentTime - idleWaitStartedAt >= idleGraceMs) {
+            decision.admit = true
+            if (decision.meta && 'workers' in decision.meta) {
+              decision.meta = { workers: 1, reservedWorkers: 1, shrunk: true }
+              decision.reserveMiB = vitestReserveMiB(1)
+            }
+            const note = decision.meta?.workers === 1 ? ' (1 worker)' : ''
+            fallbackReason = `[memory-queue] Free memory stayed low (${Math.round(freeMiB)} MiB) with no other check running; starting "${label}" in minimal mode${note}.`
+          }
+        }
+
         if (decision.admit) {
           const token = randomUUID()
           const lockFile = join(slotDir, `${token}.lock`)
@@ -500,13 +515,7 @@ export async function acquireHeavyCommandSlot({
           try {
             lock = tryHoldLock(lockFile, 0)
           } catch (error) {
-            if (!isUnwritableSlotError(error)) {
-              throw error
-            }
-            log(
-              `[memory-queue] Slot directory is not writable; running "${label}" without queueing.`
-            )
-            return skippedChoice(sampledFreeBytes ?? readFreeBytes?.())
+            return skipUnwritable(error, sampledFreeBytes ?? readFreeBytes?.())
           }
           if (lock) {
             try {
@@ -525,13 +534,10 @@ export async function acquireHeavyCommandSlot({
               lock.release()
               safeUnlink(recordFile)
               safeUnlink(lockFile)
-              if (isUnwritableSlotError(error)) {
-                log(
-                  `[memory-queue] Slot directory is not writable; running "${label}" without queueing.`
-                )
-                return skippedChoice(sampledFreeBytes ?? readFreeBytes?.())
-              }
-              throw error
+              return skipUnwritable(error, sampledFreeBytes ?? readFreeBytes?.())
+            }
+            if (fallbackReason) {
+              log(fallbackReason)
             }
             let released = false
             return {

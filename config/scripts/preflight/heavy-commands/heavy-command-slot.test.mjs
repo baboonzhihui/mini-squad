@@ -6,6 +6,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import {
   acquireHeavyCommandSlot,
+  createVitestSlotChooser,
   HEAVY_SLOT_ENV,
   parseDarwinAvailableMemory,
   readAvailableMemoryBytes,
@@ -43,6 +44,8 @@ function spawnSlotWorker({
   rampMs = 60_000,
   freeMiB,
   totalMiB,
+  idleGraceMs,
+  logIntervalMs = 60_000,
   releaseFile,
   env = {}
 }) {
@@ -56,10 +59,11 @@ function spawnSlotWorker({
       label: ${JSON.stringify(label)},
       reserveMiB: ${reserveMiB},
       rampMs: ${rampMs},
+      ${idleGraceMs === undefined ? '' : `idleGraceMs: ${idleGraceMs},`}
       readFreeBytes: () => ${freeMiB * MIB},
       readTotalBytes: () => ${totalMiB * MIB},
       pollIntervalMs: 40,
-      logIntervalMs: 60_000,
+      logIntervalMs: ${logIntervalMs},
       timeoutMs: 15_000,
       log: (line) => console.log('LOG:' + line)
     })
@@ -375,4 +379,77 @@ it('parses percent maxWorkers and replaces in place before -- without duplicates
     '--',
     'a.test.ts'
   ])
+})
+
+it('admits a single Vitest run in 1-worker mode after idle grace when other apps hold memory', async () => {
+  const logs = []
+  let clock = 0
+  const slot = await acquireHeavyCommandSlot({
+    root: tempDir,
+    slotDir: join(tempDir, 'slots'),
+    label: 'pnpm test (low-mem)',
+    chooseNeed: createVitestSlotChooser({ maxWorkers: 4 }),
+    env: { CI: '' },
+    // 8 GiB machine with only 1.5 GiB free — below 3 GiB reserve + 1.6 GiB minimum.
+    readTotalBytes: () => 8192 * MIB,
+    readFreeBytes: () => 1536 * MIB,
+    idleGraceMs: 300,
+    pollIntervalMs: 10,
+    timeoutMs: 10_000,
+    now: () => (clock += 100),
+    log: (line) => logs.push(line)
+  })
+  try {
+    expect(slot.skipped).toBe(false)
+    expect(slot.meta).toEqual({ workers: 1, reservedWorkers: 1, shrunk: true })
+    expect(logs.some((line) => line.includes('minimal mode (1 worker)'))).toBe(true)
+  } finally {
+    slot.release()
+  }
+})
+
+it('admits only one of two simultaneous low-memory waiters after idle grace', async () => {
+  const releaseA = join(tempDir, 'release-grace-a')
+  const releaseB = join(tempDir, 'release-grace-b')
+  const totalMiB = 8192
+  const freeMiB = 1536
+
+  const first = spawnSlotWorker({
+    label: 'grace-a',
+    reserveMiB: 2048,
+    freeMiB,
+    totalMiB,
+    idleGraceMs: 150,
+    logIntervalMs: 40,
+    releaseFile: releaseA
+  })
+  const second = spawnSlotWorker({
+    label: 'grace-b',
+    reserveMiB: 2048,
+    freeMiB,
+    totalMiB,
+    idleGraceMs: 150,
+    logIntervalMs: 40,
+    releaseFile: releaseB
+  })
+
+  const winner = await Promise.race([
+    first.acquired.then(() => ({ name: 'a', worker: first, other: second, release: releaseA })),
+    second.acquired.then(() => ({ name: 'b', worker: second, other: first, release: releaseB }))
+  ])
+  const winnerLabel = winner.name === 'a' ? 'grace-a' : 'grace-b'
+  const otherWaitLog = await waitForLine(
+    winner.other.lines,
+    (line) => line.startsWith('LOG:[memory-queue] Waiting') && line.includes(winnerLabel)
+  )
+  expect(otherWaitLog).toContain(winnerLabel)
+  expect(winner.worker.lines.some((line) => line.includes('minimal mode'))).toBe(true)
+  expect(winner.other.lines.some((line) => line.startsWith('ACQUIRED:'))).toBe(false)
+
+  // Releasing the winner lets the second waiter enter its own idle grace and finish.
+  writeFileSync(winner.release, '')
+  await new Promise((resolve) => winner.worker.child.once('exit', resolve))
+  await winner.other.acquired
+  writeFileSync(winner.name === 'a' ? releaseB : releaseA, '')
+  await new Promise((resolve) => winner.other.child.once('exit', resolve))
 })
