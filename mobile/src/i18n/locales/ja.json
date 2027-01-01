@@ -7081,6 +7081,7 @@
         "youChanged": "あなたが {{items}} を変更しました",
         "changes": "{{from}} → {{to}} · {{count}} 件の変更",
         "askAnswered": "回答済み",
+        "askAnsweredPart": "{{total}} 件中 {{count}} 件に回答済み",
         "askDone": "完了",
         "askCanceled": "キャンセル済み",
         "askNoReply": "返信不要",

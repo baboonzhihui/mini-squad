@@ -7280,6 +7280,7 @@
         "youChanged": "Vous avez modifié {{items}}",
         "changes": "{{from}} → {{to}} · {{count}} modifications",
         "askAnswered": "Répondu",
+        "askAnsweredPart": "Réponses : {{count}} sur {{total}}",
         "askDone": "Terminé",
         "askCanceled": "Annulé",
         "askNoReply": "Aucune réponse requise",

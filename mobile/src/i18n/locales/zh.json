@@ -7049,6 +7049,7 @@
         "youChanged": "你更改了 {{items}}",
         "changes": "{{from}} → {{to}} · {{count}} 次更改",
         "askAnswered": "已回答",
+        "askAnsweredPart": "已回答 {{count}}/{{total}}",
         "askDone": "已完成",
         "askCanceled": "已取消",
         "askNoReply": "无需回答",

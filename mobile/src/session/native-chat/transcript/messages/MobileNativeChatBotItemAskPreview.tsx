@@ -37,10 +37,12 @@ export function MobileNativeChatBotItemAskPreview({
   const visible = useMobileNativeChatRowVisible(images ? rowId : null)
   const questionText =
     preview.question || (images ? t('chat.nativeChatProse.attachedImage', 'Attached image') : '')
-  const { state } = useMobileBotItemAsk(asked, rowId)
+  const { state, part } = useMobileBotItemAsk(asked, rowId)
   const settled =
     state === 'answered'
-      ? t('bots.items.chat.askAnswered', 'Answered')
+      ? part
+        ? t('bots.items.chat.askAnsweredPart', '{{count}} of {{total}} answered', part)
+        : t('bots.items.chat.askAnswered', 'Answered')
       : state === 'done'
         ? t('bots.items.chat.askDone', 'Done')
         : state === 'canceled'

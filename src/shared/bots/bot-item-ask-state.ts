@@ -74,6 +74,19 @@ export function botItemAskState(
   return proseState(item, events, askId)
 }
 
+/** For an answered ask the owner sent with questions skipped: how many they did answer. */
+export function botItemAskPartAnswered(
+  read: BotItemAskRead | null,
+  askId: string | undefined
+): { count: number; total: number } | null {
+  if (!read || !askId) {
+    return null
+  }
+  const answers = botItemQuestionPairing(read.item, read.events).questions.get(askId)?.answers
+  const count = answers?.filter(Boolean).length ?? 0
+  return answers && count < answers.length ? { count, total: answers.length } : null
+}
+
 /** Reads the item's newest page, then earlier ones until every ask a row shows is loaded. */
 export async function readBotItemThroughAsks(
   readPage: (before?: string) => Promise<BotItemAskRead & { earlierCursor?: string }>,

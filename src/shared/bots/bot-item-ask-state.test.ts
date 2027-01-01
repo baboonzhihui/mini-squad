@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { botItemAskState } from './bot-item-ask-state'
+import { botItemAskPartAnswered, botItemAskState } from './bot-item-ask-state'
 import type { BotItemEvent } from './bot-items'
 
 function event(
@@ -35,6 +35,21 @@ describe('botItemAskState', () => {
   it('keeps a partly answered ask waiting', () => {
     const events = [ask(1, 'Merge?', 'Push?'), reply(2, 'Merge? → Yes')]
     expect(botItemAskState({ item: working, events }, 'e1')).toBe('waiting')
+  })
+
+  it('counts what was answered when the rest were sent skipped', () => {
+    const sent = event(2, 'commented', {
+      owner: true,
+      text: 'Push? → Yes',
+      answers: 'e1',
+      skipped: ['Merge?']
+    })
+    const read = {
+      item: working,
+      events: [ask(1, 'Merge?', 'Push?'), sent, move(3, 'needs_you', 'working', 'answer')]
+    }
+    expect(botItemAskState(read, 'e1')).toBe('answered')
+    expect(botItemAskPartAnswered(read, 'e1')).toEqual({ count: 1, total: 2 })
   })
 
   it('tells an answered ask from one replaced or dropped', () => {

@@ -7096,6 +7096,7 @@
         "youChanged": "你變更了 {{items}}",
         "changes": "{{from}} → {{to}} · {{count}} 項變更",
         "askAnswered": "已回答",
+        "askAnsweredPart": "已回答 {{count}}/{{total}}",
         "askDone": "已完成",
         "askCanceled": "已取消",
         "askNoReply": "無需回答",

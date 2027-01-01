@@ -7010,6 +7010,7 @@
         "youChanged": "You changed {{items}}",
         "changes": "{{from}} → {{to}} · {{count}} changes",
         "askAnswered": "Answered",
+        "askAnsweredPart": "{{count}} of {{total}} answered",
         "askDone": "Done",
         "askCanceled": "Canceled",
         "askNoReply": "No reply needed",

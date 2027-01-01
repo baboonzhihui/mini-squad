@@ -7458,6 +7458,7 @@
         "youChanged": "Вы изменили {{items}}",
         "changes": "{{from}} → {{to}} · изменений: {{count}}",
         "askAnswered": "Отвечено",
+        "askAnsweredPart": "Отвечено: {{count}} из {{total}}",
         "askDone": "Готово",
         "askCanceled": "Отменено",
         "askNoReply": "Ответ не нужен",

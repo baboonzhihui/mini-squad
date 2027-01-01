@@ -9,7 +9,10 @@ import { openBotItem } from '@/components/bots/items/bot-item-open'
 import { botItemQuestionLine } from '../../../../../shared/bots/bot-item-ask'
 import type { NativeChatBotAskedItem } from '../../../../../shared/native-chat/transcript/bot-chat/native-chat-bot-chat-rows'
 import { useNativeChatVisualOwner } from '../media/visuals/native-chat-visual-owner'
-import { botItemAskState } from '../../../../../shared/bots/bot-item-ask-state'
+import {
+  botItemAskPartAnswered,
+  botItemAskState
+} from '../../../../../shared/bots/bot-item-ask-state'
 import type { Bot } from '../../../../../shared/bots/bot-record-schemas'
 import type { BotGroup } from '../../../../../shared/bots/bot-group'
 import { useBotItemAskRead } from './bot-item-ask-reads'
@@ -56,8 +59,12 @@ function NeedsYouRow({
   const read = useBotItemAskRead(home?.hostId ?? null, readAs, item.uid, item.questionId)
   const state = botItemAskState(read, item.questionId)
   const waiting = state === 'waiting'
+  const part = state === 'answered' ? botItemAskPartAnswered(read, item.questionId) : null
   const settled = {
-    answered: () => t('components.native-chat.needsYou.answered', 'Answered'),
+    answered: () =>
+      part
+        ? t('bots.items.ask.answeredCount', '{{count}} of {{total}} answered', part)
+        : t('components.native-chat.needsYou.answered', 'Answered'),
     done: () => t('components.native-chat.needsYou.done', 'Done'),
     canceled: () => t('components.native-chat.needsYou.canceled', 'Canceled'),
     ended: () => t('components.native-chat.needsYou.noReply', 'No reply needed')

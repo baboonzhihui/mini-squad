@@ -4,6 +4,7 @@ import { useCallback, useContext, useSyncExternalStore } from 'react'
 import { AppState } from 'react-native'
 import {
   botItemAskChangeConcerns,
+  botItemAskPartAnswered,
   botItemAskState,
   readBotItemThroughAsks,
   type BotItemAskRead,
@@ -111,7 +112,11 @@ function subscribe(
 export function useMobileBotItemAsk(
   asked: NativeChatBotAskedItem | undefined,
   rowId: string
-): { state: BotItemAskState; status: BotItemStatus | null } {
+): {
+  state: BotItemAskState
+  status: BotItemStatus | null
+  part: { count: number; total: number } | null
+} {
   const client = useContext(MobileNativeChatItemSourceContext)?.client ?? null
   const visible = useMobileNativeChatRowVisible(asked ? rowId : null)
   const uid = asked?.uid
@@ -124,5 +129,9 @@ export function useMobileBotItemAsk(
   const getRead = () => (client && uid ? entryFor(client, uid).entry.read : null)
   const read = useSyncExternalStore(watch, getRead, getRead)
   const state = botItemAskState(read, askId)
-  return { state, status: state === 'waiting' ? null : (read?.item.status ?? null) }
+  return {
+    state,
+    status: state === 'waiting' ? null : (read?.item.status ?? null),
+    part: state === 'answered' ? botItemAskPartAnswered(read, askId) : null
+  }
 }

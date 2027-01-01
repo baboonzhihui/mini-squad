@@ -7697,6 +7697,7 @@
         "youChanged": "Değiştirdiniz: {{items}}",
         "changes": "{{from}} → {{to}} · {{count}} değişiklik",
         "askAnswered": "Yanıtlandı",
+        "askAnsweredPart": "{{count}}/{{total}} yanıtlandı",
         "askDone": "Tamamlandı",
         "askCanceled": "İptal edildi",
         "askNoReply": "Yanıt gerekmiyor",
