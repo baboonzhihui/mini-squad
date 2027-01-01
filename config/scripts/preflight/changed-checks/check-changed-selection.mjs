@@ -4,6 +4,20 @@ import {
   isDocsOnlyPath
 } from '../../workflow/source-routing/pr-code-change-scope.mjs'
 import { listRatchetScripts } from '../../static-analysis/ratchet-runner/run-ratchets.mjs'
+import { LOCALIZATION_SURFACES } from '../../localization/catalog-validation/localization-surfaces.mjs'
+
+const toInputPrefix = (value) => {
+  const posix = value.split(path.sep).join('/')
+  return /\.[cm]?[jt]sx?$/.test(posix) ? posix : `${posix}/`
+}
+
+const DESKTOP_LOCALIZATION_INPUTS = [
+  ...LOCALIZATION_SURFACES.desktop.sourceRoots.map(toInputPrefix),
+  toInputPrefix(LOCALIZATION_SURFACES.desktop.localesDir),
+  'config/scripts/localization/catalog-validation/',
+  'config/scripts/locale-catalog/',
+  'config/scripts/localization/source-extraction/verify-localization-extraction'
+]
 
 // Any of these can change what every check reports, so they select all of them.
 const SELECT_ALL_FILES = new Set(['package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml'])
@@ -145,6 +159,19 @@ export const VERIFY_CHECKS = [
     name: 'skill bundle manifest',
     args: ['config/scripts/skills/bundle-generation/generate-skill-bundle-manifest.mjs'],
     inputs: ['skills/', 'resources/skills/']
+  },
+  {
+    name: 'desktop localization catalog',
+    args: ['config/scripts/localization/catalog-validation/verify-localization-catalog.mjs'],
+    inputs: DESKTOP_LOCALIZATION_INPUTS
+  },
+  {
+    name: 'localization protected copy keys',
+    args: ['config/scripts/localization/catalog-validation/protected-copy-keys.mjs'],
+    inputs: [
+      ...DESKTOP_LOCALIZATION_INPUTS,
+      'src/shared/plugins/languages/protected-copy-keys.json'
+    ]
   },
   {
     name: 'startup and worktree localization coverage',
