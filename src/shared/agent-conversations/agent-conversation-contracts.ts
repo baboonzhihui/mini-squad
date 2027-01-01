@@ -46,7 +46,7 @@ type AgentReadEntryBody =
   | { kind: 'message'; role: string; text: string; tools?: AgentReadTool[] }
   | ({ kind: 'tool' } & AgentReadTool)
   | { kind: 'approval' | 'question'; text: string; pending: boolean }
-  | { kind: 'error'; text: string }
+  | { kind: 'error'; text: string; reason?: string; resumesAt?: string; resetsAt?: string }
 
 export type AgentReadResult = {
   orcaSessionId: string

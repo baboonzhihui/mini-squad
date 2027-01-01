@@ -2,6 +2,7 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
 import type { AiGroupAction } from '../../../shared/rpc-contract/ai-access-params'
+import { GENERIC_FAILURE_REASON } from '../../../shared/agent-conversations/agent-failure-reason'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import { answer, json, registerInputTools } from './squad-window-input-tools'
 import type { SquadCall, SquadWindows } from './squad-window-tools'
@@ -70,6 +71,33 @@ function target(input: { chat?: string; group?: string; thread?: string }) {
     return { room: { group, ...(thread ? { thread } : {}) } }
   }
   throw new Error('Give either a chat or a group.')
+}
+
+/** Replace raw error text with the structured safe reason on chat reads; leave transcripts alone. */
+function sanitizeChatReadResult(result: unknown): unknown {
+  if (
+    !result ||
+    typeof result !== 'object' ||
+    !('source' in result) ||
+    result.source !== 'chat' ||
+    !('entries' in result) ||
+    !Array.isArray(result.entries)
+  ) {
+    return result
+  }
+  return {
+    ...result,
+    entries: result.entries.map((entry: unknown) => {
+      if (entry && typeof entry === 'object' && 'kind' in entry && entry.kind === 'error') {
+        const reason =
+          'reason' in entry && typeof entry.reason === 'string'
+            ? entry.reason
+            : GENERIC_FAILURE_REASON
+        return { ...entry, text: reason, reason }
+      }
+      return entry
+    })
+  }
 }
 
 export function registerSquadControlTools(server: McpServer, windows: SquadWindows): void {
@@ -156,7 +184,7 @@ export function registerSquadControlTools(server: McpServer, windows: SquadWindo
     'squad_read',
     {
       description:
-        "Read the newest messages of a chat or a group. A group's turns name each bot's own chat, whose steps this reads too.",
+        "Read the newest messages of a chat or a group. A group's turns name each bot's own chat, whose steps this reads too. Failed turns and chat error entries include a safe reason and, for usage limits, resumesAt or resetsAt ISO timestamps.",
       inputSchema: {
         chat,
         group: group.optional(),
@@ -172,9 +200,11 @@ export function registerSquadControlTools(server: McpServer, windows: SquadWindo
         return json(
           to.room
             ? await onGroup({ kind: 'read', ...to.room, ...newest })
-            : await (
-                await getCall()
-              )('agent.read', { id: to.chat, ...newest })
+            : sanitizeChatReadResult(
+                await (
+                  await getCall()
+                )('agent.read', { id: to.chat, ...newest })
+              )
         )
       })
   )
