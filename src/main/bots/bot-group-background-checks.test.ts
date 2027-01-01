@@ -20,9 +20,15 @@ const commandRecord = (childWorkId: string) => ({
   state: 'working'
 })
 
-const provider = vi.hoisted(() => ({
+type Provider = {
+  running: boolean
+  records: ReturnType<typeof commandRecord>[] | undefined
+  window: ReturnType<typeof vi.fn>
+  currentWork: () => Promise<unknown>
+}
+const provider = vi.hoisted((): Provider => ({
   running: false,
-  records: undefined as ReturnType<typeof commandRecord>[] | undefined,
+  records: undefined,
   window: vi.fn(),
   currentWork: async () =>
     provider.running

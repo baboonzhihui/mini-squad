@@ -13,7 +13,7 @@ export function createBotGroupMemoryQueue(
   db: OrchestrationDb
 ): BotGroupMemoryQueue {
   let current = true
-  const store = groups.runtime.requireStore?.()
+  const store = settingsStore(groups)
   const queue = new BotGroupMemoryQueue({
     active: () => activeGroupsForMemory(groups),
     availableMemory: async () => (await collectHostMemory()).availableMemory,
@@ -33,6 +33,15 @@ export function createBotGroupMemoryQueue(
     unwatch?.()
   })
   return queue
+}
+
+/** A runtime without a settings store, as its room-only callers have, keeps the default reserve. */
+function settingsStore(groups: BotGroupRuntime) {
+  try {
+    return groups.runtime.requireStore?.()
+  } catch {
+    return undefined
+  }
 }
 
 export async function activeGroupsForMemory(groups: BotGroupRuntime): Promise<Set<string>> {

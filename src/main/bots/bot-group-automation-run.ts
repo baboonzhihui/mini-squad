@@ -2,7 +2,7 @@
 // automation's member answers, so the room's hand-offs, peer mail and Stop attach to it.
 import { randomUUID } from 'node:crypto'
 import type { Bot } from '../../shared/bot-types'
-import type { BotGroupMessage } from '../../shared/bots/bot-group'
+import type { BotGroupMessage, BotGroupTurn } from '../../shared/bots/bot-group'
 import { runKeyedSerializedOperation } from '../../shared/concurrency/keyed-serialized-operations'
 import { BotFailureError } from '../../shared/bots/bot-failure-copy'
 import { isBotGroupArchived } from './bot-group-cleanup-state'
@@ -16,7 +16,6 @@ import { reserveGroupTurns } from './bot-group-turn-reservation'
 import type { BotRunSend } from './bot-run-turn-watch'
 import { BotGroupStore } from './bot-group-store'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
-import type { BotGroupTurn } from '../../shared/bots/bot-group'
 
 const stoppedBeforeStart = (turn: BotGroupTurn | undefined): string | undefined =>
   turn?.stoppedBeforeStart ? 'The group automation was stopped before it started.' : turn?.error

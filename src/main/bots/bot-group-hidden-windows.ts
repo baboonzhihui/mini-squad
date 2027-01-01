@@ -3,6 +3,7 @@ import { Agent, request } from 'node:http'
 import type { Socket } from 'node:net'
 import { join, relative } from 'node:path'
 import { z } from 'zod'
+import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import { botGroupCopyInUse } from '../../shared/bots/bot-group-code'
 import { runKeyedSerializedOperation } from '../../shared/concurrency/keyed-serialized-operations'
 import { findEnclosingGitDir } from '../git/source-control/resolve-git-dir'
@@ -13,10 +14,12 @@ import type { BotGroupRuntime } from './bot-group-runtime'
 
 const WINDOW_TIMEOUT_MS = 1_500
 const IDLE_MS = 60_000
-const WindowRegistration = z.object({
-  port: z.number().int().min(1).max(65_535),
-  token: z.string().regex(/^[A-Za-z0-9_-]{24,256}$/)
-})
+const WindowRegistration = lazyZodSchema(() =>
+  z.object({
+    port: z.number().int().min(1).max(65_535),
+    token: z.string().regex(/^[A-Za-z0-9_-]{24,256}$/)
+  })
+)
 type WindowRegistration = z.infer<typeof WindowRegistration>
 
 function sendWindowCommand(

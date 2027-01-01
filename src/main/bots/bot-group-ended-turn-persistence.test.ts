@@ -11,10 +11,9 @@ import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { BOT_GROUP_METHODS } from '../runtime/rpc/methods/bot-groups'
 import { completedGroupReplies } from './bot-group-completed-replies'
-import { readBotGroup } from './bot-group-transcript-read'
+import { readBotGroup, readBotGroupReplies } from './bot-group-transcript-read'
 import { noteBotGroupMemberReply } from './bot-group-latest'
 import { runtimeBotGroups } from './bot-group-runtime'
-import { readBotGroupReplies } from './bot-group-transcript-read'
 import { journalSubmission } from './bot-journal-submission.test-fixture'
 
 const journal = vi.hoisted(() => vi.fn())

@@ -1,21 +1,26 @@
 import { z } from 'zod'
+import { lazyZodSchema } from '../../../../../shared/schema/lazy-zod-schema'
 import type { OrchestrationDb } from '../orchestration-db'
 
-const CheckBase = z.object({
-  groupId: z.string(),
-  sessionId: z.string(),
-  operationId: z.string(),
-  turnItemId: z.string(),
-  startedAt: z.number(),
-  readyAt: z.number().optional()
-})
-const CheckSchema = CheckBase.extend({ taskId: z.string() })
-const StoredChecks = z.union([
-  z.array(CheckSchema),
-  CheckBase.extend({ tasks: z.array(z.string()) }).transform(({ tasks, ...check }) =>
-    tasks.map((taskId) => ({ ...check, taskId }))
-  )
-])
+const CheckBase = lazyZodSchema(() =>
+  z.object({
+    groupId: z.string(),
+    sessionId: z.string(),
+    operationId: z.string(),
+    turnItemId: z.string(),
+    startedAt: z.number(),
+    readyAt: z.number().optional()
+  })
+)
+const CheckSchema = lazyZodSchema(() => CheckBase.extend({ taskId: z.string() }))
+const StoredChecks = lazyZodSchema(() =>
+  z.union([
+    z.array(CheckSchema),
+    CheckBase.extend({ tasks: z.array(z.string()) }).transform(({ tasks, ...check }) =>
+      tasks.map((taskId) => ({ ...check, taskId }))
+    )
+  ])
+)
 
 export type BotGroupBackgroundCheck = z.infer<typeof CheckSchema>
 

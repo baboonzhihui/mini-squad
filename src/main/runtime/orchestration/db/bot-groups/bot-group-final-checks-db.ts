@@ -1,14 +1,17 @@
 import { z } from 'zod'
+import { lazyZodSchema } from '../../../../../shared/schema/lazy-zod-schema'
 import type { OrchestrationDb } from '../orchestration-db'
 
-export const FinalCheckResultSchema = z.enum(['passed', 'failed', 'skipped'])
-const CheckSchema = z.object({
-  repoPath: z.string(),
-  target: z.string(),
-  groupId: z.string(),
-  head: z.string(),
-  state: z.enum(['waiting', 'assigned', ...FinalCheckResultSchema.options])
-})
+export const FinalCheckResultSchema = lazyZodSchema(() => z.enum(['passed', 'failed', 'skipped']))
+const CheckSchema = lazyZodSchema(() =>
+  z.object({
+    repoPath: z.string(),
+    target: z.string(),
+    groupId: z.string(),
+    head: z.string(),
+    state: z.enum(['waiting', 'assigned', ...FinalCheckResultSchema.options])
+  })
+)
 
 export type GroupFinalCheck = z.infer<typeof CheckSchema>
 export type GroupFinalCheckResult = z.infer<typeof FinalCheckResultSchema>

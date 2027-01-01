@@ -18,7 +18,7 @@ async function windowServer(authenticate: boolean, hangs = false) {
       body += part
     })
     request.on('end', () => {
-      const command = (JSON.parse(body) as { kind: string }).kind
+      const { kind: command }: { kind: string } = JSON.parse(body)
       commands.push(command)
       if (hangs) {
         return

@@ -169,6 +169,7 @@ it.each(['one after the other', 'at the same time'] as const)(
   }
 )
 
+// Real Git repositories and worktrees, then a wait for the reassignment.
 it('restores the owed complete check and assigns it to the merged room when its peer drops out', async () => {
   const { start, groups, path, runtime, reopen } = project(1)
   const first = await start(A)
@@ -182,7 +183,7 @@ it('restores the owed complete check and assigns it to the merged room when its 
   const store = new GroupFinalCheckStore(db.db)
   const head = git(path, 'rev-parse', 'main')
   expect(store.get(path, 'main')).toMatchObject({ head, groupId: A, state: 'waiting' })
-  restored.store.archive(B, Date.now())
+  restored.store.archive(B, 1_798_000_000_000)
   Object.assign(runtime.bots, {
     list: () => [{ id: 'bot', name: 'Tester', avatar: null, agent: 'claude' }]
   })
@@ -196,6 +197,7 @@ it('restores the owed complete check and assigns it to the merged room when its 
   )
 }, 45_000)
 
+// Real Git repositories and worktrees, then a wait for the reassignment.
 it('transfers an assigned complete check after archive, then clears it when both rooms are gone', async () => {
   const { groups, start, db, path, runtime } = project()
   const first = await start(A)

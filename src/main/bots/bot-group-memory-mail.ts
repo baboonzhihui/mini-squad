@@ -1,4 +1,5 @@
 import type { BotGroupRuntime } from './bot-group-runtime'
+import { isBotAgentEnabled } from './bot-group-agent-enabled'
 import type { MessageRow } from '../runtime/orchestration/db/orchestration-records'
 import { BOT_ITEM_MAIL_SENDER } from '../../shared/bots/bot-item-mail-sender'
 
@@ -49,6 +50,10 @@ export function groupMailMustWait(
     return false
   }
   if (!groups.memoryQueue.has(operationId)) {
+    // A member that cannot run has no turn to queue; sending its mail reports why.
+    if (!memberCanRun(groups, sessionId)) {
+      return false
+    }
     reserve(operationId)
     void groups.memoryQueue
       .wait({
@@ -80,6 +85,12 @@ export function groupMailMustWait(
       })
   }
   return true
+}
+
+function memberCanRun(groups: BotGroupRuntime, sessionId: string): boolean {
+  const botId = groups.store.memberOf(sessionId)?.member.botId
+  const bot = groups.runtime.bots.list().find((entry) => entry.id === botId)
+  return !!bot && !bot.paused && isBotAgentEnabled(groups.runtime, bot.agent)
 }
 
 export function finishGroupMailAdmission(groups: BotGroupRuntime, mailId: string): void {
