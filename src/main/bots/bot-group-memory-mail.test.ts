@@ -25,7 +25,16 @@ const TURN = {
 } as const
 const RUN = {
   runId: 'run-1',
-  automation: { id: 'auto-1', name: 'Check', enabled: true, nextRunAt: 0, schedule: null },
+  automation: {
+    id: 'auto-1',
+    name: 'Check',
+    enabled: true,
+    nextRunAt: 0,
+    workspaceId: 'w',
+    rrule: '',
+    dtstart: 0,
+    updatedAt: 0
+  },
   trigger: 'manual',
   instructionsLength: 9
 } as const
