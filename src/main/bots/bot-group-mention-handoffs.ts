@@ -106,7 +106,7 @@ export async function handOffGroupMentions(
         })),
         ...pausedNamed.map(({ id }) => ({
           id,
-          refusal: new BotFailureError('groupBotPaused')
+          refusal: new BotFailureError('groupBotPausedNotStarted')
         })),
         ...skippedNamed.map(({ id }) => ({
           id,

@@ -73,7 +73,7 @@ it('waits behind running work, runs each of two in turn, and no later post steer
 it.each([
   ['a Stop', 'groupTurnInactive'],
   ['its member leaving', 'groupTurnInactive'],
-  ['its bot pausing', 'groupBotPaused'],
+  ['its bot pausing', 'groupBotPausedNotStarted'],
   ['its group going', null]
 ] as const)('leaves no card behind after %s while it waits', async (what, failure) => {
   const { bots, groups, store, group, rig, post, turnOf, waiting, said } = await compactRoom()

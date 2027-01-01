@@ -69,6 +69,7 @@ export const BOT_FAILURE_COPY = {
   groupRequestUnverifiable: 'The original queued group request cannot be verified.',
   groupTurnInactive: 'This group request or member is no longer active.',
   groupBotPaused: 'Paused, stopped.',
+  groupBotPausedNotStarted: 'Paused, so it didn’t start. Resume it, then mention it again.',
   groupBotUnavailable: 'This bot is paused or unavailable. No other bot was substituted.',
   groupBotAgentDisabled: '{{agent}} isn’t installed. Install it, or switch to another engine.',
   groupBotTwice: 'Choose each bot once.',
@@ -139,6 +140,10 @@ const SLOT = /\{\{(\w+)\}\}/g
 
 export function isBotFailureCode(value: unknown): value is BotFailureCode {
   return typeof value === 'string' && Object.hasOwn(BOT_FAILURE_COPY, value)
+}
+
+export function isBotPausedFailureCode(code: string | undefined): boolean {
+  return code === 'groupBotPaused' || code === 'groupBotPausedNotStarted'
 }
 
 export const BOT_FAILURE_CODES: BotFailureCode[] =

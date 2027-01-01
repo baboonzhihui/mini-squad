@@ -1,6 +1,6 @@
 import { recordTurnError } from './bot-group-turn-error'
 export { recordTurnError } from './bot-group-turn-error'
-import { BotFailureError } from '../../shared/bots/bot-failure-copy'
+import { BotFailureError, isBotPausedFailureCode } from '../../shared/bots/bot-failure-copy'
 import type { z } from 'zod'
 import type { AgentJournalMessageItem } from '../../shared/agent-session/journal/agent-session-journal-types'
 import {
@@ -195,7 +195,7 @@ export function assertGroupQueuedMessageAllowed(
     assertTurnActive(groups, found.message, found.turn)
   } catch (error) {
     // A paused seat keeps its waiting card for Resume instead of failing it.
-    if (error instanceof BotFailureError && error.data.botFailure.code === 'groupBotPaused') {
+    if (error instanceof BotFailureError && isBotPausedFailureCode(error.data.botFailure.code)) {
       throw error
     }
     recordTurnError(groups, found.message.id, operationId, error)
@@ -222,7 +222,7 @@ function assertTurnActive(
     throw new BotFailureError('groupBotUnavailable')
   }
   if (bot.paused) {
-    throw new BotFailureError('groupBotPaused')
+    throw new BotFailureError('groupBotPausedNotStarted')
   }
   assertGroupBotAgentEnabled(groups.runtime, bot.agent)
 }

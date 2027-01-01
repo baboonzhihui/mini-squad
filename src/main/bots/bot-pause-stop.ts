@@ -19,7 +19,11 @@ export async function stopPausedBot(
 ): Promise<void> {
   const groups = loadedBotGroups(runtime)
   if (groups) {
-    endMemoryQueuedTurns(groups, 'groupBotPaused', (_message, turn) => turn.botId === bot.id)
+    endMemoryQueuedTurns(
+      groups,
+      'groupBotPausedNotStarted',
+      (_message, turn) => turn.botId === bot.id
+    )
   }
   const host = getStructuredAgentSessionHost()
   if (!host) {

@@ -119,6 +119,11 @@ describe('agent failure reason safety boundaries', () => {
     const paused = describeBotTurnRejection({ code: 'groupBotPaused' })
     expect(paused.reason).toBe('Paused, stopped.')
 
+    const pausedNotStarted = describeBotTurnRejection({ code: 'groupBotPausedNotStarted' })
+    expect(pausedNotStarted.reason).toBe(
+      'Paused, so it didn’t start. Resume it, then mention it again.'
+    )
+
     const unavailable = describeBotTurnRejection({
       code: 'groupMentionUnavailable',
       params: { mention: '@secret-bot', members: '@private-member' }

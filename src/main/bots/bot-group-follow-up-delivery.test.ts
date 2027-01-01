@@ -103,7 +103,7 @@ it.each(['paused', 'agent off'] as const)('does not reach a busy bot that is %s'
   const added = await post('@Scout For four people.')
   await eventually(() =>
     expect(turnOf(added.id).failure?.code).toBe(
-      state === 'paused' ? 'groupBotPaused' : 'groupBotAgentDisabled'
+      state === 'paused' ? 'groupBotPausedNotStarted' : 'groupBotAgentDisabled'
     )
   )
   expect(said()).toHaveLength(1)

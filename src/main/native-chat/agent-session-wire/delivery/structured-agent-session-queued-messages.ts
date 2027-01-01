@@ -15,7 +15,7 @@ import { restoreJournalSqlFailure } from '../../agent-session-journal/journal-sq
 import { AgentSessionJournalError } from '../../agent-session-journal/writing/journal-write-guards'
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import { QUEUED_MESSAGE_PAUSED_SEND_FAILED } from '../../../../shared/agent-session/requests/agent-session-queued-message-wire'
-import { BotFailureError } from '../../../../shared/bots/bot-failure-copy'
+import { BotFailureError, isBotPausedFailureCode } from '../../../../shared/bots/bot-failure-copy'
 import {
   admitQueuedMessage,
   type QueuedMessageAdmission
@@ -139,7 +139,7 @@ export class StructuredAgentSessionQueuedMessageDrain {
             } catch (error) {
               if (
                 error instanceof BotFailureError &&
-                error.data.botFailure.code === 'groupBotPaused'
+                isBotPausedFailureCode(error.data.botFailure.code)
               ) {
                 paused = true
                 return false

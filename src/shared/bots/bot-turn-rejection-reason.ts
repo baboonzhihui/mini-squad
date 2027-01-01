@@ -14,6 +14,7 @@ const SAFE_BOT_FAILURE_CODES: ReadonlySet<BotFailureCode> = new Set([
   'groupRequestUnverifiable',
   'groupTurnInactive',
   'groupBotPaused',
+  'groupBotPausedNotStarted',
   'groupBotUnavailable',
   'groupBotTwice',
   'groupBotGone',
