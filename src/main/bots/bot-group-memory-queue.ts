@@ -51,6 +51,10 @@ export class BotGroupMemoryQueue {
     return this.waiting.has(operationId)
   }
 
+  hasGroup(groupId: string): boolean {
+    return [...this.waiting.values()].some((turn) => turn.groupId === groupId)
+  }
+
   prune(): void {
     for (const turn of this.waiting.values()) {
       if (!this.deps.current() || !this.deps.pending(turn.operationId)) {

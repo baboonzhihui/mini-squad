@@ -34,6 +34,7 @@ export const SquadGroupStatusSchema = lazyZodSchema(() =>
     pausedNote: z.string().optional(),
     /** Stopped only while the manager decides whether they go on. */
     judging: z.literal(true).optional(),
+    waitingForMemory: z.literal(true).optional(),
     /** Its members' chats running a turn now. */
     workingBotIds: z.array(z.string()),
     lastActivityAt: z.number().nullable()

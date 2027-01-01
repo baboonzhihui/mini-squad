@@ -136,6 +136,7 @@ export function formatSquadManagerContext(context: SquadManagerPromptContext): s
         ? {
             items: group.status.counts,
             working: named(group.status.workingBotIds),
+            ...(group.status.waitingForMemory ? { waitingForMemory: true } : {}),
             handoffsPaused: group.status.paused,
             ...(group.status.pausedNote
               ? { handoffsNote: oneLine(group.status.pausedNote, 300) }

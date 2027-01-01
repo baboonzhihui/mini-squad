@@ -45,6 +45,7 @@ export const BotGroupTurnSchema = lazyZodSchema(() =>
     mailbox: z.literal(true).optional(),
     /** Read from the worker relation, never stored on the message. */
     workerDispatchIds: z.array(z.string()).optional(),
+    waitingForMemory: z.literal(true).optional(),
     error: z.string().optional(),
     /** `error`'s code, so each client can say it in its reader's language. */
     failure: StoredBotFailureSchema,
