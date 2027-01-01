@@ -24,7 +24,7 @@ export function renderServersSettingsSection(
         title={t('auto.components.settings.Settings.022effa46f', 'Remote Orca servers')}
         description={
           model.isWebClient
-            ? t('auto.components.settings.Settings.7686cb5c36', 'Connect to a saved Orca server.')
+            ? t('auto.components.settings.Settings.7686cb5c36', 'Connect to a saved Squad server.')
             : t(
                 'auto.components.settings.Settings.remoteServersDescription',
                 'Work on another machine from here.'
@@ -71,7 +71,7 @@ export function renderSshSettingsSection(
               <SettingsNavigationRow
                 title={t(
                   'auto.hooks.useSettingsNavigationMetadata.de0c2907a1',
-                  'Remote Orca Servers'
+                  'Remote Squad Servers'
                 )}
                 description={t(
                   'settings.ssh.remoteServersDescription',
