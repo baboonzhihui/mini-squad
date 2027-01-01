@@ -471,6 +471,37 @@ export function splitUnitTestInputs(files, listDirectory = () => []) {
   return { related, colocated: [...colocated].sort() }
 }
 
+const MAIN_BLOCKING_RATCHET_NAMES = new Set([
+  'main-sync-fs-ratchet',
+  'main-blocking-api-ratchet',
+  'main-blocking-helper-ratchet'
+])
+
+function mergeMainBlockingRatchets(checks) {
+  const selected = checks.filter((check) => MAIN_BLOCKING_RATCHET_NAMES.has(check.name))
+  if (selected.length < 2) {
+    return checks
+  }
+  const names = selected.map((check) => check.name)
+  const merged = {
+    name: `main-blocking ratchets (${names.join(', ')})`,
+    args: ['config/scripts/static-analysis/ratchet-runner/run-main-blocking-ratchets.mjs', ...names]
+  }
+  const result = []
+  let inserted = false
+  for (const check of checks) {
+    if (MAIN_BLOCKING_RATCHET_NAMES.has(check.name)) {
+      if (!inserted) {
+        result.push(merged)
+        inserted = true
+      }
+      continue
+    }
+    result.push(check)
+  }
+  return result
+}
+
 /** Decides which checks a set of changed paths needs; CI's classifier gates the expensive jobs. */
 export function planChangedChecks(files, { scriptsDir, listDirectory, readVersions }) {
   const jobs = classifyPrJobs(files)
@@ -478,6 +509,9 @@ export function planChangedChecks(files, { scriptsDir, listDirectory, readVersio
     (file) => SELECT_ALL_FILES.has(file) || matchesPrefix(file, SELECT_ALL_PREFIXES)
   )
   const checks = [...listRatchetChecks(scriptsDir), ...VERIFY_CHECKS]
+  const selectedChecks = jobs.static_analysis
+    ? checks.filter((check) => selectAll || isSelected(check, files, { readVersions }))
+    : []
   return {
     staticAnalysis: jobs.static_analysis,
     typecheckProjects: jobs.typecheck ? selectTypecheckProjects(files) : [],
@@ -486,8 +520,6 @@ export function planChangedChecks(files, { scriptsDir, listDirectory, readVersio
     unitTests: jobs.test
       ? splitUnitTestInputs(files, listDirectory)
       : { related: [], colocated: [] },
-    checks: jobs.static_analysis
-      ? checks.filter((check) => selectAll || isSelected(check, files, { readVersions }))
-      : []
+    checks: mergeMainBlockingRatchets(selectedChecks)
   }
 }
