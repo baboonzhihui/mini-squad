@@ -69,7 +69,7 @@ it('refuses before the share is touched when the stopped host cannot answer (E9)
   render(<BinaryFileDefaultAppButton source={source} />)
   fireEvent.click(screen.getByRole('button', { name: 'Open with default app' }))
   await waitFor(() =>
-    expect(toastError).toHaveBeenCalledWith("Orca couldn't check whether Ubuntu is running")
+    expect(toastError).toHaveBeenCalledWith("Squad couldn't check whether Ubuntu is running")
   )
   expect(openFilePath).not.toHaveBeenCalled()
 })

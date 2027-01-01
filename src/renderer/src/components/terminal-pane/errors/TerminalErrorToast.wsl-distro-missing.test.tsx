@@ -32,7 +32,7 @@ const NOT_INSTALLED =
   'Ubuntu is not installed in WSL. Choose an installed distro or switch this project to Windows.'
 const FOLLOWS_DEFAULT =
   'This project follows the default in Settings > General > Default project runtime.'
-const SHARE_STEPS = 'reinstall or import it, or remove the project from Orca'
+const SHARE_STEPS = 'reinstall or import it, or remove the project from Squad'
 
 it('gives a project override the setting copy, without share steps or an issue link', () => {
   const text = renderToast(refusal('project-override'))
