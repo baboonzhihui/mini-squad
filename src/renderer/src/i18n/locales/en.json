@@ -24433,7 +24433,11 @@
       },
       "needsYou": {
         "tag": "Needs you",
-        "open": "Open"
+        "open": "Open",
+        "answered": "Answered",
+        "done": "Done",
+        "canceled": "Canceled",
+        "noReply": "No reply needed"
       },
       "botFold": {
         "count": "{{count}} updates",

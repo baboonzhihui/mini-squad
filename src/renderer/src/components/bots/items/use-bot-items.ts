@@ -1,7 +1,7 @@
 // A bot's items as its Items tab shows them (every open one, closed ones by page), read from the bot's
 // host and re-read when its items or workers change; and the owner's writes to them.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { botRefKey, callBotRpc, type BotRef } from '@/lib/bot-hosts'
+import { botRefKey, callBotRpc, type BotOnHost, type BotRef } from '@/lib/bot-hosts'
 import { onBotsChanged } from '@/lib/bots-changed-window-event'
 import type { Bot } from '../../../../../shared/bot-types'
 import {
@@ -301,7 +301,8 @@ export type BotItemShow = {
 
 /** Events after `after`, or with `newest` the newest page (before `before`). */
 export function showBotItem(
-  bot: BotRef,
+  /** No `id` where the item's owner isn't known: the host takes the item alone. */
+  bot: BotOnHost & { id?: string },
   uid: string,
   page: { after: string } | { newest: true; before?: string }
 ): Promise<BotItemShow> {
