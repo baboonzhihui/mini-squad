@@ -9,6 +9,7 @@ import { takeOverHandoffs } from './bot-group-handoff-hold'
 import { stoppedGroupQueuedMessage } from './bot-group-stopped-turn'
 import { BOT_PAUSE_CALLER } from '../native-chat/agent-session-journal/queued-messages/queued-message-pause'
 import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-host'
+import { endMemoryQueuedTurns } from './bot-group-memory-stop'
 
 /** The cutoff and the cancels are one room operation, so a send at the new revision cannot start
  *  a turn that a late cancel then stops. */
@@ -53,6 +54,13 @@ export function stopBotGroup(
         : { members })
     })
     takeOverHandoffs(groups, groupId, threadId, (held) => stopping({ botId: held }))
+    endMemoryQueuedTurns(
+      groups,
+      paused ? 'groupBotPaused' : 'groupTurnInactive',
+      (message, turn) =>
+        message.groupId === groupId && message.threadId === threadId && stopping(turn)
+    )
+    groups.memoryQueue.touch(groupId)
     groups.changed(group.id)
     const host = await requireStructuredHost(groups.runtime)
     const stopped = previous.members.filter(stopping)

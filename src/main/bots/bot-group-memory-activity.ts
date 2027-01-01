@@ -5,17 +5,33 @@ import { hasInFlightArbitration, isBotGroupArchived } from './bot-group-cleanup-
 import type { BotGroupRuntime } from './bot-group-runtime'
 import { collectHostMemory } from '../memory/host-memory'
 import { BotGroupMemoryQueue } from './bot-group-memory-queue'
+import type { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 
-export function createBotGroupMemoryQueue(groups: BotGroupRuntime): BotGroupMemoryQueue {
-  return new BotGroupMemoryQueue({
+export function createBotGroupMemoryQueue(
+  groups: BotGroupRuntime,
+  db: OrchestrationDb
+): BotGroupMemoryQueue {
+  let current = true
+  const store = groups.runtime.requireStore?.()
+  const queue = new BotGroupMemoryQueue({
     active: () => activeGroupsForMemory(groups),
     availableMemory: async () => (await collectHostMemory()).availableMemory,
-    reserveGb: () =>
-      normalizeGroupMemoryReserveGb(
-        groups.runtime.requireStore?.().getSettings().groupMemoryReserveGb
-      ),
-    changed: (groupId) => groups.changed(groupId)
+    reserveGb: () => normalizeGroupMemoryReserveGb(store?.getSettings().groupMemoryReserveGb),
+    changed: (groupId) => groups.runtime.notifyBotGroupsChanged([groupId]),
+    current: () => current,
+    pending: (operationId) => groups.store.pendingContext(operationId) !== null
   })
+  const unwatch = store?.onSettingsChanged?.((updates) => {
+    if ('groupMemoryReserveGb' in updates) {
+      queue.recheck()
+    }
+  })
+  db.onClose?.(() => {
+    current = false
+    queue.prune()
+    unwatch?.()
+  })
+  return queue
 }
 
 export async function activeGroupsForMemory(groups: BotGroupRuntime): Promise<Set<string>> {
@@ -49,7 +65,11 @@ async function hasWorkingMember(
 ): Promise<boolean> {
   for (const sessionId of new Set(botGroupSessionIds([group, ...(group.threads ?? [])]))) {
     const work = await host.currentWork?.(sessionId).catch(() => null)
-    if (work?.working() || work?.activeTurn() || work?.owesAnySend()) {
+    if (
+      work &&
+      !work.hasActionablePrompt() &&
+      (work.working() || work.activeTurn() || work.owesAnySend())
+    ) {
       return true
     }
   }

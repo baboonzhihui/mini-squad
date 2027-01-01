@@ -16,7 +16,7 @@ export class BotGroupMemoryQueue {
   readonly deliveries = new Map<string, Promise<string | undefined>>()
   private readonly waiting = new Map<
     string,
-    WaitingTurn & { ready: Promise<void>; release: () => void }
+    WaitingTurn & { ready: Promise<boolean>; release: (admitted: boolean) => void }
   >()
   private readonly admittedAt = new Map<string, number>()
   private readonly lastActiveAt = new Map<string, number>()
@@ -30,19 +30,37 @@ export class BotGroupMemoryQueue {
       availableMemory: () => Promise<number>
       reserveGb: () => number
       changed: (groupId: string) => void
+      current: () => boolean
+      pending: (operationId: string) => boolean
     }
   ) {}
 
-  wait(turn: WaitingTurn): Promise<void> {
+  wait(turn: WaitingTurn): Promise<boolean> {
     const existing = this.waiting.get(turn.operationId)
     if (existing) {
       return existing.ready
     }
-    const { promise, resolve } = Promise.withResolvers<void>()
+    const { promise, resolve } = Promise.withResolvers<boolean>()
     this.waiting.set(turn.operationId, { ...turn, ready: promise, release: resolve })
     this.deps.changed(turn.groupId)
     this.recheck()
     return promise
+  }
+
+  has(operationId: string): boolean {
+    return this.waiting.has(operationId)
+  }
+
+  prune(): void {
+    for (const turn of this.waiting.values()) {
+      if (!this.deps.current() || !this.deps.pending(turn.operationId)) {
+        this.waiting.delete(turn.operationId)
+        turn.release(false)
+      }
+    }
+    if (this.waiting.size === 0) {
+      clearTimeout(this.timer)
+    }
   }
 
   touch(groupId: string): void {
@@ -66,6 +84,7 @@ export class BotGroupMemoryQueue {
 
   private async check(): Promise<void> {
     try {
+      this.prune()
       while (this.requested && this.waiting.size > 0) {
         this.requested = false
         const [active, availableMemory] = await Promise.all([
@@ -73,6 +92,7 @@ export class BotGroupMemoryQueue {
           this.deps.availableMemory().catch(() => 0)
         ])
         const now = Date.now()
+        this.prune()
         for (const [groupId, at] of this.lastActiveAt) {
           if (active.has(groupId)) {
             this.lastActiveAt.set(groupId, now)
@@ -100,7 +120,7 @@ export class BotGroupMemoryQueue {
           for (const turn of this.waiting.values()) {
             if (turn.groupId === next) {
               this.waiting.delete(turn.operationId)
-              turn.release()
+              turn.release(true)
             }
           }
           this.deps.changed(next)
@@ -139,7 +159,7 @@ export function withGroupMemoryAdmission(deliver: AdmittedTurn): AdmittedTurn {
     }
     const delivery = memoryQueue
       .wait({ operationId: turn.operationId, groupId: message.groupId, sequence: message.sequence })
-      .then(() => deliver(groups, message, turn, run))
+      .then((admitted) => (admitted ? deliver(groups, message, turn, run) : undefined))
       .finally(() => memoryQueue.deliveries.delete(turn.operationId))
     memoryQueue.deliveries.set(turn.operationId, delivery)
     return delivery

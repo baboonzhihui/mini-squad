@@ -235,7 +235,7 @@ export class BotGroupRuntime {
   readonly queues = new Map<string, Promise<void>>()
   /** Operations whose native admission is in flight. */
   readonly deliveries = new Set<string>()
-  readonly memoryQueue = createBotGroupMemoryQueue(this)
+  readonly memoryQueue: ReturnType<typeof createBotGroupMemoryQueue>
   /** Mail turns being checked for a dead attempt, last found open, or whose chat answers for them now. */
   readonly mailTurnChecks = new Map<
     string,
@@ -246,6 +246,7 @@ export class BotGroupRuntime {
     const orchestration = runtime.getOrchestrationDb()
     this.store = new BotGroupStore(orchestration)
     this.code = new BotGroupCodeStore(orchestration)
+    this.memoryQueue = createBotGroupMemoryQueue(this, orchestration)
   }
 
   /** The groups as the sidebar lists them, each with the code it works in. */
@@ -255,6 +256,8 @@ export class BotGroupRuntime {
 
   /** Readers re-read; open rooms of `groupId` only, when it is given (a change inside one room). */
   changed(groupId?: string): void {
+    this.memoryQueue.prune()
+    this.memoryQueue.recheck()
     this.runtime.notifyBotGroupsChanged(groupId === undefined ? undefined : [groupId])
   }
 
