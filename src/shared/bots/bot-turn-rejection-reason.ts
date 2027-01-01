@@ -27,8 +27,6 @@ const SAFE_BOT_FAILURE_CODES: ReadonlySet<BotFailureCode> = new Set([
   'groupCopyNotMerged',
   'groupArchived',
   'groupNeedsLocalBot',
-  'groupMentionAmbiguous',
-  'groupMentionUnavailable',
   'groupReplierNotMember',
   'groupMailNeverStarted',
   'groupHandoffRetrying'
@@ -47,6 +45,12 @@ export function describeBotTurnRejection(failure: unknown): AgentFailureDescript
           ? "Couldn't reach the remote computer. Post again to retry."
           : "Couldn't reach the remote computer."
     }
+  }
+  if (known.code === 'groupMentionAmbiguous') {
+    return { reason: 'Correct the ambiguous bot mention before sending.' }
+  }
+  if (known.code === 'groupMentionUnavailable') {
+    return { reason: 'Correct the unavailable or ambiguous bot mention before sending.' }
   }
   if (known.code === 'groupBotAgentDisabled') {
     const rawAgent = typeof known.params?.agent === 'string' ? known.params.agent : undefined

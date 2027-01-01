@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { formatNativeChatFileReference } from '../native-chat/input/composer/agent-image-paste'
+import { BotFailureError } from './bot-failure-copy'
 import { botGroupAudience, botGroupReplyMentions } from './bot-group-mentions'
 import type { BotGroup } from './bot-group-schema'
 
@@ -87,8 +88,89 @@ describe('Chinese mentions', () => {
     expect(botGroupAudience(text, room, squad)).toEqual(ids)
   })
 
-  it.each(['@设计师 看一下', '请让@设计师，看一下'])('refuses an unknown member: %s', (text) => {
-    expect(() => botGroupAudience(text, room, squad)).toThrow()
+  it.each([
+    ['@设计师 看一下', '@设计师'],
+    ['请让@设计师，看一下', '@设计师'],
+    ['@张三，帮我看一下', '@张三'],
+    ['@张三 @张三，看一下', '@张三'],
+    ['@张三 @李四，一起看', '@张三 @李四'],
+    ['@张三帮我看一下这个非常长没有标点的问题', '@张三帮我看一下这个非常长…']
+  ])('refuses an unknown member with details: %s', (text, expectedMention) => {
+    let thrown: unknown
+    try {
+      botGroupAudience(text, room, squad)
+    } catch (error) {
+      thrown = error
+    }
+    expect(thrown).toBeInstanceOf(BotFailureError)
+    const failure = thrown instanceof BotFailureError ? thrown.data.botFailure : undefined
+    expect(failure).toEqual({
+      code: 'groupMentionUnavailable',
+      params: {
+        mention: expectedMention,
+        members: '@产品经理 @产品经理 2 @后端工程师 @数据分析师'
+      }
+    })
+  })
+
+  it('excludes paused members unless every member is paused, and includes remote members', () => {
+    const withRemote = {
+      ...room,
+      remoteMembers: [{ environmentId: 'env-1', botId: 'remote-qa', name: '远程测试' }]
+    }
+    const somePaused = squad.map((bot) => (bot.id === 'data' ? { ...bot, paused: true } : bot))
+    let thrown: unknown
+    try {
+      botGroupAudience('@设计师 看一下', withRemote, somePaused)
+    } catch (error) {
+      thrown = error
+    }
+    expect(thrown instanceof BotFailureError ? thrown.data.botFailure : undefined).toEqual({
+      code: 'groupMentionUnavailable',
+      params: {
+        mention: '@设计师',
+        members: '@产品经理 @产品经理 2 @后端工程师 @远程测试'
+      }
+    })
+
+    const allPaused = squad.map((bot) => ({ ...bot, paused: true }))
+    try {
+      botGroupAudience('@设计师 看一下', room, allPaused)
+    } catch (error) {
+      thrown = error
+    }
+    expect(thrown instanceof BotFailureError ? thrown.data.botFailure : undefined).toEqual({
+      code: 'groupMentionUnavailable',
+      params: {
+        mention: '@设计师',
+        members: '@产品经理 @产品经理 2 @后端工程师 @数据分析师'
+      }
+    })
+  })
+
+  it('lists only colliding members for ambiguous mentions', () => {
+    const dupBots = [
+      { id: 'a', name: 'Alex Front', handle: 'Alex' },
+      { id: 'b', name: 'Alex Back', handle: 'Alex' },
+      { id: 'c', name: 'Taylor' }
+    ]
+    const dupRoom: Pick<BotGroup, 'members' | 'replyMode'> = {
+      members: dupBots.map(({ id }) => ({ botId: id, sessionId: `session-${id}` })),
+      replyMode: { kind: 'all' }
+    }
+    let thrown: unknown
+    try {
+      botGroupAudience('@Alex check', dupRoom, dupBots)
+    } catch (error) {
+      thrown = error
+    }
+    expect(thrown instanceof BotFailureError ? thrown.data.botFailure : undefined).toEqual({
+      code: 'groupMentionAmbiguous',
+      params: {
+        mention: '@Alex',
+        members: '@Alex Front @Alex Back'
+      }
+    })
   })
 
   it('hands a reply off by handle, with no space after the name', () => {

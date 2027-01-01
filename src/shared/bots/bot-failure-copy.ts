@@ -90,8 +90,9 @@ export const BOT_FAILURE_COPY = {
   // Sent only by hosts from before phones and paired windows could post to such groups.
   groupPostFromHost: 'To post in a group with bots on other computers, use {{host}}.',
   groupPeerTooOld: 'Update Squad on {{host}} to add its bots to a group.',
-  groupMentionAmbiguous: 'Correct the ambiguous bot mention before sending.',
-  groupMentionUnavailable: 'Correct the unavailable or ambiguous bot mention before sending.',
+  groupMentionAmbiguous:
+    '{{mention}} could be more than one member: {{members}}. Write the full name.',
+  groupMentionUnavailable: '{{mention}} isn’t in this group. You can mention: {{members}}',
   groupReplierNotMember: 'Choose a current room member in Room replies.',
   groupMailNeverStarted: 'This mail never started a turn.',
   groupHandoffRetrying: 'Hand-off not delivered yet. Retrying.',
