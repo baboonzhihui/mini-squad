@@ -4230,6 +4230,7 @@
       "waitForTurn": "Espere a que el agente termine de responder o deténgalo.",
       "waitMoment": "Espere un momento.",
       "mailOwnerUnconfirmed": "Orca no pudo confirmar que este mensaje siga estando dirigido a este chat.",
+      "botPaused": "Este bot está en pausa.",
       "agentNotInstalled": "El agente de este chat no está instalado. Instálalo en Ajustes → Proveedores de IA o elige otro."
     },
     "workerAutoClose": {

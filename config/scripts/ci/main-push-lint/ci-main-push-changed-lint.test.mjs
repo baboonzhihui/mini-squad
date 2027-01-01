@@ -310,7 +310,7 @@ describe('main-push changed-file lint', () => {
       'utf8'
     )
     const steps = workflow
-      .slice(workflow.indexOf('    steps:'))
+      .slice(workflow.indexOf('    steps:'), workflow.indexOf('\n  mobile-typecheck:'))
       .split(/\n {6}- /)
       .slice(1)
     expect(steps.map((step) => step.split('\n')[0])).toEqual([

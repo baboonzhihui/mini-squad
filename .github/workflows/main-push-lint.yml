@@ -36,3 +36,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           MAIN_PUSH_LINT_PLAN: ${{ runner.temp }}/main-push-lint-plan.json
         run: node config/scripts/ci/main-push-lint/ci-main-push-changed-lint.mjs
+  # Every push, whatever the lint plan says: a change under src/ can break mobile's types too.
+  mobile-typecheck:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/install-node-dependencies
+        with:
+          native-runtime: none
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            mobile/pnpm-lock.yaml
+      - uses: ./.github/actions/install-mobile-dependencies
+      - name: Build workspace packages
+        run: node config/scripts/workspace-package-build/build-workspace-packages.mjs
+      - name: Run mobile typecheck
+        run: node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --compiler=bun --bun-concurrency=1 --bun-threads=2 --project=mobile/tsconfig.json
