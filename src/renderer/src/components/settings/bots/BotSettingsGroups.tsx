@@ -34,6 +34,7 @@ import { useSharedBotHosts } from '@/runtime/hosts/shared-bot-hosts/shared-bot-h
 import { SettingsSubsectionHeader, SettingsSwitchRow } from '../form-controls/SettingsFormControls'
 import type { BotSettingsAccount, BotSettingsComputer } from './bot-settings-computers'
 import { useServerBotsEnabled } from './use-server-bots-enabled'
+import { ServerGroupMemoryReserveRow } from './BotGroupMemoryReserveRow'
 import { PairedServerAgentAccessSection } from './PairedServerAgentAccessSwitch'
 import { PairedHostServerAccessSwitches } from './PairedHostServerAccessSwitches'
 import { usePairedServerAgentAccess } from './use-paired-server-agent-access'
@@ -264,6 +265,7 @@ function LiveServerGroup({ computer }: { computer: BotSettingsComputer }): React
         </p>
       ) : null}
       <ServerEnableRow hostId={computer.hostId} host={host} />
+      <ServerGroupMemoryReserveRow hostId={computer.hostId} host={host} />
       <PairedHostServerAccessSwitches hostId={computer.hostId} />
       <ComputerConnectors computer={computer} />
       <GoogleAccountSettings target={botHostTarget(computer.hostId)} />

@@ -32,7 +32,6 @@ import { structuredAgentSessionCompactBody } from '../native-chat/agent-session-
 import { assertBotRunWanted, botRunAdmission, type BotRunFields } from './bot-run-message-body'
 import { requireGroupBots } from './bot-group-require-bots'
 import type { BotGroupRuntime } from './bot-group-runtime'
-export { readBotGroup } from './bot-group-transcript-read'
 import { reserveGroupTurns } from './bot-group-turn-reservation'
 import { groupOperationTurn, isGroupTurnStopped } from './bot-group-stopped-turn'
 import { readBotGroupRoster } from './bot-group-roster'
@@ -41,6 +40,7 @@ import { sendGroupTurnInMode } from './bot-group-follow-up-delivery'
 import { resolveBotGroupProjectScope } from './bot-group-project-scope'
 import { deliverRemoteAsks } from './bot-group-remote'
 import { remoteAsksFor } from './bot-group-remote-question'
+import { withGroupMemoryAdmission } from './bot-group-memory-queue'
 
 export type SendBotGroupMessageOptions = {
   /** This host's own window sent: local dropped images are copied into the store. */
@@ -229,7 +229,9 @@ function assertTurnActive(
 
 /** Resolves to the sent body's fingerprint once the member's session took the turn. `run`: the
  *  automation run this post is, sent as that run like a run in any other chat. */
-export async function deliverTurn(
+export const deliverTurn = withGroupMemoryAdmission(deliverAdmittedTurn)
+
+async function deliverAdmittedTurn(
   groups: BotGroupRuntime,
   message: BotGroupMessage,
   turn: BotGroupTurn,
@@ -253,7 +255,9 @@ export async function deliverTurn(
     beforeRun()
     // A hand-off serves the person's post it continues, whose words and images it carries.
     const original =
-      (message.mentioned && message.rootRequestId && groups.store.message(message.rootRequestId)) ||
+      ((message.mentioned || message.backgroundCheckWake) &&
+        message.rootRequestId &&
+        groups.store.message(message.rootRequestId)) ||
       message
     const group = groups.store.get(message.groupId)
     const room = groups.store.room(message.groupId, message.threadId)
@@ -264,6 +268,7 @@ export async function deliverTurn(
           message,
           original,
           botName: turn.botName,
+          agent: turn.agent,
           roomName: group.name,
           members: await readBotGroupRoster(groups, room, turn.botId),
           remoteMemberNames: group.remoteMembers?.map((member) => member.name),
@@ -299,17 +304,7 @@ export async function deliverTurn(
   } finally {
     groups.store.delivered([turn.operationId])
     groups.deliveries.delete(turn.operationId)
+    groups.memoryQueue.touch(message.groupId)
     groups.changed(message.groupId)
-  }
-}
-
-/** At startup: a crash between reservation and native admission replays the same operation,
- *  never a fresh turn. */
-export function resumePendingGroupDeliveries(groups: BotGroupRuntime): void {
-  if (!groups.runtime.bots.enabled()) {
-    return
-  }
-  for (const { message, turn } of groups.store.pending()) {
-    void deliverTurn(groups, message, turn)
   }
 }

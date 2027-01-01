@@ -16,6 +16,8 @@ import { readAutomationRunReceipt } from '../launch/automation-run-receipt'
 import { automationRunOperationId } from '../launch/automation-run-operation'
 import type { AutomationRunCompletionObservation } from './run-completion-watcher'
 import { tuiAgentDisplayName } from '../../../shared/agent-launch/catalog/tui-agent-display-names'
+import { groupAutomationReservation } from '../../bots/bot-group-automation-run'
+import { isBotGroupMemberSession } from '../../../shared/bots/bot-group'
 
 /** `sentByRun`: the run sent its prompt into an existing or new chat itself, under its run-derived
  *  message id, rather than through a launch that leaves a receipt. */
@@ -61,6 +63,8 @@ export async function observeAutomationChatRun(
     let submissionId = messageId
     let providerItemId: string | null = null
     let turnItemId: string | null = null
+    let memoryWait: ReturnType<typeof setTimeout> | undefined
+    let waitingForMemory = false
     const finish = (result?: AutomationRunCompletionObservation, error?: unknown): void => {
       if (settled) {
         return
@@ -70,6 +74,7 @@ export async function observeAutomationChatRun(
       currentJournal = null
       cursor = undefined
       clearTimeout(deadline)
+      clearTimeout(memoryWait)
       signal.removeEventListener('abort', abort)
       release?.()
       stopTurnEnds?.()
@@ -80,13 +85,18 @@ export async function observeAutomationChatRun(
       }
     }
     const abort = (): void => finish(undefined, new Error('request_aborted'))
-    const deadline = setTimeout(
-      () =>
-        finish({
-          status: 'dispatch_failed',
-          error: `${agent} did not report a result within 6 hours. Open the chat before running again.`
-        }),
-      Math.max(1, (run.dispatchedAt ?? run.createdAt) + 6 * 60 * 60 * 1000 - Date.now())
+    const waitForResult = (ms: number) =>
+      setTimeout(
+        () =>
+          finish({
+            status: 'dispatch_failed',
+            error: `${agent} did not report a result within 6 hours. Open the chat before running again.`
+          }),
+        ms
+      ).unref()
+    const resultLimit = 6 * 60 * 60 * 1000
+    let deadline = waitForResult(
+      Math.max(1, (run.dispatchedAt ?? run.createdAt) + resultLimit - Date.now())
     )
     // Keys and reads start when called, so a later turn id cannot change an earlier hint's answer.
     const interest = async (): Promise<string> => {
@@ -123,6 +133,28 @@ export async function observeAutomationChatRun(
       try {
         do {
           dirty = false
+          if (sentByRun && isBotGroupMemberSession(sessionId)) {
+            const room = groupAutomationReservation(runtime, messageId, run.id)
+            if (room?.pending) {
+              waitingForMemory = true
+              clearTimeout(deadline)
+              memoryWait ??= setTimeout(() => {
+                memoryWait = undefined
+                reread()
+              }, 5_000).unref()
+              continue
+            }
+            if (waitingForMemory) {
+              waitingForMemory = false
+              clearTimeout(memoryWait)
+              memoryWait = undefined
+              deadline = waitForResult(resultLimit)
+            }
+            if (room?.error) {
+              finish({ status: 'dispatch_failed', error: room.error })
+              return
+            }
+          }
           const version = revision
           const readingSource = source
           const current = () => !settled && version === revision && readingSource === source

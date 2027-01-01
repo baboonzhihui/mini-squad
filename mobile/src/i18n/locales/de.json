@@ -6625,7 +6625,8 @@
         "changed_other": "{{count}} Dateien geändert",
         "longCommand": "Dieser Befehl läuft seit {{minutes}} Minuten",
         "quiet": "Seit {{minutes}} Minuten nichts Neues"
-      }
+      },
+      "waitingForMemory": "Wartet, bis der Computer wieder Luft hat"
     },
     "templates": {
       "title": "Bot-Vorlagen",

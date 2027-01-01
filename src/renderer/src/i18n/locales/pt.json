@@ -3091,7 +3091,10 @@
       "soulEdit": "Editar",
       "soulStats": "{{lines}} linhas · {{words}} palavras",
       "soulDoubleClickHint": "Clique duas vezes para editar",
-      "soulEmpty": "Nenhuma instrução ainda. Clique duas vezes ou selecione Editar para escrever."
+      "soulEmpty": "Nenhuma instrução ainda. Clique duas vezes ou selecione Editar para escrever.",
+      "groupMemoryReserve": "Memória a manter livre para você",
+      "groupMemoryReserveDescription": "Quando há pouca memória livre, os próximos chats em grupo esperam a vez e começam sozinhos. Pelo menos um grupo continua sempre trabalhando, e as mensagens que você envia começam na hora.",
+      "groupMemoryReserveUnit": "GB"
     },
     "automaticUpdates": {
       "title": "Atualizações automáticas",
@@ -30871,6 +30874,8 @@
       "mentionLine": "Mencione <code>@{{name}}</code> em um canal ou DM."
     },
     "groups": {
+      "backgroundCheckWake": "Squad pediu a {{bot}} para ler o resultado da verificação em segundo plano",
+      "finalCheckWake": "Squad pediu a {{bot}} para executar a verificação completa",
       "handoffsPaused": "Pausado após {{count}} repasses. Responda para continuar.",
       "openSourceIssue": "Abrir a issue {{name}}",
       "openSourcePr": "Abrir o pull request {{name}}",
@@ -31014,7 +31019,9 @@
         "quiet": "Nada de novo há {{minutes}} minutos",
         "openChat": "Ver as etapas",
         "stop": "Parar"
-      }
+      },
+      "waitingForMemory": "Aguardando o computador ficar livre",
+      "waitingForMemoryHint": "Há pouca memória livre e outro grupo ainda está trabalhando. Começa sozinho quando chegar a vez."
     },
     "host": {
       "botWorkspaceUnavailable": "O espaço de trabalho deste agente não está disponível aqui agora, então a página não pode ser aberta nele.",

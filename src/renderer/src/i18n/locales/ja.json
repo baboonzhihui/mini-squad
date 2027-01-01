@@ -1357,7 +1357,10 @@
       "queueFollowUps": "ボットの作業中は追加メッセージをキューに入れる",
       "queueFollowUpsDescription": "オンにすると、ボットは作業を終えてから新しいメッセージを処理します。オフにすると、次のステップで処理します。",
       "memoryAlreadySaved": "その内容はすでにメモリーにあります。",
-      "memoryNoFact": "まず言葉を入力してください。"
+      "memoryNoFact": "まず言葉を入力してください。",
+      "groupMemoryReserve": "自分用に空けておくメモリ",
+      "groupMemoryReserveDescription": "空きメモリが足りないときは、後のグループチャットは順番を待ち、順番が来ると自動で始まります。少なくとも 1 つのグループは常に作業を続け、あなたが送ったメッセージはすぐに始まります。",
+      "groupMemoryReserveUnit": "GB"
     },
     "sharedLinks": {
       "bots": "Bots",
@@ -30607,6 +30610,8 @@
       "until": "{{time}} まで"
     },
     "groups": {
+      "backgroundCheckWake": "Squad が {{bot}} にバックグラウンドチェックの結果確認を依頼しました",
+      "finalCheckWake": "Squad が {{bot}} に全体チェックの実行を依頼しました",
       "needsYou": "· 対応が必要",
       "stopCouldNotBeConfirmed": "停止を確認できませんでした。",
       "useEachBotSNativeSessionForCommands": "コマンドには各ボットのネイティブセッションを使用します。",
@@ -30750,7 +30755,9 @@
         "quiet": "{{minutes}} 分間、新しい動きがありません",
         "openChat": "手順を見る",
         "stop": "停止"
-      }
+      },
+      "waitingForMemory": "コンピューターが空くのを待っています",
+      "waitingForMemoryHint": "空きメモリが少なく、別のグループが作業中です。順番が来ると自動で始まります。"
     },
     "import": {
       "nudgeOne": "{{app}} にボットが見つかりました。",

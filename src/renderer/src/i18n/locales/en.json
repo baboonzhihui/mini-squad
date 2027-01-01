@@ -2148,7 +2148,10 @@
       },
       "noDiscordBots": "No bots on Discord yet",
       "noTelegramBots": "No bots on Telegram yet",
-      "noLarkBots": "No bots on Feishu / Lark yet"
+      "noLarkBots": "No bots on Feishu / Lark yet",
+      "groupMemoryReserve": "Memory to keep free for you",
+      "groupMemoryReserveDescription": "When free memory runs low, later group chats wait their turn and start by themselves. At least one group always keeps working, and messages you send start right away.",
+      "groupMemoryReserveUnit": "GB"
     },
     "windowMaterial": {
       "description": "What shows behind translucent terminals. Requires restart.",
@@ -31045,6 +31048,8 @@
       "openRoom": "Open group chat"
     },
     "groups": {
+      "backgroundCheckWake": "Squad asked {{bot}} to read the background check result",
+      "finalCheckWake": "Squad asked {{bot}} to run the complete check",
       "openMemberChat": "Open {{name}}'s chat in this group",
       "needsYou": "· Needs you",
       "stopCouldNotBeConfirmed": "Stop could not be confirmed.",
@@ -31255,7 +31260,9 @@
       "archiveUnread": "Squad couldn’t read its to-dos and code. Archiving changes neither.",
       "archiveRestorable": "You can restore it any time from Archived.",
       "mergeAndArchive": "Merge and archive",
-      "archiveOnly": "Archive only"
+      "archiveOnly": "Archive only",
+      "waitingForMemory": "Waiting for the computer to free up",
+      "waitingForMemoryHint": "Free memory is low and another group is still working. This starts by itself when its turn comes."
     },
     "google": {
       "turnOn": {

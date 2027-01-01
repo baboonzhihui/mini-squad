@@ -215,6 +215,12 @@ export async function sendBotItemMail(
     const asker = answerAskedIn(owed)
     const itemOwner = normalizeBotItemOwner(bot.id, bot.name)
     const payload = JSON.stringify({
+      ...(owed.changes.some(
+        ({ event }) =>
+          event.actor.kind === 'bot' && (event.kind === 'made' || event.kind === 'reassigned')
+      ) && !owed.changes.some(({ event }) => event.actor.kind === 'owner')
+        ? { groupAssignment: true }
+        : {}),
       botItems: owed.changes.map(({ event, item }) => ({
         uid: item.uid,
         number: item.number,

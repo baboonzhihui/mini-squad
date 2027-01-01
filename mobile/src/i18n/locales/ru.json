@@ -6892,7 +6892,8 @@
         "changed_other": "Изменено файлов: {{count}}",
         "longCommand": "Команда выполняется уже {{minutes}} мин",
         "quiet": "Ничего нового уже {{minutes}} мин"
-      }
+      },
+      "waitingForMemory": "Ждёт, пока освободится компьютер"
     },
     "templates": {
       "title": "Шаблоны ботов",

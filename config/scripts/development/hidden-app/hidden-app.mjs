@@ -88,6 +88,7 @@ async function buildIfStale() {
     return
   }
   console.log('[hidden-app] building the app (about a minute)…')
+  mkdirSync(path.dirname(builtPath), { recursive: true })
   await Promise.all([
     build('config/scripts/cli-build/build-cli.mjs'),
     build('config/scripts/desktop-build/execution/run-electron-vite-build.mjs', '--mode', 'e2e')

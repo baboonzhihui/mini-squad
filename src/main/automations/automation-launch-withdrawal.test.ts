@@ -183,6 +183,45 @@ describe('a launch step that timed out is withdrawn', () => {
     service.stop()
   })
 
+  it('keeps a room run linked and dispatching past the launch deadline while it waits for memory', async () => {
+    const room = 'bot-group-member-memory'
+    const { store, automation } = await storeWith({
+      bot: { botId: bot.id, runsIn: 'chat', chat: { sessionId: room }, resultsTo: 'chat' }
+    })
+    const memory = hold(undefined)
+    const service = new AutomationService(store, {
+      botDispatcher: async ({ gate, target }) => {
+        gate.waitingForMemory(room)
+        await memory.held
+        gate.check()
+        return {
+          workspaceId: target.workspaceId,
+          sessionKind: 'chat',
+          chatSessionId: room,
+          terminalSessionId: null,
+          completion: Promise.resolve({ status: 'completed' })
+        }
+      }
+    })
+    try {
+      const run = await service.runNow(automation.id)
+      await vi.advanceTimersByTimeAsync(STRUCTURED_AGENT_SESSION_START_WAIT_MS + 1000)
+      expect(store.listAutomationRuns(automation.id).find(({ id }) => id === run.id)).toMatchObject(
+        {
+          status: 'dispatching',
+          chatSessionId: room
+        }
+      )
+      memory.release()
+      await vi.advanceTimersByTimeAsync(10)
+      expect(store.listAutomationRuns(automation.id).find(({ id }) => id === run.id)?.status).toBe(
+        'completed'
+      )
+    } finally {
+      service.stop()
+    }
+  })
+
   it('never starts a terminal agent once its workspace lookup answers late', async () => {
     const { store, automation } = await storeWith()
     const lookup = hold({ scope: {}, managedWorktree: { hostId: 'local', displayName: 'wt1' } })

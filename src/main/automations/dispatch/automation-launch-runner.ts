@@ -25,6 +25,7 @@ import { parseWslDistroHold } from '../../../shared/remote-runtime/wsl-hosts/wsl
 import { AwakeDeadlineError, withinAwakeDeadline } from '../../power/awake-deadline'
 import { dispatchStep, precheckStep, type AutomationLaunchStep } from './automation-launch-steps'
 import { createAutomationLaunchGate } from '../launch/automation-launch-gate'
+import { isHostShuttingDown } from '../../startup/quit/host-shutdown-state'
 
 type RunTarget = Extract<AutomationRunTargetResult, { ok: true }>
 
@@ -75,7 +76,9 @@ export async function runAutomationLaunch<Target extends RunTarget>(
   const { automation, run, target } = ctx
   let dispatched = false
   // A late wake-up of a timed-out step finds the gate closed, so it never starts, sends or posts.
-  const gate = createAutomationLaunchGate(() => dispatched || ctx.isDispatching())
+  const gate = createAutomationLaunchGate(
+    () => !isHostShuttingDown() && (dispatched || ctx.isDispatching())
+  )
   let precheckResult: AutomationPrecheckResult | null
   const precheck =
     run.trigger === 'scheduled' && automation.precheck
@@ -110,8 +113,32 @@ export async function runAutomationLaunch<Target extends RunTarget>(
   const dispatchedAt = Date.now()
   const handOff = dispatchStep(automation, 'bot' in target)
   try {
-    launch = await withinStep(ctx.dispatcher({ automation, run, target, gate }), handOff)
+    const dispatch = ctx.dispatcher({ automation, run, target, gate })
+    const first = await withinStep(
+      Promise.race([
+        dispatch.then((started) => ({ kind: 'launched' as const, started })),
+        gate.memoryWait.then((sessionId) => ({ kind: 'waiting' as const, sessionId }))
+      ]),
+      handOff
+    )
+    if (first.kind === 'waiting') {
+      const linked = ctx.transition({
+        status: 'dispatching',
+        workspaceId: 'bot' in target ? target.workspaceId : automation.workspaceId,
+        sessionKind: 'chat',
+        chatSessionId: first.sessionId
+      })
+      if (!linked.applied) {
+        return linked.run
+      }
+      await linked.run
+      await Promise.race([gate.memoryWaitOver, dispatch])
+    }
+    launch = first.kind === 'launched' ? first.started : await withinStep(dispatch, handOff)
   } catch (error) {
+    if (isHostShuttingDown()) {
+      return run
+    }
     // Its own limit, or a wait inside it on one (the chat host install), ran out.
     const expired = error instanceof AwakeDeadlineError
     // The agent already took the prompt; only optional lookups after that were slow.

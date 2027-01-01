@@ -13,6 +13,7 @@ import { AgentSessionJournalError } from '../native-chat/agent-session-journal/w
 import { arbitrationRuns, isHold, openHandoffHold, released } from './bot-group-handoff-hold'
 import type { BotGroupRuntime } from './bot-group-runtime'
 import { BotGroupStore } from './bot-group-store'
+import { endMemoryQueuedTurns } from './bot-group-memory-stop'
 
 /** True when the group has a valid positive archive timestamp. */
 export function isBotGroupArchived(
@@ -29,7 +30,7 @@ function allGroupRooms(group: Pick<BotGroup, 'threads'>): (string | undefined)[]
   return [undefined, ...(group.threads ?? []).map((thread) => thread.id)]
 }
 
-function hasInFlightArbitration(groups: BotGroupRuntime, group: BotGroup): boolean {
+export function hasInFlightArbitration(groups: BotGroupRuntime, group: BotGroup): boolean {
   for (const threadId of allGroupRooms(group)) {
     for (const line of groups.store.roomMessages(group.id, threadId, 20)) {
       if (!isHold(line)) {
@@ -44,8 +45,20 @@ function hasInFlightArbitration(groups: BotGroupRuntime, group: BotGroup): boole
   return false
 }
 
-function hasActiveDeliveryOrPending(groups: BotGroupRuntime, group: BotGroup): boolean {
-  if (groups.store.pending().some((turn) => turn.message.groupId === group.id)) {
+function hasActiveDeliveryOrPending(
+  groups: BotGroupRuntime,
+  group: BotGroup,
+  ignoreMemoryQueue: boolean
+): boolean {
+  if (
+    groups.store
+      .pending()
+      .some(
+        ({ message, turn }) =>
+          message.groupId === group.id &&
+          (!ignoreMemoryQueue || !groups.memoryQueue.has(turn.operationId))
+      )
+  ) {
     return true
   }
   if (groups.deliveries.size > 0) {
@@ -64,9 +77,13 @@ function hasActiveDeliveryOrPending(groups: BotGroupRuntime, group: BotGroup): b
  *  Fails closed when a live session check cannot be read. */
 export async function hasActiveBotGroupMembers(
   groups: BotGroupRuntime,
-  group: BotGroup
+  group: BotGroup,
+  ignoreMemoryQueue = false
 ): Promise<boolean> {
-  if (hasActiveDeliveryOrPending(groups, group) || hasInFlightArbitration(groups, group)) {
+  if (
+    hasActiveDeliveryOrPending(groups, group, ignoreMemoryQueue) ||
+    hasInFlightArbitration(groups, group)
+  ) {
     return true
   }
   const host = getStructuredAgentSessionHost()
@@ -203,10 +220,12 @@ export function archiveBotGroup(groups: BotGroupRuntime, groupId: string, now = 
     if (isBotGroupArchived(group)) {
       return group
     }
-    if (await hasActiveBotGroupMembers(groups, group)) {
+    if (await hasActiveBotGroupMembers(groups, group, true)) {
       throw new BotFailureError('groupBusyCannotArchive')
     }
     const archived = groups.store.archive(groupId, now)
+    groups.finalChecks.groupRetired()
+    endMemoryQueuedTurns(groups, 'groupArchived', (message) => message.groupId === groupId)
     groups.changed(groupId)
     return archived
   })

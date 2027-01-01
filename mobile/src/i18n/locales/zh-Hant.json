@@ -6606,7 +6606,8 @@
         "changed_other": "改了 {{count}} 個檔案",
         "longCommand": "這個命令已經執行了 {{minutes}} 分鐘",
         "quiet": "已經 {{minutes}} 分鐘沒有新動作"
-      }
+      },
+      "waitingForMemory": "正在等電腦空出來"
     },
     "templates": {
       "title": "機器人範本",

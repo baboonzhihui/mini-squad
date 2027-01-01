@@ -10,6 +10,7 @@ import { BOT_GROUP_CLEANUP_DAY_MS } from '../../shared/bots/bot-group-cleanup-po
 import { runBotGroupCleanupPass } from './bot-group-cleanup-pass'
 import { resumeGroupCode, setGroupDirectEdit, startGroupChanges } from './bot-group-copy'
 import { mergeGroupChanges, type MergeAsker } from './bot-group-merge'
+import { GroupFinalCheckStore } from '../runtime/orchestration/db/bot-groups/bot-group-final-checks-db'
 import type { MergeAnswer } from './bot-group-merge-question'
 import { BotGroupRuntime, runtimeBotGroups } from './bot-group-runtime'
 
@@ -35,7 +36,8 @@ function project(openItems = 0) {
   git(path, 'config', 'user.email', 'test@example.com')
   git(path, 'config', 'core.autocrlf', 'false')
   commit(path, 'shared.txt', 'one\n')
-  const db = new OrchestrationDb(join(root, 'orchestration.db'))
+  const databasePath = join(root, 'orchestration.db')
+  let db = new OrchestrationDb(databasePath)
   onTestFinished(() => {
     db.close()
     rmSync(root, { recursive: true, force: true, maxRetries: 5 })
@@ -89,7 +91,12 @@ function project(openItems = 0) {
     await vi.waitFor(() => expect(by.code.get(id).copy?.setup.state).toBe('none'), 20_000)
     return made
   }
-  return { path, db, groups, runtime, items, start }
+  const reopen = () => {
+    db.close()
+    db = new OrchestrationDb(databasePath)
+    return { groups: new BotGroupRuntime(runtime), db }
+  }
+  return { path, db, groups, runtime, items, start, reopen }
 }
 
 /** The owner's answers in turn; asking past the last one waits. */
@@ -125,12 +132,100 @@ it('merges only after the owner’s yes, and asks again for work committed since
   expect(await mergeGroupChanges(groups, A, asker)).toMatchObject({ kind: 'asked' })
   expect(git(path, 'rev-parse', 'main')).toBe(before)
 
-  expect(await mergeGroupChanges(groups, A, owner({ state: 'yes' }))).toEqual({
+  expect(await mergeGroupChanges(groups, A, owner({ state: 'yes' }))).toMatchObject({
     kind: 'merged',
     target: 'main'
   })
   expect(readFileSync(join(path, 'more.txt'), 'utf8')).toBe('unseen')
 })
+
+it.each(['one after the other', 'at the same time'] as const)(
+  'assigns the complete check only after both active rooms merge %s',
+  async (mode) => {
+    const { path, db, groups, start } = project(1)
+    const first = await start(A)
+    const second = await start(B)
+    commit(first.copy.path, 'first.txt', 'first')
+    commit(second.copy.path, 'second.txt', 'second')
+    const a = owner({ state: 'yes' })
+    const b = owner({ state: 'yes' })
+    await mergeGroupChanges(groups, A, a)
+    await mergeGroupChanges(groups, B, b)
+    const merged =
+      mode === 'one after the other'
+        ? [await mergeGroupChanges(groups, A, a), await mergeGroupChanges(groups, B, b)]
+        : await Promise.all([mergeGroupChanges(groups, A, a), mergeGroupChanges(groups, B, b)])
+    const head = git(path, 'rev-parse', 'main')
+    expect(merged.map((entry) => (entry.kind === 'merged' ? entry.check : entry.kind))).toContain(
+      'deferred'
+    )
+    expect(
+      merged.filter((entry) => entry.kind === 'merged' && typeof entry.check === 'object')
+    ).toHaveLength(1)
+    expect(new GroupFinalCheckStore(db.db).get(path, 'main')).toMatchObject({
+      head,
+      state: 'assigned'
+    })
+  }
+)
+
+// Real Git repositories and worktrees, then a wait for the reassignment.
+it('restores the owed complete check and assigns it to the merged room when its peer drops out', async () => {
+  const { start, groups, path, runtime, reopen } = project(1)
+  const first = await start(A)
+  const second = await start(B)
+  commit(first.copy.path, 'first.txt', 'first')
+  commit(second.copy.path, 'second.txt', 'second')
+  const approval = owner({ state: 'yes' })
+  await mergeGroupChanges(groups, A, approval)
+  expect(await mergeGroupChanges(groups, A, approval)).toMatchObject({ check: 'deferred' })
+  const { groups: restored, db } = reopen()
+  const store = new GroupFinalCheckStore(db.db)
+  const head = git(path, 'rev-parse', 'main')
+  expect(store.get(path, 'main')).toMatchObject({ head, groupId: A, state: 'waiting' })
+  restored.store.archive(B, 1_798_000_000_000)
+  Object.assign(runtime.bots, {
+    list: () => [{ id: 'bot', name: 'Tester', avatar: null, agent: 'claude' }]
+  })
+  restored.finalChecks.groupRetired()
+  await vi.waitFor(
+    () => {
+      expect(store.get(path, 'main')).toMatchObject({ head, groupId: A, state: 'assigned' })
+      expect(restored.store.message(`complete-check:${A}:${head}`)?.turns[0]?.botId).toBe('bot')
+    },
+    { timeout: 22_000, interval: 100 }
+  )
+}, 45_000)
+
+// Real Git repositories and worktrees, then a wait for the reassignment.
+it('transfers an assigned complete check after archive, then clears it when both rooms are gone', async () => {
+  const { groups, start, db, path, runtime } = project()
+  const first = await start(A)
+  await start(B)
+  commit(first.copy.path, 'first.txt', 'first')
+  const approval = owner({ state: 'yes' })
+  await mergeGroupChanges(groups, A, approval)
+  expect(await mergeGroupChanges(groups, A, approval)).toMatchObject({
+    check: { head: git(path, 'rev-parse', 'main') }
+  })
+  const store = new GroupFinalCheckStore(db.db)
+  Object.assign(runtime.bots, {
+    list: () => [{ id: 'bot', name: 'Tester', avatar: null, agent: 'claude' }]
+  })
+  await groups.archive(A)
+  await vi.waitFor(
+    () => expect(store.get(path, 'main')).toMatchObject({ groupId: B, state: 'assigned' }),
+    { timeout: 12_000, interval: 100 }
+  )
+  const head = git(path, 'rev-parse', 'main')
+  expect(groups.store.message(`complete-check:${B}:${head}`)).toMatchObject({
+    author: { kind: 'bot', id: 'orca:squad' },
+    finalCheckWake: true
+  })
+  groups.store.deleteGroup(B)
+  groups.finalChecks.groupRetired()
+  await vi.waitFor(() => expect(store.get(path, 'main')).toBeNull())
+}, 45_000)
 
 it('lets a group settle one conflict, and asks its owner at the second', async () => {
   const { path, groups, start } = project()

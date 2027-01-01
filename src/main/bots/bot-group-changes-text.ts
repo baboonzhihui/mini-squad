@@ -2,6 +2,7 @@
 import type { BotGroupCopy, BotGroupCopySetup } from '../../shared/bots/bot-group-code'
 import type { GroupChangesStart } from './bot-group-copy'
 import type { GroupMergeOutcome } from './bot-group-merge'
+import { finalCheckInstructions } from './bot-group-final-checks'
 
 export function groupCopySetupText({ state, detail }: BotGroupCopySetup): string {
   switch (state) {
@@ -57,13 +58,20 @@ export function groupMergeText(outcome: GroupMergeOutcome): string {
       return `Your owner did not agree to merge${outcome.said ? `: ${JSON.stringify(outcome.said)}` : ''}. Nothing was merged. Do what they said, and call this again only when they want it merged.`
     case 'refused':
       return outcome.reason === 'conflict'
-        ? `${outcome.message}\nKeep what both sides meant to do, run the project's checks again, then call \`merge_changes\` once more; your owner already agreed and is not asked again.`
+        ? `${outcome.message}\nKeep what both sides meant to do, repeat only the checks affected by the changes in this room, then call \`merge_changes\` again; your owner's approval still applies.`
         : outcome.reason === 'blocked'
           ? `${outcome.message}\nTell your owner in plain words that their uncommitted changes in the project's folder would be overwritten, and that they can commit or put those away first. Never touch those files yourself.`
           : outcome.reason === 'empty'
             ? "This room's branch has no commit that is not merged already, so there is nothing to merge. If changes were made somewhere else, find them first."
             : outcome.message
-    case 'merged':
-      return `Merged into ${outcome.target}. This room keeps its copy, now at the merged code, for its next work. Tell your owner it is merged.`
+    case 'merged': {
+      const check =
+        outcome.check === 'deferred'
+          ? 'Squad will assign the complete check after the remaining work on this branch settles.'
+          : outcome.check === 'complete'
+            ? 'This merged commit already has a complete-check assignment or result.'
+            : finalCheckInstructions(outcome.check.head)
+      return `Merged into ${outcome.target}. This room keeps its copy, now at the merged code, for its next work. Tell your owner it is merged. ${check}`
+    }
   }
 }

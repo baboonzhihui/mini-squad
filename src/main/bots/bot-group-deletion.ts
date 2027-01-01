@@ -15,6 +15,7 @@ import { findGroupCopy, readGroupCode } from './bot-group-copy'
 import type { BotGroupRuntime } from './bot-group-runtime'
 import { publishMembershipRevocation } from './bot-group-membership-revocation'
 import { removeBotGroupHome } from './bot-home-workspace'
+import { closeGroupHiddenWindows } from './bot-group-hidden-windows'
 
 /** Removes the room's rows first, so no queued turn is admitted while its sessions and items are purged. */
 export function deleteBotGroup(
@@ -61,6 +62,7 @@ export async function deleteBotGroupUnlocked(
     }
   }
   groups.store.deleteGroup(groupId)
+  groups.finalChecks.groupRetired()
   groups.untrackHomeFolderId?.(group.folderWorkspaceId)
   publishMembershipRevocation(members)
   groups.changed()
@@ -97,6 +99,9 @@ export async function deleteBotGroupUnlocked(
   if (!copy) {
     return { codeKept: false }
   }
+  await closeGroupHiddenWindows(copy.worktreePath).catch((error: unknown) =>
+    console.warn('[bot-groups] could not close the room’s hidden windows before deletion', error)
+  )
   // Work found nowhere else keeps the copy and its branch, unless its owner agreed to lose it.
   const { removed } = discardCode
     ? await projectLeftoverRemoval.copy(copy, discardCode)

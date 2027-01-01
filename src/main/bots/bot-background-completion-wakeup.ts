@@ -9,3 +9,7 @@ const BACKGROUND_COMPLETION_STARTS_TURN: ReadonlySet<BotAgent> = new Set(['claud
 export function botBackgroundCompletionStartsTurn(agent: BotAgent): boolean {
   return BACKGROUND_COMPLETION_STARTS_TURN.has(agent)
 }
+
+export function botGroupCanBackgroundCheck(agent: BotAgent): boolean {
+  return agent === 'codex' || botBackgroundCompletionStartsTurn(agent)
+}

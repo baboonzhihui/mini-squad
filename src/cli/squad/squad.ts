@@ -30,10 +30,17 @@ const ROOM_TIMEOUT_MS = 10 * 60_000
 
 const roomCommand =
   (method: 'squad.room.start' | 'squad.room.merge'): CommandHandler =>
-  async ({ client, json }) => {
-    const response = await client.call<{ text: string }>(method, callerChat(), {
-      timeoutMs: ROOM_TIMEOUT_MS
-    })
+  async ({ client, json, flags }) => {
+    const head = getOptionalStringFlag(flags, 'check-head')
+    const result = getOptionalStringFlag(flags, 'check-result')
+    const check = head !== undefined || result !== undefined ? { head, result } : undefined
+    const response = await client.call<{ text: string }>(
+      method,
+      { ...callerChat(), check },
+      {
+        timeoutMs: ROOM_TIMEOUT_MS
+      }
+    )
     printResult(response, json, ({ text }) => text)
   }
 

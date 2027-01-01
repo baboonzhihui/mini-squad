@@ -45,6 +45,9 @@ export const BotGroupTurnSchema = lazyZodSchema(() =>
     mailbox: z.literal(true).optional(),
     /** Read from the worker relation, never stored on the message. */
     workerDispatchIds: z.array(z.string()).optional(),
+    waitingForMemory: z.literal(true).optional(),
+    /** Stopped while it waited, so it never ran; a running turn's Stop only sets `outcome`. */
+    stoppedBeforeStart: z.literal(true).optional(),
     error: z.string().optional(),
     /** `error`'s code, so each client can say it in its reader's language. */
     failure: StoredBotFailureSchema,
@@ -169,6 +172,8 @@ export const BotGroupMessageSchema = lazyZodSchema(() =>
     asking: z.string().min(1).optional().catch(undefined),
     /** This mail wake can post its finished reply separately from the wake line. */
     mailFollowUp: z.literal(true).optional(),
+    backgroundCheckWake: z.literal(true).optional(),
+    finalCheckWake: z.literal(true).optional(),
     /** On a post an automation's run made, served as its owner's: the run, shown as its run row. */
     automationRun: AutomationRunMessageSchema.optional().catch(undefined),
     /** Beside `automationRun`: where the run's words came from and who did its event, so a hand-off
@@ -200,10 +205,13 @@ export type BotGroupMessage = z.infer<typeof BotGroupMessageSchema>
 /** Whether a line starts a request of its own: a person's post, an item change made outside the
  *  room, or a worker report that landed after a Stop. */
 export function startsBotGroupRequest(
-  message: Pick<BotGroupMessage, 'author' | 'fromItems' | 'fromReports'>
+  message: Pick<BotGroupMessage, 'author' | 'fromItems' | 'fromReports' | 'finalCheckWake'>
 ): boolean {
   return (
-    message.author.kind === 'owner' || message.fromItems === true || message.fromReports === true
+    message.author.kind === 'owner' ||
+    message.fromItems === true ||
+    message.fromReports === true ||
+    message.finalCheckWake === true
   )
 }
 

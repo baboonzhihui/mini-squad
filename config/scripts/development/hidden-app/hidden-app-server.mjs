@@ -1,8 +1,17 @@
 // Holds the hidden app for `pnpm app:hidden`: launches it, fills it, and runs what the command sends.
 // It runs code on request, so it answers only on this computer and only to the token beside its port.
 import { execFileSync, spawn } from 'node:child_process'
+import { once } from 'node:events'
+import { finished } from 'node:stream/promises'
 import { randomBytes, timingSafeEqual } from 'node:crypto'
-import { createWriteStream, existsSync, mkdirSync, realpathSync, writeFileSync } from 'node:fs'
+import {
+  createWriteStream,
+  existsSync,
+  mkdirSync,
+  realpathSync,
+  rmSync,
+  writeFileSync
+} from 'node:fs'
 import { createServer } from 'node:http'
 import { createRequire } from 'node:module'
 import path from 'node:path'
@@ -172,20 +181,40 @@ async function main() {
   const log = createWriteStream(path.join(workDir, 'app.log'))
   app.stdout.pipe(log)
   app.stderr.pipe(log)
-  const quit = () => {
-    if (process.platform === 'win32') {
-      // The app's own helpers go with it.
-      try {
-        execFileSync('taskkill', ['/PID', String(app.pid), '/T', '/F'], { stdio: 'ignore' })
-      } catch {
-        // Already gone.
-      }
-    } else {
-      app.kill()
+  let registration
+  const unregister = () => {
+    if (registration) {
+      rmSync(registration, { force: true })
     }
-    process.exit(0)
   }
-  app.on('exit', () => process.exit(0))
+  const appRunning = () => app.pid && app.exitCode === null && app.signalCode === null
+  const stopApp = () => {
+    if (!appRunning()) {
+      return
+    }
+    if (process.platform === 'win32') {
+      execFileSync('taskkill.exe', ['/PID', String(app.pid), '/T', '/F'], {
+        windowsHide: true,
+        stdio: 'ignore'
+      })
+    } else {
+      app.kill('SIGTERM')
+    }
+  }
+  let quitting
+  const appClosed = once(app, 'close')
+  process.once('exit', () => {
+    try {
+      stopApp()
+    } finally {
+      unregister()
+    }
+  })
+  app.once('exit', () => {
+    if (!quitting) {
+      process.exit(0)
+    }
+  })
   const page = await connect(debugPort)
   page.setDefaultTimeout(10_000)
   const cdp = await page.context().newCDPSession(page)
@@ -197,6 +226,48 @@ async function main() {
       mobile: false
     })
   await size(1500, 950)
+  const stop = async () => {
+    const force =
+      process.platform === 'win32'
+        ? undefined
+        : setTimeout(() => {
+            if (appRunning()) {
+              app.kill('SIGKILL')
+            }
+          }, 5_000).unref()
+    try {
+      try {
+        stopApp()
+      } catch (error) {
+        // Taskkill can return an error if a child exited while it walked the tree.
+        const closed = await Promise.race([
+          appClosed.then(() => true),
+          delay(1_000).then(() => false)
+        ])
+        if (!closed) {
+          throw error
+        }
+      }
+      await appClosed
+      await finished(log)
+      unregister()
+      rmSync(path.join(workDir, 'server.json'), { force: true })
+    } finally {
+      clearTimeout(force)
+    }
+  }
+  const quit = () =>
+    (quitting ??= stop().catch((error) => {
+      quitting = undefined
+      throw error
+    }))
+  const idleQuit = () =>
+    void quit().then(
+      () => process.exit(0),
+      () => process.exit(1)
+    )
+  process.once('SIGTERM', idleQuit)
+  process.once('SIGINT', idleQuit)
   const rpc = async (method, params) => {
     const answer = await page.evaluate((call) => window.api.runtime.call(call), { method, params })
     if (!answer.ok) {
@@ -219,7 +290,7 @@ async function main() {
   }
   const { bots, group } = await seed(rpc)
 
-  let idle = setTimeout(quit, IDLE_MS)
+  let idle = setTimeout(idleQuit, IDLE_MS)
   const handle = async ({ kind, name, script }) => {
     if (kind === 'ping') {
       return 'pong'
@@ -228,8 +299,9 @@ async function main() {
       return shot(name)
     }
     if (kind === 'stop') {
-      setTimeout(quit, 50)
-      return 'stopping'
+      await quit()
+      setTimeout(() => process.exit(0), 100).unref()
+      return 'stopped'
     }
     const given = { page, rpc, shot, size, settings, bots, group, repo }
     const run = new AsyncFunction(...Object.keys(given), script)
@@ -243,8 +315,9 @@ async function main() {
       response.writeHead(403).end()
       return
     }
+    response.setHeader('x-orca-window-token', token)
     clearTimeout(idle)
-    idle = setTimeout(quit, IDLE_MS)
+    idle = setTimeout(idleQuit, IDLE_MS)
     const parts = []
     request.on('data', (part) => parts.push(part))
     request.on('end', () => {
@@ -256,13 +329,19 @@ async function main() {
         )
     })
   })
-  server.listen(0, '127.0.0.1', () =>
-    writeFileSync(
-      path.join(workDir, 'server.json'),
-      JSON.stringify({ port: server.address().port, token }),
-      { mode: 0o600 }
-    )
-  )
+  server.listen(0, '127.0.0.1', () => {
+    const gitDir = execFileSync('git', ['rev-parse', '--absolute-git-dir'], {
+      cwd: projectRoot,
+      encoding: 'utf8',
+      windowsHide: true
+    }).trim()
+    const directory = path.join(gitDir, 'squad-windows')
+    mkdirSync(directory, { recursive: true, mode: 0o700 })
+    registration = path.join(directory, `hidden-app-${randomBytes(8).toString('hex')}.json`)
+    const state = JSON.stringify({ port: server.address().port, token })
+    writeFileSync(registration, state, { mode: 0o600, flag: 'wx' })
+    writeFileSync(path.join(workDir, 'server.json'), state, { mode: 0o600 })
+  })
 }
 
 main().catch((error) => {

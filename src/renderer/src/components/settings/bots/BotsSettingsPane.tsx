@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { botQueueFollowUps } from '../../../../../shared/bots/bot-follow-up-behavior'
+import { normalizeGroupMemoryReserveGb } from '../../../../../shared/bots-global-settings'
 import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../shared/orca-profiles/orca-cloud-team-policy'
 import { useTranslate } from '@/i18n/use-translate'
 import { useOrcaTeamFeatureBlocked } from '@/lib/orca-team-policy'
@@ -15,6 +16,7 @@ import { WorkspaceCleanupSettingsPane } from '../workspace-cleanup/WorkspaceClea
 import { getWorkspaceCleanupSettingsSearchParts } from '../workspace-cleanup/workspace-cleanup-settings-search'
 import { useBotSettingsAccounts, useBotSettingsComputers } from './bot-settings-computers'
 import { BotsList } from './BotsList'
+import { BotGroupMemoryReserveRow } from './BotGroupMemoryReserveRow'
 import { BotAccountGroup, BotComputerGroup } from './BotSettingsGroups'
 
 /** The bots switch and every bot, then each Orca account and each computer with bots. */
@@ -85,6 +87,12 @@ export function BotsSettingsPane({
             onChange={() =>
               updateSettings({ botFollowUps: botQueueFollowUps(settings) ? 'steer' : 'queue' })
             }
+          />
+        ) : null}
+        {enabled ? (
+          <BotGroupMemoryReserveRow
+            value={normalizeGroupMemoryReserveGb(settings.groupMemoryReserveGb)}
+            onChange={(groupMemoryReserveGb) => updateSettings({ groupMemoryReserveGb })}
           />
         ) : null}
         {enabled && sharingOffered ? (

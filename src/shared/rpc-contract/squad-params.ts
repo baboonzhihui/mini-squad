@@ -39,7 +39,15 @@ export const SquadTempWorktreeHandleParams = lazyZodSchema(() =>
 
 /** Sent from a group member's own chat, which says which group it is for. */
 export const SquadRoomParams = lazyZodSchema(() =>
-  z.object({ callerSessionId: z.string().min(1).optional() })
+  z.object({
+    callerSessionId: z.string().min(1).optional(),
+    check: z
+      .object({
+        head: z.string().regex(/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/),
+        result: z.enum(['passed', 'failed', 'skipped'])
+      })
+      .optional()
+  })
 )
 
 export const SquadHandoffValidateParams = lazyZodSchema(() =>
