@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
   describeAgentFailure,
-  describeBotTurnRejection,
   GENERIC_FAILURE_REASON,
   GENERIC_NOT_STARTED_REASON
 } from './agent-failure-reason'
+import { describeBotTurnRejection } from '../bots/bot-turn-rejection-reason'
 
 const FAKE_EMAIL = 'fake-owner@example.test'
 const FAKE_SECRET = 'sk-FAKE-SECRET-KEY-987654'

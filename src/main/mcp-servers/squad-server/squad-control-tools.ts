@@ -2,7 +2,7 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
 import type { AiGroupAction } from '../../../shared/rpc-contract/ai-access-params'
-import { sanitizeSquadReadChatResult } from '../../../shared/agent-conversations/agent-failure-reason'
+import { sanitizeSquadReadChatResult } from '../../../shared/agent-conversations/agent-failure-reason-sanitize'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import { answer, json, registerInputTools } from './squad-window-input-tools'
 import type { SquadCall, SquadWindows } from './squad-window-tools'

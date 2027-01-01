@@ -2,10 +2,10 @@
 import { randomUUID } from 'node:crypto'
 import {
   describeAgentFailure,
-  describeBotTurnRejection,
   lastErrorRowFailure,
   type AgentFailureDescription
 } from '../../shared/agent-conversations/agent-failure-reason'
+import { describeBotTurnRejection } from '../../shared/bots/bot-turn-rejection-reason'
 import {
   isBotGroupMemberSession,
   type BotGroup,
