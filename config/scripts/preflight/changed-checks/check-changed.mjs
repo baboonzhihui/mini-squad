@@ -29,6 +29,9 @@ const MAX_PATH_ARGUMENT_CHARS = 24_000
 // Leave room under cmd.exe's 8,191-character limit for the executable, flags, and report path.
 const MAX_MOBILE_SHELL_PATH_CHARS = 6_000
 const LINTABLE = /\.[cm]?[jt]sx?$/
+// With scripts: postinstall generates modules the mobile typecheck imports.
+const MOBILE_INSTALL = 'pnpm --dir mobile install --frozen-lockfile --prefer-offline'
+const MOBILE_UNCHECKED = 'mobile typecheck NOT CHECKED'
 
 function parseArgs(argv) {
   const options = {
@@ -232,6 +235,29 @@ export function buildTasks(root, plan, { files, mergeBase, maxWorkers, bun, tran
           // A worker cap means a shared host; 4 checkers cut typecheck CPU by about a third.
           ...(maxWorkers ? [`--checkers=${Math.max(2, Number(maxWorkers) * 2)}`] : [])
         ])
+      ]
+    })
+  }
+  if (plan.mobileTypecheck) {
+    // A missing install fails the gate: an unchecked project must never read as passed.
+    const installed = existsSync(path.join(root, 'mobile/node_modules/typescript/package.json'))
+    tasks.push({
+      heavy: installed,
+      name: installed ? 'mobile typecheck' : MOBILE_UNCHECKED,
+      steps: [
+        installed
+          ? step(node, [
+              'config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs',
+              '--project=mobile/tsconfig.json'
+            ])
+          : {
+              label: MOBILE_UNCHECKED,
+              run: () => {
+                throw new Error(
+                  `Mobile dependencies are not installed. Run ${MOBILE_INSTALL} and rerun.`
+                )
+              }
+            }
       ]
     })
   }
@@ -457,9 +483,7 @@ export async function main(root, argv) {
     files.some((file) => file.startsWith('mobile/')) &&
     !mobileInstalled(root)
   ) {
-    throw new Error(
-      'Mobile changed. Run pnpm --dir mobile install --frozen-lockfile --prefer-offline --ignore-scripts and rerun.'
-    )
+    throw new Error(`Mobile changed, ${MOBILE_UNCHECKED}. Run ${MOBILE_INSTALL} and rerun.`)
   }
   const hash = computePassHash(root, mergeBase, files)
   if (!options.force && !options.related && readPassHash(root) === hash) {
@@ -496,6 +520,7 @@ export async function main(root, argv) {
   }
   if (
     plan.typecheckProjects.length > 0 ||
+    plan.mobileTypecheck ||
     plan.unitTests.related.length + plan.unitTests.colocated.length > 0
   ) {
     buildWorkspacePackages(root, env)
@@ -565,6 +590,9 @@ export async function main(root, argv) {
     console.error(
       `\n✗ ${failed.length} of ${results.length} check(s) failed in ${seconds(startedAt)}: ${failed.map((result) => result.task.name).join(', ')}`
     )
+    if (failed.some((result) => result.task.name === MOBILE_UNCHECKED)) {
+      console.error(`${MOBILE_UNCHECKED}: run ${MOBILE_INSTALL} and rerun.`)
+    }
     return 1
   }
   writePassHash(root, hash)

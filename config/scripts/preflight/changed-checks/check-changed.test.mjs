@@ -89,6 +89,28 @@ it.each(['direct imports', 'related', 'explicit paths'])(
   }
 )
 
+it('fails a shared change whose mobile typecheck cannot run', async () => {
+  const { mobileTypecheck } = planChangedChecks([shared], {
+    scriptsDir: path.join(repo, 'config/scripts'),
+    listDirectory: () => [],
+    readVersions: () => [null, null]
+  })
+  const task = buildTasks(
+    root,
+    {
+      mobileTypecheck,
+      unitTests: { related: [], colocated: [] },
+      typecheckProjects: [],
+      staticAnalysis: false,
+      checks: []
+    },
+    { files: [shared], mergeBase: 'base' }
+  )[0]
+  const result = await runTask(task, context())
+  expect(result.ok).toBe(false)
+  expect(result.output).toContain('mobile typecheck NOT CHECKED')
+})
+
 it('rejects a successful mobile run that omits a selected file', async () => {
   writeMobileReporter()
   await expect(
