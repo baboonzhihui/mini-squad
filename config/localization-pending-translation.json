@@ -1,0 +1,1038 @@
+[
+  {
+    "filePath": "src/renderer/src/app-shell/chrome/ThemeToggleButton.tsx",
+    "kind": "jsx-attribute:aria-label",
+    "text": "切换至晨雾瓷白主题",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/app-shell/chrome/ThemeToggleButton.tsx",
+    "kind": "jsx-attribute:aria-label",
+    "text": "切换至深空曜石主题",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/app-shell/chrome/ThemeToggleButton.tsx",
+    "kind": "jsx-expression",
+    "text": "切换至晨雾瓷白主题",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/app-shell/chrome/ThemeToggleButton.tsx",
+    "kind": "jsx-expression",
+    "text": "切换至深空曜石主题",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/BotGroupBreakerFooter.tsx",
+    "kind": "jsx-expression",
+    "text": "待命",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/BotGroupBreakerFooter.tsx",
+    "kind": "jsx-expression",
+    "text": "运行中",
+    "dynamic": true,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/BotGroupBreakerFooter.tsx",
+    "kind": "jsx-text",
+    "text": "本群小队",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/BotGroupBreakerFooter.tsx",
+    "kind": "jsx-text",
+    "text": "名成员 ·",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/BotGroupChat.tsx",
+    "kind": "user-visible-call",
+    "text": "接手",
+    "dynamic": true,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/BotGroupChat.tsx",
+    "kind": "user-visible-call",
+    "text": "已继续，由",
+    "dynamic": true,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/BotGroupChat.tsx",
+    "kind": "user-visible-call",
+    "text": "已解除自动交接限制，回复或 @成员 即可继续",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/BotGroupItemsPanel.tsx",
+    "kind": "jsx-text",
+    "text": "待办事项",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/BotGroupItemsPanel.tsx",
+    "kind": "jsx-text",
+    "text": "待开始",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/BotGroupItemsPanel.tsx",
+    "kind": "jsx-text",
+    "text": "待确认",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/BotGroupItemsPanel.tsx",
+    "kind": "jsx-text",
+    "text": "进行中",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/BotGroupItemsPanel.tsx",
+    "kind": "jsx-text",
+    "text": "已完成",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/BotGroupItemsPanel.tsx",
+    "kind": "jsx-text",
+    "text": "自动交接已暂停，等你在对话里点“继续执行”。",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/BotGroupPeerRequestLine.tsx",
+    "kind": "jsx-expression",
+    "text": "处理中…",
+    "dynamic": false,
+    "count": 2
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/BotGroupPeerRequestLine.tsx",
+    "kind": "jsx-expression",
+    "text": "继续执行",
+    "dynamic": false,
+    "count": 2
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/BotGroupPeerRequestLine.tsx",
+    "kind": "jsx-expression",
+    "text": "解除限制",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/BotGroupPeerRequestLine.tsx",
+    "kind": "jsx-expression",
+    "text": "已继续",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/BotGroupPeerRequestLine.tsx",
+    "kind": "jsx-expression",
+    "text": "已解除限制",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/BotSidebarNewMenu.tsx",
+    "kind": "jsx-text",
+    "text": "帮忙",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/items/BotItemRow.tsx",
+    "kind": "object-property:label",
+    "text": "待开始",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/items/BotItemRow.tsx",
+    "kind": "object-property:label",
+    "text": "待确认",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/items/BotItemRow.tsx",
+    "kind": "object-property:label",
+    "text": "等待中",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/items/BotItemRow.tsx",
+    "kind": "object-property:label",
+    "text": "进行中",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/items/BotItemRow.tsx",
+    "kind": "object-property:label",
+    "text": "已取消",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/items/BotItemRow.tsx",
+    "kind": "object-property:label",
+    "text": "已完成",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SidebarBotsEmptyState.tsx",
+    "kind": "jsx-expression",
+    "text": "添加常用 Bot",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SidebarBotsEmptyState.tsx",
+    "kind": "jsx-expression",
+    "text": "正在添加…",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SidebarBotsEmptyState.tsx",
+    "kind": "jsx-text",
+    "text": "还没有 Bot",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SidebarBotsEmptyState.tsx",
+    "kind": "jsx-text",
+    "text": "先添加常用的产品、前端、后端、测试等 Bot，或自己新建一个",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SidebarBotsEmptyState.tsx",
+    "kind": "jsx-text",
+    "text": "新建 Bot",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadBotDefinitionFields.tsx",
+    "kind": "jsx-attribute:aria-label",
+    "text": "引擎",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadBotDefinitionFields.tsx",
+    "kind": "jsx-attribute:label",
+    "text": "技能（小写英文名，用逗号分隔）",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadBotDefinitionFields.tsx",
+    "kind": "jsx-attribute:label",
+    "text": "名称",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadBotDefinitionFields.tsx",
+    "kind": "jsx-attribute:label",
+    "text": "模型",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadBotDefinitionFields.tsx",
+    "kind": "jsx-attribute:label",
+    "text": "引擎",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadBotDefinitionFields.tsx",
+    "kind": "jsx-attribute:placeholder",
+    "text": "引擎默认",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadBotDefinitionFields.tsx",
+    "kind": "jsx-expression",
+    "text": "不可用",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadBotDefinitionFields.tsx",
+    "kind": "jsx-expression",
+    "text": "该引擎当前不可用，请重选",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadBotDefinitionFields.tsx",
+    "kind": "jsx-expression",
+    "text": "该引擎已停用，请重选可用引擎",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadBotDefinitionFields.tsx",
+    "kind": "jsx-expression",
+    "text": "已停用",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadHandoffCard.tsx",
+    "kind": "jsx-attribute:label",
+    "text": "变更文件",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadHandoffCard.tsx",
+    "kind": "jsx-attribute:label",
+    "text": "待接力事项",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadHandoffCard.tsx",
+    "kind": "jsx-attribute:label",
+    "text": "目标",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadHandoffCard.tsx",
+    "kind": "jsx-attribute:label",
+    "text": "验收标准",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadHandoffCard.tsx",
+    "kind": "jsx-attribute:label",
+    "text": "已完成",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadHandoffCard.tsx",
+    "kind": "jsx-attribute:label",
+    "text": "约束与边界",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadHandoffCard.tsx",
+    "kind": "jsx-text",
+    "text": "定向交接摘要",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerBotCard.tsx",
+    "kind": "jsx-attribute:aria-label",
+    "text": "不改",
+    "dynamic": true,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerBotCard.tsx",
+    "kind": "jsx-attribute:label",
+    "text": "名称",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerBotCard.tsx",
+    "kind": "jsx-attribute:label",
+    "text": "模型",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerBotCard.tsx",
+    "kind": "jsx-attribute:label",
+    "text": "引擎",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerBotCard.tsx",
+    "kind": "jsx-expression",
+    "text": "没有读到它现在的职责说明，暂时不能确认",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerBotCard.tsx",
+    "kind": "jsx-expression",
+    "text": "正在读取现在的职责说明…",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerBotCard.tsx",
+    "kind": "jsx-text",
+    "text": "（会删掉技能文件）",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerBotCard.tsx",
+    "kind": "jsx-text",
+    "text": "会影响：",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerBotCard.tsx",
+    "kind": "jsx-text",
+    "text": "去掉技能",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerBotCard.tsx",
+    "kind": "jsx-text",
+    "text": "它的文件夹会留在电脑上，包括职责说明和记忆。",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerBotCard.tsx",
+    "kind": "jsx-text",
+    "text": "它会退出：",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerBotCard.tsx",
+    "kind": "jsx-text",
+    "text": "增加技能",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerBotCard.tsx",
+    "kind": "jsx-text",
+    "text": "职责说明",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerCardShell.tsx",
+    "kind": "jsx-text",
+    "text": "取消",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerChatTimeline.tsx",
+    "kind": "jsx-text",
+    "text": "没有改名：",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerChatTimeline.tsx",
+    "kind": "jsx-text",
+    "text": "没有连上",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerChatTimeline.tsx",
+    "kind": "jsx-text",
+    "text": "群组交接记录",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerChatTimeline.tsx",
+    "kind": "jsx-text",
+    "text": "想给我起个名字也可以：点页面上方的名字就能改，或者直接告诉我。",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerChatTimeline.tsx",
+    "kind": "jsx-text",
+    "text": "已改名为：",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerChatTimeline.tsx",
+    "kind": "jsx-text",
+    "text": "已记住：",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerChatTimeline.tsx",
+    "kind": "jsx-text",
+    "text": "已忘掉：",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerChatTimeline.tsx",
+    "kind": "jsx-text",
+    "text": "这次的确认卡片格式不对，没有显示出来。可以让它重新生成。（",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerChatTimeline.tsx",
+    "kind": "jsx-text",
+    "text": "正在读取对话…",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerChatTimeline.tsx",
+    "kind": "jsx-text",
+    "text": "重试",
+    "dynamic": false,
+    "count": 2
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerComposer.tsx",
+    "kind": "object-property:placeholder",
+    "text": "说说要改哪个 Bot、想建什么群，或问问进展",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerIdentity.tsx",
+    "kind": "jsx-attribute:aria-label",
+    "text": "换头像",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerIdentity.tsx",
+    "kind": "jsx-attribute:aria-label",
+    "text": "头像",
+    "dynamic": true,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerIdentity.tsx",
+    "kind": "jsx-text",
+    "text": "恢复默认图标",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerIdentity.tsx",
+    "kind": "jsx-text",
+    "text": "维护 Bot，按需求建群，查看各群组进展",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerPage.tsx",
+    "kind": "jsx-attribute:aria-label",
+    "text": "关闭",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerPage.tsx",
+    "kind": "jsx-attribute:aria-label",
+    "text": "群组状态",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerPage.tsx",
+    "kind": "jsx-expression",
+    "text": "现在没有可用的 AI 引擎。",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerPage.tsx",
+    "kind": "jsx-text",
+    "text": "角色模板已经去掉，以后直接用 Bot。",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerPage.tsx",
+    "kind": "jsx-text",
+    "text": "群组状态",
+    "dynamic": false,
+    "count": 2
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerPage.tsx",
+    "kind": "jsx-text",
+    "text": "已转成 Bot：",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerPage.tsx",
+    "kind": "jsx-text",
+    "text": "暂时不能回答，群组状态照常可看。",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerPage.tsx",
+    "kind": "jsx-text",
+    "text": "这些模板你改过，但已有对应的 Bot，保留了 Bot 现在的内容：",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerPage.tsx",
+    "kind": "jsx-text",
+    "text": "知道了",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerPage.tsx",
+    "kind": "jsx-text",
+    "text": "重新检测",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerProposalCard.tsx",
+    "kind": "jsx-attribute:aria-label",
+    "text": "编辑",
+    "dynamic": true,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerProposalCard.tsx",
+    "kind": "jsx-attribute:aria-label",
+    "text": "群组名称",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerProposalCard.tsx",
+    "kind": "jsx-attribute:aria-label",
+    "text": "移除",
+    "dynamic": true,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerProposalCard.tsx",
+    "kind": "jsx-attribute:placeholder",
+    "text": "群组名称",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerProposalCard.tsx",
+    "kind": "jsx-expression",
+    "text": "改用已有",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerProposalCard.tsx",
+    "kind": "jsx-expression",
+    "text": "默认模型",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerProposalCard.tsx",
+    "kind": "jsx-expression",
+    "text": "未知 Bot",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerProposalCard.tsx",
+    "kind": "jsx-expression",
+    "text": "新建",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerProposalCard.tsx",
+    "kind": "jsx-expression",
+    "text": "已有",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerProposalCard.tsx",
+    "kind": "jsx-expression",
+    "text": "重选",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerProposalCard.tsx",
+    "kind": "jsx-text",
+    "text": "），不用 Claude 订阅",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerProposalCard.tsx",
+    "kind": "jsx-text",
+    "text": "%，可能不够做完，可以先给它换个引擎",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerProposalCard.tsx",
+    "kind": "jsx-text",
+    "text": "额度只剩",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerProposalCard.tsx",
+    "kind": "jsx-text",
+    "text": "换回新建“",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerProposalCard.tsx",
+    "kind": "jsx-text",
+    "text": "添加已有的 Bot",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerProposalCard.tsx",
+    "kind": "jsx-text",
+    "text": "新建群组",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerProposalCard.tsx",
+    "kind": "jsx-text",
+    "text": "已停用",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerProposalCard.tsx",
+    "kind": "jsx-text",
+    "text": "Claude Code 现在走第三方服务（",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerStatusPanel.tsx",
+    "kind": "jsx-attribute:title",
+    "text": "群组",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerStatusPanel.tsx",
+    "kind": "jsx-attribute:title",
+    "text": "需要你处理",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerStatusPanel.tsx",
+    "kind": "jsx-expression",
+    "text": "· 待开始",
+    "dynamic": true,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerStatusPanel.tsx",
+    "kind": "jsx-expression",
+    "text": "· 已完成",
+    "dynamic": true,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerStatusPanel.tsx",
+    "kind": "jsx-expression",
+    "text": "还没有待办",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerStatusPanel.tsx",
+    "kind": "jsx-expression",
+    "text": "进行中",
+    "dynamic": true,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerStatusPanel.tsx",
+    "kind": "jsx-expression",
+    "text": "看不到状态：那台电脑没连上，或版本较旧",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerStatusPanel.tsx",
+    "kind": "jsx-expression",
+    "text": "正在读取…",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerStatusPanel.tsx",
+    "kind": "jsx-text",
+    "text": "个成员",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerStatusPanel.tsx",
+    "kind": "jsx-text",
+    "text": "个群",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerStatusPanel.tsx",
+    "kind": "jsx-text",
+    "text": "还没有 Bot。让",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerStatusPanel.tsx",
+    "kind": "jsx-text",
+    "text": "还没有群组。告诉",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerStatusPanel.tsx",
+    "kind": "jsx-text",
+    "text": "你要做什么，它会帮你挑 Bot 建群。",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerStatusPanel.tsx",
+    "kind": "jsx-text",
+    "text": "未安装",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerStatusPanel.tsx",
+    "kind": "jsx-text",
+    "text": "新建一个，或在左侧 Bot 列表里添加。",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerStatusPanel.tsx",
+    "kind": "jsx-text",
+    "text": "已暂停",
+    "dynamic": false,
+    "count": 2
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerStatusPanel.tsx",
+    "kind": "jsx-text",
+    "text": "正在工作",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadManagerStatusPanel.tsx",
+    "kind": "jsx-text",
+    "text": "正在判断要不要继续",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadMemberEngineChange.tsx",
+    "kind": "jsx-attribute:aria-label",
+    "text": "不换引擎和模型",
+    "dynamic": true,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadMemberEngineChange.tsx",
+    "kind": "jsx-expression",
+    "text": "，这些群里也跟着换：",
+    "dynamic": true,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadMemberEngineChange.tsx",
+    "kind": "jsx-expression",
+    "text": "默认模型",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadMemberEngineChange.tsx",
+    "kind": "jsx-text",
+    "text": "不换",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/SquadMemberEngineChange.tsx",
+    "kind": "jsx-text",
+    "text": "会换掉现在的",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/use-squad-manager-bot-action.ts",
+    "kind": "user-visible-call",
+    "text": "已完成：",
+    "dynamic": true,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/use-squad-manager-chat.ts",
+    "kind": "object-property:message",
+    "text": "上一条还在回答，等它答完再点重试",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/use-squad-manager-chat.ts",
+    "kind": "object-property:message",
+    "text": "已取消本次生成，可点击重试",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/use-squad-manager-chat.ts",
+    "kind": "object-property:message",
+    "text": "这条消息没有收到回复，可点击重试",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/use-squad-manager-chat.ts",
+    "kind": "object-property:message",
+    "text": "AI 连接已断开，请重试",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/use-squad-manager-chat.ts",
+    "kind": "user-visible-call",
+    "text": "消息过长，请控制在 8000 字以内",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/use-squad-manager-commands.ts",
+    "kind": "object-property:error",
+    "text": "，换引擎和模型请点输入框下面的名称",
+    "dynamic": true,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/use-squad-manager-commands.ts",
+    "kind": "object-property:error",
+    "text": "这里不能用 /",
+    "dynamic": true,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/onboarding/landing/landing-layout.tsx",
+    "kind": "jsx-text",
+    "text": "迷你特战队 · 本地多智能体协作工作台",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/onboarding/landing/Landing.tsx",
+    "kind": "jsx-text",
+    "text": "· 建 Bot、建群",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/navigation/SettingsHeader.tsx",
+    "kind": "jsx-text",
+    "text": "零遥测",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/sidebar/chrome/SidebarNav.tsx",
+    "kind": "jsx-attribute:aria-label",
+    "text": "件事需要你处理",
+    "dynamic": true,
+    "count": 1
+  },
+  {
+    "filePath": "src/shared/bots/squad-bot-action.ts",
+    "kind": "object-property:message",
+    "text": "没有写明要改什么",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/shared/bots/squad-bot-action.ts",
+    "kind": "object-property:message",
+    "text": "同一个 Bot 只能出现一次",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/shared/bots/squad-reply-block.ts",
+    "kind": "object-property:error",
+    "text": "回复中只能包含一个",
+    "dynamic": true,
+    "count": 1
+  },
+  {
+    "filePath": "src/shared/bots/squad-reply-block.ts",
+    "kind": "object-property:error",
+    "text": "块没有写完整",
+    "dynamic": true,
+    "count": 1
+  },
+  {
+    "filePath": "src/shared/bots/squad-reply-block.ts",
+    "kind": "object-property:error",
+    "text": "JSON 无法解析：",
+    "dynamic": true,
+    "count": 1
+  }
+]
