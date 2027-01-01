@@ -76,15 +76,6 @@ export async function collectSourceFiles(root, dir) {
   return files
 }
 
-function flattenCatalogKeys(value, prefix = '') {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-    return prefix ? [prefix] : []
-  }
-  return Object.entries(value).flatMap(([key, child]) =>
-    flattenCatalogKeys(child, prefix ? `${prefix}.${key}` : key)
-  )
-}
-
 function expressionNameText(node) {
   if (ts.isIdentifier(node)) {
     return node.text
@@ -131,11 +122,16 @@ export function collectLocalizationKeyReferences(filePath, sourceText, root = pr
       ) {
         const secondArg = node.arguments[1]
         const fallback = secondArg && ts.isStringLiteralLike(secondArg) ? secondArg.text : undefined
-        const keys = pluralFamilyDefaults(ts, firstArg.text, fallback, node.arguments[2]) ?? [
-          [firstArg.text, fallback]
-        ]
-        for (const [key, value] of keys) {
-          references.push(reportAt(root, filePath, sourceFile, firstArg, key, value))
+        const pluralKeys = pluralFamilyDefaults(ts, firstArg.text, fallback, node.arguments[2])
+        if (pluralKeys) {
+          for (const [key, value] of pluralKeys) {
+            references.push({
+              ...reportAt(root, filePath, sourceFile, firstArg, key, value),
+              ...(key === `${firstArg.text}_other` ? { pluralBaseKey: firstArg.text } : {})
+            })
+          }
+        } else {
+          references.push(reportAt(root, filePath, sourceFile, firstArg, firstArg.text, fallback))
         }
       }
     }
@@ -278,6 +274,19 @@ function flattenCatalogEntries(value, prefix = '', entries = new Map()) {
 
 function getCatalogEntry(catalog, key) {
   return key.split('.').reduce((cursor, part) => cursor?.[part], catalog)
+}
+
+export function hasCatalogKey(catalogEntries, reference) {
+  if (catalogEntries.has(reference.key)) {
+    return true
+  }
+  const baseKey = reference.pluralBaseKey
+  // i18next falls back from x_other to x when en.json defines string x and x_one.
+  return (
+    typeof baseKey === 'string' &&
+    catalogEntries.has(baseKey) &&
+    catalogEntries.has(`${baseKey}_one`)
+  )
 }
 
 function setCatalogEntry(catalog, key, value) {
@@ -535,7 +544,7 @@ export async function main(
   if (reportDottedCatalogKeys('en.json', catalog) !== 0) {
     return 1
   }
-  let catalogKeys = new Set(flattenCatalogKeys(catalog))
+  let catalogEntries = flattenCatalogEntries(catalog)
   const references =
     sharedReferences ?? (await collectLocalizationReferences(root, surface.sourceRoots))
 
@@ -544,13 +553,13 @@ export async function main(
     return 1
   }
 
-  const missing = references.filter((reference) => !catalogKeys.has(reference.key))
+  const missing = references.filter((reference) => !hasCatalogKey(catalogEntries, reference))
   if (missing.length > 0) {
     const missingFallbacks = referencesMissingFallbacks(missing)
     if (options.fix && missingFallbacks.length === 0) {
       const added = applyMissingEnglishEntries(catalog, missing)
       await fs.writeFile(catalogPath, `${JSON.stringify(catalog, null, 2)}\n`, 'utf8')
-      catalogKeys = new Set(flattenCatalogKeys(catalog))
+      catalogEntries = flattenCatalogEntries(catalog)
       console.log(`Added ${added} missing localization key(s) to en.json.`)
     } else {
       if (options.fix && missingFallbacks.length > 0) {
@@ -568,7 +577,9 @@ export async function main(
     }
   }
 
-  const remainingMissing = references.filter((reference) => !catalogKeys.has(reference.key))
+  const remainingMissing = references.filter(
+    (reference) => !hasCatalogKey(catalogEntries, reference)
+  )
   if (remainingMissing.length > 0) {
     console.error(`Localization keys are missing from ${enCatalogLabel}.`)
     console.error('')

@@ -3,16 +3,26 @@ import path from 'node:path'
 
 const PLURAL_KEY_RE = /^(.*)_(zero|one|two|few|many|other)$/
 
-// Locales with more CLDR plural categories than English (ru few/many) source those forms from `_other`.
+// Locales with more CLDR plural categories than English (ru few/many) source those forms from `_other`,
+// or from the base key when English uses base + `_one` (i18next's fallback for `_other`).
 export function resolveLocaleSourceKey(enEntries, localeName, key) {
   if (enEntries.has(key)) {
     return key
   }
   const plural = PLURAL_KEY_RE.exec(key)
-  if (!plural || !localeName || !enEntries.has(`${plural[1]}_other`)) {
+  if (!plural || !localeName) {
     return undefined
   }
-  return pluralCategories(localeName).includes(plural[2]) ? `${plural[1]}_other` : undefined
+  const base = plural[1]
+  const sourceKey = enEntries.has(`${base}_other`)
+    ? `${base}_other`
+    : enEntries.has(base) && enEntries.has(`${base}_one`)
+      ? base
+      : undefined
+  if (!sourceKey) {
+    return undefined
+  }
+  return pluralCategories(localeName).includes(plural[2]) ? sourceKey : undefined
 }
 
 // translate('x', other, { count, defaultValue_one }) names the English catalog keys x_one and x_other.

@@ -4,6 +4,20 @@ import {
   isDocsOnlyPath
 } from '../../workflow/source-routing/pr-code-change-scope.mjs'
 import { listRatchetScripts } from '../../static-analysis/ratchet-runner/run-ratchets.mjs'
+import { LOCALIZATION_SURFACES } from '../../localization/catalog-validation/localization-surfaces.mjs'
+
+const toInputPrefix = (value) => {
+  const posix = value.split(path.sep).join('/')
+  return /\.[cm]?[jt]sx?$/.test(posix) ? posix : `${posix}/`
+}
+
+const DESKTOP_LOCALIZATION_INPUTS = [
+  ...LOCALIZATION_SURFACES.desktop.sourceRoots.map(toInputPrefix),
+  toInputPrefix(LOCALIZATION_SURFACES.desktop.localesDir),
+  'config/scripts/localization/catalog-validation/',
+  'config/scripts/locale-catalog/',
+  'config/scripts/localization/source-extraction/verify-localization-extraction'
+]
 
 // Any of these can change what every check reports, so they select all of them.
 const SELECT_ALL_FILES = new Set(['package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml'])
@@ -145,6 +159,19 @@ export const VERIFY_CHECKS = [
     name: 'skill bundle manifest',
     args: ['config/scripts/skills/bundle-generation/generate-skill-bundle-manifest.mjs'],
     inputs: ['skills/', 'resources/skills/']
+  },
+  {
+    name: 'desktop localization catalog',
+    args: ['config/scripts/localization/catalog-validation/verify-localization-catalog.mjs'],
+    inputs: DESKTOP_LOCALIZATION_INPUTS
+  },
+  {
+    name: 'localization protected copy keys',
+    args: ['config/scripts/localization/catalog-validation/protected-copy-keys.mjs'],
+    inputs: [
+      ...DESKTOP_LOCALIZATION_INPUTS,
+      'src/shared/plugins/languages/protected-copy-keys.json'
+    ]
   },
   {
     name: 'startup and worktree localization coverage',
@@ -444,6 +471,37 @@ export function splitUnitTestInputs(files, listDirectory = () => []) {
   return { related, colocated: [...colocated].sort() }
 }
 
+const MAIN_BLOCKING_RATCHET_NAMES = new Set([
+  'main-sync-fs-ratchet',
+  'main-blocking-api-ratchet',
+  'main-blocking-helper-ratchet'
+])
+
+function mergeMainBlockingRatchets(checks) {
+  const selected = checks.filter((check) => MAIN_BLOCKING_RATCHET_NAMES.has(check.name))
+  if (selected.length < 2) {
+    return checks
+  }
+  const names = selected.map((check) => check.name)
+  const merged = {
+    name: `main-blocking ratchets (${names.join(', ')})`,
+    args: ['config/scripts/static-analysis/ratchet-runner/run-main-blocking-ratchets.mjs', ...names]
+  }
+  const result = []
+  let inserted = false
+  for (const check of checks) {
+    if (MAIN_BLOCKING_RATCHET_NAMES.has(check.name)) {
+      if (!inserted) {
+        result.push(merged)
+        inserted = true
+      }
+      continue
+    }
+    result.push(check)
+  }
+  return result
+}
+
 /** Decides which checks a set of changed paths needs; CI's classifier gates the expensive jobs. */
 export function planChangedChecks(files, { scriptsDir, listDirectory, readVersions }) {
   const jobs = classifyPrJobs(files)
@@ -451,6 +509,9 @@ export function planChangedChecks(files, { scriptsDir, listDirectory, readVersio
     (file) => SELECT_ALL_FILES.has(file) || matchesPrefix(file, SELECT_ALL_PREFIXES)
   )
   const checks = [...listRatchetChecks(scriptsDir), ...VERIFY_CHECKS]
+  const selectedChecks = jobs.static_analysis
+    ? checks.filter((check) => selectAll || isSelected(check, files, { readVersions }))
+    : []
   return {
     staticAnalysis: jobs.static_analysis,
     typecheckProjects: jobs.typecheck ? selectTypecheckProjects(files) : [],
@@ -459,8 +520,6 @@ export function planChangedChecks(files, { scriptsDir, listDirectory, readVersio
     unitTests: jobs.test
       ? splitUnitTestInputs(files, listDirectory)
       : { related: [], colocated: [] },
-    checks: jobs.static_analysis
-      ? checks.filter((check) => selectAll || isSelected(check, files, { readVersions }))
-      : []
+    checks: mergeMainBlockingRatchets(selectedChecks)
   }
 }

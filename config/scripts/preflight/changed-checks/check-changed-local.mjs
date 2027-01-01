@@ -46,10 +46,36 @@ export function unitTestHeavySlot({ useRelated, maxWorkers, explicitFileCount })
   }
 }
 
+const MAIN_BLOCKING_RATCHET_NAMES = new Set([
+  'main-sync-fs-ratchet',
+  'main-blocking-api-ratchet',
+  'main-blocking-helper-ratchet'
+])
+
 export function extraCheckHeavySlot(checkName) {
-  return checkName === 'e2e-typecheck-ratchet'
-    ? { label: `check:changed ${checkName}`, reserveMiB: 2048, rampMs: 15_000 }
-    : undefined
+  if (checkName === 'e2e-typecheck-ratchet') {
+    return { label: `check:changed ${checkName}`, reserveMiB: 2048, rampMs: 15_000 }
+  }
+  if (
+    checkName === 'main-blocking-helper-ratchet' ||
+    checkName.startsWith('main-blocking ratchets (')
+  ) {
+    // Measured process-tree peak: helper 3943 MiB/33s, merged 3342 MiB/26s on Windows.
+    return { label: `check:changed ${checkName}`, reserveMiB: 4000, rampMs: 33_000 }
+  }
+  if (MAIN_BLOCKING_RATCHET_NAMES.has(checkName)) {
+    // Measured process-tree peak: sync-fs 3502 MiB/10s, blocking-api 3454 MiB/13s on Windows.
+    return { label: `check:changed ${checkName}`, reserveMiB: 3600, rampMs: 13_000 }
+  }
+  if (checkName === 'runtime-electron-ratchet') {
+    // Measured process-tree peak: 2683 MiB/3.2s on Windows.
+    return { label: `check:changed ${checkName}`, reserveMiB: 2800, rampMs: 4_000 }
+  }
+  if (checkName === 'rpc params catalog') {
+    // Measured process-tree peak: 1122 MiB/1.9s on Windows.
+    return { label: `check:changed ${checkName}`, reserveMiB: 1200, rampMs: 2_000 }
+  }
+  return undefined
 }
 
 export async function runTaskWithHeavySlot(

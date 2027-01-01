@@ -210,3 +210,48 @@ it('keeps Windows chunks under the escaped cmd.exe limit without dropping paths'
     expect(`cmd.exe ${line}`.length).toBeLessThanOrEqual(8191)
   }
 })
+
+it('merges selected main-blocking ratchets into one run and keeps esbuild checks off the serial lane', () => {
+  const scriptsDir = path.join(repo, 'config', 'scripts')
+  const sharedPlan = planChangedChecks(['src/main/index.ts'], { scriptsDir })
+  const merged = sharedPlan.checks.filter((check) => check.name.startsWith('main-blocking'))
+  expect(merged).toEqual([
+    {
+      name: 'main-blocking ratchets (main-blocking-api-ratchet, main-blocking-helper-ratchet, main-sync-fs-ratchet)',
+      args: [
+        'config/scripts/static-analysis/ratchet-runner/run-main-blocking-ratchets.mjs',
+        'main-blocking-api-ratchet',
+        'main-blocking-helper-ratchet',
+        'main-sync-fs-ratchet'
+      ]
+    }
+  ])
+
+  const singlePlan = planChangedChecks(['src/renderer/src/App.tsx'], { scriptsDir })
+  expect(singlePlan.checks.map((check) => check.name)).toContain('main-blocking-api-ratchet')
+  expect(singlePlan.checks.some((check) => check.name.startsWith('main-blocking ratchets ('))).toBe(
+    false
+  )
+
+  const tasks = buildTasks(
+    root,
+    {
+      unitTests: { related: [], colocated: [] },
+      typecheckProjects: [],
+      staticAnalysis: false,
+      checks: [
+        merged[0],
+        { name: 'runtime-electron-ratchet', args: ['runtime-electron.mjs'] },
+        { name: 'rpc params catalog', args: ['rpc-catalog.mjs', '--check'] },
+        { name: 'e2e-typecheck-ratchet', args: ['e2e-typecheck.mjs'] }
+      ]
+    },
+    { files: [], mergeBase: 'base' }
+  )
+  expect(tasks.map((task) => [task.name, task.heavy, task.heavySlot?.reserveMiB])).toEqual([
+    [merged[0].name, false, 4000],
+    ['runtime-electron-ratchet', false, 2800],
+    ['rpc params catalog', false, 1200],
+    ['e2e-typecheck-ratchet', true, 2048]
+  ])
+})
