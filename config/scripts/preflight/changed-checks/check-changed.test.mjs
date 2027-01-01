@@ -255,3 +255,59 @@ it('merges selected main-blocking ratchets into one run and keeps esbuild checks
     ['e2e-typecheck-ratchet', true, 2048]
   ])
 })
+
+it('selects the three desktop localization checks only for their real inputs without heavy slots', () => {
+  const scriptsDir = path.join(repo, 'config', 'scripts')
+  const namesOf = (files) => planChangedChecks(files, { scriptsDir }).checks.map((c) => c.name)
+
+  const renderer = namesOf(['src/renderer/src/App.tsx'])
+  expect(renderer).toContain('localization extraction')
+  expect(renderer).toContain('localization runtime catalog')
+  expect(renderer).toContain('localization coverage')
+
+  const mainOnly = namesOf(['src/main/index.ts'])
+  expect(mainOnly).toContain('localization extraction')
+  expect(mainOnly).toContain('localization runtime catalog')
+  expect(mainOnly).not.toContain('localization coverage')
+
+  const baseline = namesOf(['config/localization-unreferenced-baseline.json'])
+  expect(baseline).toContain('localization extraction')
+  expect(baseline).toContain('localization runtime catalog')
+  expect(baseline).not.toContain('localization coverage')
+
+  expect(namesOf(['config/localization-pending-translation.json'])).toContain(
+    'localization coverage'
+  )
+  expect(namesOf(['config/localization-coverage-allowlist.json'])).toContain(
+    'localization coverage'
+  )
+  expect(namesOf(['config/i18next.config.ts'])).toContain('localization extraction')
+
+  const unrelated = namesOf(['README.md'])
+  expect(unrelated).not.toContain('localization extraction')
+  expect(unrelated).not.toContain('localization runtime catalog')
+  expect(unrelated).not.toContain('localization coverage')
+
+  const selected = planChangedChecks(['src/renderer/src/i18n/locales/en.json'], {
+    scriptsDir
+  }).checks.filter((check) =>
+    ['localization extraction', 'localization runtime catalog', 'localization coverage'].includes(
+      check.name
+    )
+  )
+  const tasks = buildTasks(
+    root,
+    {
+      unitTests: { related: [], colocated: [] },
+      typecheckProjects: [],
+      staticAnalysis: false,
+      checks: selected
+    },
+    { files: [], mergeBase: 'base' }
+  )
+  expect(tasks.map((task) => [task.name, task.heavy, task.heavySlot])).toEqual([
+    ['localization extraction', false, undefined],
+    ['localization runtime catalog', false, undefined],
+    ['localization coverage', false, undefined]
+  ])
+})
