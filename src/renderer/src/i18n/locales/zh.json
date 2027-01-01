@@ -23152,7 +23152,11 @@
       },
       "needsYou": {
         "tag": "需要你",
-        "open": "打开"
+        "open": "打开",
+        "answered": "已回答",
+        "done": "已完成",
+        "canceled": "已取消",
+        "noReply": "无需回答"
       },
       "botFold": {
         "count": "有 {{count}} 个可用更新",

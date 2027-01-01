@@ -4112,6 +4112,7 @@
       "waitForTurn": "Ajanın yanıtını tamamlamasını bekleyin veya durdurun.",
       "waitMoment": "Biraz bekleyin.",
       "mailOwnerUnconfirmed": "Orca bu mesajın hâlâ bu sohbet için olduğunu doğrulayamadı.",
+      "botPaused": "Bu bot duraklatıldı.",
       "agentNotInstalled": "Bu sohbetin ajanı yüklü değil. Ayarlar → Yapay zekâ sağlayıcıları’ndan yükleyin veya başka bir ajan seçin."
     },
     "workerAutoClose": {
@@ -7697,6 +7698,11 @@
         "youMoved": "{{status}} durumuna taşıdınız: {{items}}",
         "youChanged": "Değiştirdiniz: {{items}}",
         "changes": "{{from}} → {{to}} · {{count}} değişiklik",
+        "askAnswered": "Yanıtlandı",
+        "askAnsweredPart": "{{count}}/{{total}} yanıtlandı",
+        "askDone": "Tamamlandı",
+        "askCanceled": "İptal edildi",
+        "askNoReply": "Yanıt gerekmiyor",
         "chipLabel": "{{title}}, {{status}}",
         "addedAndMoved": "Şu öğeleri ekleyip {{status}} durumuna taşıdı: {{items}}",
         "addedAndAsked": "Şu öğeleri ekleyip size bunlarla ilgili soru sordu: {{items}}",

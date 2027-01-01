@@ -3506,6 +3506,7 @@
       "startNewChat": "Start a new chat to continue.",
       "tryAgain": "Try again.",
       "requestLimit": "Orca hit a request limit.",
+      "botPaused": "This bot is paused.",
       "agentNotInstalled": "The agent in this chat isn’t installed. Install it in Settings → AI providers, or pick another agent."
     },
     "workerAutoClose": {
@@ -7010,6 +7011,11 @@
         "youMoved": "You moved {{items}} to {{status}}",
         "youChanged": "You changed {{items}}",
         "changes": "{{from}} → {{to}} · {{count}} changes",
+        "askAnswered": "Answered",
+        "askAnsweredPart": "{{count}} of {{total}} answered",
+        "askDone": "Done",
+        "askCanceled": "Canceled",
+        "askNoReply": "No reply needed",
         "chipLabel": "{{title}}, {{status}}",
         "addedAndMoved": "Added and moved {{items}} to {{status}}",
         "addedAndAsked": "Added and asked you about {{items}}",

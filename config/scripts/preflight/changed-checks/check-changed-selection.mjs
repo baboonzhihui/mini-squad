@@ -328,6 +328,25 @@ export function selectTypecheckProjects(files) {
   ).map(({ config }) => config)
 }
 
+// Mobile compiles desktop sources too, so its inputs reach past mobile/.
+const MOBILE_TYPECHECK_INPUTS = [
+  'mobile/',
+  'src/shared/',
+  'src/main/',
+  'native/windows-security/',
+  'config/scripts/typecheck/'
+]
+
+export function selectsMobileTypecheck(files) {
+  return files.some(
+    (file) =>
+      SELECT_ALL_FILES.has(file) ||
+      matchesPrefix(file, TYPECHECK_ALL_PREFIXES) ||
+      (matchesPrefix(file, MOBILE_TYPECHECK_INPUTS) &&
+        /\.(?:[cm]?[jt]sx?|json)$|^mobile\/(?:pnpm-lock\.yaml$|patches\/)/.test(file))
+  )
+}
+
 // Shared analysis modules select every ratchet built on them.
 const RATCHET_SHARED_MODULES = {
   'config/scripts/static-analysis/process-boundaries/gated-call-use-collector.mjs': [
@@ -435,6 +454,8 @@ export function planChangedChecks(files, { scriptsDir, listDirectory, readVersio
   return {
     staticAnalysis: jobs.static_analysis,
     typecheckProjects: jobs.typecheck ? selectTypecheckProjects(files) : [],
+    // Not gated on jobs.typecheck: that classifier treats mobile/ as desktop-irrelevant.
+    mobileTypecheck: selectsMobileTypecheck(files),
     unitTests: jobs.test
       ? splitUnitTestInputs(files, listDirectory)
       : { related: [], colocated: [] },

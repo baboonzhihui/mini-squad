@@ -128,11 +128,20 @@ jobs:
         uses: ./.github/actions/install-node-dependencies
         with:
           native-runtime: none
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            mobile/pnpm-lock.yaml
+
+      - name: Install mobile dependencies
+        uses: ./.github/actions/install-mobile-dependencies
 
       - name: Run typecheck
         run: |
           node config/scripts/workspace-package-build/build-workspace-packages.mjs
           node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --compiler=bun --bun-concurrency=1 --bun-threads=2
+
+      - name: Run mobile typecheck
+        run: node config/scripts/typecheck/project-execution/run-typecheck-projects-in-parallel.mjs --compiler=bun --bun-concurrency=1 --bun-threads=2 --project=mobile/tsconfig.json
 
   build-macos-arm64:
     needs: prepare

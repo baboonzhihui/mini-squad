@@ -4230,6 +4230,7 @@
       "waitForTurn": "Espere a que el agente termine de responder o deténgalo.",
       "waitMoment": "Espere un momento.",
       "mailOwnerUnconfirmed": "Orca no pudo confirmar que este mensaje siga estando dirigido a este chat.",
+      "botPaused": "Este bot está en pausa.",
       "agentNotInstalled": "El agente de este chat no está instalado. Instálalo en Ajustes → Proveedores de IA o elige otro."
     },
     "workerAutoClose": {
@@ -7280,6 +7281,11 @@
         "youMoved": "Moviste {{items}} a «{{status}}»",
         "youChanged": "Cambiaste {{items}}",
         "changes": "{{from}} → {{to}} · {{count}} cambios",
+        "askAnswered": "Respondida",
+        "askAnsweredPart": "Respondidas: {{count}} de {{total}}",
+        "askDone": "Hecho",
+        "askCanceled": "Cancelado",
+        "askNoReply": "No requiere respuesta",
         "chipLabel": "{{title}}, {{status}}",
         "addedAndMoved": "Agregó y movió {{items}} a «{{status}}»",
         "addedAndAsked": "Agregó {{items}} y te hizo una pregunta al respecto",

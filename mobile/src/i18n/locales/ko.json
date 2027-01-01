@@ -4110,6 +4110,7 @@
       "waitForTurn": "에이전트가 응답을 마칠 때까지 기다리거나 에이전트를 중지하세요.",
       "waitMoment": "잠시 기다리세요.",
       "mailOwnerUnconfirmed": "Orca가 이 메시지가 여전히 이 채팅을 대상으로 하는지 확인할 수 없습니다.",
+      "botPaused": "이 봇은 일시 중지되었습니다.",
       "agentNotInstalled": "이 채팅의 에이전트가 설치되어 있지 않습니다. 설정 → AI 제공업체에서 설치하거나 다른 에이전트를 고르세요."
     },
     "workerAutoClose": {
@@ -7567,6 +7568,11 @@
         "youMoved": "내가 {{status}}(으)로 이동함: {{items}}",
         "youChanged": "내가 변경함: {{items}}",
         "changes": "{{from}} → {{to}} · 변경 {{count}}회",
+        "askAnswered": "답변함",
+        "askAnsweredPart": "{{total}}개 중 {{count}}개 답변함",
+        "askDone": "완료",
+        "askCanceled": "취소됨",
+        "askNoReply": "답변 불필요",
         "chipLabel": "{{title}}, {{status}}",
         "addedAndMoved": "추가하고 {{status}}(으)로 이동함: {{items}}",
         "addedAndAsked": "추가하고 나에게 질문함: {{items}}",

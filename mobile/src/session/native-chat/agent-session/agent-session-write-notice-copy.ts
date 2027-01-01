@@ -234,6 +234,7 @@ function baseWriteNoticeSentences(
         'session.writeNotice.pickDropsApprovals',
         "That agent can't ask before it acts, and this chat asks for approval, so the chat stays on its agent."
       ),
+    botPaused: () => t('session.writeNotice.botPaused', 'This bot is paused.'),
     agentNotInstalled: () =>
       t(
         'session.writeNotice.agentNotInstalled',

@@ -20,6 +20,11 @@ import {
   type BotItemNoteLineChat
 } from '../../../../../../src/shared/bots/bot-item-note-lines'
 import { botItemStatusName } from '../../../../../../src/shared/bots/bot-item-status-name'
+import {
+  nativeChatBotNoteAskedItems,
+  type NativeChatBotAskedItem
+} from '../../../../../../src/shared/native-chat/transcript/bot-chat/native-chat-bot-chat-rows'
+import { useMobileBotItemAsk } from '../../../../bots/items/use-mobile-bot-item-ask'
 import { BotChatOpenContext, BotItemOpenContext } from '../../../../bots/bot-item-open'
 import { MobileBotItemCommentImages } from '../../../../bots/items/MobileBotItemCommentAttachments'
 import { MobileBotItemStatusIcon } from '../../../../bots/items/MobileBotItemStatusIcon'
@@ -47,18 +52,25 @@ const CHIP_HEIGHT = 22
 
 function ItemChip({
   item,
+  asked,
+  rowId,
   fontScale,
   open
 }: {
   item: BotItemNoteItem
+  /** The question this note asked about the item: its chip then shows where that stands now. */
+  asked?: NativeChatBotAskedItem
+  rowId: string
   fontScale: number
   open: ((itemUid: string) => void) | null
 }): React.JSX.Element {
   const styles = useThemedStyles(stylesThemedSheet)
   const t = useMobileTranslation()
+  const live = useMobileBotItemAsk(item.status === 'needs_you' ? asked : undefined, rowId)
+  const status = live.status ?? item.status
   const body = (
     <>
-      <MobileBotItemStatusIcon status={item.status} />
+      <MobileBotItemStatusIcon status={status} />
       <Text numberOfLines={1} style={[styles.chipText, scaledType(CHIP_SIZE, fontScale, 4)]}>
         {item.title}
       </Text>
@@ -68,7 +80,7 @@ function ItemChip({
   // The glyph alone shows the status, so the chip says it.
   const label = t('bots.items.chat.chipLabel', '{{title}}, {{status}}', {
     title: item.title,
-    status: botItemStatusName(item.status, t)
+    status: botItemStatusName(status, t)
   })
   return open ? (
     <Pressable
@@ -164,9 +176,11 @@ function QuietLine({
   line,
   rowId,
   fontScale,
-  ownerName
+  ownerName,
+  asked
 }: {
   line: BotItemNoteLine & { kind: 'line' }
+  asked: ReadonlyMap<string, NativeChatBotAskedItem>
   rowId: string
   fontScale: number
   ownerName?: string | null
@@ -197,7 +211,13 @@ function QuietLine({
           <View style={styles.columnFlow}>
             <Lead line={line} type={type} fontScale={fontScale} />
             <View style={styles.flowChip}>
-              <ItemChip item={onlyItem} fontScale={fontScale} open={open} />
+              <ItemChip
+                item={onlyItem}
+                asked={asked.get(onlyItem.uid)}
+                rowId={rowId}
+                fontScale={fontScale}
+                open={open}
+              />
               {glued ? <Text style={[styles.text, styles.lead, type]}>{glued}</Text> : null}
             </View>
             {end ? <Text style={[styles.text, type]}>{end}</Text> : null}
@@ -206,6 +226,7 @@ function QuietLine({
           {line.askPreview ? (
             <MobileNativeChatBotItemAskPreview
               item={onlyItem}
+              asked={asked.get(onlyItem.uid)}
               preview={line.askPreview}
               rowId={rowId}
               fontScale={fontScale}
@@ -230,7 +251,14 @@ function QuietLine({
         ) : null}
         <View style={styles.chips}>
           {chips.map((item) => (
-            <ItemChip key={item.uid} item={item} fontScale={fontScale} open={open} />
+            <ItemChip
+              key={item.uid}
+              item={item}
+              asked={asked.get(item.uid)}
+              rowId={rowId}
+              fontScale={fontScale}
+              open={open}
+            />
           ))}
           {hiddenChips > 0 ? (
             <Pressable
@@ -294,7 +322,7 @@ function CommentLine({
           <Text style={[styles.text, scaledType(typography.metaSize, fontScale)]}>
             {t('bots.items.chat.commentOn', 'On')}
           </Text>
-          <ItemChip item={line.item} fontScale={fontScale} open={open} />
+          <ItemChip item={line.item} rowId={rowId} fontScale={fontScale} open={open} />
           {ownerName ? (
             <OwnerBadge name={ownerName} type={scaledType(typography.metaSize, fontScale)} />
           ) : null}
@@ -334,6 +362,8 @@ export function MobileNativeChatBotItemNoteRow({
   const styles = useThemedStyles(stylesThemedSheet)
   const t = useMobileTranslation()
   const lines = noteLines(note, t)
+  // A later question on the same item wins, as its preview does.
+  const asked = new Map(nativeChatBotNoteAskedItems(note).map((item) => [item.uid, item]))
   const ownerName = resolveBotItemOwnerName(note.owner)
   const firstActivityIndex = lines.findIndex((line) => line.kind === 'line')
   return (
@@ -352,6 +382,7 @@ export function MobileNativeChatBotItemNoteRow({
           <QuietLine
             key={`line:${line.items[0]!.uid}`}
             line={line}
+            asked={asked}
             rowId={rowId}
             fontScale={fontScale}
             ownerName={index === firstActivityIndex ? ownerName : null}

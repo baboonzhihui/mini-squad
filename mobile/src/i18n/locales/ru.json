@@ -4348,6 +4348,7 @@
       "waitForTurn": "Дождитесь ответа агента или остановите его.",
       "waitMoment": "Подождите немного.",
       "mailOwnerUnconfirmed": "Orca не смогла подтвердить, что это сообщение по-прежнему предназначено для этого чата.",
+      "botPaused": "Этот бот приостановлен.",
       "agentNotInstalled": "Агент этого чата не установлен. Установите его в разделе «Настройки → Провайдеры ИИ» или выберите другого."
     },
     "workerAutoClose": {
@@ -7458,6 +7459,11 @@
         "youMoved": "Вы переместили {{items}} в «{{status}}»",
         "youChanged": "Вы изменили {{items}}",
         "changes": "{{from}} → {{to}} · изменений: {{count}}",
+        "askAnswered": "Отвечено",
+        "askAnsweredPart": "Отвечено: {{count}} из {{total}}",
+        "askDone": "Готово",
+        "askCanceled": "Отменено",
+        "askNoReply": "Ответ не нужен",
         "chipLabel": "{{title}}, {{status}}",
         "addedAndMoved": "Добавлено и перемещено в «{{status}}»: {{items}}",
         "addedAndAsked": "Добавлено, и вас спросили про {{items}}",

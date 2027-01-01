@@ -4230,6 +4230,7 @@
       "waitForStart": "Attendez que l'agent ait fini de démarrer.",
       "waitForTurn": "Attendez que l'agent ait fini de répondre, ou arrêtez-le.",
       "waitMoment": "Patientez un instant.",
+      "botPaused": "Ce bot est en pause.",
       "agentNotInstalled": "L’agent de cette discussion n’est pas installé. Installez-le dans Réglages → Fournisseurs d’IA ou choisissez-en un autre."
     },
     "workerAutoClose": {
@@ -7280,6 +7281,11 @@
         "youMoved": "Vous avez fait passer {{items}} au statut « {{status}} »",
         "youChanged": "Vous avez modifié {{items}}",
         "changes": "{{from}} → {{to}} · {{count}} modifications",
+        "askAnswered": "Répondu",
+        "askAnsweredPart": "Réponses : {{count}} sur {{total}}",
+        "askDone": "Terminé",
+        "askCanceled": "Annulé",
+        "askNoReply": "Aucune réponse requise",
         "chipLabel": "{{title}}, {{status}}",
         "addedAndMoved": "A ajouté et fait passer {{items}} au statut « {{status}} »",
         "addedAndAsked": "A ajouté {{items}} et vous a posé une question à ce sujet",

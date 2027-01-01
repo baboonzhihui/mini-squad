@@ -54,7 +54,7 @@ Tests are the exception: add one only for logic where a silent regression is cos
 
 Local `pnpm check:changed` uses the branch creation commit from the reflog when it is still an ancestor, otherwise origin/main (or main). **Before merging into main**, run `pnpm check:changed --full` on the combined branch against up-to-date origin/main. Use `--base=<ref>` for a known starting point and `--maxWorkers=<n>` to override automatic sizing.
 
-Worktrees queue heavy checks and reuse Windows workspace addons. Vitest transforms stay local because module IDs include absolute paths. Identical files in another checkout missed the cache. Without mobile dependencies, unchanged mobile importer tests are skipped locally. For mobile changes run `pnpm --dir mobile install --frozen-lockfile --prefer-offline --ignore-scripts` first.
+Worktrees queue heavy checks and reuse Windows workspace addons. Vitest transforms stay local because module IDs include absolute paths. Identical files in another checkout missed the cache. Without mobile dependencies, unchanged mobile importer tests are skipped locally. Changes to mobile or to code mobile compiles also typecheck mobile; without its dependencies the run reports `mobile typecheck NOT CHECKED` and fails. Install them with `pnpm --dir mobile install --frozen-lockfile --prefer-offline` (keep install scripts: they generate modules the typecheck imports).
 
 Use `pnpm test`, not raw `vitest`: only it keeps the transform cache that makes repeat runs fast.
 
