@@ -14,23 +14,37 @@ import { noteBotGroupMemberReply, resumeBotGroupReplies } from './bot-group-late
 import type * as MentionHandoffs from './bot-group-mention-handoffs'
 import { runtimeBotGroups } from './bot-group-runtime'
 
-const delivered = vi.hoisted(() => [] as string[])
-const handoffHook = vi.hoisted(() => ({
-  failOnce: false,
-  failAlways: false,
-  calls: 0,
-  onCall: null as (() => void) | null
-}))
-const snapshot = vi.hoisted(() => ({
-  value: {
-    items: [] as AgentJournalRenderItem[],
-    submissions: [] as {
-      clientMessageId: string
-      providerItemId: string
-      dispatchState: 'accepted'
-    }[]
-  }
-}))
+const delivered = vi.hoisted((): string[] => [])
+const handoffHook = vi.hoisted(
+  (): {
+    failOnce: boolean
+    failAlways: boolean
+    calls: number
+    onCall: (() => void) | null
+  } => ({
+    failOnce: false,
+    failAlways: false,
+    calls: 0,
+    onCall: null
+  })
+)
+const snapshot = vi.hoisted(
+  (): {
+    value: {
+      items: AgentJournalRenderItem[]
+      submissions: {
+        clientMessageId: string
+        providerItemId: string
+        dispatchState: 'accepted'
+      }[]
+    }
+  } => ({
+    value: {
+      items: [],
+      submissions: []
+    }
+  })
+)
 
 vi.mock('./bot-chat-session', () => ({
   requireStructuredHost: async () => ({
@@ -274,13 +288,14 @@ it('delivers a pending reply handoff once after reopening the database before ha
     { id: 'lead', name: 'Lead', folder: 'lead', avatar: null, agent: 'claude' },
     { id: 'tester', name: 'Tester', folder: 'tester', avatar: null, agent: 'claude' }
   ]
-  const reopened = runtimeBotGroups({
+  const reopenedPorts = {
     getOrchestrationDb: () => db,
     bots: { assertEnabled: () => {}, enabled: () => true, list: () => bots, systemBot: () => null },
     requireStore: () => ({ getSettings: () => ({ disabledTuiAgents: [] }) }),
     notifyBotGroupsChanged: () => {}
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: tests only exercise the runtime ports below.
-  } as unknown as OrcaRuntimeService)
+  }
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: tests only exercise the runtime ports below.
+  const reopened = runtimeBotGroups(reopenedPorts as unknown as OrcaRuntimeService)
   await resumeBotGroupReplies(reopened, () => true, false)
   await resumeBotGroupReplies(reopened, () => true, false)
 

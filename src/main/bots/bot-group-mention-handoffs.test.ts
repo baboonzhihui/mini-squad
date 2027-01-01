@@ -32,7 +32,7 @@ import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 const LEAD_A1 = 'bot-group-member-lead-a1'
 const TESTER_A1 = 'bot-group-member-tester-a1'
 
-const delivered = vi.hoisted(() => [] as { lineId: string; botName: string; opId: string }[])
+const delivered = vi.hoisted((): { lineId: string; botName: string; opId: string }[] => [])
 const acceptedSends = vi.hoisted(() => new Map<string, { clientMessageId: string }>())
 
 vi.mock('./bot-group-delivery', () => ({
@@ -144,43 +144,41 @@ function setupRoom() {
   vi.spyOn(runtime, 'ensureStructuredAgentSessionHost').mockResolvedValue(undefined)
   vi.spyOn(runtime, 'listAutomationRuns').mockReturnValue([])
   vi.spyOn(runtime, 'notifyMessageArrived').mockImplementation(() => {})
-  vi.spyOn(runtime, 'requireStore').mockReturnValue({
-    getSettings: () => ({ disabledTuiAgents: [] })
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test stub only supplies disabledTuiAgents for agent-enabled checks.
-  } as unknown as ReturnType<OrcaRuntimeService['requireStore']>)
+  const storeStub = { getSettings: () => ({ disabledTuiAgents: [] }) }
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test stub only supplies disabledTuiAgents for agent-enabled checks.
+  const typedStoreStub = storeStub as unknown as ReturnType<OrcaRuntimeService['requireStore']>
+  vi.spyOn(runtime, 'requireStore').mockReturnValue(typedStoreStub)
   vi.spyOn(runtime.botItems, 'store').mockReturnValue(memoryBotItemsRemote(items))
   vi.spyOn(runtime.botItems, 'sendOwedMail').mockResolvedValue(undefined)
   vi.spyOn(runtime.botItems, 'changed').mockImplementation(() => {})
   vi.spyOn(runtime.botItems, 'chatRootOf').mockImplementation((id) => id)
   vi.spyOn(runtime.botItems, 'chatTitleOf').mockReturnValue(null)
   vi.spyOn(runtime.botItems, 'chatSource').mockReturnValue({ kind: 'thread', title: null })
-  vi.spyOn(runtime.botItems, 'views').mockImplementation(
-    async (rows) =>
-      rows.map((item) => ({
-        uid: item.uid,
-        number: item.number,
-        owner: {
-          botId: item.ownerBotId,
-          name: bots.find((bot) => bot.id === item.ownerBotId)?.name ?? item.ownerBotId
-        },
-        assignee: {
-          kind: 'bot' as const,
-          botId: item.ownerBotId,
-          name: bots.find((bot) => bot.id === item.ownerBotId)?.name ?? item.ownerBotId
-        },
-        chatId: item.chatId,
-        source: item.source,
-        title: item.title,
-        status: item.status,
-        links: [],
-        version: item.version,
-        createdAt: item.createdAt,
-        updatedAt: item.updatedAt
-        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test only reads item views returned by RPC handlers.
-      })) as unknown as ReturnType<typeof runtime.botItems.views> extends Promise<infer T>
-        ? T
-        : never
-  )
+  vi.spyOn(runtime.botItems, 'views').mockImplementation(async (rows) => {
+    const viewRows = rows.map((item) => ({
+      uid: item.uid,
+      number: item.number,
+      owner: {
+        botId: item.ownerBotId,
+        name: bots.find((bot) => bot.id === item.ownerBotId)?.name ?? item.ownerBotId
+      },
+      assignee: {
+        kind: 'bot' as const,
+        botId: item.ownerBotId,
+        name: bots.find((bot) => bot.id === item.ownerBotId)?.name ?? item.ownerBotId
+      },
+      chatId: item.chatId,
+      source: item.source,
+      title: item.title,
+      status: item.status,
+      links: [],
+      version: item.version,
+      createdAt: item.createdAt,
+      updatedAt: item.updatedAt
+    }))
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test only reads item views returned by RPC handlers.
+    return viewRows as unknown as Awaited<ReturnType<typeof runtime.botItems.views>>
+  })
   const leadSaved = agentSessionRecordFixture(agentSessionLeaseFixture({ sessionId: LEAD_A1 }))
   const leadRecord = {
     ...leadSaved,
@@ -239,9 +237,8 @@ function setupRoom() {
     conversationTurn: () => false
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: mail path only reads replyTarget and conversationTurn.
-  vi.spyOn(runtime, 'getExternalConversationSeam').mockReturnValue(
-    seam as unknown as ReturnType<OrcaRuntimeService['getExternalConversationSeam']>
-  )
+  const seamStub = seam as unknown as ReturnType<OrcaRuntimeService['getExternalConversationSeam']>
+  vi.spyOn(runtime, 'getExternalConversationSeam').mockReturnValue(seamStub)
   sessionsOf.lead = [LEAD_A1]
   sessionsOf.tester = [TESTER_A1]
 
@@ -430,9 +427,11 @@ it('does not wake a second time when the same turn reassigns an item to a room m
   const reassign = BOT_ITEMS_REASSIGN_METHODS.find((m) => m.name === 'bots.items.reassign')!
 
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test calls the real RPC handler directly with its typed params.
-  await (
-    reassign.handler as (params: Record<string, unknown>, context: unknown) => Promise<unknown>
-  )(
+  const callReassign = reassign.handler as (
+    params: Record<string, unknown>,
+    context: unknown
+  ) => Promise<unknown>
+  await callReassign(
     {
       item: String(items.get(leadItem.uid)!.number),
       to: 'bot:Tester',
