@@ -56,7 +56,7 @@ async function refresh(client: RpcClient, entry: Entry): Promise<void> {
       entry.read = await readBotItemThroughAsks(async (before) => {
         const page = await readBotItem(client, entry.uid, { newest: true, before })
         if (page.kind !== 'read') {
-          throw new Error('Item not read')
+          throw new Error(page.kind)
         }
         return page.value
       }, entry.asks)
