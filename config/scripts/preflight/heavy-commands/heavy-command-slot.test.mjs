@@ -7,6 +7,8 @@ import { afterEach, beforeEach, expect, it } from 'vitest'
 import {
   acquireHeavyCommandSlot,
   HEAVY_SLOT_ENV,
+  parseDarwinAvailableMemory,
+  readAvailableMemoryBytes,
   RESERVE_MEMORY_MIB
 } from './heavy-command-slot.mjs'
 
@@ -275,4 +277,75 @@ it('admits a single command on a small machine whose usable RAM is below its res
   } finally {
     slot.release()
   }
+})
+
+it('uses macOS memory_pressure percentage and skips queueing when unreadable', async () => {
+  const totalBytes = 32 * 1024 * MIB
+  expect(parseDarwinAvailableMemory('System-wide memory free percentage: 45%\n', totalBytes)).toBe(
+    Math.round(totalBytes * 0.45)
+  )
+  expect(
+    await readAvailableMemoryBytes({
+      platform: 'darwin',
+      totalBytes,
+      freeBytes: 500 * MIB,
+      runMemoryPressure: async () => 'System-wide memory free percentage: 50%\n'
+    })
+  ).toBe(Math.round(totalBytes * 0.5))
+  expect(
+    await readAvailableMemoryBytes({
+      platform: 'darwin',
+      totalBytes,
+      freeBytes: 500 * MIB,
+      runMemoryPressure: async () => {
+        throw new Error('timed out')
+      }
+    })
+  ).toBeNull()
+
+  const logs = []
+  const slot = await acquireHeavyCommandSlot({
+    root: tempDir,
+    slotDir: join(tempDir, 'slots'),
+    label: 'darwin-fallback',
+    reserveMiB: 2048,
+    env: { CI: '' },
+    readAvailableBytes: async () => null,
+    log: (line) => logs.push(line)
+  })
+  expect(slot.skipped).toBe(true)
+  expect(logs[0]).toContain('Could not read available memory')
+})
+
+it('runs without queueing when the slot directory is read-only or permission denied', async () => {
+  const logs = []
+  const slot = await acquireHeavyCommandSlot({
+    root: tempDir,
+    slotDir: join(tempDir, 'readonly-slots'),
+    label: 'readonly-job',
+    reserveMiB: 2048,
+    env: { CI: '' },
+    readFreeBytes: () => 16_000 * MIB,
+    prepareSlotDir: () => {
+      throw Object.assign(new Error('permission denied'), { code: 'EACCES' })
+    },
+    log: (line) => logs.push(line)
+  })
+  expect(slot.skipped).toBe(true)
+  expect(logs[0]).toContain('not writable')
+
+  await expect(
+    acquireHeavyCommandSlot({
+      root: tempDir,
+      slotDir: join(tempDir, 'broken-slots'),
+      label: 'broken-job',
+      reserveMiB: 2048,
+      env: { CI: '' },
+      readFreeBytes: () => 16_000 * MIB,
+      prepareSlotDir: () => {
+        throw Object.assign(new Error('boom'), { code: 'ENOSPC' })
+      },
+      log: () => {}
+    })
+  ).rejects.toThrow('boom')
 })

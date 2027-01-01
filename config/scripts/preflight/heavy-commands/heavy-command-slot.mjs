@@ -1,3 +1,4 @@
+import { execFile } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import {
   existsSync,
@@ -10,8 +11,11 @@ import {
 import { availableParallelism, freemem, totalmem } from 'node:os'
 import { basename, join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
+import { promisify } from 'node:util'
 import { tryHoldLock } from '../../component-fixtures/fixture-locks.mjs'
 import { resolveGitCommonDir } from '../../electron-installation/shared-dist-cache/shared-electron-dist-cache.mjs'
+
+const execFileAsync = promisify(execFile)
 
 export const RESERVE_MEMORY_MIB = 3072
 export const WORKER_MEMORY_MIB = 800
@@ -23,10 +27,59 @@ export const HEAVY_SLOT_ENV = 'ORCA_HEAVY_COMMAND_SLOT'
 const POLL_INTERVAL_MS = 1_000
 const LOG_INTERVAL_MS = 30_000
 const COORDINATOR_BUSY_MS = 2_000
+const MEMORY_PRESSURE_TIMEOUT_MS = 1_000
 const COORDINATOR_LOCK_NAME = 'coordinator.lock'
 const SLOT_DIR_NAME = 'orca-heavy-slots'
 const BYTES_PER_MIB = 1024 ** 2
 const TOKEN_PATTERN = /^[a-zA-Z0-9-]+$/
+const SQLITE_READONLY = 8
+const UNWRITABLE_FS_CODES = new Set(['EACCES', 'EPERM', 'EROFS'])
+
+// Match src/main/memory/host-memory.ts: os.freemem() on macOS omits reclaimable memory.
+export function parseDarwinAvailableMemory(stdout, totalBytes) {
+  const match = /System-wide memory free percentage:\s*(\d+)%/.exec(stdout)
+  const percentage = Number.parseInt(match?.[1] ?? '', 10)
+  if (!Number.isFinite(percentage) || percentage < 0 || percentage > 100 || totalBytes <= 0) {
+    return null
+  }
+  return Math.round((totalBytes * percentage) / 100)
+}
+
+export async function readAvailableMemoryBytes({
+  platform = process.platform,
+  totalBytes = totalmem(),
+  freeBytes = freemem(),
+  runMemoryPressure = async () => {
+    const { stdout } = await execFileAsync('/usr/bin/memory_pressure', ['-Q'], {
+      timeout: MEMORY_PRESSURE_TIMEOUT_MS,
+      maxBuffer: 64 * 1024,
+      env: { ...process.env, LC_ALL: 'C', LANG: 'C' },
+      windowsHide: true
+    })
+    return stdout
+  }
+} = {}) {
+  if (platform !== 'darwin') {
+    return freeBytes
+  }
+  try {
+    const stdout = await runMemoryPressure()
+    const parsed = parseDarwinAvailableMemory(stdout, totalBytes)
+    if (parsed === null) {
+      return null
+    }
+    return Math.min(totalBytes, Math.max(freeBytes, parsed))
+  } catch {
+    return null
+  }
+}
+
+export function isUnwritableSlotError(error) {
+  if (!error || typeof error !== 'object') {
+    return false
+  }
+  return UNWRITABLE_FS_CODES.has(error.code) || error.errcode === SQLITE_READONLY
+}
 
 export function workerCount(freeBytes = freemem(), cpus = availableParallelism()) {
   return Math.max(
@@ -298,18 +351,20 @@ export async function acquireHeavyCommandSlot({
   pollIntervalMs = POLL_INTERVAL_MS,
   logIntervalMs = LOG_INTERVAL_MS,
   reserveFloorMiB = RESERVE_MEMORY_MIB,
-  readFreeBytes = freemem,
+  readFreeBytes,
+  readAvailableBytes = readFreeBytes ? undefined : readAvailableMemoryBytes,
   readTotalBytes = totalmem,
+  prepareSlotDir = (dir) => mkdirSync(dir, { recursive: true }),
   now = Date.now,
   log = (line) => console.log(line),
   signal
 }) {
-  if (env?.CI) {
+  const skippedChoice = (freeBytesForChoice = freemem()) => {
     const decision = chooseNeed
       ? chooseNeed({
           availableMiB: Number.POSITIVE_INFINITY,
           maxAdmissibleMiB: Number.POSITIVE_INFINITY,
-          freeMiB: readFreeBytes() / BYTES_PER_MIB,
+          freeMiB: freeBytesForChoice / BYTES_PER_MIB,
           pendingMiB: 0,
           activeSlots: []
         })
@@ -319,31 +374,30 @@ export async function acquireHeavyCommandSlot({
       reserveMiB: decision.reserveMiB ?? reserveMiB,
       meta: decision.meta
     })
+  }
+  if (env?.CI) {
+    return skippedChoice(readFreeBytes?.())
   }
   const slotDir = explicitSlotDir ?? resolveSlotDir(root)
   if (!slotDir) {
-    const decision = chooseNeed
-      ? chooseNeed({
-          availableMiB: Number.POSITIVE_INFINITY,
-          maxAdmissibleMiB: Number.POSITIVE_INFINITY,
-          freeMiB: readFreeBytes() / BYTES_PER_MIB,
-          pendingMiB: 0,
-          activeSlots: []
-        })
-      : { admit: true, reserveMiB }
-    return makeNoOpSlot({
-      skipped: true,
-      reserveMiB: decision.reserveMiB ?? reserveMiB,
-      meta: decision.meta
-    })
+    return skippedChoice(readFreeBytes?.())
   }
-  const inheritedToken = hasLiveInheritedSlot(slotDir, env)
+  let inheritedToken = null
+  try {
+    inheritedToken = hasLiveInheritedSlot(slotDir, env)
+  } catch (error) {
+    if (!isUnwritableSlotError(error)) {
+      throw error
+    }
+    log(`[memory-queue] Slot directory is not writable; running "${label}" without queueing.`)
+    return skippedChoice(readFreeBytes?.())
+  }
   if (inheritedToken) {
     const decision = chooseNeed
       ? chooseNeed({
           availableMiB: Number.POSITIVE_INFINITY,
           maxAdmissibleMiB: Number.POSITIVE_INFINITY,
-          freeMiB: readFreeBytes() / BYTES_PER_MIB,
+          freeMiB: (readFreeBytes ?? freemem)() / BYTES_PER_MIB,
           pendingMiB: 0,
           activeSlots: []
         })
@@ -356,7 +410,15 @@ export async function acquireHeavyCommandSlot({
       env: { [HEAVY_SLOT_ENV]: inheritedToken }
     })
   }
-  mkdirSync(slotDir, { recursive: true })
+  try {
+    prepareSlotDir(slotDir)
+  } catch (error) {
+    if (!isUnwritableSlotError(error)) {
+      throw error
+    }
+    log(`[memory-queue] Slot directory is not writable; running "${label}" without queueing.`)
+    return skippedChoice(readFreeBytes?.())
+  }
   const coordinatorFile = join(slotDir, COORDINATOR_LOCK_NAME)
   const waitStartedAt = now()
   let lastLogAt = null
@@ -364,13 +426,31 @@ export async function acquireHeavyCommandSlot({
 
   while (true) {
     signal?.throwIfAborted()
+    // Probe OS availability (e.g. macOS memory_pressure) outside the coordinator lock.
+    let sampledFreeBytes
+    if (readAvailableBytes) {
+      sampledFreeBytes = await readAvailableBytes({ totalBytes: readTotalBytes() })
+      if (sampledFreeBytes === null) {
+        log(`[memory-queue] Could not read available memory; running "${label}" without queueing.`)
+        return skippedChoice()
+      }
+    }
     let waitStatus = null
-    const coordinator = tryHoldLock(coordinatorFile, COORDINATOR_BUSY_MS)
+    let coordinator
+    try {
+      coordinator = tryHoldLock(coordinatorFile, COORDINATOR_BUSY_MS)
+    } catch (error) {
+      if (!isUnwritableSlotError(error)) {
+        throw error
+      }
+      log(`[memory-queue] Slot directory is not writable; running "${label}" without queueing.`)
+      return skippedChoice(sampledFreeBytes ?? readFreeBytes?.())
+    }
     if (coordinator) {
       try {
         const currentTime = now()
         const activeSlots = inspectAndSweepSlots(slotDir)
-        const freeMiB = readFreeBytes() / BYTES_PER_MIB
+        const freeMiB = (sampledFreeBytes ?? readFreeBytes()) / BYTES_PER_MIB
         const totalMiB = readTotalBytes() / BYTES_PER_MIB
         const pendingMiB = pendingReserveMiB(activeSlots, currentTime)
         const maxAdmissibleMiB = Math.max(0, totalMiB - reserveFloorMiB)
@@ -416,7 +496,18 @@ export async function acquireHeavyCommandSlot({
           const token = randomUUID()
           const lockFile = join(slotDir, `${token}.lock`)
           const recordFile = join(slotDir, `${token}.json`)
-          const lock = tryHoldLock(lockFile, 0)
+          let lock
+          try {
+            lock = tryHoldLock(lockFile, 0)
+          } catch (error) {
+            if (!isUnwritableSlotError(error)) {
+              throw error
+            }
+            log(
+              `[memory-queue] Slot directory is not writable; running "${label}" without queueing.`
+            )
+            return skippedChoice(sampledFreeBytes ?? readFreeBytes?.())
+          }
           if (lock) {
             try {
               writeFileSync(
@@ -434,6 +525,12 @@ export async function acquireHeavyCommandSlot({
               lock.release()
               safeUnlink(recordFile)
               safeUnlink(lockFile)
+              if (isUnwritableSlotError(error)) {
+                log(
+                  `[memory-queue] Slot directory is not writable; running "${label}" without queueing.`
+                )
+                return skippedChoice(sampledFreeBytes ?? readFreeBytes?.())
+              }
               throw error
             }
             let released = false
